@@ -7,6 +7,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 | I want to… | Start here |
 | --- | --- |
 | Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [Tools and their execution requirements](companions/mcp/README.md#tool-reference) |
+| Choose a workflow without resource access | Call `engine_status` with `{"guide":"start"}` and select a [profile-specific example](companions/mcp/README.md#get-guidance-inside-a-client). |
 | Check whether a verified calculation meets my objective | [Reconstruct a signed chain and change the request](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) |
 | Find one proof that satisfies several requirements | [Solver composition](docs/SOLVER_COMPOSITION.md) · [MCP workflow](companions/mcp/README.md#compose-several-checked-steps) |
 | Review a result, recover work or reuse a method | [Research cases](#portable-research-cases) · [Worked handoff](README.md#continue-a-research-campaign) |
@@ -107,6 +108,7 @@ The [composition registry](companions/solver/data/composition.json) specifies wh
 | Determine which rules can apply | `composition_plan` or `encabulator-solver compose-plan` | Admitted alternatives, missing obligations and cost estimates. Planning establishes no mathematical result. |
 | Find a common rational witness | [Rational panels](companions/solver/examples/composition.json) | Verify a single coefficient vector on every row. A full-system obstruction can refute the requested existence claim. |
 | Combine indexed convergence checks | [Boardman routes](docs/BOARDMAN.md) and [the filtered family](companions/solver/examples/composition/filtered_family.json) | The named direction, exact couple, cycle and obstruction checks belong to one presentation. Formal replay of the designated source family also requires Lean offline. |
+| Reduce a filtered integral cochain complex | [Integral compression](docs/INTEGRAL-COMPRESSION.md) or `engine_status` with `{"guide":"composition:integral_schur"}` | Check the contraction, retained factors, and any image witness or obstruction. Offline Lean replay covers page and obstruction transport for finite complexes and supported blockwise families. |
 | Compose finite calculations | [Five cross-domain pilots](docs/COMPOSITION-PILOTS.md) | Page and target checks, model-specific zero tails, a finite matrix claim, a specified K₀ presentation and a bounded product calculation. Each uses its registered scope. |
 | Verify the selected derivation against the original request | [`composition_solve` with `action="check"`](docs/SOLVER_COMPOSITION.md) | The independent Python verifier reconstructs the questions and dependencies. Keep the full proof, checked conclusion, scope, assumptions and `objective_met`. |
 

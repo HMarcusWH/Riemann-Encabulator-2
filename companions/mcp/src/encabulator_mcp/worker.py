@@ -14,7 +14,7 @@ from .failures import Code, ToolFailure
 from .fallbacks import advise
 from .registry import TOOLS, group_for, load_group, model, modules
 
-from .limits import REQUEST_LIMIT, RESULT_LIMIT, encode  # noqa: F401  (re-exported for callers)
+from .limits import REQUEST_LIMIT, RESULT_LIMIT, decode, encode  # noqa: F401  (re-exported for callers)
 TIMEOUT = 25
 PARALLEL_WORKERS = 2
 # The path argument is derived exclusively from this installation. -I also
@@ -115,14 +115,20 @@ async def execute(name, arguments, *, profile="full"):
         raise ToolFailure(Code.LIMIT, "Arguments exceed 256 KiB")
     allowed = ("PATH", "SystemRoot", "WINDIR", "LANG", "LC_ALL", "LOCALAPPDATA")
     env = {k: os.environ[k] for k in allowed if k in os.environ}
-    env.update({k: os.environ[k] for k in KEYS if k in os.environ})
+    # Pure reviewers operate on supplied evidence and the installed checkers.
+    # Keep even operator-configured producer binaries out of their environments.
+    reviewer = name in {"case_replay", "verify_proof", "verify_sparse_linear"} or (
+        name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check")
+    if not reviewer:
+        env.update({k: os.environ[k] for k in KEYS if k in os.environ})
     try:
         env.update(option_values(group_for(name)))
     except ValueError as error:
         raise ToolFailure(Code.INVALID, str(error)) from None
-    if name == "engine_status":
+    if name in {"engine_status", "case_adapters"}:
         # Set only by the server, never inherited or read from client arguments.
         env["ENCABULATOR_WORKER_PROFILE"] = profile
+    if name == "engine_status":
         # Probe the same provider as the active server, including invalid overrides.
         try:
             env.update(option_values("algebra"))
@@ -150,7 +156,14 @@ async def execute(name, arguments, *, profile="full"):
             raise ToolFailure(Code.TIMEOUT, f"Computation exceeded {deadline(name)} seconds") from None
     if proc.returncode or not stdout or len(stdout) > RESULT_LIMIT:
         raise ValueError("Worker failed or exceeded its resource budget")
-    reply = json.loads(stdout)
-    if "error" in reply:
-        raise ToolFailure.from_packet(reply)
-    return reply["ok"]
+    try:
+        reply = decode(stdout)
+        if isinstance(reply, dict) and set(reply) == {"ok"} and isinstance(reply["ok"], dict):
+            return reply["ok"]
+        if isinstance(reply, dict) and "ok" not in reply and isinstance(reply.get("error"), str):
+            raise ToolFailure.from_packet(reply)
+    except ToolFailure:
+        raise
+    except (ValueError, TypeError, RecursionError):
+        pass
+    raise ToolFailure(Code.FAILED, "Invalid worker reply")

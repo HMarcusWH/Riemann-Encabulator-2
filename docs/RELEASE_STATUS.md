@@ -8,7 +8,7 @@ The arbitrary-precision package adds divided powers, improves sparse reduction c
 
 The current checkout adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 80 adapters including 39 solver goals with 52 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. These checkout additions are outside the tagged alpha.9 release.
 
-The [composition implementation](SOLVER_COMPOSITION.md) is available in the development checkout. Use a matching local wheel and native executable for its ten-tool profile. The published alpha.9 crates and MCP 0.7.0 downloads predate these changes. The default development inventory remains 156 tools.
+The [composition planner](SOLVER_COMPOSITION.md) supports nine subject kinds, including [integral compression](INTEGRAL-COMPRESSION.md). Use a matching local wheel and native executable for the ten-tool `solver-composition` profile. Its two composition calls require that profile. Use the [connection check](END_TO_END.md#check-a-solver-connection) to identify available actions and the [formal guide](LEAN_CHECKS.md#filtered-complexes-and-convergence) for offline Lean replay. The published alpha.9 crates and MCP 0.7.0 downloads predate these changes.
 
 The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the candidate scope. The four additional contracts have an additive production proposal. Historical qualification and published benchmark records below retain their original scope.
 

@@ -76,7 +76,9 @@ For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-thi
 | `case_replay` | Expected goal digest, objective and parents from the independent problem definition | The reviewer checks evidence without the native solver. Inspect each node, verified scope, outstanding assumptions and `objectives.complete`. |
 | `case_summary` | Portable record | A summary for navigation. It cannot replace replay. |
 
-The `solver` profile also includes `case_propose`, `case_adapters`, `convert_convention` and `engine_status`. The two constructor calls require an operator-configured native executable with solver v1. A previous native installation can continue serving its previous tools.
+The `solver` profile also includes `case_propose`, `case_adapters`, `convert_convention` and `engine_status`. Planning and construction require an operator-configured native executable with solver v1. A previous native installation can continue serving its previous tools.
+
+If a client cannot read resources, call `engine_status` with `{"guide":"start"}`. Pick a method in `solver.methods_by_goal`, then request its template, for example `{"guide":"solver:q_sparse"}`. Pass the returned `arguments` directly to `goal_plan`. Replace the sample goal and objective together for a new problem. For a rule joining multiple premises, follow the [composition workflow](END_TO_END.md#check-a-solver-connection). Its arguments wrap the question in `request`.
 
 ### Input and mathematical meaning
 

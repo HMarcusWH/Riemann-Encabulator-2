@@ -1,11 +1,11 @@
 """MCP JSON-RPC binding for per-request metadata and legacy initialization."""
 import base64
 import binascii
-import json
-import math
 import re
 
-from .service import CAPABILITIES, INFO, INSTRUCTIONS, RPCError
+from .guidance import instructions
+from .limits import decode
+from .service import CAPABILITIES, INFO, RPCError
 from .worker import REQUEST_LIMIT
 
 MODERN = "2026-07-28"
@@ -32,28 +32,11 @@ def failure(error, request_id=None):
     return response
 
 
-def unique(items):
-    result = dict(items)
-    if len(result) != len(items):
-        raise ValueError("Duplicate JSON keys")
-    return result
-
-
-def finite(token):
-    result = float(token)
-    if not math.isfinite(result):
-        raise ValueError("Non-finite number")
-    return result
-
-
 def parse(raw):
     if len(raw) > REQUEST_LIMIT:
         raise RPCError(-32600, "Message exceeds 256 KiB", status=413)
     try:
-        message = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
-                             parse_constant=finite, parse_float=finite)
-        # Reject unpaired Unicode surrogates, including those in IDs.
-        json.dumps(message, ensure_ascii=False).encode("utf-8")
+        message = decode(raw)
     except (ValueError, RecursionError):
         raise RPCError(-32700, "Invalid JSON") from None
     if (type(message) is not dict or message.get("jsonrpc") != "2.0"
@@ -142,10 +125,10 @@ class Protocol:
                 self.initialized = True
                 result = {"protocolVersion": requested if requested in LEGACY else LEGACY[0],
                           "serverInfo": INFO, "capabilities": CAPABILITIES,
-                          "instructions": INSTRUCTIONS}
+                          "instructions": instructions(self.service.profile)}
             elif method == "server/discover":
                 result = {"supportedVersions": VERSIONS, "capabilities": CAPABILITIES,
-                          "instructions": INSTRUCTIONS}
+                          "instructions": instructions(self.service.profile)}
             else:
                 if headers is None and not modern and not self.initialized and method != "ping":
                     raise RPCError(-32600, "Initialize first or provide per-request MCP metadata")

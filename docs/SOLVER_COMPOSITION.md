@@ -4,7 +4,7 @@ Start here when the question fixes a mathematical object and several results mus
 
 The [integral workflow](INTEGRAL-COMPRESSION.md) starts from integer cochains. It checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof.
 
-This is a development feature. Use a matching checkout and wheel. The default development MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten.
+This is a development feature. Use a matching checkout and wheel. The default development MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
 ## One witness for two panels
 
@@ -37,6 +37,8 @@ Keep the original request independently of the output. `check` needs no native s
 The [Rust API](../companions/solver/src/composition/mod.rs) exposes `Composer::plan`, `Composer::solve` and `Composer::check`. On the file interface, `compose-solve` returns a candidate for a native derivation. `compose-check` takes `{"request":…, "candidate":…}`. Use the Python coordinator for full independent acceptance and the Python providers. Rust returns `python_provider` for those tuples. The native checker reports `requires_lean` separately when a formal proof is requested.
 
 ### Review a formal instance
+
+The following commands target the rational `filtered_family` example. For a `Z`-linear cochain complex, use the [integral proof workflow](INTEGRAL-COMPRESSION.md#run-and-replay). The first checks convergence for a specific family. The second checks preservation under an integral reduction.
 
 ```sh
 family=companions/solver/examples/composition/filtered_family.json

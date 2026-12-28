@@ -41,35 +41,45 @@ def check_result(name, result):
             raise ValueError(f"Unexpected result for {field}")
 
 
-async def check(full=False, *, available_profile=None):
+async def check(full=False, *, profile="full", available_profile=None):
     from .worker import PARALLEL_WORKERS, execute
-    checks = ("exact_arithmetic", "rule90_intersection", "discover_recurrence", "verify_proof")
+    if available_profile is not None:
+        profile = available_profile
+    if profile == "full":
+        checks = ("exact_arithmetic", "rule90_intersection", "discover_recurrence", "verify_proof")
+    else:
+        sample = {"solver": "case_propose", "solver-composition": "case_propose",
+                  "linear": "linear_conflict", "analysis": "prove_analysis",
+                  "formal": "verify_proof", "laws": "discover_recurrence"}[profile]
+        checks = ("engine_status", "case_adapters", "case_replay", sample)
+    names = list(catalogue(profile))
     if set(PROBES) != set(catalogue()) or not all(PROBES.values()):
         raise SystemExit("Tool inventory and self-test expectations differ")
-    if available_profile == "solver-composition" and set(advertised(available_profile)) - (PROBES.keys() | OPT_IN_PROBES.keys()):
+    if set(names) - (PROBES.keys() | OPT_IN_PROBES.keys()):
         raise SystemExit("Selected profile includes an unprobed tool")
-    report = runtime() if available_profile is None else runtime(available_profile)
+    report = runtime(profile)
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
     # Exercise the same concurrency limit as the service. Keep the report
     # ordered even when one backend takes longer than its neighbors.
-    passed = (report["available_tools"] if available_profile is not None
-              else list(catalogue() if full else checks))
+    passed = report["available_tools"] if available_profile is not None else names if full else list(checks)
     slots = asyncio.Semaphore(PARALLEL_WORKERS)
 
     async def probe(name):
         async with slots:
             try:
-                if name == "engine_status" and available_profile is not None:
-                    result = await execute(name, example(name), profile=available_profile)
+                if name in {"case_adapters", "engine_status"}:
+                    result = await execute(name, example(name), profile=profile)
+                else:
+                    result = await execute(name, example(name))
+                if name == "engine_status":
                     for key in ("profile", "ready", "available_tools", "unavailable"):
                         if result.get(key) != report[key]:
                             raise ValueError(f"Worker reports different {key}")
-                    return
-                result = await execute(name, example(name))
-                if name == "engine_status" and result.get("unavailable"):
-                    missing = ", ".join(sorted(set(result["unavailable"].values())))
-                    raise ValueError(f"Missing backends in worker: {missing}")
+                    if not full:
+                        return
+                if name == "case_adapters" and result.get("profile") != profile:
+                    raise ValueError("Worker reports different adapter profile")
                 check_result(name, result)
             except (OSError, ValueError) as exc:
                 raise ValueError(f"Failed self-test {name}: {exc}") from exc
@@ -80,7 +90,7 @@ async def check(full=False, *, available_profile=None):
                 group.create_task(probe(name))
     except* ValueError as errors:
         raise SystemExit("\n".join(map(str, errors.exceptions))) from None
-    count = len(catalogue()) if available_profile is None else report["profile"]["advertised"]
+    count = len(names) if available_profile is None else report["profile"]["advertised"]
     print(json.dumps({**report, "tools": count, "passed": passed}, indent=2))
 
 
@@ -93,15 +103,16 @@ def main():
     parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
                         help="advertise the stable full set (default) or an explicit profile")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--check", action="store_true", help="run a local self-test and exit")
+    action.add_argument("--check", action="store_true", help="run four portable examples in the selected profile")
     action.add_argument("--example", metavar="TOOL", help="execute a built-in tool example and exit")
     action.add_argument("--check-available", action="store_true",
                         help="run every available example in the selected profile, reporting any missing backends")
-    action.add_argument("--check-full", action="store_true", help="require every backend and run every example")
+    action.add_argument("--check-full", action="store_true",
+                        help="require all backends for the selected profile and run every advertised example")
     args = parser.parse_args()
     configure()
     if args.check or args.check_full:
-        asyncio.run(check(args.check_full))
+        asyncio.run(check(args.check_full, profile=args.profile))
     elif args.check_available:
         asyncio.run(check(available_profile=args.profile))
     elif args.example:

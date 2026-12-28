@@ -155,8 +155,13 @@ def readiness(status):
     def installed(path, operations):
         try:
             api = _load(path)
+            if path == CHECKER:
+                # The checker imports per-contract dependencies lazily. Probe
+                # those too, without invoking a producer or accepting evidence.
+                for kind in api.REGISTRY["contracts"]:
+                    api.checker_identity(kind)
             return all(callable(getattr(api, op, None)) for op in operations)
-        except (ImportError, OSError, ValueError, RuntimeError):
+        except (ImportError, OSError, ValueError, RuntimeError, SyntaxError, AttributeError, KeyError, TypeError):
             return False
 
     registered = REGISTRY.is_file()

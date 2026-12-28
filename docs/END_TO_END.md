@@ -7,6 +7,7 @@ For a Rust application, start with the [alpha.9 registry examples](GETTING_START
 | What you want to check | Expected result |
 | --- | --- |
 | [Connect to the MCP server](#check-the-mcp-installation) | Run the installed self-test, call a solver over stdio or HTTP and reject an altered goal. |
+| [Check a solver connection](#check-a-solver-connection) | Detect available actions, solve a joint problem and replay with the native producer disabled. |
 | [Move and replay a recurrence case](#move-and-replay-a-recurrence-case) | Recover a shorter law after the starting state changes. |
 | [Replay the research kits](#replay-the-research-kits) | In a current source checkout, check four studies with standard Python or six with numerical dependencies. |
 | [1. Build the Rust core](#1-check-out-the-release-and-build-the-core) | The exact sum of `1/2` and `1/3` is `5/6`. |
@@ -21,7 +22,7 @@ The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an
 
 ## Check the MCP installation
 
-Use the same alpha.9 checkout for the MCP server and its native helpers. [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
+Build the MCP server and native helpers from the same commit. Select the [alpha.9 tag](GETTING_STARTED.md#install-from-a-local-checkout) to reproduce the released MCP 0.7.0 inventory. For the solver and composition workflows below use a separate [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source). [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
 
 1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect all listed examples to pass, including native replay, Lean and research. The optional base install checks four examples. Use `--check-available` to test every locally available tool.
 2. Run `first_calculation` through the client with the default `full` profile. Other profiles use different starter examples. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
@@ -30,6 +31,22 @@ Use the same alpha.9 checkout for the MCP server and its native helpers. [Instal
 5. Follow the [full engine checks](../companions/mcp/README.md#exercise-the-full-installation) to test contract coverage, a proof domain, a fresh Lean proof and the six-kit replay.
 
 The [base client test](../companions/mcp/tests/installed_client.py) replays the first calculations and changed goal. For the full installation, run `python3 -IB companions/mcp/tests/full_client.py --dest .mcp-local` from the checkout root. It checks the generated configurations, compares the order-3 and order-4 laws for two observations of the same matrix, verifies them in Rust and Lean, and checks rejection of an invalid transfer. [Reproduce the installation tests](../companions/mcp/README.md#reproduce-the-installation-tests) to check both transports and optional runtimes. Continue in a separate directory for the Rust walkthrough.
+
+## Check a solver connection
+
+Run the [joint-vector example](GETTING_STARTED.md#check-a-composed-answer) first to test the installation independently of client configuration. For stdio append `--profile solver-composition` to the server arguments. For local Streamable HTTP add the same option to the [listener command](../companions/mcp/README.md#streamable-http-on-the-same-machine). Restart the connection and inspect `engine_status` in that session. The active profile determines which tools, resources and examples a client can see.
+
+Read `encabulator://guide` or call `engine_status` with `{"guide":"start"}` for a list of workflows. Clients that only support tools can pass `{"guide":"composition:integral_schur"}` to `engine_status`. Use the returned `arguments` as the template for `composition_plan`. Clients that support prompts can run `compress_integral`. The example uses its own success criterion. Set the objective for a new question before calling a constructor.
+
+| Question | Profile and arguments | Independent review |
+| --- | --- | --- |
+| Can the same variable be both 1 and 0? | In `solver`, `solver-composition` or `full`, pass the top-level fields of `encabulator://examples/goal_plan` to `goal_plan` and `goal_solve`. | [Case replay](../companions/discovery/CASES.md#replay-through-mcp) checks the finite obstruction. A decision succeeds even when the answer is negative. |
+| Can two panels use the same coefficient vector? | In `solver-composition`, pass the complete arguments from `encabulator://examples/composition_plan` to `composition_plan` and `composition_solve`. | Keep the nested `request` independently. The [joint proof](SOLVER_COMPOSITION.md#one-witness-for-two-panels) must use the same coordinates on both panels. |
+| Does cancelling an integral pair lose torsion? | In `solver-composition`, read `examples.integral_schur` from `encabulator://composition/v1`. Supply it as the `request` argument to both composition calls. | Inspect `verification.conclusion`. The [example](INTEGRAL-COMPRESSION.md) cancels one pair and preserves a negative image-membership result. |
+
+For either composition, read `tools.composition_solve.actions` from `encabulator://capabilities`. An installation with `check=true` can review a computational proof even if `solve=false`. Submit the retained `request`, `action="check"` and the entire `proof` returned by the producer. The checker returns the verification object directly. Compare its request digest, rule, scope, assumptions and conclusion to the original question. A report of `status="verified"` can have `objective_met=false`.
+
+If the profile advertises the tool but construction is unavailable, check the installed native backend and registry versions. A missing backend or an exhausted budget leaves the mathematics undecided. For `delivery.status="offline"` use the [file workflow](SOLVER_COMPOSITION.md#run-it-offline) with the full proof. If the original objective requires formal evidence, retain that requirement and use the [offline Lean commands](LEAN_CHECKS.md#filtered-complexes-and-convergence).
 
 ## Move and replay a recurrence case
 

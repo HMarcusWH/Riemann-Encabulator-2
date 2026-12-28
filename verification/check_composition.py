@@ -3,6 +3,7 @@
 The caller supplies the original question separately. Only the installed
 versioned contracts can generate expected questions, parents and scopes.
 """
+from copy import deepcopy
 from functools import lru_cache
 from hashlib import sha256
 import importlib.util
@@ -156,7 +157,9 @@ def options(req,s):
                     missing.append("distinct_panels")
             else:
                 ids = [name]
-            parents = list(depths) if parents == ["panels"] else parents
+            # A caller may edit a returned plan. Never expose the registry's
+            # edge lists, which independent replay uses to authorize that plan.
+            parents = list(depths) if parents == ["panels"] else list(parents)
             need(len(parents) == len(set(parents)) and set(parents) <= depths.keys(), "illegal edge")
             for slot in ids:
                 need(slot not in depths, "repeated slot")
@@ -222,18 +225,21 @@ def selected(req,s,rule,strategy):
 
 
 def questions(req,s,choice):
+    # Project onto detached objects so exported goals cannot edit either
+    # the caller's question or the installed filtered-family presentation.
+    s = deepcopy(s)
     if s["kind"] == "integral_schur":
         return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"]) for slot in choice["slots"]}
     if choice["engine"] == "python":
         q = load("check_composition_pilots").goals(s)
-        return {**q,"root":dict(subject=s,objective=req["objective"],rule=choice["rule"])}
+        return {**q,"root":dict(subject=s,objective=deepcopy(req["objective"]),rule=choice["rule"])}
     if s["kind"] == "rational_panels":
         root = panels(s)
         goals = {}
         if choice["strategy"] == "joint":
             goals = {"row_"+str(i):dict(root,blocks=[b]) for i,b in enumerate(root["blocks"])}
         return {**goals,"root":root}
-    couple = s["couple"] if s["kind"]=="indexed_couple" else REGISTRY["couple"]
+    couple = s["couple"] if s["kind"]=="indexed_couple" else deepcopy(REGISTRY["couple"])
     direction = s["target"]
     mode = choice["strategy"]
     theorem = {"entering":"7.1","exiting":"6.1"}.get(mode,"8.2")
@@ -266,7 +272,8 @@ def native_check(req,s,choice,goals,proofs,structural):
         ev = proofs[key]
         claim,work = solver.check(g,ev,req["limits"]["max_bits"])
         spent += work
-        need(spent <= req["limits"]["replay_work"], "replay work exceeded")
+        if spent > req["limits"]["replay_work"]:
+            raise OverflowError("replay work exceeded")
         if key != "root":
             parents[key] = dict(goal=g,evidence=ev,conclusion=claim)
     if choice["rule"] in ("same_coefficients_v1","boardman_8_2_v1"):
@@ -301,12 +308,13 @@ def verify(req,proof,lean):
          and proof["plan_sha256"]==digest(choice) and proof["checker_sha256"]==checker_identity(s["kind"]),
          "changed request, scope, checker or selected plan")
     l = req["limits"]
-    need(len(raw(proof)) <= l["max_result_bytes"],"proof byte limit")
+    if len(raw(proof)) > l["max_result_bytes"]:
+        raise OverflowError("proof byte limit")
     nodes = candidate["nodes"]
     need(type(nodes) is list and len(nodes)==choice["nodes"],"missing or surplus nodes")
     structural = len(nodes)+len(raw(proof))//64
-    need(structural + choice["estimate"]["min_replay_work"] <= l["replay_work"],
-         "insufficient structural or provider work")
+    if structural + choice["estimate"]["min_replay_work"] > l["replay_work"]:
+        raise OverflowError("insufficient structural or provider work")
     goals = questions(req,s,choice)
     pins,proofs = {},{}
     for slot,n in zip(choice["slots"], nodes, strict=True):
@@ -319,7 +327,8 @@ def verify(req,proof,lean):
     if s["kind"]=="integral_schur":
         claim,met = load("check_integral_schur").check(s,proofs,l["max_bits"],l["replay_work"]-structural)
     elif choice["engine"]=="python":
-        need(l["max_bits"]>=4096, "pilot bit budget")
+        if l["max_bits"] < 4096:
+            raise OverflowError("pilot bit budget")
         details = load("check_composition_pilots").check(s,{k:v for k,v in proofs.items() if k!="root"})
         need(raw(proofs["root"])==raw(details),"changed derived result")
         claim,met = details,True
@@ -345,5 +354,9 @@ def check(request, proof, *, lean=None):
     """Validate an independently bound request and the entire reachable proof."""
     try:
         return verify(request,proof,lean)
+    except OverflowError:
+        # A separate independent-review allocation may run out even when
+        # native construction succeeded. Preserve MCP's resource-limit path.
+        raise
     except (TypeError,KeyError,IndexError,StopIteration,AssertionError,ArithmeticError,AttributeError) as e:
         raise ValueError("invalid composition evidence") from e

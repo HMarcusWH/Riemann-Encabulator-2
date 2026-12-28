@@ -370,7 +370,26 @@ def guards(native):
         q["policy"]["allowed_operations"].remove(op)
         opened = c.solve(q, native)
         assert opened["status"] == "open" and op in opened["missing"]
+    # A valid proof can outlive a tighter independent-review budget. Give
+    # the last case enough structural work to reach integral arithmetic.
+    q = request()
+    _, proof = run(native, q)
+    for key, limit, cause in [
+        ("max_result_bytes", len(v.raw(proof)) - 1, "proof byte limit"),
+        ("replay_work", 1, "structural"),
+        ("replay_work", 7 + len(v.raw(proof)) // 64, "integral replay work"),
+    ]:
+        tight = deepcopy(q)
+        tight["limits"][key] = limit
+        reseal(tight, proof)
+        try:
+            v.check(tight, proof)
+        except OverflowError as exc:
+            assert cause in str(exc), exc
+        else:
+            raise AssertionError("independent review exceeded its allocation")
     print("PASS 14 malformed inputs, six resource interruptions and three disabled operations", flush=True)
+    print("PASS byte, structural and arithmetic review limits remain distinguishable", flush=True)
 
 
 if __name__ == "__main__":

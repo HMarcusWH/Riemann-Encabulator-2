@@ -5,6 +5,7 @@ size of an artifact is the UTF-8 length of the actual next invocation or respons
 the worker's compact encoding. Equality with a limit fits; one byte more does not.
 """
 import json
+import math
 
 REQUEST_LIMIT = 256 * 1024   # a whole worker request: [tool, arguments]
 RESULT_LIMIT = 512 * 1024    # a whole worker response: {"ok": result}
@@ -14,6 +15,29 @@ OFFLINE_ROUTE = "python -m encabulator_mcp.linear_export --request REQUEST.json 
 
 def encode(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
+
+
+def _unique(items):
+    result = dict(items)
+    if len(result) != len(items):
+        raise ValueError("Duplicate JSON keys")
+    return result
+
+
+def _finite(token):
+    result = float(token)
+    if not math.isfinite(result):
+        raise ValueError("Non-finite number")
+    return result
+
+
+def decode(raw):
+    """Unambiguous UTF-8 JSON across the client, worker and native boundaries."""
+    value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique,
+                       parse_constant=_finite, parse_float=_finite)
+    # Reject unpaired Unicode surrogates, including those in IDs.
+    encode(value)
+    return value
 
 
 def call_bytes(tool, arguments):

@@ -34,6 +34,17 @@ def validate(name, output):
 
 
 class Contracts(unittest.TestCase):
+    def test_missing_checker_dependency_is_not_reported_ready(self):
+        read = Path.read_bytes
+        def partial(path):
+            if path.name == "check_integral_schur.py":
+                raise FileNotFoundError
+            return read(path)
+        with patch.object(Path, "read_bytes", partial), patch.object(cp, "native", side_effect=AssertionError):
+            status = cp.readiness({"native": False, "native solver": False})
+        self.assertFalse(status["composition checker"])
+        self.assertFalse(status["composition producer"])
+
     def test_exact_opt_in(self):
         full, extra = set(registry.advertised()), set(registry.advertised(PROFILE))
         self.assertEqual(full, set(PROBES))
@@ -126,6 +137,9 @@ class Contracts(unittest.TestCase):
                 cp.composition_solve(request)
             self.assertEqual(formal.exception.code, Code.UNAVAILABLE)
             self.assertIn("--lean", str(formal.exception))
+            packet = formal.exception.result(SOLVE, {"request": request})["structuredContent"]
+            self.assertEqual(packet["recovery"]["action"], "use_offline_solver")
+            self.assertIn("--lean", packet["recovery"]["offline_route"])
 
     def test_delivery_counts_next_request_and_backend_wrappers(self):
         request = sample()

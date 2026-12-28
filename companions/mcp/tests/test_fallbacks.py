@@ -23,6 +23,21 @@ def advise(matrix):
 
 
 class Applicability(unittest.TestCase):
+    def test_malformed_native_envelopes_never_advertise_reductions(self):
+        for raw in (b'{"ok":{},"error":"limit","kind":"capacity_input"}',
+                    b'{"error":"limit","kind":"certificate_rejected","kind":"capacity_input"}',
+                    b'{"error":null,"kind":"capacity_input"}', b'{"error":"x","kind":[]}',
+                    b'{"ok":{"rank":1,"rank":2}}', b'{"ok":{"rank":NaN}}', b'{"ok":null}', b'[]', b''):
+            def run(*args, stdout, **kwargs):
+                stdout.write(raw)
+                return subprocess.CompletedProcess(args, 0)
+            with self.subTest(raw=raw), patch.dict(os.environ, ENCABULATOR_NATIVE=sys.executable), \
+                    patch.object(bridge.subprocess, "run", run), self.assertRaises(ToolFailure) as cm:
+                bridge.native("core_ops", "inertia", {"matrix": INDEFINITE})
+            failure = fallbacks.advise("core_inertia", {"matrix": INDEFINITE}, cm.exception)
+            self.assertEqual(failure.code, Code.FAILED)
+            self.assertEqual(failure.alternatives, [])
+
     def test_inventory_and_closed_dispatch(self):
         names = registry.catalogue()
         routes = service.runtime()["fallback_routes"]

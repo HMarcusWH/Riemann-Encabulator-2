@@ -2,7 +2,7 @@
 
 [Boardman.lean](../companions/boardman/lean/Boardman.lean) proves the strong convergence conclusion of [Boardman, *Conditionally Convergent Spectral Sequences*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/boardman-SS.pdf), Theorem 8.2, for both target directions in an element presentation of unrolled exact couples of abelian groups. The proof uses the maps of the couple throughout. There is no boundedness, finite generation, uniform stabilization or interval decomposition premise in the whole-plane theorem.
 
-The [integral example and transport proofs](ZETA23-TRANSFER.md#checked-transfers-in-re2) have their own Lean audit. They use the same Boardman definitions and do not extend the executable interval grammar.
+The [integral example and transport proofs](ZETA23-TRANSFER.md#checked-transfers-in-re2) have their own Lean audit. They use the same Boardman definitions and do not extend the executable interval grammar. [Integral compression](INTEGRAL-COMPRESSION.md#run-and-replay) has a separate input format that retains nonunit factors.
 
 ## Offline check
 
@@ -12,7 +12,7 @@ Run from the repository root with a local Lean 4.37.1 installation.
 python3 -IB companions/boardman/tests/test_lean.py "$HOME/lean/bin/lean"
 ```
 
-The [checker](../companions/boardman/tests/test_lean.py) verifies the source hash, compiles in a temporary directory with warnings as errors and checks the transitive axiom report for 106 named declarations, including all 60 theorems. Only Lean's `propext`, `Classical.choice` and `Quot.sound` are permitted. Five negative controls require Lean to reject a vanishing proof about another couple, a truth token in place of a vanishing proof a certificate about another target, a bound for another couple and a bound valid only on a finite prefix. Positive controls apply the whole-plane certificate in the same context and instantiate the diagonal obstruction with integral coefficients. No Lake project, external libraries, generator or network access are needed.
+The [checker](../companions/boardman/tests/test_lean.py) verifies the source hash, compiles in a temporary directory with warnings as errors and checks the transitive axiom report for 106 named declarations, including all 60 theorems. Only Lean's `propext`, `Classical.choice` and `Quot.sound` are permitted. Five negative controls require Lean to reject a vanishing proof about another couple, a truth token in place of a vanishing proof, a certificate about another target, a bound for another couple and a bound valid only on a finite prefix. Positive controls apply the whole-plane certificate in the same context and instantiate the diagonal obstruction with integral coefficients. No Lake project, external libraries, generator or network access are needed.
 
 ## What the theorem says
 
@@ -62,6 +62,6 @@ For countable towers the code uses the product-difference description in §1. Va
 
 ## Boundary of formal verification
 
-The theorem uses ungraded groups. In particular crossing and half-plane cutoffs are common to the supplied groups. Applying them to a graded model with degree-dependent cutoffs requires the appropriate degreewise decomposition and connecting-map shifts. The Lean interval construction allows arbitrary endpoint functions, including nonuniform lengths, with unsigned maps. The [executable presentations](BOARDMAN-COUPLES.md) also handle signs, different coefficient groups, degree formulas and additional models. The [graded composition instance](COMPOSITION-LEAN.md) now translates one rational source family and its four bars into a checked application. Other presentations and arbitrary solver receipts remain outside that translation.
+The theorem uses ungraded groups. In particular crossing and half-plane cutoffs are common to the supplied groups. Applying them to a graded model with degree-dependent cutoffs requires the appropriate degreewise decomposition and connecting-map shifts. The Lean interval construction allows arbitrary endpoint functions, including nonuniform lengths, with unsigned maps. The [executable presentations](BOARDMAN-COUPLES.md) also handle signs, different coefficient groups, degree formulas and additional models. The [graded composition instance](COMPOSITION-LEAN.md) now translates one rational source family and its four bars into a checked application. The [integral translator](INTEGRAL-COMPRESSION.md) separately checks filtered equivalence on supported integer inputs. General presentations and arbitrary solver receipts remain outside those translations.
 
 The typed certificate checks the mathematical implication. Computational replay independently checks the finite descriptions and the rules used to establish premises. A matching source digest identifies the theorem source. It does not by itself certify a Rust or Python execution, a global recurrence model, or a proposed bound on an obstruction.

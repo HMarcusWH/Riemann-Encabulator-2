@@ -1,4 +1,4 @@
-# Formal composition for the all-integer filtered family
+# Formal composition for a rational family indexed by the integers
 
 The [filtered-family request](../companions/solver/examples/composition/filtered_family.json) asks for strong convergence to the graded colimit in every integer degree. Both obstruction routes now have a proof from the filtered source through [Boardman Theorem 8.2](BOARDMAN-LEAN.md). The result identifies the target as one rational coordinate in every odd degree and zero in every even degree. There is no common last page.
 

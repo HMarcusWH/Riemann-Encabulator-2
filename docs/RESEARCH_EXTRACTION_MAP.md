@@ -2,7 +2,7 @@
 
 The [finite solver](SOLVER.md) turns three research streams into checked goals. Follow [signed frames and terminal flags](SOLVER_ELLIPTIC.md) from their source functions, [common witnesses and finite energy](SOLVER_ZETA.md) from the pinned Zeta snapshots, and [based complexes and filtered products](SOLVER_HOMOLOGICAL.md) from the parity and exactness examples. Each guide separates the executable claim from its remaining comparison or uniformity obligations.
 
-The [Zeta-23 source inventory](ZETA23-TRANSFER.md) checks 18 candidate files and records the quotient layers, filtered integral example and obstruction transport adapted to the local Lean foundation.
+The [Zeta-23 source inventory](ZETA23-TRANSFER.md) checks 18 candidate files and records the quotient layers, filtered integral example and obstruction transport adapted to the local Lean foundation. [Integral compression](INTEGRAL-COMPRESSION.md) uses the quotient-image and truncation arguments on the original and reduced cochains. Its worked example retains a parity obstruction after cancelling a unit. The [Lean guide](LEAN_CHECKS.md#filtered-complexes-and-convergence) separates this preservation result from a convergence proof.
 
 The [composition planner](SOLVER_COMPOSITION.md) reuses the shared-coefficient test, the two checks of the whole-plane obstruction and [five finite or model-specific inferences](COMPOSITION-PILOTS.md). The [filtered source proof](COMPOSITION-LEAN.md) binds the four indexed summands, filtration, degree shifts and colimit to one explicit rational family. A checked precedent can supply the next search order. Every application checks the new witnesses.
 

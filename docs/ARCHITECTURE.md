@@ -64,12 +64,24 @@ For a calculation in a Rust application, start with the [core or a profile](API.
 | Need | Path through the architecture |
 | --- | --- |
 | Exact finite value or witness | Rust core/profile operation → operation-specific check |
+| One solver goal | [Typed goal, objective and limits](SOLVER.md) → Rust method selection → checked answer → independent [case replay](../companions/discovery/CASES.md) |
+| Several premises on one subject | [Composition request](SOLVER_COMPOSITION.md) → permitted rules and candidate bindings → full proof → independent replay against the original request |
 | Portable proof | Planner or supplied document → independent goal and policy → native or WASI replay |
 | Law to retain and reuse | Model → discovery or fitting → model-based proof → verified admission/reload → new target proof |
 | Analytical consequence | Goal → analytical evidence → leaf replay → graph composition with unresolved premises retained |
 | Additional mathematical capability | Research argument → explicit extraction contract → implementation and validation → supported operation |
 
 These paths share mathematical ideas without sharing every wire format. The native analytical CLI returns scalar decisions. Python analytical evidence and portable proof-v1 documents have their own checkers.
+
+### How the solver components fit together
+
+The [four core modules](adr/solver-bounded-core.md) check graded indices, permutation signs, chain identities and filtration shifts on caller-owned data. The [solver library](../companions/solver/README.md) handles search, arbitrary-precision arithmetic and evidence construction on a host. The solver calls the standalone [Boardman library](../companions/boardman/README.md) for supported tower and exact-couple presentations. The [native bridge](../companions/mcp/native/Cargo.toml) depends on the solver through a local path. The core has no dependency on either.
+
+The [composition coordinator](../companions/discovery/composition.py) can combine Rust and Python providers under an installed rule. A list of independently true premises can still fail if the tuples use different witnesses, directions, degrees or quantifiers. The [reviewer](../verification/check_composition.py) rebuilds the permitted graph from the original question and verifies the inference. The selected proof can be replayed without running the native constructor.
+
+In the [integer example](INTEGRAL-COMPRESSION.md), Rust produces the Smith data, the contraction and the induced maps. Independent replay checks the integers and the map identities. A formal request additionally rebuilds the [Lean instance](LEAN_CHECKS.md#filtered-complexes-and-convergence) offline. Preserving an obstruction group permits reuse of a vanishing proof when one exists. Preservation alone leaves the vanishing question open.
+
+The [MCP interface](END_TO_END.md#check-a-solver-connection) exposes the same request and evidence formats over stdio and local HTTP. The active profile determines which calls appear. The configured backends determine which actions can run. Check the replay action separately from the constructor.
 
 ## Runtime library
 

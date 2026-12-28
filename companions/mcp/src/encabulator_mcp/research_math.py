@@ -207,6 +207,8 @@ def case_adapters(adapter: str | None = None) -> dict:
     """List research replay adapters or inspect one adapter's goal, checkers and missing dependencies.
 
     missing concerns replay. generator_missing covers proposal tools, including generators_by_kind.
+    Check generator_access[tool].advertised before proposing. Its profile field names a profile
+    that exposes the tool. A missing producer does not disable independent replay.
     Supply separate goals and evidence to case_replay. Multi-file evidence uses
     {"files": {name: JSON document}} with exactly the listed names, never file paths.
     """
@@ -233,7 +235,17 @@ def case_adapters(adapter: str | None = None) -> dict:
     for entry in entries:
         entry["inference_rules"] = {key: rule[0] for key, rule in contract.RULES.items()
                                     if rule[1] == entry["adapter"]}
+    # Keep the versioned adapter records identical across profiles. An installed
+    # generator may still be hidden in this session, independently of its backend.
+    from .registry import advertised
+    profile = os.environ.get("ENCABULATOR_WORKER_PROFILE", "full")
+    visible = set(advertised(profile))
+    generators = {row["generator"] for row in entries if row["generator"]}
+    generators.update(tool for row in entries for tool in row.get("generators_by_kind", {}).values())
+    access = {name: {"advertised": name in visible, "profile": profile if name in visible else "full"}
+              for name in sorted(generators)}
     return {"kind": "adapter_catalogue", "count": len(entries), "adapters": entries, "offline": _OFFLINE,
+            "profile": profile, "generator_access": access,
             "limits": {"nodes": 16, "work": 100_000, "request_bytes": REQUEST_LIMIT,
                        "result_bytes": RESULT_LIMIT, "max_window_n": 6, "max_pencil_radius": 5, "max_scan": 50}}
 

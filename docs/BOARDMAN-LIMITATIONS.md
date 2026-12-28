@@ -1,6 +1,6 @@
 # Boardman coverage and outstanding work
 
-The [formal rational convergence request](COMPOSITION-LEAN.md) supports `nonuniform_blocks_v1`, the graded colimit and Theorem 8.2. The checker rebuilds an instance with the installed compiler. Other indexed inputs retain their original computational scope.
+The [formal rational convergence request](COMPOSITION-LEAN.md) supports `nonuniform_blocks_v1`, the graded colimit and Theorem 8.2. The checker rebuilds an instance with the installed compiler. The [integral proof workflow](INTEGRAL-COMPRESSION.md#run-and-replay) separately supports filtered equivalence on finite complexes and indexed families. Other indexed inputs retain their original computational scope.
 
 The [integral Lean benchmark](ZETA23-TRANSFER.md#the-unit-pivot-example) needs a nonsplit transition from the integers to the integers modulo two. The signed bar providers cannot encode that map. The [integral compression request](INTEGRAL-COMPRESSION.md) constructs the actual quotient groups directly. It certifies preservation under compression. The separate convergence benchmark proves vanishing and identifies a target for its particular integer blocks.
 

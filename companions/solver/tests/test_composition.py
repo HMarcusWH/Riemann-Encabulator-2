@@ -41,6 +41,34 @@ def put(path, obj):
     return path
 
 
+def detached_plans(native):
+    q = c.read(BASE/"composition/integral_schur.json")
+    proof = c.solve(q, native)["proof"]
+    plan = c.plan(q, native)
+    choice = plan["alternatives"][0]
+    choice["slots"][-1]["parents"].clear()
+    forged = deepcopy(proof)
+    forged["candidate"]["nodes"][-1]["parents"].clear()
+    forged.update(registry_sha256=v.digest(v.REGISTRY),
+                  plan_sha256=v.digest(v.options(q, v.validate(q))[0]))
+    rejects(v.check, q, forged)
+    assert v.check(q, proof)["objective_met"]
+    # An edited derived goal must not redirect a future source binding.
+    for kind in ("filtered_family", "indexed_couple", "integral_schur", "dual_action"):
+        req = c.read(BASE/("composition/"+kind+".json"))
+        original = v.digest(req)
+        s = v.validate(req)
+        goals = v.questions(req, s, v.options(req, s)[0])
+        if kind == "integral_schur":
+            goals["root"]["source"]["weights"].clear()
+        elif kind == "dual_action":
+            goals["root"]["objective"]["quantifiers"].clear()
+        else:
+            goals["root"]["data"]["couple"]["bars"].clear()
+        assert v.digest(req) == original and v.digest(v.REGISTRY) == plan["registry_sha256"]
+    print("PASS edited plans and projections cannot alter the accepted proof graph")
+
+
 def integrity(native):
     q = c.read(BASE/"composition.json")
     result = c.solve(q, native)
@@ -178,6 +206,7 @@ def deliver(tmp, solver, lean):
 
 
 if __name__ == "__main__":
+    detached_plans(c.backend(sys.argv[1]))
     integrity(c.backend(sys.argv[1]))
     with tempfile.TemporaryDirectory() as work:
         recovery(Path(work), sys.argv[1])

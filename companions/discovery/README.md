@@ -88,6 +88,8 @@ node --test spectral.test.mjs
 
 ## Portable research cases
 
+For a [single solver objective](../../docs/SOLVER.md) keep the original question, independent expectations and case directory together for review. For a [joint proof](../../docs/SOLVER_COMPOSITION.md) use [composition.py](composition.py) with the original request and the full proof. The latter checker reconstructs the inference and all shared bindings. Follow the [MCP guide](../../docs/END_TO_END.md#check-a-solver-connection) for the corresponding client calls.
+
 From this directory, try the [three transfer problems](../../docs/tensor-transfer.md#run-the-three-cases). Use a new directory name for `--out`. Keep the [expected claims](../../qa/integration/tensor-transfer/expected.json) separate from the generated evidence.
 
 ~~~sh

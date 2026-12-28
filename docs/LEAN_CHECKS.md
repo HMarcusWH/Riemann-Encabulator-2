@@ -42,6 +42,20 @@ Release admission requires its own records.
 
 For a live check through the server, use the [MCP formal tools](../companions/mcp/FORMAL.md). Their eight groups include the gain and substitution results. A fresh run uses Lean 4.37.1. The archive sections below retain their original compiler versions. Checking a declaration, auditing a recorded receipt and verifying a Rust implementation answer different questions.
 
+## Filtered complexes and convergence
+
+The current checkout has three related Lean checks. They use Lean 4.37.1 and the local [Boardman sources](../companions/boardman/lean). Use the actual compiler binary for the offline commands.
+
+| What the reviewer needs | What Lean checks | How to run it |
+| --- | --- | --- |
+| A convergence theorem under stated hypotheses | Theorems for unrolled exact couples, including both target directions and the whole-plane obstruction | [Boardman audit](BOARDMAN-LEAN.md#offline-check) |
+| Strong convergence of the specified rational family | Four bars, graded assembly, a concrete colimit and a direct or crossing proof for Theorem 8.2 | [Source translation](COMPOSITION-LEAN.md) · [Formal replay](SOLVER_COMPOSITION.md#review-a-formal-instance) |
+| Integral reduction that preserves filtration and torsion | A contraction of the supplied cochains, quotient layers, spectral pages and isomorphisms of the derived-limit and whole-plane obstruction groups | [Build and replay an instance](INTEGRAL-COMPRESSION.md#run-and-replay) · [Audit and negative controls](INTEGRAL-COMPRESSION.md#implementation-and-qualification) |
+
+For the last two rows the [composition checker](../verification/check_composition.py) rebuilds the instance from the retained request and checked data. Set `objective.formal=true` before solving and supply `--lean` to the offline solve and check commands. The server can plan these requests. A computational result with `formal=false` leaves the kernel check outstanding when you need formal evidence.
+
+The [Zeta-23 transfer inventory](ZETA23-TRANSFER.md) identifies which upstream arguments were adapted. The [executable limits](BOARDMAN-LIMITATIONS.md) still apply. The generic theorems do not verify the JSON parser or the host programs.
+
 ## Research proofs on main
 
 The merged research studies have a separate [mathematical results and proof registry](../THEOREMS.md). Their Lean files prove the named mathematical statements under the recorded hypotheses. They are separate from the core contract-source registry and the Rust implementation refinements above.

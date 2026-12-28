@@ -6,6 +6,24 @@ The full installation gives a local Model Context Protocol client the finite Rus
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
 
+## Get guidance inside a client
+
+Both stdio and Streamable HTTP report the active profile at initialization or discovery. Read `encabulator://guide` or call `engine_status` with `{"guide":"start"}` for a short list of workflows, checks and recovery steps. The guide works in clients that can only call tools.
+
+| Request to `engine_status` | Result |
+| --- | --- |
+| `{}` | Live backends, tool availability, limits and possible fallback routes. |
+| `{"guide":"start"}` | Active workflows, their call order and what to verify. Solver profiles include a method index. The composition profile adds the subject kinds. |
+| `{"guide":"case_replay"}` | The selected tool's exact example `arguments`, requirement, runtime availability, independent check and offline route where available. Any advertised tool name works. |
+| `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 52 methods across 39 goal kinds. |
+| `{"guide":"composition:integral_schur"}` | A wrapped composition request, applicable rules, separate solve and check availability and the offline commands. Requires `solver-composition`. |
+
+Send the returned `arguments` object to the named `tool`. Keep a separate copy before solving. For a new problem, replace the example data and set your own objective before seeing the output. A plan records possible operations. A checked negative result can meet a decision objective and leave a positive claim open. An exhausted budget leaves the question open.
+
+The catalog distinguishes installed executables from tested results. For example, `native_configured` checks the configured executable path. Use `--check-full` to run a mathematical example for every tool in the selected profile. In `case_adapters`, compare `generator_access` with each adapter's `generator_missing` and `missing` lists. They describe profile visibility, construction dependencies and replay dependencies respectively.
+
+On a tool error inspect `recovery`. A suggested alternative still needs the applicable inputs and its own check against the original question. If the tool is outside the profile, reconnect with the suggested profile. If its backend is missing, use a supported independent checker with existing evidence or the listed offline command. A rejected proof requires investigation. Changing the objective or dropping a premise cannot validate it.
+
 ## Solver workflow in this checkout
 
 Build the matching server and native executable from the same commit. The published 0.7.0 artifacts predate this workflow. The new `solver` profile advertises eight tools. A client with no native binary can still inspect the goals and independently replay another installation's evidence.
@@ -26,7 +44,7 @@ Read `encabulator://composition/v1` for the installed subject contracts, permitt
 3. Call `composition_solve` with the same `request` and `"action":"solve"`. For a checked answer inspect `verification.rule`, `scope`, `assumptions` and `objective_met`. An open search reports missing obligations. A successful replay can still leave the requested objective unmet.
 4. To check a result in another installation, call `composition_solve` with `"action":"check"`, the retained `request` and the complete returned `proof`. This action uses the Python checker without the native solver. Inspect `actions.check` and `actions.solve` separately in `encabulator://capabilities`. The top-level availability of the tool and the example probe refer to construction. `case_replay` checks individual research cases. The composition checker also reconstructs the permitted graph from the original question.
 
-For [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/INTEGRAL-COMPRESSION.md) use `examples.integral_schur` from `encabulator://composition/v1`. The sample reduces a two-by-two integer matrix to multiplication by two. Its `objective_met` is true and `conclusion.image_member` is false. Use `action="check"` for the separate computational review. To request a Lean certificate, set `objective.formal` before solving and run the offline commands in the guide. The native capability probe requires the installed registry digest to match the server.
+Use the `compress_integral` prompt for a guided example. For [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) use `examples.integral_schur` from `encabulator://composition/v1`. The sample reduces a two-by-two integer matrix to multiplication by two. The solve response has `objective_met=true` and `verification.conclusion.image_member=false`. The independent check returns `conclusion.image_member=false` directly. Use `action="check"` for the separate computational review. To request a Lean certificate, set `objective.formal` before solving and run the offline commands in the guide. The native capability probe requires the installed registry digest to match the server.
 
 The inline limits are 16 nodes, depth 16, 32 attempts, 10 million construction units, 100,000 replay units and 65,536 bits. The request and the next proof replay each need to fit 256 KiB with their envelopes. The result can use up to 512 KiB. Smaller declared limits apply. Keep distant indices intact and use offline verification for large probes, a delivery receipt with `status: offline`, or a formal request. The receipt alone cannot establish the result.
 
@@ -87,6 +105,8 @@ In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-
 ## Connect a client
 
 If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
+
+To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The ten-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
 
 For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
 
@@ -313,13 +333,13 @@ To **upgrade**, install a reviewed checkout or wheel to a fresh directory, rerun
 The server implements [per-request discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) and [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) with JSON responses. It accepts the legacy initialization handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 over stdio. Modern requests carry version and client capabilities in their metadata. HTTP also checks method, name and version headers. The two transports share the same tool registry. The server advertises only the supported features.
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits of the advertised tools. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
-- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 156 tools. The two composition calls require `--profile solver-composition`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. A tool outside the profile is still implemented: a call to it is refused with `implemented: true` and a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example` and `--check-available` honor the profile. `--check` and `--check-full` always report the full inventory.
+- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 156 tools. The two composition calls require `--profile solver-composition`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. A tool outside the profile is still implemented: a call to it is refused with `implemented: true` and a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example`, `--check`, `--check-available` and `--check-full` honor the selected profile. The quick check runs four probes. The available check skips missing engines and lists them. The full check requires every advertised backend.
 
   | Profile | Advertised tools | Python base | Prompts |
   | --- | ---: | ---: | --- |
-  | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation` |
-  | `solver` | 8 | 6 | `first_calculation` |
-  | `solver-composition` | 10 | 6 | `first_calculation` |
+  | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `review_solver` |
+  | `solver` | 8 | 6 | `first_calculation`, `review_solver` |
+  | `solver-composition` | 10 | 6 | `compress_integral`, `first_calculation`, `review_solver` |
   | `linear` | 27 | 13 | `first_calculation` |
   | `laws` | 30 | 15 | `discover_law`, `first_calculation` |
   | `analysis` | 27 | 27 | `first_calculation` |
@@ -328,9 +348,9 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 - Regenerate the table from the installed registry with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py guide`.
 - **Capability summary.** `encabulator://capabilities` gives each advertised tool's group, backend, availability, scope, time limit, check, typed-output flag and offline route.
 - **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. The same contract covers `native_plan_recurrence`, `convert_convention`, `case_adapters`, `case_propose`, `case_replay`, `linear_exactness`, `verify_sparse_linear`, `goal_plan`, `goal_solve`, `composition_plan` and `composition_solve`. Measure the current listing size with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
-- `first_calculation` uses an example from the selected family. The other prompts appear when all required tools are advertised. Check runtime availability before using optional engines. Every profile includes `engine_status`, `convert_convention` and the four research case tools. The laws and formal profiles also include the portable fallback targets for `native_filter` and `lean_recurrence` respectively.
+- `review_solver` follows a shared-coefficient example through independent case replay. `compress_integral` checks a torsion-preserving reduction. `first_calculation` uses an example from the selected family. The other prompts appear when all required tools are advertised. Check runtime availability before using optional engines. Every profile includes `engine_status`, `convert_convention` and the four research case tools. The laws and formal profiles also include the portable fallback targets for `native_filter` and `lean_recurrence` respectively.
 - A stdio client can stop a pending call with `notifications/cancelled` and its request ID. Closing stdin after the last request lets pending results finish. Disconnecting an HTTP request cancels its pending computation.
-- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
+- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. Polynomial calls and `parametric_solve` allow 60 seconds. Linear tools, `case_propose`, `case_replay`, `verify_sparse_linear` and `composition_solve` allow 90 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
 - Do not expose the local listener directly to other networks. Host and Origin checks allow the configured loopback endpoint. No user arguments select executables. The optional native binary and the Node installation are part of the operator's trust boundary.
 
 ## Reproduce the installation tests

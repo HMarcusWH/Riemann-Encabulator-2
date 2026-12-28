@@ -8,7 +8,9 @@ The current selection has 206 bounded-core contracts. It adds [four finite opera
 
 ## Available in the checkout
 
-The [research continuity plan](research-continuity.md) now has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three additional case types and a metered Rust primitive. These changes remain outside the Rust archives.
+The [research continuity plan](research-continuity.md) has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three case types in the repository. Their divided-power operation shipped in the alpha.9 arbitrary-precision crate.
+
+The [composition planner](SOLVER_COMPOSITION.md) joins compatible premises and supports [integral compression](INTEGRAL-COMPRESSION.md) of finite complexes and indexed families of independent blocks. The [Boardman proofs](BOARDMAN-LEAN.md) cover the stated convergence criteria. Open extensions include verified reductions that couple distinct indices, further source translations and comparison with independently specified targets. See the [executable limits](BOARDMAN-LIMITATIONS.md).
 
 The [current comparison](PERFORMANCE.md#recurrence-search-and-replay) verified all 1,400 models with direct methods and with fallback. On the separate 50-target planner panel, batching cut transfer-first time including replay from 2.998 to 2.650 s. Direct fitting took 2.634 s. A new policy for choosing transfer still needs an independent mixed workload with source checks, fallback and replay included.
 

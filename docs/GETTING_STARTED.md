@@ -1,12 +1,14 @@
 # Getting started
 
-Use [Rust 2.0.0-alpha.9](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) for the commands below. The [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) links the package checksums, verification runs and MCP 0.7.0 downloads.
+Use [Rust 2.0.0-alpha.9](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) for the released library and command examples. The [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) links the package checksums, verification runs and MCP 0.7.0 downloads.
 
 Use a **current checkout** to replay a research case with Python or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source). For the **alpha.9 Rust crates**, use the registry or the [release tag](#install-from-a-local-checkout). The Rust prerequisites below apply to the library and command examples.
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
 | Inspect a case without building Rust | [Replay three claims](#replay-a-case-from-current-source) | One established and two conditional |
+| Find one witness for several equations | [Check a composed answer](#check-a-composed-answer) | The same vector works in both panels |
+| Compress a filtered complex over the integers | [Run the integral example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay) | One pair cancels and the order-two obstruction survives |
 | Transfer a method to another researcher | [Run the installed demo](../README.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
 | Calculate with fractions using the alpha.9 core | [Install from crates.io](#install-from-cratesio) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
@@ -33,7 +35,38 @@ Read the second report alongside the [three problems](https://github.com/HMarcus
 
 The [expected file](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/tensor-transfer/expected.json) fixes the goals and allowed assumptions. It asks for replay only, so all three objectives are `unspecified`. To require a particular outcome, [write an objective](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#decide-what-the-calculation-must-establish) before searching and use `check --require-objectives`. Try the [signed reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) to see the same evidence pass one request and leave another unmet. The [installed example](../README.md#continue-a-research-campaign) checks minimality.
 
-For a local client, choose a [server installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) and use `encabulator-mcp --check-available` to test the tools on this machine. Its `profile` report separates advertised, Python base and available counts. The remaining examples start in a fresh parent directory.
+For a local client, choose a [server installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) and use `encabulator-mcp --check-available` to test the tools on this machine. Its `profile` report separates advertised, Python base and available counts.
+
+## Check a composed answer
+
+The [development solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can ask whether one vector satisfies two panels. Here the equations are $u+v=1$ and $v=1$. The first panel alone admits $(1,0)$. Only $(0,1)$ works for both.
+
+Use the [full installation from current source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
+
+```sh
+set -eu
+mcp=./.mcp-local/venv/bin/encabulator-mcp
+work=$(mktemp -d)
+cp companions/solver/examples/composition.json "$work/request.json"
+"$mcp" --profile solver-composition --check-available
+"$mcp" --profile solver-composition --example composition_solve > "$work/run.json"
+python3 -IB - "$work" <<'PY'
+from pathlib import Path
+import json, sys
+work = Path(sys.argv[1])
+run = json.loads((work / "run.json").read_text())
+result = run["result"]
+if run["arguments"]["request"] != json.loads((work / "request.json").read_text()):
+    raise SystemExit("Installed example differs from the original question")
+if result["status"] != "checked" or result["delivery"]["status"] != "inline":
+    raise SystemExit("Inspect the run for missing obligations or offline delivery")
+(work / "proof.json").write_text(json.dumps(result["proof"]))
+PY
+python3 -IB companions/discovery/composition.py check \
+  --request "$work/request.json" --proof "$work/proof.json"
+```
+
+Expect `status="verified"`, `rule="same_coefficients_v1"` and `objective_met=true`. The [composition guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) explains how to require a specific inference and handle an open search. For an MCP client, choose the [solver profile and replay action](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#check-a-solver-connection) for your task. Start the remaining release examples in a fresh parent directory.
 
 ## Prerequisites
 

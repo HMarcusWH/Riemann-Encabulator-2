@@ -3,7 +3,7 @@ import asyncio
 import json
 import sys
 
-from . import __version__, fallbacks, recovery, studies
+from . import __version__, fallbacks, guidance, recovery, studies
 from .backends import available
 from .failures import Code, ToolFailure
 from .registry import ROOT, TOOLS, advertised, backend_for, example, group_for, modules, specification
@@ -11,15 +11,6 @@ from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, dead
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
 CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}, "completions": {}}
-INSTRUCTIONS = (
-    "Use reduced rational strings such as -3/5. Read encabulator://catalog and "
-    "encabulator://examples/{name} for requirements and inputs. Retain the user's goal before "
-    "planning a proof. A sample fit, stored result, conditional bound or open search is not "
-    "an unconditional proof. Report domains, bounds and verification status. "
-    "On tool errors, inspect recovery and use only alternatives that cover the required result. "
-    "Recommendations do not establish the goal."
-)
-
 KITS = {
     "archive": "Recurrence ambiguity and prior experiments",
     "finite": "Finite stability and the cache correction",
@@ -29,6 +20,14 @@ KITS = {
     "stability": "Sharp stability and unrestricted lengths",
 }
 PROMPTS = {
+    "review_solver": (
+        {"engine_status", "goal_plan", "goal_solve", "case_replay"},
+        "Check whether one set of coefficients satisfies two blocks.",
+        "Get the goal_plan example from engine_status with guide='goal_plan'. Retain the arguments. "
+        "Check availability before using goal_plan and goal_solve with the same arguments. "
+        "For inline evidence use the adapter from the guide and the original goal and objective in "
+        "case_replay. Report the membership answer separately from whether the decision was verified. "
+        "If construction is unavailable, demonstrate only the separate case_replay example."),
     "first_calculation": (
         {"exact_arithmetic", "rule90_intersection"},
         "Run an exact sum and check a known intersection.",
@@ -77,6 +76,14 @@ def prompts(profile, names):
             active["first_calculation"] = (
                 f"Run a checked example with {tool}.",
                 f"Call {tool} with the arguments from encabulator://examples/{tool}. {task}")
+    if "composition_plan" in names and "composition_solve" in names:
+        active["compress_integral"] = (
+            "Cancel integral pairs and check for torsion.",
+            "Read the integral Schur example in encabulator://composition/v1. Wrap it in the request field. "
+            "Save that original request. Check engine_status, call composition_plan and composition_solve, "
+            "then repeat composition_solve with action check, the saved request and complete proof. "
+            "Report the residual matrix, the number of cancelled pairs and image membership separately. "
+            "Explain what is preserved and which convergence hypotheses remain.")
     return active
 
 
@@ -132,7 +139,7 @@ def runtime(profile="full"):
                     "note": "a tool outside the profile is implemented but not advertised or accepted"},
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
-        "instructions": INSTRUCTIONS,
+        "instructions": guidance.instructions(profile),
         # Narrow profiles include the portable target of every advertised fallback.
         "fallback_routes": fallbacks.catalogue() if profile == "full" else
         [dict(route, advertised=route["tool"] in names) for route in fallbacks.catalogue() if route["source"] in names],
@@ -179,7 +186,9 @@ def capabilities(profile="full"):
 
 
 def resources():
-    return [{"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
+    return [{"uri": "encabulator://guide", "name": "Choose a workflow and check its result",
+             "mimeType": "application/json"},
+            {"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
              "mimeType": "application/json"},
             {"uri": "encabulator://capabilities", "name": "Compact capability summary of the advertised tools",
              "mimeType": "application/json"}] + [
@@ -195,7 +204,9 @@ def not_advertised(name, profile):
 
 
 def read_resource(uri, profile="full"):
-    if uri == "encabulator://catalog":
+    if uri == "encabulator://guide":
+        data = guidance.start(profile)
+    elif uri == "encabulator://catalog":
         data = runtime(profile)
     elif uri == "encabulator://capabilities":
         data = capabilities(profile)
@@ -208,7 +219,7 @@ def read_resource(uri, profile="full"):
         if "goal_plan" not in advertised(profile):
             raise not_advertised("goal_plan", profile)
         from .solver import describe
-        data = describe(uri.split("/")[-1])
+        data = describe(uri.removeprefix("encabulator://solver/v1/"))
         if not data:
             raise RPCError(-32602, "Unknown solver goal")
     elif uri.startswith("encabulator://examples/"):
@@ -312,7 +323,7 @@ class Service:
                 return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name, args)
             try:
                 async with self.slots:
-                    if name == "engine_status":
+                    if name in {"engine_status", "case_adapters"}:
                         result = await execute(name, args, profile=self.profile)
                     else:
                         result = await execute(name, args)

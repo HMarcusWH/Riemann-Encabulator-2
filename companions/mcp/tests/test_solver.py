@@ -39,6 +39,8 @@ class Solver(unittest.TestCase):
         self.assertEqual(set(data["examples"]), {"q_sparse","q_prepared","q_components","integral_transform"})
         with self.assertRaises(RPCError):
             read_resource(uri, "linear")
+        with self.assertRaises(RPCError):
+            read_resource("encabulator://solver/v1/other/relation.member", "solver")
 
     def test_seven_requests(self):
         has_solver = available()["native solver"]

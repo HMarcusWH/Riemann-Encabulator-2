@@ -4,6 +4,8 @@ The [seventeen examples](../companions/solver/examples/homological) are complete
 
 [Composition](SOLVER_COMPOSITION.md) now connects filtered lifts to their target, an exact sequence to a presentation row, and a bounded action to its page product. See the [five checked pilots](COMPOSITION-PILOTS.md) for exact input restrictions. The [graded Lean example](COMPOSITION-LEAN.md) establishes its own filtered-to-indexed identification and uses output rows for its differential. The finite complex inputs below still use columns.
 
+For [integral compression](INTEGRAL-COMPRESSION.md#supply-your-own-complex), supply target rows, source columns and integer entries encoded as decimal strings. When transferring a column-based example, transpose the storage layout once, preserve the basis order and check both neighboring products. A rational basis change can discard integral torsion, so the integer solver checks its own changes of basis.
+
 ## Run and verify
 
 From the repository root, with Cargo dependencies and Lean 4.37.1 installed, run

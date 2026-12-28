@@ -1,11 +1,11 @@
 """One bounded JSON request to the operator-installed native executable."""
-import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 
 from .failures import Code, ToolFailure
+from .limits import REQUEST_LIMIT, RESULT_LIMIT, decode, encode
 
 _KINDS = {
     "inconclusive": (Code.CAPACITY, "minor_bounds"),
@@ -24,26 +24,33 @@ def native(module, op, args, timeout=18):
     if not path.is_absolute() or not path.is_file():
         raise ToolFailure(Code.UNAVAILABLE, "Install the full engine or set ENCABULATOR_NATIVE "
                           "to the absolute binary path")
-    data = json.dumps([module, op, args], allow_nan=False, separators=(",", ":")).encode()
-    if len(data) > 262144:
+    data = encode([module, op, args])
+    if len(data) > REQUEST_LIMIT:
         raise ToolFailure(Code.LIMIT, "Native arguments exceed 256 KiB")
     try:
         with tempfile.TemporaryFile() as output:
             result = subprocess.run([str(path)], input=data, stdout=output,
                                     stderr=subprocess.DEVNULL, timeout=timeout, check=False)
             output.seek(0)
-            raw = output.read(524289)
+            raw = output.read(RESULT_LIMIT + 1)
     except subprocess.TimeoutExpired as exc:
         raise ToolFailure(Code.TIMEOUT, "Native calculation exceeded its time budget") from exc
     except OSError as exc:
         raise ToolFailure(Code.UNAVAILABLE, "Cannot start native calculation") from exc
     if result.returncode:
         raise ToolFailure(Code.FAILED, "Native calculation failed")
-    if len(raw) > 524288:
+    if len(raw) > RESULT_LIMIT:
         raise ToolFailure(Code.LIMIT, "Native calculation exceeded its result budget")
-    reply = json.loads(raw)
-    if "error" in reply:
+    try:
+        reply = decode(raw)
+    except (ValueError, RecursionError):
+        raise ToolFailure(Code.FAILED, "Invalid native reply") from None
+    if isinstance(reply, dict) and set(reply) == {"ok"} and isinstance(reply["ok"], dict):
+        return reply["ok"]
+    if (isinstance(reply, dict) and set(reply) <= {"error", "kind"}
+            and isinstance(reply.get("error"), str) and isinstance(reply.get("kind", ""), str)):
         # Legacy executables lack a kind. Never guess capacity from their prose.
         code, stage = _KINDS.get(reply.get("kind"), (Code.FAILED, None))
-        raise ToolFailure(code, str(reply["error"]), stage=stage)
-    return reply["ok"]
+        raise ToolFailure(code, reply["error"], stage=stage)
+    # In particular, never accept capacity advice from a mixed success/error reply.
+    raise ToolFailure(Code.FAILED, "Invalid native reply")

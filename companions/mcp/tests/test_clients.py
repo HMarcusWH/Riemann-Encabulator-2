@@ -34,14 +34,15 @@ def request(method, **params):
 
 
 @asynccontextmanager
-async def http_server(directory):
+async def http_server(directory, profile="full", *, reviewer=False):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     process = await asyncio.create_subprocess_exec(
-        *CLI, "--transport", "http", "--port", str(port),
+        *CLI, "--transport", "http", "--port", str(port), "--profile", profile,
         cwd=directory, stdin=asyncio.subprocess.DEVNULL,
-        env={k: v for k, v in os.environ.items() if k != "ENCABULATOR_MCP_TOKEN"},
+        env={k: v for k, v in os.environ.items() if k != "ENCABULATOR_MCP_TOKEN"
+             and not (reviewer and k.startswith("ENCABULATOR_"))},
     )
     url = f"http://127.0.0.1:{port}/mcp"
     try:
@@ -237,6 +238,43 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 process.kill()
                 await process.wait()
         self.assertEqual(process.returncode, 0)
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "requires matching installed producer")
+    async def test_stdio_schur_proof_to_native_free_http_reviewer(self):
+        profile = "solver-composition"
+        tool = "composition_solve"
+        env = {"ENCABULATOR_NATIVE": os.environ["ENCABULATOR_NATIVE"]}
+        launch = StdioServerParameters(command=CLI[0], args=[*CLI[1:], "--profile", profile],
+                                       cwd=self.directory, env=env)
+        async with stdio_client(launch) as streams, ClientSession(*streams, TIMEOUT) as producer:
+            await producer.initialize()
+            doc = await producer.read_resource("encabulator://composition/v1")
+            original = json.loads(doc.contents[0].text)["examples"]["integral_schur"]
+            answer = await self.checked_call(producer, tool, {"request": original})
+            self.assertEqual(answer["delivery"]["status"], "inline")
+        # A new server with no native binaries must check the same evidence.
+        async with http_server(self.directory, profile, reviewer=True) as (client, url):
+            async with streamable_http_client(url, http_client=client) as (read, write):
+                async with ClientSession(read, write, TIMEOUT) as reviewer:
+                    await reviewer.initialize()
+                    status = await self.checked_call(reviewer, "engine_status", {})
+                    self.assertEqual(status["profile"]["name"], profile)
+                    self.assertIn(tool, status["unavailable"])
+                    item, = [entry for group in status["groups"].values()
+                             for entry in group if entry["name"] == tool]
+                    self.assertEqual(item["actions"], {"solve": False, "check": True})
+                    missing = await reviewer.call_tool(tool, {"request": original})
+                    self.assertTrue(missing.is_error)
+                    self.assertEqual(missing.structured_content["code"], "RUNTIME_UNAVAILABLE")
+                    self.assertIn("--solver", missing.structured_content["recovery"]["offline_route"])
+                    replay = {"request": original, "action": "check", "proof": answer["proof"]}
+                    self.assertEqual(await self.checked_call(reviewer, tool, replay), answer["verification"])
+                    replay["proof"]["checker_sha256"] = "0"*64
+                    changed = await reviewer.call_tool(tool, replay)
+                    self.assertTrue(changed.is_error)
+                    self.assertEqual(changed.structured_content["code"], "CERTIFICATE_REJECTED")
+                    self.assertFalse(changed.structured_content["alternatives"])
+                    self.assertEqual(changed.structured_content["recovery"]["action"], "stop_rejected")
 
     async def test_http_client(self):
         async with http_server(self.directory) as (client, url):

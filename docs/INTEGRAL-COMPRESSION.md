@@ -49,7 +49,16 @@ python3 -IB "$tool" check --request "$work/formal.json" \
   --proof "$work/checked/proof.json" --lean "$lean"
 ```
 
-For MCP start `encabulator-mcp --profile solver-composition`. Read `examples.integral_schur` from `encabulator://composition/v1` and send that request to `composition_plan` and `composition_solve`. A second installation can use `composition_solve` with `action="check"`, the request and proof, even with native tools disabled. The Lean step runs offline.
+### Through an MCP client
+
+Start `encabulator-mcp --profile solver-composition` from a [matching installation](END_TO_END.md#check-a-solver-connection). Run the `compress_integral` prompt or make the following calls.
+
+1. Call `engine_status` with `{"guide":"composition:integral_schur"}`. Its `arguments.request` is the same question as `examples.integral_schur` in `encabulator://composition/v1`. Save that question before planning.
+2. Pass the guide's entire `arguments` to `composition_plan`. Check the original response, contraction and transport slots and any missing obligations.
+3. Pass the same arguments to `composition_solve`. For a checked inline answer read `verification.conclusion`. In this example `cancelled=1`, `smith_diagonal=["1","2"]` and `image_member=false`. The reduction objective succeeds.
+4. On an installation with the check action available, call `composition_solve` with `action="check"`, the saved `request` and the entire `proof`. The returned object should match the producer's `verification`. The reviewer can run without the native solver.
+
+For a second test leave the coefficient matrix `[["2"]]` on its own, give both generators weight zero, set `index` and `pivot` to `null`, and use `rhs=["4"]`. This time the vector is in the image but there are no admissible cancellations. The [client tests](../companions/mcp/tests/test_schur_mcp.py) check both outcomes. For `objective.formal=true` keep the question unchanged and perform construction and review offline.
 
 ## Supply your own complex
 
