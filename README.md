@@ -81,12 +81,14 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 
 The [single-goal solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can also show that a shared solution is impossible. A checked obstruction answers a decision question. A request for a positive witness remains unmet.
 
-Call `engine_status` with `{"guide":"start"}` for the workflows in your session. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). Use MCP 0.8.0 from this checkout for these workflows.
+Call `engine_status` with `{"guide":"start"}` for the workflows in your session. Use `{"guide":"workflows"}` to browse 71 task guides and eight linked sequences. For example, `{"guide":"workflow:W12"}` walks through finding a conflict and checking a repair against the original labels. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). Use MCP 0.8.0 from this checkout for these workflows.
 
 For a question with several premises, use the [automatic composition planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md). It checks that the pieces use the same mathematical objects and witnesses. The optional `solver-composition` MCP profile adds `composition_plan` and `composition_solve`. An [offline Lean example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/COMPOSITION-LEAN.md) starts from a filtered complex with no uniform last page and verifies strong convergence degree by degree.
 
 <details>
 <summary>Filtered complexes, torsion and infinite families</summary>
+
+For which weights does a shift on a direct sum have a filtered inverse? The [condition discovery example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CONDITION-DISCOVERY.md) derives $ab=0$ on a two-state cycle. It also checks why changing the support to a product changes the answer. Use `{"guide":"condition:parametric"}` in the composition profile to try it.
 
 The [integral compression workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) finds cancellable pairs in filtered integer cochains and retains torsion. For a finite complex or an indexed family, the offline verifier can rebuild the submitted maps in Lean and check the induced isomorphisms on spectral pages and both Boardman obstruction groups.
 

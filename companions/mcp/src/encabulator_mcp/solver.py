@@ -6,8 +6,9 @@ from pydantic import ConfigDict, Field, with_config
 from typing_extensions import TypedDict
 
 from .bridge import native
+from .batches import batched, proposal_cache, shared_import
 from .failures import Code, ToolFailure
-from .limits import call_bytes, offline, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
+from .limits import call_bytes, decode, encode, offline, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
 from .registry import ROOT, tool
 from .research_math import Objective, _CaseLimit, _engine, _preflight, solver_preflight
 
@@ -57,12 +58,20 @@ def _verify(checker, args, reply, op):
     need(not search or args["mode"] == "auto", "missing exactness method")
     fallback = search and limits["max_attempts"] >= 2
     floor = 0
+    trace = [{"stage": "construct", "route": "minor_pair", "reason": "inconclusive"}]
+    has_trace = "trace" in reply
+    extra_trace = " trace" if has_trace else ""
+    if has_trace:
+        need(op == "solve" and entry["id"] == "minor_pair" and "shape" in goal and reply["trace"] == trace,
+             "unbound construction trace")
     if reply["status"] == "open":
-        checker.exact(reply, "status goal_sha256 objective_sha256 scope objective_met missing reason")
+        checker.exact(reply, "status goal_sha256 objective_sha256 scope objective_met missing reason" + extra_trace)
         if reply["reason"] == "inconclusive":
             need(op == "solve" and reply["objective_met"] is False and reply["missing"] == ["gap_witness"]
                  and entry["id"] == "minor_pair" and not fallback, "bad fallback")
             return
+        need(not has_trace or (fallback and reply["missing"] in (["construct"], ["check_leaf"])),
+             "unexpected fallback trace")
         need(op == "solve" and reply["objective_met"] is False and reply["reason"] == "budget"
              and reply["missing"] in (["compile_union"], ["construct"], ["check_leaf"]), "invalid open result")
         return
@@ -101,7 +110,9 @@ def _verify(checker, args, reply, op):
             planned.append(dict(planned[0],route="gap_witness"))
         need(routes == planned, "invalid plan obligations")
         return
-    checker.exact(reply, "status goal_sha256 objective_sha256 scope route conclusion objective_met delivery evidence")
+    need(not has_trace or (fallback and route == "gap_witness"), "unexpected fallback trace")
+    checker.exact(reply, "status goal_sha256 objective_sha256 scope route conclusion objective_met delivery evidence"
+                  + extra_trace)
     need(reply["status"] == "checked" and reply["delivery"] == {"status":"inline"}, "unknown delivery")
     evidence = reply["evidence"]
     if entry["family"] != "relation":
@@ -128,12 +139,19 @@ def _verify(checker, args, reply, op):
     recipe = "encabulator-solver solve --request REQUEST.json --out NEW"
     summary = {k:reply[k] for k in ("status", "route", "scope", "goal_sha256",
                                    "objective_sha256", "objective_met")}
+    if has_trace:
+        summary["trace"] = reply["trace"]
     summary.update(delivery=offline(*constraint, route=recipe),
                    request_sha256=checker.digest(args), answer_sha256=checker.digest(reply),
                    evidence_sha256=checker.digest(evidence), conclusion_sha256=checker.digest(conclusion))
     if result_bytes(dict(summary, conclusion=conclusion)) <= 2048:
         summary["conclusion"] = conclusion
     return summary
+
+
+@shared_import
+def _checker():
+    return _engine().load_module("_solver_checker", ROOT / "verification/check_solver.py")
 
 
 def _execute(op, goal, objective, mode, limits):
@@ -145,16 +163,20 @@ def _execute(op, goal, objective, mode, limits):
         raise exc.for_route(OFFLINE_ROUTES["goal_" + op]) from exc
     except (TypeError, KeyError) as exc:
         raise ToolFailure(Code.INVALID, "Malformed input during allocation preflight") from exc
-    rc = _engine()
-    checker = rc.load_module("_solver_checker", ROOT / "verification/check_solver.py")
+    checker = _checker()
     try:
         provider = checker.provider(goal)
         if provider["scope"] != objective["scope"] or objective["allowed_assumptions"] or not objective["conclusion"]:
             raise ValueError("use the provider scope, a nonempty conclusion and no assumed premises")
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ToolFailure(Code.INVALID, str(exc)) from exc
+    # Store only immutable producer output for byte-identical complete
+    # requests in this worker call. Independent replay is never skipped.
+    proposals = proposal_cache() if op == "solve" else None
+    key = encode(args) if proposals is not None else None
+    prior = proposals.get(key) if proposals is not None else None
     try:
-        answer = native("solver", op, args)
+        answer = native("solver", op, args) if prior is None else decode(prior)
     except ToolFailure as exc:
         if exc.code == Code.FAILED and str(exc) == "Unknown native module":
             raise ToolFailure(Code.UNAVAILABLE, "Rebuild the operator-configured native binary with solver v1.") from exc
@@ -169,6 +191,8 @@ def _execute(op, goal, objective, mode, limits):
         raise ToolFailure(Code.UNAVAILABLE, "Independent solver checker unavailable") from exc
     except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, AttributeError) as exc:
         raise ToolFailure(Code.REJECTED, str(exc)) from exc
+    if proposals is not None and prior is None and answer["status"] == "checked":
+        proposals[key] = encode(answer)
     return answer if summary is None else summary
 
 
@@ -183,11 +207,15 @@ def goal_plan(goal: dict[str, Any], objective: Objective, mode: Literal["direct"
 
 
 @tool
+@batched
 def goal_solve(goal: dict[str, Any], objective: Objective, mode: Literal["direct","auto"], limits: Limits) -> dict:
     """Construct and independently replay a finite answer in the original coordinates.
 
     Inspect objective_met separately. A certified obstruction may settle a decision while leaving a
     positive request unmet. For offline delivery reproduce the answer and check its digest.
     Retain the original goal, expected parents and objective for case_replay.
+
+    Or pass only batch, a list of 1–8 complete requests. Inspect each ordered item for result or
+    failure. Limits apply separately within one worker and each item gets an equal response share.
     """
     return _execute("solve", goal, objective, mode, limits)

@@ -205,6 +205,26 @@ impl Request {
         v
     }
 }
+/// A negative search result is a separate outcome, never an exception text.
+/// Only this recoverable variant can trigger an alternative provider.
+pub(crate) enum Construction {
+    Witness(Value),
+    MissingMinor { minimum: usize },
+}
+
+impl Construction {
+    pub(crate) fn require(self) -> Res<Value> {
+        match self {
+            Self::Witness(v) => Ok(v),
+            Self::MissingMinor { .. } => Err("no sufficient pair of minors".into()),
+        }
+    }
+}
+
+fn minor_trace() -> Value {
+    json!([{"stage":"construct","route":"minor_pair","reason":"inconclusive"}])
+}
+
 struct Plan {
     provider: &'static Value,
     sys: Option<relation::System>,
@@ -221,25 +241,28 @@ impl Plan {
         }
         input
     }
-    fn construct(&self, req: &Request, m: &mut Meter) -> Res<Value> {
+    fn construct(&self, req: &Request, m: &mut Meter) -> Res<Construction> {
         let g = req.goal();
         if let Some(s) = &self.sys {
             let proof = s.solve(g, self.route(), m)?;
-            return Ok(
+            return Ok(Construction::Witness(
                 json!({"format":if g["kind"]=="relation.batch"{"encabulator/relation-batch-v1"}else{"encabulator/relation-member-v1"},
                 "goal_sha256":digest(g),"row_keys_sha256":s.key_hash(),"leaf":proof}),
-            );
+            ));
         }
         let result = match self.provider["family"].as_str() {
             Some("elliptic") => elliptic::solve(g, m)?,
-            Some("homological") => homological::solve(&self.domain_goal(g), m)?,
+            Some("homological") => match homological::propose(&self.domain_goal(g), m)? {
+                Construction::Witness(v) => v,
+                absent => return Ok(absent),
+            },
             Some("boardman") => crate::boardman::solve(g, m)?,
             Some("zeta") => zeta::solve(g, m)?,
             _ => return Err("unavailable solver".into()),
         };
-        Ok(
+        Ok(Construction::Witness(
             json!({"format":"encabulator/solver-evidence-v1","goal_sha256":digest(g),"result":result}),
-        )
+        ))
     }
     fn verify(&self, g: &Value, ev: &Value, m: &mut Meter) -> Res<Value> {
         if ev["goal_sha256"] != digest(g) {
@@ -293,7 +316,15 @@ impl Checker {
         Ok(answer)
     }
     pub fn check(req: &Request, answer: &Value) -> Res<()> {
-        if &Self::replay(req, &answer["evidence"])? != answer {
+        let mut checked = Self::replay(req, &answer["evidence"])?;
+        // A constructor may report the branch leading to this route. Validate
+        // its shape and eligibility without treating it as proof or adding
+        // a search history to independently supplied evidence.
+        if req.exact_search() && checked["route"] == "gap_witness" && answer.get("trace").is_some()
+        {
+            checked["trace"] = minor_trace();
+        }
+        if &checked != answer {
             return Err("unbound answer or objective".into());
         }
         Ok(())
@@ -308,29 +339,45 @@ impl Solver {
     pub fn solve_checked(req: &Request) -> Res<Value> {
         let mut m = Meter::new(req.construct, req.bits);
         let mut task = "compile_union";
+        let mut missing_minor = false;
         let result = (|| {
             let p = req.start(&mut m)?;
             task = "construct";
-            let ev = match p.construct(req, &mut m) {
-                Err(e) if e == "inconclusive minor search, try gap_witness" => {
+            let ev = match p.construct(req, &mut m)? {
+                Construction::Witness(evidence) => evidence,
+                Construction::MissingMinor { minimum } => {
+                    missing_minor = true;
                     // A missing sufficient certificate says nothing about exactness.
                     if !req.exact_search() || p.plan["routes"].as_array().unwrap().len() < 2 {
                         let mut result = req.open("gap_witness");
                         result["reason"] = json!("inconclusive");
                         return Ok(result);
                     }
+                    // The second constructor and independent checker must
+                    // each be able to read the shape and both matrix blocks.
+                    if req.replay < minimum {
+                        task = "check_leaf";
+                        return Err("budget".into());
+                    }
+                    if m.remaining() < minimum {
+                        return Err("budget".into());
+                    }
                     req.start_route(&mut m, Some("gap_witness"))?
                         .construct(req, &mut m)?
+                        .require()?
                 }
-                other => other?,
             };
             task = "check_leaf";
             Checker::replay(req, &ev)
         })();
-        match result {
-            Err(e) if e == "budget" => Ok(req.open(task)),
-            other => other,
+        let mut answer = match result {
+            Err(e) if e == "budget" => req.open(task),
+            other => other?,
+        };
+        if missing_minor {
+            answer["trace"] = minor_trace();
         }
+        Ok(answer)
     }
 }
 /// Fixed operations, with no executable or path supplied by a request.
@@ -373,6 +420,6 @@ pub(crate) fn composition_leaf(
     let plan = req.start(meter)?;
     match evidence {
         Some(ev) => plan.verify(goal, ev, meter),
-        None => plan.construct(&req, meter),
+        None => plan.construct(&req, meter)?.require(),
     }
 }

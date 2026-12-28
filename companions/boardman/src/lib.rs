@@ -46,7 +46,35 @@ pub fn descriptor(method: &str) -> Result<(&'static str, &'static str)> {
     }
 }
 
-fn evaluate(method: &str, data: &Value) -> Result<(Value, Value)> {
+/// A bounded analysis for one construction or independent check. Only
+/// target-independent facts are reusable. All theorem premises, the target,
+/// output bindings and the caller's resource charges are checked every time.
+/// The fixed integer semantics, registry and checker are part of this binary.
+#[derive(Clone, Debug, Default)]
+pub struct Phase {
+    last: Option<(Value, Value)>,
+    analyses: usize,
+}
+
+impl Phase {
+    pub fn analyses(&self) -> usize {
+        self.analyses
+    }
+
+    fn couple(&mut self, data: &Value) -> Result<Value> {
+        if let Some((source, facts)) = &self.last {
+            if source == data {
+                return Ok(facts.clone());
+            }
+        }
+        let facts = couples::certify(data)?;
+        self.analyses += 1;
+        self.last = Some((data.clone(), facts.clone()));
+        Ok(facts)
+    }
+}
+
+fn evaluate(phase: &mut Phase, method: &str, data: &Value) -> Result<(Value, Value)> {
     match method {
         "tower_limit" | "tower_colimit" | "tower_lim1" | "tower_mittag_leffler" => {
             let direction = if method == "tower_colimit" {
@@ -74,10 +102,10 @@ fn evaluate(method: &str, data: &Value) -> Result<(Value, Value)> {
         "convergence_boardman"
         | "convergence_explain"
         | "filtration_verify"
-        | "convergence_conditional" => theorems::apply(method, data),
+        | "convergence_conditional" => theorems::apply(phase, method, data),
         "convergence_compare" => theorems::compare(data),
         _ => {
-            let a = couples::certify(data)?;
+            let a = phase.couple(data)?;
             let c = match method {
                 "exact_couple_verify" => {
                     json!({"exact":a["exact"],"entering":a["entering"],"exiting":a["exiting"]})
@@ -103,11 +131,16 @@ fn evaluate(method: &str, data: &Value) -> Result<(Value, Value)> {
 /// Produce the full derivation with subject and rule registry bindings.
 /// A negative or inconclusive result is distinct from an invalid presentation.
 pub fn certify(method: &str, data: &Value) -> Result<Value> {
+    certify_in(&mut Phase::default(), method, data)
+}
+
+/// Reuse only source facts within this phase.
+pub fn certify_in(phase: &mut Phase, method: &str, data: &Value) -> Result<Value> {
     let (_, scope) = descriptor(method)?;
     if serde_json::to_vec(data).map_err(|e| e.to_string())?.len() > 131072 {
         return Err("budget".into());
     }
-    let (mut c, facts) = evaluate(method, data)?;
+    let (mut c, facts) = evaluate(phase, method, data)?;
     c["type"] = json!(method);
     let proof = json!({"subject_sha256":digest(data),"facts":facts,"lean_sha256":format!("{:x}",Sha256::digest(include_bytes!("../lean/Boardman.lean"))),
          "rules_sha256":format!("{:x}",Sha256::digest(include_bytes!("../data/boardman-claims.json")))});
@@ -119,6 +152,11 @@ pub fn certify(method: &str, data: &Value) -> Result<Value> {
 /// invariants use the same Rust arithmetic as construction. Portable replay
 /// supplies the independent implementation.
 pub fn check(method: &str, data: &Value, receipt: &Value) -> Result<()> {
+    check_in(&mut Phase::default(), method, data, receipt)
+}
+
+/// Reuse only source facts within this phase.
+pub fn check_in(phase: &mut Phase, method: &str, data: &Value, receipt: &Value) -> Result<()> {
     fields(receipt, &["scope", "proof", "conclusion", "route"])?;
     let (_, scope) = descriptor(method)?;
     let p = &receipt["proof"];
@@ -145,7 +183,7 @@ pub fn check(method: &str, data: &Value, receipt: &Value) -> Result<()> {
     {
         return Err("unbound proof".into());
     }
-    let (mut claim, mut expected) = evaluate(method, data)?;
+    let (mut claim, mut expected) = evaluate(phase, method, data)?;
     claim["type"] = json!(method);
     if receipt["conclusion"] != claim {
         return Err("unsupported conclusion".into());
@@ -167,4 +205,28 @@ pub fn check(method: &str, data: &Value, receipt: &Value) -> Result<()> {
         return Err("changed Boardman evidence".into());
     }
     Ok(())
+}
+
+#[test]
+fn shared_facts_are_phase_local() {
+    let source = json!({"grading":"cohomological","bars":[]});
+    let target = json!({"couple":source,"target":"limit"});
+    let mut build = Phase::default();
+    let mut replay = Phase::default();
+    for (method, input) in [
+        ("exact_couple_verify", &source),
+        ("convergence_conditional", &target),
+        ("convergence_crossing", &source),
+        ("convergence_re_infinity", &source),
+    ] {
+        let proof = certify_in(&mut build, method, input).unwrap();
+        check_in(&mut replay, method, input, &proof).unwrap();
+        let mut bad = proof;
+        bad["proof"]["facts"] = Value::Null;
+        assert!(check_in(&mut replay, method, input, &bad).is_err());
+    }
+    assert_eq!((build.analyses(), replay.analyses()), (1, 1));
+    let changed = json!({"grading":"homological","bars":[]});
+    certify_in(&mut replay, "exact_couple_verify", &changed).unwrap();
+    assert_eq!((build.analyses(), replay.analyses()), (1, 2));
 }

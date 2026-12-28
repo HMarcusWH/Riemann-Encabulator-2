@@ -82,13 +82,33 @@ The `solver` profile also includes `case_propose`, `case_adapters`, `convert_con
 
 If a client cannot read resources, call `engine_status` with `{"guide":"start"}`. Pick a method in `solver.methods_by_goal`, then request its template, for example `{"guide":"solver:q_sparse"}`. Pass the returned `arguments` directly to `goal_plan`. Replace the sample goal and objective together for a new problem. For a rule joining multiple premises, follow the [composition workflow](END_TO_END.md#check-a-solver-connection). Its arguments wrap the question in `request`.
 
+### Independent batches
+
+To check several independent questions in one isolated worker, pass `batch` alone to `goal_solve` or `case_replay`. Supply 1–8 complete single-call argument objects. For example, with `first` and `second` obtained from the solver guide, inspect each item separately.
+
+```python
+reply = call("goal_solve", {"batch": [first, second]})
+for item in reply["items"]:
+    if "failure" in item:
+        print(item["index"], item["failure"]["code"])
+    else:
+        answer = item["result"]
+        print(item["index"], answer["status"], answer["objective_met"])
+```
+
+Here `call` denotes a client returning the tool's structured content. The zero-based index and SHA-256 digest identify each submitted entry. The digest covers compact, key-sorted UTF-8 JSON with a final newline. Verify the goal, objective and parents against the original question as usual.
+
+For `case_replay`, submit a list of independent objects with `nodes`, optional `requested` and optional `max_work`. Preserve the full graph inside each entry. A parent cannot refer to a different batch item. A rejected witness can produce a normal replay report with an unresolved node. Check both `replayed` and `objectives.complete`. A malformed argument yields an item-level failure.
+
+All items share one worker deadline and the 256 KiB input allowance. The 512 KiB response allowance is split evenly with space reserved for the envelope. Each entry keeps its arithmetic limits. Installed checker code and identical native proposal bytes may be shared inside the call. Each item rechecks its evidence in a fresh case session. No result or proposal persists to the next call. Use `relation.batch` when several right-hand sides actually share the same matrix reduction. See the [paired worker measurements](SOLVER_PERFORMANCE.md#independent-mcp-batches).
+
 ### Input and mathematical meaning
 
 - Use `format = "encabulator/solver-goal-v1"`. Choose a [goal example](../companions/solver/examples) and the corresponding [scope and prerequisites](../companions/solver/data/catalogue.json). The [example assertions](../companions/solver/data/expected.json) are regression expectations. Choose a fresh objective for a new question. No assumed premises are accepted by the standalone solver.
 - In `relation.member` each block has a unique `id`, one column per entry of `variables` and a `target`. A term is a row name and a canonical nonzero rational string. An empty list denotes zero. Use lowercase ASCII identifiers beginning with a letter, followed by at most 63 lowercase letters, digits, hyphens or underscores. The union of block and row names is formed before summing terms. A target-only row and a row whose terms cancel both survive. Entries use sorted zero-based row indices.
 - A rational leaf proves either $Ax=b$ or $y^TA=0$ and $y^Tb\ne0$. For `ring="Z"` a Smith transform yields an integral solution or an obstruction with these two tests modulo a positive integer. Modulus zero means exact equality. For `relation.batch` use `targets` of the same length across all blocks. Each target has its own vector. A single shared reduction is checked against every original target.
 - In `direct` mode the default rational method is sparse elimination. Explicit `q_prepared` requires a rank certificate with a nonsingular minor and coefficients expressing all omitted columns. The checker verifies both lower and upper rank bounds. The current prepared method handles one target. Use `shared_reduction` for a batch. In `auto` mode disconnected supports can select `q_components`. Isolated target rows still participate. Original coordinates are checked after recombination.
-- For `chain.exact` with `shape`, `incoming` and `outgoing`, omit `method` in `auto` mode to try `minor_pair` followed, if inconclusive, by `gap_witness`. Both attempts use one construction budget. With one attempt an inconclusive search returns `open`. With two attempts a checked nonzero gap refutes exactness. Malformed inputs and rejected certificates terminate the call.
+- For `chain.exact` with `shape`, `incoming` and `outgoing`, omit `method` in `auto` mode to try `minor_pair` followed, if inconclusive, by `gap_witness`. Both attempts use one construction budget. With one attempt an inconclusive search returns `open`. With two attempts a checked nonzero gap refutes exactness. Malformed inputs and rejected certificates terminate the call. The constructor records an inconclusive minor in `trace`. This is search history. Only the replayed gap witness establishes the dimension. A forced method stays fixed, and both construction and replay must have enough work left to read the matrices before an automatic second attempt.
 - Use `same_coefficients_v1` only on a complete ordered tuple of rational `relation_member` premises. A positive conclusion requires the same variable order and the same solution in each premise and the joint node. The exact ordered concatenation of the premises' blocks must be the joint goal. Edge declarations are independently expected. A failed bridge leaves only the node's own checked claim.
 
 ### Limits and recovery

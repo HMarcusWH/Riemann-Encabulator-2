@@ -60,6 +60,28 @@ For countable towers the code uses the product-difference description in §1. Va
 | `Couple.nested_strip_cap` and `Couple.recurrence_nested_bound` | The two strip widths give a cap equal to their maximum. A recurrent zero rectangle certifies the required strips when the differential bridge holds. |
 | `Couple.recurrence_gain_strong` | Compose the cap, gain exclusion, conditional target and independently verified cycle hypothesis to infer strong convergence. |
 
+## Tower certificates and graded inputs
+
+Run the [offline audit](../companions/boardman/tests/test_conditions_lean.py) with the pinned compiler. It builds the dependencies and external example in a fresh directory, checks declaration assumptions, then checks generated shear instances and a changed-law rejection.
+
+```sh
+python3 -IB companions/boardman/tests/test_conditions_lean.py /absolute/path/to/lean
+```
+
+[Stabilization.lean](../companions/boardman/lean/Stabilization.lean) proves `Tower.ml_iff_finiteResidual`. Choose subgroups $S_n$ with integral transition lifts in both directions of the image equality and cover one incoming image at each $n$ by finitely many $S_n$-cosets. This characterizes stabilization. The entry stage may precede the stabilization stage. For finitely generated images, `ml_iff_rank` uses a concrete rank witness. Supply integral generators and a positive multiple of each generator in $S_n$. Taking residues gives the finite cover even in the presence of torsion. An equality of numerical ranks without the transition lifts does not suffice.
+
+`Couple.stableCycles` and `stableDouble` apply the tower theorem to the actual cycle and double-filtration groups. Inner stabilization suffices for $W=0$. The direct outer transition may still kill a surviving inner class. `rankedCrossing` also proves $W=0$ from a bounded natural-valued potential that strictly decreases on actual nested nonzero differentials. A proposed transition graph needs a checked bridge to those differentials.
+
+[Nonperiodic.lean](../companions/boardman/lean/Nonperiodic.lean) proves the shear criterion for any sequence of integral shear coefficients. Cofinal zeros give the horizontal image from the level after a zero. The first square at least $n$ gives absolute source level $\lceil\sqrt n\rceil^2+1$. On an all-one tail, an alternating second-coordinate right hand side forces $3y_k+1$ to be four times its value two steps later, an impossible descent. The [translator](../verification/check_composition_shear.py) binds an explicit polynomial and either square-spaced zeros or a finite list to a theorem about both stabilization and product difference.
+
+[GradedAdapter.lean](../companions/boardman/lean/GradedAdapter.lean) supplies three proof-bearing entry points.
+
+* A filtered cochain complex with degree projections yields `Projections.grading` on its exact couple. The connecting homomorphism sends $[x]$ to $[dx]$ and raises total degree by one.
+* An unrolled couple with `Couple.Grading` supplies the exactness lifts in their true degrees. Its `pages` construction checks the differential on representatives modulo boundaries and both transition laws. Page index zero is the first page.
+* Direct `Pages` input requires these transition laws and a separate comparison between permanent cycles modulo boundaries and the specified filtration quotients. `Couple.strong_pages` proves agreement with the six fields of `Strong` for the total couple.
+
+`Pages.assemble` handles countable products of shifted degrees with additional proofs of exhaustion and a common boundary stage for each boundary family. Degreewise cutoffs need not be uniform. The separately compiled [external adapter](../companions/boardman/lean/GradedExample.lean) constructs the actual inverse-limit target and proves convergence for arbitrary symmetric integral radii, including $2^n$. This route accepts checked Lean proofs in reviewed modules. It adds no executable callbacks or theorem-name assertions to JSON.
+
 ## Causal contractions and targets
 
 [CausalSchur.lean](../companions/boardman/lean/CausalSchur.lean) treats the differential as a matrix of integral operators on streams. The pivot at lag zero supplies an inverse on the current coordinate. Later coefficients use only earlier coordinates. This gives compatible truncations and a filtered contraction on the product. For an explicit admissible pivot the [instance translator](../verification/check_composition_causal.py) reconstructs the coefficient maps and verifies compatibility at every prefix length.
@@ -72,6 +94,6 @@ The [causal composition request](CAUSAL-COMPRESSION.md) distinguishes `compressi
 
 ## Boundary of formal verification
 
-The theorem uses ungraded groups. In particular crossing and half-plane cutoffs are common to the supplied groups. Applying them to a graded model with degree-dependent cutoffs requires the appropriate degreewise decomposition and connecting-map shifts. The Lean interval construction allows arbitrary endpoint functions, including nonuniform lengths, with unsigned maps. The [executable presentations](BOARDMAN-COUPLES.md) also handle signs, different coefficient groups, degree formulas and additional models. The [graded composition instance](COMPOSITION-LEAN.md) now translates one rational source family and its four bars into a checked application. The [integral translator](INTEGRAL-COMPRESSION.md) separately checks filtered equivalence on supported integer inputs. General presentations and arbitrary solver receipts remain outside those translations.
+The original Boardman theorem uses ungraded groups. In particular crossing and half-plane cutoffs are common to the supplied groups. Applying them to a graded model with degree-dependent cutoffs requires the appropriate degreewise decomposition and connecting-map shifts. The Lean interval construction allows arbitrary endpoint functions, including nonuniform lengths, with unsigned maps. The [executable presentations](BOARDMAN-COUPLES.md) also handle signs, different coefficient groups, degree formulas and additional models. The [graded composition instance](COMPOSITION-LEAN.md) now translates one rational source family and its four bars into a checked application. The [integral translator](INTEGRAL-COMPRESSION.md) separately checks filtered equivalence on supported integer inputs. General presentations and arbitrary solver receipts remain outside those translations.
 
 The typed certificate checks the mathematical implication. Computational replay independently checks the finite descriptions and the rules used to establish premises. A matching source digest identifies the theorem source. It does not by itself certify a Rust or Python execution, a global recurrence model, or a proposed bound on an obstruction.

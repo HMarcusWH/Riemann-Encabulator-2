@@ -53,7 +53,7 @@ class Objective(TypedDict):
 
 @with_config(_STRICT)
 class Policy(TypedDict):
-    version: Annotated[int, Field(ge=1, le=1)]
+    version: Annotated[int, Field(ge=1, le=2)]
     allowed_operations: list[str]
     allow_experimental: Annotated[bool, Field(json_schema_extra={"const": False})]
     preferred_strategies: NotRequired[list[str]]
@@ -152,7 +152,7 @@ def _supports_native():
         return False
 
 
-def readiness(status):
+def readiness(status, subject=None, action=None):
     """Report default actions separately from producer-free verification."""
     def installed(path, operations):
         try:
@@ -160,17 +160,17 @@ def readiness(status):
             if path == CHECKER:
                 # The checker imports per-contract dependencies lazily. Probe
                 # those too, without invoking a producer or accepting evidence.
-                for kind in api.REGISTRY["contracts"]:
+                for kind in ([subject] if subject else api.REGISTRY["contracts"]):
                     api.checker_identity(kind)
             return all(callable(getattr(api, op, None)) for op in operations)
         except (ImportError, OSError, ValueError, RuntimeError, SyntaxError, AttributeError, KeyError, TypeError):
             return False
 
     registered = REGISTRY.is_file()
-    check = registered and installed(CHECKER, ("check",))
-    plan = registered and status["native"] and _supports_native() and installed(COORDINATOR, ("plan", "solve"))
+    check = action != "plan" and registered and installed(CHECKER, ("check",))
+    plan = action != "check" and registered and status.get("native", False) and _supports_native() and installed(COORDINATOR, ("plan", "solve"))
     return {"composition checker": check, "composition planner": plan,
-            "composition producer": plan and check and status["native solver"]}
+            "composition producer": plan and check and status.get("native solver", False)}
 
 
 def _digest(obj):
@@ -262,6 +262,9 @@ def supports_formal(request):
         return False
     if subject.get("kind") in ("integral_schur", "filtered_family"):
         return True
+    if subject.get("kind") == "parametric":
+        law = subject.get("law")
+        return isinstance(law, dict) and law.get("type") in ("shift", "shear")
     cells = subject.get("cells")
     return (subject.get("kind") == "causal_complex" and subject.get("objective") == "compression" and
             subject.get("assembly") in ("product", "completion") and isinstance(cells, list) and
@@ -294,8 +297,9 @@ def _precheck(args, action):
         raise ToolFailure(Code.UNAVAILABLE, "Formal replay requires the offline CLI. " + route + " --lean /installed/lean")
     # Older producers share the same requests, rules and registry digest.
     # Check direct calls too, without making review depend on a worker.
-    if action != "check" and indexed.get("kind") == "causal_complex" and not _supports_native():
-        raise ToolFailure(Code.UNAVAILABLE, "Rebuild the matching native worker for block pivots, shears and projections.")
+    if (action != "check" and (indexed.get("kind") in ("causal_complex", "parametric")
+                               or request["policy"]["version"] == 2) and not _supports_native()):
+        raise ToolFailure(Code.UNAVAILABLE, "Rebuild the matching native worker for this policy, condition discovery or block pivots, shears and projections.")
     return request
 
 
@@ -386,7 +390,11 @@ def _execute(action, request, proof=None):
                 # The coordinator reserves and performs independent replay before returning.
                 if not CHECKER.is_file():
                     raise ToolFailure(Code.UNAVAILABLE, "Independent composition checker unavailable")
-                result = _validate(Result, coordinator.solve(request, _leaf), Code.REJECTED)
+                try:
+                    proposal = coordinator.solve(request, _leaf)
+                except coordinator.InvalidEvidence as exc:
+                    raise ToolFailure(Code.REJECTED, str(exc)) from exc
+                result = _validate(Result, proposal, Code.REJECTED)
                 if result["status"] == "checked":
                     verified = result["verification"]
                     if not verified or result["proof"] is None or verified["objective_met"] is not result["objective_met"]:

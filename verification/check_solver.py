@@ -33,6 +33,10 @@ def exact(obj, names):
     need(type(obj) is dict and set(obj) == set(names.split()), "expected " + names)
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=8)
 def load(name):
     spec = importlib.util.spec_from_file_location(name, HERE / (name + ".py"))
     mod = importlib.util.module_from_spec(spec)

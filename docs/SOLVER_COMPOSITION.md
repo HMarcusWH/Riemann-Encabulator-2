@@ -55,16 +55,17 @@ Without `--lean`, the formal request reports `formal_checker`. A separately requ
 
 ## Registered questions
 
-The registry lists 12 subject kinds and 17 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
+The registry lists 13 subject kinds and 19 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
 
 | Subject and example | Authorized conclusion and evidence | A reason to stop |
 |---|---|---|
+| [Parametric family](CONDITION-DISCOVERY.md) | `derive_conditions_v1` checks cycle clauses, eventual determinant tests, shear stabilization, integral lifts or graph potentials. | A sufficient condition does not decide the complement. |
 | [Integral compression](../companions/solver/examples/composition/integral_schur.json) | `integral_schur_v1` checks the original Smith form, contraction, both filtration rays and induced isomorphisms. Formal mode generates the corresponding Lean instance. | A nonunit or a unit that changes weight cannot be discarded by itself. |
 | [Presented map](../companions/solver/examples/composition/presented_map.json) | `presented_map_v1` checks descent through the relations, the image, the kernel, the cokernel and the requested membership, primitivity or section test. | A surjective map can lack an integral section. |
 | [Cyclic tower](../companions/solver/examples/composition/integral_tower.json) | `integral_tower_v1` computes the period product, checks the image chain and decides vanishing of the first derived inverse limit. | The ordinary limit can vanish while the derived limit is nonzero. |
 | [Causal complex](../companions/solver/examples/composition/causal_complex.json) | `causal_complex_v1` checks a scalar or block pivot, a delayed target up to reversible shears, or a one-way incompleteness witness. | An inverse with infinite support can leave the direct sum. A more general residual can leave convergence unknown. |
 | [Rational panels](../companions/solver/examples/composition.json) | `same_coefficients_v1` requires an identical vector on the original ordered union. `q_sparse` decides the full system directly. | A different valid local vector breaks the join. |
-| [Indexed couple](../companions/solver/examples/composition/indexed_couple.json) | `boardman_6_1_v1` uses exiting support and the target. `boardman_7_1_v1` uses entering support, the target and cycles. `boardman_8_2_v1` checks exactness, target, cycles and the obstruction. | An unrelated tower, opposite target or failed support cannot supply a premise. |
+| [Indexed couple](../companions/solver/examples/composition/indexed_couple.json) | `boardman_whole_limit_v1` uses the actual inverse-limit premises. `boardman_6_1_v1` uses exiting support and the target. `boardman_7_1_v1` uses entering support, the target and cycles. `boardman_8_2_v1` checks exactness, target, cycles and the obstruction. | An unrelated tower, opposite target or failed support cannot supply a premise. |
 | [Filtered family](../companions/solver/examples/composition/filtered_family.json) | 8.2 on the typed four bars. Formal mode also requires the source translation. | Different levels, basis, differential or target invalidate the instance. |
 | [Filtered pages](../companions/solver/examples/composition/filtered_pages.json) | `page_target_v1` identifies adjacent page representatives and a separately computed stable target. | Equal dimensions alone cannot identify the maps. |
 | [Model orbit](../companions/solver/examples/composition/model_orbit.json) | `orbit_tail_v1` specializes a global monic law and checks a full zero window on one orbit. | A nonzero window or fitted sample cannot establish the tail. |
@@ -96,10 +97,28 @@ For each control below, copy the original request, change the indicated field in
 
 Read `conclusion.status` on the check result or `verification.conclusion.status` on a checked inline solve. For these three subjects `certified` meets the objective. Both `obstructed` and `unknown` leave `objective_met=false`. The first provides evidence against the requested property. The second leaves it undecided. A checked unknown carries evidence of what could be determined. A top-level `open` search has no complete proof.
 
+## Choose the search policy
+
+Use `policy.version=2` for completion-first planning. Keep `version=1` to prioritize the earlier
+checkpoint order. The new policy weighs distinct uncached attempts, construction and review work,
+the portable proof envelope and possible local witness replacements. It retains a checked direct
+answer when the authorized joint route runs out of budget. Estimates are lower bounds.
+If the derivation itself matters, set `objective.required_rule="same_coefficients_v1"` before
+pinning the request. An explicit joint request never falls back to direct membership.
+
+The [separate completion campaign](../companions/solver/tests/completion_campaign.py) compares
+both policies, direct-first and a bounded reference on 21 inputs. Under identical limits, v1 checked
+seven positive and four negative answers. Version 2 checked ten positive and six negative answers,
+matching the reference, with two open, two withheld and one invalid. These are distinct from the
+[48 original questions](CAUSAL-CLOSURE.md). Neither panel demonstrates global optimality.
+
+[Evidence contracts and handoff](COMPOSITION-HANDOFF.md) covers all 19 strategies. Only six
+complete tuples have a v1 research-case bridge. Keep the original proof and formal level for every route.
+
 ## What gets checked
 
 1. The [Rust planner](../companions/solver/src/composition/types.rs) expands the installed signatures backwards from the objective. It rejects unbound references, cycles and surplus slots. Eligibility depends on the subject, required rule, allowed methods and graph limits. Estimates report minimum attempts, input bytes and a lower bound on replay work. For a fixed Python tuple the byte estimate is the shared source size.
-2. [Search](../companions/solver/src/composition/search.rs) uses a deterministic order. Fewer missing conditions come first, followed by any strategy preferences. Within the default policy, a composed route precedes the direct fallback. Cost estimates and stable rule names break ties. Checked leaves may be reused within one request after fresh replay. Tentative bindings are local to the branch. Failed work is charged. The search makes no global optimality claim.
+2. [Search](../companions/solver/src/composition/search.rs) uses a deterministic order. In version 1 fewer missing conditions come first, followed by any strategy preferences. Within the default policy, a composed route precedes the direct fallback. Cost estimates and stable rule names break ties. Checked leaves may be reused within one request after fresh replay. Tentative bindings are local to the branch. Failed work is charged. The search makes no global optimality claim.
 3. The [coordinator](../companions/discovery/composition.py) compares the native plan with an independent expansion. It runs only registered local constructors. Each node binds the canonical goal, method, evidence and ordered inference parents. Each parent digest covers its own witnesses and predecessors. The selected proof excludes trial branches. The trace records failed alternatives, reuse and rebinding.
 4. The [independent checker](../verification/check_composition.py) reconstructs the selected questions, policy and graph. It verifies each mathematical certificate and the complete ordered tuple. Rehashing an incompatible witness, changing an inference to a hint or attaching an extra node fails. The formal receipt, when required, is checked separately. No verdict is inferred from a search log or a checksum.
 

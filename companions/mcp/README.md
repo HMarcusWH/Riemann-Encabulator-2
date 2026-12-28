@@ -104,11 +104,20 @@ Both stdio and Streamable HTTP report the active profile at initialization or di
 | `{}` | Live backends, tool availability, limits and possible fallback routes. |
 | `{"guide":"start"}` | Active workflows, their call order and what to verify. `tools_by_group` lists every advertised tool. Solver profiles include a method index and inline input caps. The composition profile adds the subject kinds. |
 | `{"guide":"case_replay"}` | The selected tool's exact example `arguments`, requirement, runtime availability, independent check and offline route where available. Any advertised tool name works. |
+| `{"guide":"workflows"}` | Browse 71 guides and eight sequences. The index separates tasks in this profile from handoffs. |
+| `{"guide":"workflow:W12"}` | Keep original row labels, check the conflict, then verify the repair as a separate question. |
+| `{"guide":"sequence:S02"}` | Move from a sequence guess to a checked recurrence and its tail. Each step retains its own evidence. |
+| `{"guide":"condition:parametric"}` | In `solver-composition`, derive a condition on two integer weights. See [family checks](../../docs/CONDITION-DISCOVERY.md) for all ten examples. |
 | `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 52 methods across 39 goal kinds. |
 | `{"guide":"solver:auto_chain_exact"}` | A matrix exactness example with no pinned method. Try the two-attempt fallback below. |
 | `{"guide":"composition:integral_schur"}` | A wrapped composition request, applicable rules, separate solve and check availability and the offline commands. Requires `solver-composition`. |
 
 Send the returned `arguments` object to the named `tool`. Keep a separate copy before solving. For a new problem, replace the example data and set your own objective before seeing the output. A plan records possible operations. A checked negative result can meet a decision objective and leave a positive claim open. An exhausted budget leaves the question open.
+
+For a searchable offline copy, run `python -IB companions/mcp/render_workflows.py --out NEW_DIR`
+from this checkout with the matching wheel installed. Open `RE2_workflows.html` in a browser.
+The accompanying `RE2_workflows.json` includes the live profile names. Tool guides probe the
+selected dependencies. Use `engine_status` without arguments for the complete diagnostic.
 
 The catalog distinguishes installed executables from tested results. For example, `native_configured` checks the configured executable path. Use `--check-full` to run a mathematical example for every tool in the selected profile. In `case_adapters`, compare `generator_access` with each adapter's `generator_missing` and `missing` lists. They describe profile visibility, construction dependencies and replay dependencies respectively.
 
@@ -289,6 +298,10 @@ These are bounded operations over the [discovery code](../discovery/README.md), 
 | [`linear_program_batch`](LINEAR.md#exact-lp-conclusions-and-transport-limits) | 1–8 LPs | Each row has its own certificate and admission result. |
 | [`native_plan_recurrence_batch`](PLANNER.md) | 1–64 targets | A shared source is admitted once. Every target requires a separate check. |
 | `psd_budget_batch` | 1–128 unique IDs | An invalid premise is local to that item. |
+| `goal_solve` | 1–8 complete requests in `batch` | Each goal keeps its objective, mode and limits. Identical native proposals can be reused. Each item runs independent replay. |
+| `case_replay` | 1–8 cases in `batch`, each with up to 16 nodes | Each case keeps its own parents, assumptions, requested IDs and work limit. Works without a native producer. |
+
+For the last two tools, pass only `{"batch":[…]}` with the usual single-call arguments as each entry. Read `items` in original order. Each row has a zero-based `index`, a `request_sha256` for the submitted entry, and either `result` or `failure`. A malformed item leaves its neighbours intact. Inspect `objective_met` or `objectives.complete` even when the item returns a result. Each row has an equal share of the 512 KiB response allowance. Retry a large item individually. See [independent batch replay](../../docs/SOLVER.md#independent-batches) for examples.
 
 The worker enforces a single deadline and the ordinary request and reply size limits across the batch. Split an oversized batch. A malformed arithmetic or LP request fails the entire call. An open mathematical result remains open. Run `python -IB companions/mcp/tests/benchmark_checked_batches.py` from the repository root with the installed wheel to compare single calls and batches.
 

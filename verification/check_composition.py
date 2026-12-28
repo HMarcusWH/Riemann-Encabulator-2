@@ -19,7 +19,7 @@ CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
 IC = {"causal_complex":"check_ic", "integral_tower":"check_ic", "presented_map":"check_ic_presented"}
-NATIVE = set(IC) | {"integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
+NATIVE = set(IC) | {"parametric", "integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
 
 
 @lru_cache(maxsize=20)
@@ -90,7 +90,7 @@ def panels(s):
                 method="q_sparse", variables=s["variables"], blocks=blocks)
 
 
-def validate(req):
+def validate(req, *, _derive=None):
     strict(req)
     fields(req, "format objects subject objective policy limits")
     need(req["format"] == "encabulator/composition-request-v1", "unknown composition request")
@@ -113,7 +113,7 @@ def validate(req):
     need(o["required_rule"] is None or o["required_rule"] in [r["rule"] for r in rules], "unknown required rule")
     p = req["policy"]
     fields(p, "version allowed_operations allow_experimental", ["preferred_strategies"])
-    need(type(p["version"]) is int and p["version"] == 1 and p["allow_experimental"] is False,
+    need(type(p["version"]) is int and p["version"] in (1, 2) and p["allow_experimental"] is False,
          "unapproved rule policy")
     need(names(p["allowed_operations"]) <= {k for r in rules for k in r["requires"]} and
          names(p.get("preferred_strategies",[])) <= {r["strategy"] for r in rules}, "unknown operation or hint")
@@ -125,6 +125,8 @@ def validate(req):
             api.read_tower(s)
         else:
             api.validate(s)
+    elif kind == "parametric":
+        load("check_composition_conditions").validate(s)
     elif kind == "integral_schur":
         load("check_integral_schur").validate(s)
     elif kind == "rational_panels":
@@ -134,13 +136,61 @@ def validate(req):
         need(type(s["couple"]) is dict and len(raw(s["couple"])) <= 131073 and
              s["target"] in ("limit","colimit"), "indexed subject")
         # Parse the full indexed grammar, including the typed probes.
-        load("check_boardman_couples").certify(s["couple"])
+        (_derive or load("check_boardman_couples").certify)(s["couple"])
     elif kind == "filtered_family":
         fields(s,"kind source target")
         need(raw(s["source"]) == raw(REGISTRY["source"]) and s["target"] == "colimit", "unidentified filtered source")
     else:
         load("check_composition_pilots").validate(s)
     return s
+
+
+def completion_tier(req, subject, choice):
+    """Reconstruct policy 2's fresh-request reservation independently.
+
+    The producer can reuse checked leaves on resume. This portable ordering
+    uses no mutable cache, and never changes the set of authorized rules.
+    """
+    if choice["missing"] or choice["engine"] != "rust":
+        return 3
+    limits = req["limits"]
+    goals = questions(req, subject, choice)
+    pin = "0"*64
+    nodes, pins, seen = [], {}, set()
+    construct = review = 0
+    for slot in choice["slots"]:
+        key = slot["id"]
+        goal = goals[key]
+        id_hash = digest(goal)
+        ev = None
+        if subject["kind"] == "rational_panels":
+            # compile_rows reports the input work and the checked matrix.
+            _, mat, _, build = load("check_solver").compile_rows(goal, limits["max_bits"])
+            if id_hash not in seen:
+                construct += build
+            review += build + mat["rows"] + len(mat["entries"])
+            ev = dict(format="encabulator/relation-member-v1", goal_sha256=pin, row_keys_sha256=pin,
+                      leaf=dict(format="encabulator/linear-certificate-v1", kind="solve",
+                                matrix_sha256=pin, rhs_sha256=pin,
+                                certificate=dict(solution=[], witness=None)))
+        seen.add(id_hash)
+        nodes.append(dict(id=key, method=slot["method"], parents=expected_parents(slot, pins),
+                          goal_sha256=id_hash, evidence=ev))
+        pins[key] = pin
+    proof = dict(format="encabulator/composition-proof-v1", request_sha256=pin,
+                 registry_sha256=pin, subject_sha256=pin, checker_sha256=pin, plan_sha256=pin,
+                 candidate=dict(rule=choice["rule"], strategy=choice["strategy"], nodes=nodes),
+                 formal_receipt=None)
+    proof_bytes = len(raw(proof))
+    structural = len(nodes) + proof_bytes//64
+    construct += len(seen)
+    if (len(seen) > limits["max_attempts"] or construct > limits["construct_work"]
+            or proof_bytes > limits["max_result_bytes"]
+            or structural + max(review, choice["estimate"]["min_replay_work"]) > limits["replay_work"]):
+        return 2
+    rechecks = len(nodes)-1 if choice["strategy"] == "joint" else 0
+    return int(len(seen)+rechecks > limits["max_attempts"] or
+               construct+rechecks > limits["construct_work"])
 
 
 def options(req,s):
@@ -153,12 +203,15 @@ def options(req,s):
         need(r["predicate"] == o["predicate"] and r["binding"] == "identical_subject"
              and set(r["projections"]) == {item[0] for item in r["slots"][:-1]}, "invalid rule signature")
         missing = []
+        if r["strategy"] == "whole_limit" and s["target"] != "limit":
+            missing.append("limit_target")
         if o["required_rule"] not in (None,r["rule"]):
             missing.append("required_rule")
         missing.extend(x for x in r["requires"] if x not in p["allowed_operations"])
         causal = (s["kind"] == "causal_complex" and s["assembly"] != "direct_sum"
                   and s["objective"] == "compression" and any(c[0] for c in s["cells"]))
-        if o.get("formal") and not causal and s["kind"] not in ("filtered_family","integral_schur"):
+        translated = s["kind"] == "parametric" and s["law"]["type"] in ("shift", "shear")
+        if o.get("formal") and not (causal or translated or s["kind"] in ("filtered_family","integral_schur")):
             missing.append("formal_instance")
         slots, depths = [], {}
         for name,method,parents in r["slots"]:
@@ -197,7 +250,10 @@ def options(req,s):
         strategy, estimate = r["strategy"], r["estimate"]
         return (len(r["missing"]), hints.index(strategy) if strategy in hints else len(hints),
                 strategy == "direct", estimate["min_replay_work"], r["nodes"], estimate["goal_bytes"], r["rule"])
-    return sorted(result, key=rank)
+    result.sort(key=rank)
+    if p["version"] == 2 and len(result) > 1:
+        result.sort(key=lambda c: completion_tier(req, s, c))
+    return result
 
 
 def checker_identity(kind):
@@ -210,6 +266,12 @@ def checker_identity(kind):
             paths.extend(HERE/name for name in ("check_composition_causal.py", "check_composition_schur.py",
                                                  "check_composition_formal.py"))
             paths.extend((ROOT/"companions/boardman/lean"/(n+".lean")) for n in load("check_composition_causal").MODULES)
+    elif kind == "parametric":
+        paths.extend(HERE/("check_composition_"+name+".py") for name in
+                     ("conditions", "weighted", "shear", "formal", "schur"))
+        for key in ("weighted", "shear"):
+            paths.extend(ROOT/"companions/boardman/lean"/(n+".lean")
+                         for n in load("check_composition_"+key).MODULES)
     elif kind == "integral_schur":
         paths.extend([HERE / name for name in ("check_integral_schur.py","check_composition_schur.py",
                                                "check_composition_formal.py")])
@@ -247,7 +309,7 @@ def questions(req,s,choice):
     # Project onto detached objects so exported goals cannot edit either
     # the caller's question or the installed filtered-family presentation.
     s = deepcopy(s)
-    if s["kind"] in IC or s["kind"] == "integral_schur":
+    if s["kind"] in IC or s["kind"] in ("integral_schur", "parametric"):
         return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"]) for slot in choice["slots"]}
     if choice["engine"] == "python":
         q = load("check_composition_pilots").goals(s)
@@ -261,7 +323,7 @@ def questions(req,s,choice):
     couple = s["couple"] if s["kind"]=="indexed_couple" else deepcopy(REGISTRY["couple"])
     direction = s["target"]
     mode = choice["strategy"]
-    theorem = {"entering":"7.1","exiting":"6.1"}.get(mode,"8.2")
+    theorem = {"entering":"7.1","exiting":"6.1","whole_limit":"whole_limit"}.get(mode,"8.2")
     if s["kind"]=="filtered_family":
         load("check_composition_formal").validate(s["source"],couple,direction,theorem,mode)
     items = {}
@@ -312,6 +374,11 @@ def native_check(req,s,choice,goals,proofs,structural):
         need(parents["exact"]["conclusion"][choice["strategy"]] is True and
              parents["target"]["conclusion"]["conditional"] is True and
              ("cycles" not in parents or parents["cycles"]["conclusion"]["RE_zero"] is True), "half-plane obligations")
+    if choice["strategy"] == "whole_limit":
+        need(s["target"] == "limit" and claim["obstruction_route"] == "not_required"
+             and "RA_infty_zero" not in claim and parents["exact"]["conclusion"]["exact"] is True
+             and parents["target"]["conclusion"]["conditional"] is True
+             and parents["cycles"]["conclusion"]["RE_zero"] is True, "wholeLimit obligations")
     return claim,True
 
 
@@ -335,15 +402,29 @@ def bound_evidence(req, s, choice, candidate):
 
 
 def verify(req,proof,lean):
-    s = validate(req)
+    # Rebuild from untrusted input even when called immediately after construction.
+    if isinstance(req, dict) and isinstance(req.get("objects"), dict) and type(req.get("subject")) is str:
+        subject = req["objects"].get(req["subject"])
+        if type(subject) is dict and subject.get("kind") in ("indexed_couple", "filtered_family"):
+            with load("check_solver").load("check_solver_boardman").phase() as derive:
+                return _verify(req, proof, lean, derive)
+    return _verify(req, proof, lean, None)
+
+
+def _verify(req, proof, lean, derive):
+    s = validate(req, _derive=derive)
     strict(proof)
     fields(proof,"format request_sha256 subject_sha256 registry_sha256 checker_sha256 plan_sha256 candidate formal_receipt")
     candidate = proof["candidate"]
     fields(candidate,"nodes rule strategy")
     choice = selected(req,s,candidate["rule"],candidate["strategy"])
+    current = (proof["registry_sha256"] == digest(REGISTRY)
+               and proof["checker_sha256"] == checker_identity(s["kind"]))
+    archived = (not current and s["kind"] in IC
+                and digest(proof) in load("check_composition_archived").PR65)
     need(proof["format"]=="encabulator/composition-proof-v1" and proof["request_sha256"]==digest(req)
-         and proof["subject_sha256"]==digest(s) and proof["registry_sha256"]==digest(REGISTRY)
-         and proof["plan_sha256"]==digest(choice) and proof["checker_sha256"]==checker_identity(s["kind"]),
+         and proof["subject_sha256"]==digest(s) and (current or archived)
+         and proof["plan_sha256"]==digest(choice),
          "changed request, scope, checker or selected plan")
     l = req["limits"]
     if len(raw(proof)) > l["max_result_bytes"]:
@@ -364,6 +445,9 @@ def verify(req,proof,lean):
              and not allowed.intersection(reduced), "integral evidence at wrong stage")
         claim = load(IC[kind]).check(s, dict(witness={**local, **reduced}, conclusion=proofs["root"]))
         met = claim["status"] == "certified"
+    elif s["kind"] == "parametric":
+        claim, met = load("check_composition_conditions").check(
+            s, proofs["root"], l["max_bits"], l["replay_work"]-structural)
     elif s["kind"]=="integral_schur":
         claim,met = load("check_integral_schur").check(s,proofs,l["max_bits"],l["replay_work"]-structural)
     elif choice["engine"]=="python":
@@ -375,7 +459,11 @@ def verify(req,proof,lean):
     else:
         claim,met = native_check(req,s,choice,goals,proofs,structural)
     formal = req["objective"].get("formal",False)
-    if formal and s["kind"]=="integral_schur":
+    if formal and s["kind"] == "parametric":
+        need(lean is not None, "formal checker unavailable")
+        receipt = load("check_composition_conditions").certify(s, proofs["root"]["conditions"], lean, load)
+        need(raw(receipt) == raw(proof["formal_receipt"]), "changed family formal receipt")
+    elif formal and s["kind"]=="integral_schur":
         need(lean is not None, "formal checker unavailable")
         receipt = load("check_composition_schur").certify(s,candidate,lean)
         need(raw(receipt) == raw(proof["formal_receipt"]), "changed integral formal receipt")

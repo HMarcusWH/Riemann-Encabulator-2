@@ -67,7 +67,22 @@ fn nonzero_w_is_not_a_blanket_disproof() {
         json!([0, 1, 0]),
         json!([0, 0, 0]),
     )]);
-    for rule in ["8.2", "8.13"] {
+    for rule in ["auto", "whole_limit"] {
+        let q = app(&c, "limit", rule, "auto");
+        let r = evaluate(&q);
+        assert_eq!(r["theorem"], "whole_limit");
+        assert_eq!(r["strong_convergence"], true);
+        assert_eq!(r["obstruction_route"], "not_required");
+        assert!(r.get("RA_infty_zero").is_none());
+        let mut answer = certify(METHOD, &q).unwrap();
+        let facts = &answer["proof"]["facts"]["couple"];
+        assert_eq!(facts["W_zero"], false);
+        assert_eq!(facts["derived_limit_zero"], false);
+        answer["conclusion"]["RA_infty_zero"] = json!(true);
+        assert!(check(METHOD, &q, &answer).is_err());
+    }
+    assert!(certify(METHOD, &app(&c, "colimit", "whole_limit", "auto")).is_err());
+    for rule in ["auto", "8.2", "8.13"] {
         let r = evaluate(&app(&c, "limit", rule, "direct"));
         assert_eq!(r["missing"], json!(["W_zero"]));
         assert!(r["strong_convergence"].is_null());

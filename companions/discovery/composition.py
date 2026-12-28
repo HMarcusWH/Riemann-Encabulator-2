@@ -20,6 +20,21 @@ def module(path):
 v = module(HERE.parents[1] / "verification/check_composition.py")
 
 
+class InvalidEvidence(ValueError):
+    """Independent review failed. Never try another construction on this failure."""
+
+
+class MissingPremise(ValueError):
+    """A fixed tuple could not establish a required premise."""
+
+
+def review_evidence(check, *args, **kwargs):
+    try:
+        return check(*args, **kwargs)
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+        raise InvalidEvidence(str(exc)) from exc
+
+
 def plan(request, native):
     subject = v.validate(request)
     choices = v.options(request, subject)
@@ -58,14 +73,21 @@ def pilot(req, subject, choice, native, work):
         answer = native("solver", "solve", request)
         if answer.get("status") == "open":
             raise OverflowError("leaf did not complete within reservation")
+        if answer.get("status") != "checked" or "evidence" not in answer:
+            raise InvalidEvidence("missing leaf evidence")
         evidence = answer["evidence"]
-        _, spent = solver.check(goal, evidence, 4096)
-        v.need(spent <= review, "leaf replay reservation exceeded")
+        _, spent = review_evidence(solver.check, goal, evidence, 4096)
+        if spent > review:
+            raise OverflowError("leaf replay reservation exceeded")
         work["replay"] += spent
         return evidence
 
-    evidence = module(HERE / "composition_pilots.py").build(subject, leaf)
-    evidence["root"] = v.load("check_composition_pilots").check(subject, evidence)
+    provider = module(HERE / "composition_pilots.py")
+    try:
+        evidence = provider.build(subject, leaf)
+    except provider.MissingPremise as exc:
+        raise MissingPremise(str(exc)) from exc
+    evidence["root"] = review_evidence(v.load("check_composition_pilots").check, subject, evidence)
     nodes, pins = [], {}
     for slot in choice["slots"]:
         key = slot["id"]
@@ -78,7 +100,7 @@ def pilot(req, subject, choice, native, work):
 
 def run(request, native, lean, prior=None):
     info = plan(request, native)
-    subject = v.validate(request)
+    subject = request["objects"][request["subject"]]
     kind = subject["kind"]
     available = [c for c in info["alternatives"] if not c["missing"]]
     result = dict(format="encabulator/composition-result-v1", status="open",
@@ -86,36 +108,58 @@ def run(request, native, lean, prior=None):
                   verification=None, trace=[], missing=info["missing"],
                   work=dict(attempts=0, construct=0, replay=0))
     if not available:
+        result["trace"].append(dict(event="blocked", stage="plan", reason="inapplicable",
+                                    missing=info["missing"]))
         return result, None
     if request["objective"].get("formal") and lean is None:
         result["missing"] = ["formal_checker"]
+        result["trace"].append(dict(event="blocked", stage="formal", reason="unavailable"))
         return result, None
-    if available[0]["engine"] == "rust":
+    # Native alternatives share a single metered search. A pilot reserves
+    # the complete tuple up front. Never give a second engine the original
+    # budget because its entry happens to follow the first engine's entry.
+    engines = {c["engine"] for c in available}
+    if engines == {"rust"}:
         if prior is not None:
             answer = native("composition", "continue", dict(request=request, checkpoint=prior))
         else:
             answer = native("composition", "solve", request)
-        v.need(answer["request_sha256"] == info["request_sha256"] and
-               answer["registry_sha256"] == info["registry_sha256"] and
-               answer["format"] == "encabulator/composition-candidate-v1", "mismatched producer")
+        if (type(answer) is not dict or answer.get("request_sha256") != info["request_sha256"]
+                or answer.get("registry_sha256") != info["registry_sha256"]
+                or answer.get("format") != "encabulator/composition-candidate-v1"):
+            raise InvalidEvidence("mismatched producer")
         result.update(trace=answer["trace"], missing=answer["missing"], work=answer["work"])
         if answer["status"] == "open":
-            v.need(answer["candidate"] is None, "invalid open attempt")
+            review_evidence(v.need, answer["candidate"] is None, "invalid open attempt")
             return result, answer["checkpoint"]
-        v.need(answer["status"] == "constructed", "unknown producer status")
-        candidate = answer["candidate"]
-    else:
+        review_evidence(v.need, answer["status"] == "constructed", "unknown producer status")
+        candidate = answer.get("candidate")
+        if type(candidate) is not dict or not {"rule", "strategy", "nodes"} <= candidate.keys():
+            raise InvalidEvidence("incomplete candidate")
+    elif engines == {"python"} and len(available) == 1:
         v.need(prior is None, "fixed tuple has no resumable partial bindings")
+        choice, = available
         try:
-            candidate = pilot(request, subject, available[0], native, result["work"])
-        except ValueError as exc:
+            candidate = pilot(request, subject, choice, native, result["work"])
+        except MissingPremise as exc:
             result["missing"] = [str(exc)]
-            result["trace"].append(dict(event="blocked", rule=available[0]["rule"]))
+            result["trace"].append(dict(event="blocked", stage="construct",
+                                        reason="missing_premise", rule=choice["rule"]))
             return result, None
         result["trace"].append(dict(event="selected", rule=candidate["rule"], strategy=candidate["strategy"]))
-    choice = v.selected(request, subject, candidate["rule"], candidate["strategy"])
+    else:
+        result["missing"] = ["shared_provider_reservation"]
+        result["trace"].append(dict(event="blocked", stage="plan", reason="unavailable"))
+        return result, None
+    choice = review_evidence(v.selected, request, subject, candidate["rule"], candidate["strategy"])
     receipt = None
-    if request["objective"].get("formal") and kind == "integral_schur":
+    if request["objective"].get("formal") and kind == "parametric":
+        _, proofs = v.bound_evidence(request, subject, choice, candidate)
+        conditions = v.load("check_composition_conditions")
+        conditions.check(subject, proofs["root"], request["limits"]["max_bits"],
+                         request["limits"]["replay_work"])
+        receipt = conditions.certify(subject, proofs["root"]["conditions"], lean, v.load)
+    elif request["objective"].get("formal") and kind == "integral_schur":
         # Validate every matrix and dimension before translating a native proposal.
         _, proofs = v.bound_evidence(request, subject, choice, candidate)
         v.load("check_integral_schur").check(subject,proofs,request["limits"]["max_bits"],
@@ -147,7 +191,16 @@ def run(request, native, lean, prior=None):
     result["work"]["structural_replay"] = structural
     if structural+choice["estimate"]["min_replay_work"] > request["limits"]["replay_work"]:
         raise OverflowError("independent replay allocation exhausted")
-    verified = v.check(request, proof, lean=lean)
+    try:
+        verified = review_evidence(v.check, request, proof, lean=lean)
+    except OverflowError:
+        if kind != "parametric":
+            raise
+        # Independent elimination can encounter larger intermediate integers.
+        # Never publish an unreviewed condition or infer a counterexample.
+        result["missing"] = ["replay_budget"]
+        result["trace"].append(dict(event="blocked", stage="review", reason="exhausted"))
+        return result, None
     result.update(status="checked", objective_met=verified["objective_met"], verification=verified, proof=proof)
     return result, None
 
@@ -194,51 +247,11 @@ def backend(binary):
 
 
 def expectations(req, choice):
-    """Derive the authorized graph before attaching evidence."""
-    s = v.validate(req)
-    goals = v.questions(req, s, choice)
-    graph = dict(format="encabulator/composition-expect-v1", request_sha256=v.digest(req),
-                 subject_sha256=v.digest(s), registry_sha256=v.digest(v.REGISTRY),
-                 checker_sha256=v.checker_identity(s["kind"]), choice=choice,
-                 goals={name: v.digest(g) for name, g in goals.items()})
-    return graph
+    return v.load("check_composition_handoff").expectations(req, choice)
 
 
 def compatible(req, choice, proof):
-    """Export a v1 case only where v1 has an actual rule for the entire tuple."""
-    if choice["rule"] not in ("q_sparse", "same_coefficients_v1", "boardman_8_2_v1"):
-        return {}
-    goals = v.questions(req, v.validate(req), choice)
-    scopes = {r["id"]: r["scope"] for r in v.load("check_solver").ROUTES}
-    nodes, edges, expected = [], [], {}
-    claims = dict(q_sparse=dict(member=True), exact_couple_verify=dict(exact=True),
-                  convergence_conditional=dict(conditional=True),
-                  convergence_re_infinity=dict(RE_zero=True),
-                  convergence_crossing=dict(W_zero_by_crossing=True),
-                  convergence_whole_obstruction=dict(W_zero=True))
-    for slot, n in zip(choice["slots"], proof["candidate"]["nodes"], strict=True):
-        key, method = slot["id"], slot["method"]
-        goal = goals[key]
-        parents = list(edges) if key == "root" else []
-        if key != "root":
-            joint = choice["rule"] == "same_coefficients_v1"
-            suffix = ("crossing" if choice["strategy"] == "crossing" else "W") if key == "w" else key
-            edges.append(dict(id=key, role="inference", conclusion="relation_member" if joint else method,
-                              transformation="stack" if joint else "apply",
-                              rule=choice["rule"] if joint else "boardman_"+suffix+"_v1"))
-        claim = claims.get(method)
-        if method == "convergence_boardman":
-            claim = dict(strong_convergence=True, boardman_applied=True,
-                         theorem="8.2", target=goal["data"]["target"], obstruction_route=choice["strategy"])
-        objective = dict(conclusion=claim, allowed_assumptions=[], scope=scopes[method])
-        adapter = goal["kind"].replace(".", "_")
-        expected[key] = dict(adapter=adapter, goal_sha256=v.digest(goal), allowed_assumptions=[],
-                             parents=parents, objective=objective)
-        nodes.append(dict(id=key, adapter=adapter, goal=goal, evidence=n["evidence"], objective=objective,
-                          parents=parents, expected_parents=parents, expected_goal_sha256=v.digest(goal)))
-    return {"case-request": dict(nodes=nodes, requested=["root"], max_work=req["limits"]["replay_work"]),
-            "case-expected": dict(format="encabulator/research-case-expected-v1", nodes=expected,
-                                  requested=["root"])}
+    return v.load("check_composition_handoff").compatible(req, choice, proof)
 
 
 def stop(req, checkpoint):
@@ -264,6 +277,19 @@ def write(out, documents):
             f.write(payload)
 
 
+def handoff_files(manifest, request, proof):
+    """Only fixed sibling names. Never take paths or the question from a manifest."""
+    paths = dict(handoff=manifest)
+    for name in ("request", "proof", "expectation", "verification", "case-request", "case-expected"):
+        path = manifest.with_name(name+".json")
+        if path.exists() or not name.startswith("case-"):
+            paths[name] = path
+    v.need(sum(p.stat().st_size for p in paths.values()) <= 64 << 20, "offline aggregate limit")
+    for name, independent in (("request", request), ("proof", proof)):
+        v.need(v.raw(read(paths.pop(name))) == v.raw(independent), "changed handoff " + name)
+    return {key: read(path) for key, path in paths.items()}
+
+
 def history(request, proof, *, lean=None):
     """A verified precedent yields ordering only, with no imported evidence."""
     verified = v.check(request, proof, lean=lean)
@@ -274,37 +300,57 @@ def history(request, proof, *, lean=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
-    for action in ("plan", "solve", "resume", "check", "expect", "history"):
+    subs.add_parser("contracts", help="show evidence contracts for every registered strategy")
+    for action in ("plan", "solve", "resume", "check", "expect", "history", "specialize", "handoff"):
         sub = subs.add_parser(action)
         sub.add_argument("--request", type=Path, required=True)
         if action in ("solve", "resume", "plan"):
             sub.add_argument("--solver", required=True)
-        if action in ("solve", "resume", "check", "history"):
+        if action in ("solve", "resume", "check", "history", "specialize", "handoff"):
             sub.add_argument("--lean", help="trusted Lean executable for formal replay")
-        if action in ("solve", "resume"):
+        if action in ("solve", "resume", "handoff"):
             sub.add_argument("--out", type=Path, required=True)
         if action == "resume":
             sub.add_argument("--case", type=Path, required=True)
             sub.add_argument("--receipt", type=Path, required=True)
-        if action in ("check", "history"):
+        if action in ("check", "history", "specialize", "handoff"):
             sub.add_argument("--proof", type=Path, required=True)
+        if action == "specialize":
+            sub.add_argument("--assignment", type=Path, required=True)
         if action == "check":
             sub.add_argument("--expect", type=Path)
+            sub.add_argument("--handoff", type=Path, help="check the manifest and accompanying receipts")
         if action == "expect":
             sub.add_argument("--rule", required=True)
             sub.add_argument("--strategy", required=True)
     args = parser.parse_args()
+    if args.action == "contracts":
+        return v.load("check_composition_handoff").contracts()
     req = read(args.request)
     subject = v.validate(req)
     if args.action == "plan":
         return plan(req, backend(args.solver))
     if args.action == "expect":
         return expectations(req, v.selected(req, subject, args.rule, args.strategy))
-    if args.action in ("history", "check"):
+    if args.action in ("history", "check", "specialize", "handoff"):
         proof = read(args.proof)
         if args.action == "history":
             return dict(preferred_strategies=history(req, proof, lean=args.lean))
+        if args.action == "check" and args.handoff:
+            files = handoff_files(args.handoff, req, proof)
+            return v.load("check_composition_handoff").check(
+                req, proof, files, lean=args.lean, expected=read(args.expect) if args.expect else None)
         verified = v.check(req, proof, lean=args.lean)
+        if args.action == "handoff":
+            files = v.load("check_composition_handoff").documents(req, proof, verified)
+            write(args.out, dict(request=req, proof=proof, **files))
+            return verified
+        if args.action == "specialize":
+            v.need(subject["kind"] == "parametric", "expected a parametric subject")
+            applied = v.load("check_composition_conditions").specialize(
+                subject, verified["conclusion"], read(args.assignment),
+                req["limits"]["max_bits"], req["limits"]["replay_work"])
+            return dict(verification=verified, instance=applied)
         if args.expect:
             c = proof["candidate"]
             expected = expectations(req, v.selected(req, subject, c["rule"], c["strategy"]))
@@ -320,11 +366,8 @@ def main():
         receipt = stop(req, state)
     elif result["proof"]:
         proof = result["proof"]
-        c = proof["candidate"]
-        choice = v.selected(req, subject, c["rule"], c["strategy"])
-        docs.update(proof=proof, expectation=expectations(req, choice), verification=result["verification"])
-        docs.update(compatible(req, choice, proof))
         receipt = result["verification"]
+        docs.update(proof=proof, **v.load("check_composition_handoff").documents(req, proof, receipt))
     else:
         receipt = result
     write(args.out, docs)

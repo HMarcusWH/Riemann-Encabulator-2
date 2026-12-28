@@ -1,4 +1,7 @@
 """Independent theorem application. Only the original presentations supply premises."""
+from functools import lru_cache
+from contextlib import contextmanager
+from contextvars import ContextVar
 import importlib.util
 import json
 from hashlib import sha256
@@ -81,20 +84,24 @@ def apply(data, method, certify):
             return dict(target=t, filtration=filtration), proof
         return dict(target=t, conditional=cond, missing=missing), proof
     rule = data["theorem"]
+    mode = data["obstruction"]
+    need(mode in ("auto","omit","direct","crossing"))
     if rule == "auto":
         rule = "6.1" if x["exiting"] else "7.1" if x["entering"] else "8.2"
+        if (rule == "8.2" and mode == "auto" and t == "limit" and cond and
+                x["exact"] and x["RE_zero"] and x["W_zero"] is False):
+            rule = "whole_limit"
     restrictions = {"6.1":"exiting","7.1":"entering","7.3":"entering","7.4":"entering",
-                    "8.2":"whole","8.10":"whole","8.13":"whole"}
-    need(rule in restrictions and t == {"7.3":"colimit","7.4":"limit","8.10":"colimit","8.13":"limit"}.get(rule,t))
+                    "8.2":"whole","8.10":"whole","8.13":"whole","whole_limit":"whole"}
+    direction = {"7.3":"colimit","7.4":"limit","8.10":"colimit","8.13":"limit","whole_limit":"limit"}
+    need(rule in restrictions and t == direction.get(rule,t))
     support = restrictions[rule]
     if support != "whole" and not x[support]:
         missing.append(support+"_support")
     if support != "exiting" and not x["RE_zero"]:
         missing.append("RE_infty_zero")
-    mode = data["obstruction"]
-    need(mode in ("auto","omit","direct","crossing"))
     route = "not_required"
-    if support == "whole":
+    if support == "whole" and rule != "whole_limit":
         route = mode if mode != "auto" else ("crossing" if x["crossing"] else "direct")
         if route == "omit":
             missing.append("W_certificate")
@@ -111,7 +118,7 @@ def apply(data, method, certify):
                 (not x["RE_zero"] or not x["W_zero"]))
     strong = False if negative else None if missing else True
     if strong is not None:
-        need(filtration["strong"] is strong)
+        need(x["exact"] and filtration["strong"] is strong)
     proof["criterion"] = dict(reference=rule, obstruction=route, support=support,
                               direction="necessity" if negative else "sufficiency")
     result = dict(theorem=rule, target=t, conditional=cond, boardman_applied=strong is not None,
@@ -124,6 +131,29 @@ def apply(data, method, certify):
     return result, proof
 
 
+_phase = ContextVar("couple_phase", default=None)
+
+
+@contextmanager
+def phase():
+    """Private one-entry cache. No client-supplied facts, no cross-request state."""
+    analyze = load("check_boardman_couples").certify
+
+    @lru_cache(maxsize=1)
+    def certified(wire):
+        return raw(analyze(json.loads(wire)))
+
+    def derive(data):
+        return json.loads(certified(raw(data)))
+
+    token = _phase.set(derive)
+    try:
+        yield derive
+    finally:
+        _phase.reset(token)
+        certified.cache_clear()
+
+
 def evaluate(method, data):
     if method.startswith("tower_"):
         direct = method == "tower_colimit"
@@ -133,7 +163,7 @@ def evaluate(method, data):
                "tower_lim1":"lim1_zero","tower_mittag_leffler":"ml"}[method]
         status = {None:"inconclusive",True:"proved",False:"disproved"}[facts[key]]
         return {"direction":data["direction"],key:facts[key],"status":status}, facts
-    certify = load("check_boardman_couples").certify
+    certify = _phase.get() or load("check_boardman_couples").certify
     if method == "convergence_compare":
         return comparison(data, certify)
     if method in ("convergence_boardman","convergence_explain","filtration_verify","convergence_conditional"):

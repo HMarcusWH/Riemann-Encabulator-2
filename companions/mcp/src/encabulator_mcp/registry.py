@@ -49,13 +49,22 @@ def modules():
 
 
 @lru_cache(maxsize=None)
-def model(name):
+def single_model(name):
     fn = TOOLS[name]
     annotations = get_type_hints(fn, include_extras=True)
     fields = {key: (annotations[key], ... if arg.default is inspect.Signature.empty else arg.default)
               for key, arg in inspect.signature(fn).parameters.items()}
     return create_model(name + "Arguments", __config__=ConfigDict(extra="forbid", strict=True),
                         **fields)
+
+
+@lru_cache(maxsize=None)
+def model(name):
+    single = single_model(name)
+    if getattr(TOOLS[name], "accepts_batch", False):
+        from .batches import input_model
+        return input_model(single)
+    return single
 
 
 @lru_cache(maxsize=None)

@@ -9,6 +9,7 @@ stay allowed, so an addition is not a breaking change; named fields are typed.
 """
 from typing import get_args
 
+from .batches import MAX_BATCH
 from .case_proposals import Adapter
 from .failures import Code
 from .recurrence_planner import BATCH_OUTPUT_SCHEMA, OUTPUT_SCHEMA as PLAN_RECURRENCE
@@ -171,6 +172,21 @@ SCHEMAS.update({
                 scope={"type": "string"}, reason={"type": "string"}, objective_met={"const": False},
                 missing={"type": "array", "minItems": 1})]},
 })
+
+
+def _batch_output(name):
+    single = SCHEMAS[name]
+    row = {"oneOf": [
+        _object(index=NATURAL, request_sha256=HEX, result=single),
+        _object(index=NATURAL, request_sha256=HEX, failure=FAILURE),
+    ]}
+    batch = _object(kind={"const": "batch"}, tool={"const": name},
+                    items={"type": "array", "minItems": 1, "maxItems": MAX_BATCH, "items": row})
+    return {"oneOf": [single, batch]}
+
+
+for _name in ("goal_solve", "case_replay"):
+    SCHEMAS[_name] = _batch_output(_name)
 
 
 def _composition_outputs():

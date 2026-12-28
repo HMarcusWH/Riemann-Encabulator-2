@@ -15,6 +15,7 @@ use num_bigint::BigInt as Z;
 use num_traits::{One, Signed, Zero};
 use serde_json::{json, Value};
 
+mod pivot;
 mod projection;
 mod shear;
 
@@ -165,7 +166,9 @@ impl Matrix {
     // rows are the first |subset| rows in the minor. Sign counts inversions
     // contributed by the final column. Includes the 0-by-0 determinant.
     fn minor(&self, row_mask: usize, col_mask: usize) -> Polynomial {
-        let positions = |mask: usize| (0..6).filter(move |i| mask & (1 << i) != 0);
+        let positions = |mask: usize| {
+            (0..self.width.max(self.rows.len())).filter(move |i| mask & (1 << i) != 0)
+        };
         let rows: Vec<_> = positions(row_mask).collect();
         let cols: Vec<_> = positions(col_mask).collect();
         let mut dp = vec![Polynomial::default(); 1 << cols.len()];
@@ -299,21 +302,11 @@ impl Matrix {
     }
 }
 
-// The automatic search passes validated bands and equally sized, nonempty
-// index sets of size at most six. For a test at zero it passes one band.
-pub(super) fn unit_minor(bands: &[Value], rows: &[usize], cols: &[usize]) -> Result<bool> {
-    let p = rows.len();
-    let mut a = Matrix::zero(p, p);
-    for (lag, band) in bands.iter().enumerate() {
-        for (i, &r) in rows.iter().enumerate() {
-            for (j, &c) in cols.iter().enumerate() {
-                a.rows[i][j].set(lag, integer(&band[r][c])?);
-            }
-        }
-    }
-    let full = (1 << p) - 1;
-    let d = a.minor(full, full);
-    Ok(d.0.len() == 1 && d.0[0].abs().is_one())
+pub(super) struct Input {
+    d: Matrix,
+    p: usize,
+    finite_support: bool,
+    require_strong: bool,
 }
 
 struct Problem {
@@ -325,8 +318,8 @@ struct Problem {
     require_strong: bool,
 }
 
-impl Problem {
-    fn parse(subject: &Value) -> Result<Self> {
+impl Input {
+    pub(super) fn parse(subject: &Value, allow_automatic: bool) -> Result<Self> {
         let keys = ["kind", "assembly", "cells", "bands", "objective"];
         let obj = subject.as_object().ok_or("expected causal object")?;
         require(
@@ -363,7 +356,11 @@ impl Problem {
         }
         let [p, x, y] = dimensions;
         require(
-            p > 0 && p <= 6 && x <= 6 && y <= 6,
+            if p == 0 && allow_automatic {
+                (1..=7).contains(&x) && (1..=7).contains(&y)
+            } else {
+                p > 0 && p <= 6 && x <= 6 && y <= 6
+            },
             "invalid aggregate widths",
         )?;
         let bands = array(&subject["bands"])?;
@@ -384,15 +381,60 @@ impl Problem {
             }
         }
         Ok(Self {
+            d,
+            p,
+            finite_support,
+            require_strong,
+        })
+    }
+
+    fn problem(self) -> Problem {
+        let Self {
+            d,
+            p,
+            finite_support,
+            require_strong,
+        } = self;
+        let (x, y) = (d.width - p, d.rows.len() - p);
+        Problem {
             a: d.block(0, 0, p, p),
             b: d.block(0, p, p, x),
             c: d.block(p, 0, y, p),
             f: d.block(p, p, y, x),
             finite_support,
             require_strong,
-        })
+        }
     }
 
+    pub(super) fn solve(mut self) -> Result<Value> {
+        if self.p != 0 {
+            return solve_problem(self.problem());
+        }
+        let Some(selected) = self.select() else {
+            return Ok(
+                json!({"witness":{"selected":null},"conclusion":{"status":"unknown","compression":false,
+                        "obstruction":null,"convergence":null,"selected":null}}),
+            );
+        };
+        let mut answer = solve_problem(self.problem())?;
+        answer["witness"]["selected"] = selected.clone();
+        answer["conclusion"]["selected"] = selected;
+        Ok(answer)
+    }
+
+    pub(super) fn truncation(mut self, levels: usize) -> Result<Value> {
+        require((1..=64).contains(&levels), "invalid truncation level")?;
+        if self.p != 0 {
+            return truncate(self.problem(), levels);
+        }
+        let selected = self.select().ok_or("no admissible coordinate pivot")?;
+        let mut answer = truncate(self.problem(), levels)?;
+        answer["selected"] = selected;
+        Ok(answer)
+    }
+}
+
+impl Problem {
     fn reduce(&self) -> Reduction {
         let (det, adj) = self.a.det_adj();
         let numerator = self
@@ -459,13 +501,16 @@ fn convergence(delay: usize, m: &Matrix, finite_support: bool) -> (Value, bool) 
 
 /// Check the bounded syntax and dimensions without doing elimination.
 pub fn validate(subject: &Value) -> Result<()> {
-    Problem::parse(subject).map(|_| ())
+    Input::parse(subject, false).map(|_| ())
 }
 
 /// Construct the exact rational-series witness. An obstruction to the
 /// selected pivot does not rule out a different contraction of the complex.
 pub fn solve(subject: &Value) -> Result<Value> {
-    let problem = Problem::parse(subject)?;
+    Input::parse(subject, false)?.solve()
+}
+
+fn solve_problem(problem: Problem) -> Result<Value> {
     let reduction = problem.reduce();
     let mut obstruction = reduction.obstruction(problem.finite_support);
     let compressed = obstruction.is_none();
@@ -516,7 +561,10 @@ pub fn solve(subject: &Value) -> Result<Value> {
 /// and adds −CA⁻¹ times the pivot component in degree one.
 pub fn truncation(subject: &Value, levels: usize) -> Result<Value> {
     require((1..=64).contains(&levels), "invalid truncation level")?;
-    let problem = Problem::parse(subject)?;
+    Input::parse(subject, false)?.truncation(levels)
+}
+
+fn truncate(problem: Problem, levels: usize) -> Result<Value> {
     let r = problem.reduce();
     require(
         r.obstruction(problem.finite_support).is_none(),

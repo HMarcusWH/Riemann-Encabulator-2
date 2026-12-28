@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "companions/solver/examples"
 B61, B71, B82 = "boardman_6_1_v1", "boardman_7_1_v1", "boardman_8_2_v1"
+LIMIT = "boardman_whole_limit_v1"
 CROSS, DIRECT = "whole_w_crossing_v1", "whole_w_direct_v1"
 
 
@@ -117,6 +118,28 @@ def countermodels(native):
     # Vanishing W alone cannot settle the cycle condition.
     blocked(native, request(dying, "limit"), "RE_zero")
     blocked(native, request(diagonal, "limit"), "W_zero", "W_zero_by_crossing")
+    blocked(native, request(dying, "limit", LIMIT), "RE_zero")
+    blocked(native, request(diagonal, "colimit", LIMIT), "limit_target")
+    q = request(diagonal, "limit", LIMIT)
+    goal = dict(format="encabulator/solver-goal-v1", kind="convergence.strong",
+                method="convergence_boardman",
+                data=dict(couple=q["objects"]["subject"]["couple"],
+                          target="limit", theorem="auto", obstruction="auto"))
+    auto = leaf(native, goal, "presented_convergence",
+                dict(strong_convergence=True, theorem="whole_limit"))
+    need("RA_infty_zero" not in auto["result"]["conclusion"], "auto claimed the conjunction")
+    proof = positive(native, q, "whole_limit", "whole_limit")
+    result = proof["candidate"]["nodes"][-1]["evidence"]["result"]
+    facts = result["proof"]["facts"]["couple"]
+    need(facts["W_zero"] is False and facts["derived_limit_zero"] is False and
+         "RA_infty_zero" not in result["conclusion"], "strong-only limit scope")
+    wrong = deepcopy(q)
+    wrong["objects"]["subject"]["target"] = "colimit"
+    rejects(review.check, wrong, proof)
+    rejects(native, "composition", "check", dict(request=wrong, candidate=proof["candidate"]))
+    q["objective"]["required_rule"] = None
+    q["policy"]["allowed_operations"] += [B61, B71, B82, CROSS, DIRECT]
+    positive(native, q, "whole_limit", "whole_limit")
     facts = diagnostic(native, folded, False)
     need(facts["RE_zero"] and facts["derived_limit_zero"] and
          not facts["filtration"]["colimit"]["hausdorff"], "completed fold")
@@ -229,7 +252,7 @@ def qualify(binary):
     tamper(native, crossing, first, others)
     tamper(native, exit_goal, exit_proof, [(0, foreign[0])])
     tamper(native, enter_goal, enter_proof, [(2, foreign[2])])
-    print("PASS Boardman composition 6.1, 7.1, 8.2, both targets, alternative W proofs, "
+    print("PASS Boardman composition 6.1, 7.1, 8.2, wholeLimit, both targets, alternative W proofs, "
           "countermodels, distant pages and independent adversarial replay")
 
 

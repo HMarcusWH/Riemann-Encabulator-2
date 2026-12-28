@@ -263,6 +263,28 @@ class Installed(unittest.TestCase):
                     replay = dict(request=request, action="check", proof=proof)
                     self.assertEqual(self.call(reviewer, SOLVE, replay), result["verification"])
 
+    def test_conditions_and_budget_policy(self):
+        from encabulator_mcp.workflows import CONDITIONS
+        with installed_server(True) as producer, installed_server(False) as reviewer:
+            for name in CONDITIONS:
+                guide = self.call(producer, "engine_status", {"guide":"condition:"+name})
+                q = guide["arguments"]["request"]
+                result = self.call(producer, SOLVE, dict(request=q))
+                self.assertEqual(result["status"], "checked")
+                args = dict(request=q, action="check", proof=result["proof"])
+                self.assertEqual(self.call(reviewer, SOLVE, args), result["verification"])
+                args["proof"]["candidate"]["nodes"][-1]["evidence"] = {}
+                self.call(reviewer, SOLVE, args, Code.REJECTED)
+            route = self.call(reviewer, "engine_status", {"guide":"workflow:F02"})
+            self.assertEqual(route["availability"], "checker_only")
+            q = sample()
+            q["policy"]["version"] = 2
+            q["limits"]["max_attempts"] = 1
+            answer = self.call(producer, SOLVE, dict(request=q))
+            self.assertEqual(answer["proof"]["candidate"]["strategy"], "direct")
+            self.assertEqual(self.call(reviewer, SOLVE, dict(request=q, action="check", proof=answer["proof"])),
+                             answer["verification"])
+
     def test_original_request_producer_and_native_free_review(self):
         request = sample()
         with installed_server(True) as producer, installed_server(False) as reviewer:

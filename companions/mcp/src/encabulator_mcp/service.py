@@ -156,7 +156,7 @@ def runtime(profile="full"):
     }
 
 
-def capabilities(profile="full"):
+def capabilities(profile="full", names=None, *, subject=None, action=None):
     """A compact summary per advertised tool: backend, scope, limits, its check and offline route."""
     from . import outputs
     from .case_proposals import OFFLINE
@@ -173,12 +173,26 @@ def capabilities(profile="full"):
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
     )
-    status = _availability(profile)
+    if names is None:
+        names = advertised(profile)
+        status = _availability(profile)
+    else:
+        names = sorted(set(names).intersection(advertised(profile)))
+        selected = {backend_for(n) for n in names}
+        composition = selected.intersection({"composition planner", "composition producer"})
+        if composition and action != "check":
+            selected.add("native")
+            if "composition producer" in composition and action != "plan":
+                selected.add("native solver")
+        status = available(selected)
+        if composition:
+            from .solver_composition import readiness
+            status.update(readiness(status, subject, action))
     if profile == "solver-composition":
         from .solver_composition import OFFLINE_PLAN, OFFLINE_SOLVE
         offline.update(composition_plan=OFFLINE_PLAN, composition_solve=OFFLINE_SOLVE)
     tools = {}
-    for name in advertised(profile):
+    for name in names:
         backend = backend_for(name)
         doc = (TOOLS[name].__doc__ or name).strip().split("\n")[0]
         tools[name] = {"group": group_for(name), "requires": backend, "available": status[backend],

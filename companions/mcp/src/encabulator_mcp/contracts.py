@@ -79,7 +79,8 @@ def engine_status(guide: Annotated[str, Field(min_length=1, max_length=96)] | No
     """Report live backends and limits, or request a compact guide without reading resources.
 
     Set guide to 'start' for workflows, or a listed tool name for exact call arguments and checks.
-    Where offered, use 'solver:<method>' or 'composition:<kind>' for a specific example.
+    Use 'workflows', 'workflow:W01' or 'sequence:S01' for profile-aware task guides.
+    Where offered use 'solver:<method>', 'composition:<kind>' or 'condition:<example>'.
     No arguments returns the complete active profile, availability and recovery routes.
     """
     from .service import runtime

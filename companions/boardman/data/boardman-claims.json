@@ -15,6 +15,7 @@
     "8.3": ["both_exact","both_conditional_same_target","couple_morphism","E_infty_iso","RE_iso","W_iso"],
     "8.7": "W is the outer colimit of the first derived limits of the intersections of the eventual kernel with the successive images.",
     "8.10": ["exact","colimit","conditional","RE_zero_and_W_zero_iff_strong"],
-    "8.13": ["exact","limit","colimit_zero","RE_zero_and_W_zero_iff_strong_and_RA_zero"]
+    "8.13": ["exact","limit","colimit_zero","RE_zero_and_W_zero_iff_strong_and_RA_zero"],
+    "whole_limit": ["exact","limit","colimit_zero","RE_zero"]
   }
 }

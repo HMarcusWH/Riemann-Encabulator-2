@@ -34,6 +34,7 @@ without unresolved ancestors by blocked requested outputs, then id. It
 recommends; it approves nothing.
 """
 import argparse
+from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
 from collections import Counter
@@ -172,6 +173,27 @@ def _analysis():
 # Never retain a verified answer from a previous request. Only the canonical
 # source and untrusted proposal work may be shared inside this case operation.
 _GRAPH_SCOPE = ContextVar("research_case_graph_scope", default=None)
+
+
+@contextmanager
+def _batch_item(imports):
+    """Reuse only installed checker code in a single inline batch.
+
+    Every item gets a new graph session, budget, derived facts and adapter
+    state. The cache belongs to the worker and never comes from the wire.
+    """
+    if imports is None:
+        yield
+        return
+    allowed = (("_case_contract", ROOT / "verification/check_case_contract.py"),
+               ("_solver_checker", ROOT / "verification/check_solver.py"))
+    state = {key: imports[key] for key in allowed if key in imports}
+    token = _GRAPH_SCOPE.set(state)
+    try:
+        yield
+        imports.update((key, state[key]) for key in allowed if key in state)
+    finally:
+        _GRAPH_SCOPE.reset(token)
 
 
 def _with_graph_session(run):
