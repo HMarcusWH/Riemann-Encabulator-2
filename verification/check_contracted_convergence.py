@@ -95,20 +95,23 @@ def check(req,s,choice,proofs,load,digest,raw,structural=0):
             raise OverflowError("causal replay budget")
         c=load("check_ic").check(source,cert,chosen=True)
         need(("projection" in cert["witness"])==projected,"wrong projection rule")
+        inverse=s["target"]=="limit"
         if projected:
-            need(not c["compression"] and c["obstruction"]=="incomplete_target","missing source obstruction")
+            need(not inverse and not c["compression"] and c["obstruction"]=="incomplete_target","missing source obstruction")
             t=c["projected_target"]
             need(raw(t)==raw(proofs["cokernel"]),"changed projected quotient")
         else:
             t=c["convergence"]
-            need(c["compression"] and t and raw(t)==raw(proofs["target"]),"missing target")
+            target=dict(colimit=t,limit="zero_threads") if inverse else t
+            need(c["compression"] and t and raw(target)==raw(proofs["target"]),"missing target")
             need(raw(proofs["couples"])==raw(dict(assembly=source["assembly"],delay=t["delay"],
                  connecting_degree=1,pivot=cert["witness"].get("selected"))),"changed causal couple")
-        strong=t["strong"]
-        expected=dict(criterion="delayed" if strong else "incomplete_target",support=source["assembly"])
+        strong=(not any(t[k] for k in ("head_free","kernel_free","cokernel_free","torsion"))
+                if inverse else t["strong"])
+        expected=dict(criterion="zero_colimit" if inverse else "delayed" if strong else "incomplete_target",support=source["assembly"])
         root.update({k:t[k] for k in ("head_free","delay","torsion")})
         if not strong:
-            root.update(reason="incomplete_target")
+            root.update(reason="nonzero_colimit" if inverse else "incomplete_target")
     need(raw(expected)==raw(proofs["incomplete" if projected else "premises"]),"changed criterion")
     scope="source_strong" if strong else "source_refutation"
     root.update(status="certified" if strong else "obstructed",strong_convergence=strong,

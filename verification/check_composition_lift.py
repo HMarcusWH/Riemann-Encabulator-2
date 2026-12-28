@@ -142,9 +142,53 @@ def classes(s):
 
 
 
+STREAMS = {"product_difference","variable_lag","countable_sweep"}
+
+
+def stream(s):
+    def coefficient(value):
+        z=num(value)
+        need(abs(z) < 2**20,"stream coefficient")
+        return z
+    need(s["ring"]=="Z","integral streams")
+    if s["kind"]=="product_difference":
+        fields(s,"kind ring transition")
+        a=coefficient(s["transition"]) or 1
+    else:
+        fields(s,"kind ring divisor diagonal slope offset")
+        need(type(s["divisor"]) is int and 2<=s["divisor"]<=64,"dependency order")
+        coefficient(s["slope"])
+        coefficient(s["offset"])
+        a=coefficient(s["diagonal"])
+    return ["inverse_unit"],[([a],1,0)]
+
+
+def prediction(s):
+    fields(s,"kind ring prime exponent degree order comparison")
+    p,e,n=s["prime"],s["exponent"],s["degree"]
+    need(all(type(i) is int for i in (p,e,n)) and 2<=p<=251 and 1<=e<=8 and
+         1<=n<=64 and all(p%d for d in range(2,p)),"prime power and positive degree")
+    need(s["ring"]=="Z" and s["comparison"] in ("conditional","unconditional"),"comparison")
+    order=(p**(e*((n+1)//2))-1 if n%2 else 1)
+    proposed=num(s["order"])
+    need(order.bit_length()<=128 and proposed>0,"order range")
+    return ["predicted_order"],[([1],order,0),([1],proposed,0)]
+
+
+def augmentation(s):
+    fields(s,"kind ring scalars products weight degree")
+    need(s["ring"]=="Z" and s["scalars"] in ("Q","F2") and type(s["weight"]) is int and
+         -128<=s["weight"]<=0 and type(s["degree"]) is int and s["degree"]==0,"filtered algebra")
+    products=s["products"]
+    need(type(products) is list and 1<=len(products)<=7,"arity window")
+    xs=[num(x) for x in products]
+    need(all(x in (0,1) if s["scalars"]=="F2" else x.bit_length()<=16 for x in xs),"coefficient")
+    return ["unary_identity"],[([xs[0]**j],v,0) for j,v in enumerate([1,*xs])]
+
+
 def compile_system(s):
     need(s["ring"] in ("Z","Q"),"coefficient ring")
-    basis,rows={"joint_tensor_lift":tensor,"tower_section":tower,"k0_comparison":classes}[s["kind"]](s)
+    basis,rows={**dict.fromkeys(STREAMS,stream),"finite_field_prediction":prediction,"strict_augmentation":augmentation,"joint_tensor_lift":tensor,"tower_section":tower,"k0_comparison":classes}[s["kind"]](s)
     targets=[i for i,(_,_,m) in enumerate(rows) if m]
     need(1<=len(basis)<=64-len(targets) and 1<=len(rows)<=64,"bounded presentation")
     matrix=[[str(x) for x in r]+[str(-m if j==i else 0) for j in targets] for i,(r,_,m) in enumerate(rows)]
@@ -179,11 +223,21 @@ def check(req,s,proofs,load,digest,raw,structural=0):
         result=dict(status="obstructed",separator=resp)
     claim=dict(source_sha256=digest(s),system_sha256=digest(system),basis=system["basis"],
                predicate=req["objective"]["predicate"],ring=s["ring"],decision=result)
+    if s["kind"]=="finite_field_prediction":
+        need(s["comparison"]=="conditional","missing field comparison")
+        claim.update(comparison_proved=False,requires="finite_field_K_group_comparison",
+                     predicted_order=system["rhs"][0])
+    elif s["kind"]=="strict_augmentation":
+        claim.update(scalars=s["scalars"],scope="strict_rank_one_positive_arity")
     need(raw(claim)==raw(proofs["root"]),"changed lift conclusion")
     return claim,ok
 
 
 def render(s,proofs):
+    if s["kind"] in ("finite_field_prediction","strict_augmentation"):
+        return extension_proof(s,"solution" in proofs["response"]["response"])
+    if s["kind"] in STREAMS:
+        return stream_proof(s,"solution" in proofs["response"]["response"])
     system=proofs["system"]
     data=proofs["response"]
     decision=data["response"]
@@ -220,3 +274,206 @@ def certify(s,proofs,lean,load,digest,expected=None):
                 generator_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                 declaration=declaration,statement=goal,proof_sha256=sha256(text.encode()).hexdigest(),
                 checked=dict(declarations=n,theorems=t,axioms=list(a)))
+
+def difference(s,ok):
+    m=int(s["transition"])
+    source=f"""def d (x : Seq) (n : Nat) := x n - ({m}) * x (n+1)
+"""
+    goal="∀ y : Seq, ∃ x : Seq, d x = y"
+    if ok:
+        if m==0:
+            return source,goal,"intro y; exact ⟨y, by funext n; simp [d]⟩"
+        source+=f"""def x (y : Seq) : Seq
+  | 0 => 0
+  | n+1 => ({m}) * (x y n - y n)
+"""
+        return source,goal,"intro y; refine ⟨x y, ?_⟩; funext n; unfold d; simp only [x]; omega"
+    # Taking every other coordinate gives a positive multiplier m².
+    b=m*m
+    proof=f"""intro h
+  obtain ⟨x,hx⟩ := h (fun n => if n%2=0 then 1 else 0)
+  have step (j : Nat) : x (2*j) = {b} * x (2*(j+1))+1 := by
+    have e := congrFun hx (2*j)
+    have o := congrFun hx (2*j+1)
+    unfold d at e o
+    rw [ite_eq_left (by omega)] at e
+    rw [ite_eq_right (by omega)] at o
+    rw [show 2*(j+1)=2*j+1+1 by omega]
+    omega
+  have lower (k j : Nat) : k ≤ ({b-1} * x (2*j)+1).natAbs := by
+    induction k generalizing j with
+    | zero => exact Nat.zero_le _
+    | succ k ih =>
+      have := ih (j+1)
+      have := step j
+      omega
+  have bad := lower (({b-1} * x 0+1).natAbs+1) 0
+  simp at bad
+  omega"""
+    return source,"¬ ("+goal+")",proof
+
+
+def triangular(s,ok):
+    a,q,k,b=map(int,(s["diagonal"],s["divisor"],s["slope"],s["offset"]))
+    sweep=s["kind"]=="countable_sweep"
+    source=f"""def w (i : Nat) : Int := ({k}) * i + ({b})
+def d (x : Seq) (n : Nat) := ({a}) * x n - (if n=0 then 0 else w n * x (n/{q}))
+def InLevel (k : Nat) (x : Seq) := ∀ n, n < k → x n = 0
+def Filtered (f : Seq → Seq) := ∀ k x, InLevel k x → InLevel k (f x)
+def Contractible := ∃ h : Seq → Seq, Filtered h ∧ (∀ x, h (d x) = x) ∧ (∀ x, d (h x) = x)
+"""
+    if not ok:
+        return source,"¬ Contractible","""rintro ⟨h,_,_,inv⟩
+  have e := congrFun (inv (fun _ => 1)) 0
+  simp only [d,ite_true] at e
+  omega"""
+    source+=f"""def solve (y : Seq) (n : Nat) : Int :=
+  if _h : n=0 then ({a}) * y n else ({a}) * (y n + w n * solve y (n/{q}))
+termination_by n
+decreasing_by omega
+
+theorem right (y : Seq) : d (solve y) = y := by
+  funext n
+  unfold d
+  rw [solve]
+  split <;> omega
+
+theorem left (x : Seq) : solve (d x) = x := by
+  funext n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    rw [solve]
+    split
+    · simp_all [d]
+    · rw [ih (n/{q}) (by omega)]
+      unfold d
+      split <;> omega
+
+theorem linear (y z : Seq) :
+    solve (fun n => y n - z n) = fun n => solve y n - solve z n := by
+  have e : d (fun n => solve y n - solve z n) = fun n => y n - z n := by
+    funext n
+    have h := congrFun (right y) n
+    have g := congrFun (right z) n
+    unfold d at *
+    simp only [Int.mul_sub]; split <;> omega
+  exact (congrArg solve e).symm.trans (left _)
+
+theorem filtered : Filtered solve := by
+  intro l y hy n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro h
+    rw [solve,hy n h]
+    split
+    · simp
+    · rw [ih (n/{q}) (by omega) (by omega)]
+      simp
+
+theorem filtered_d : Filtered d := by
+  intro l x hx n hn
+  unfold d
+  rw [hx n hn, hx (n/{q}) (by omega)]
+  simp
+
+theorem inverse : Contractible := ⟨solve,filtered,left,right⟩
+"""
+    if not sweep:
+        return source,"Contractible","exact inverse"
+    source+=r"""
+def cut (k : Nat) (x : Seq) (i : Nat) := if i < k then 0 else x i
+def p (k : Nat) := cut k
+def r (k : Nat) (y : Seq) := d (p k (solve y))
+def h (k : Nat) (y : Seq) (i : Nat) := if i < k then solve y i else 0
+
+theorem stage (k : Nat) (x : Seq) :
+    p k (p k x) = p k x ∧ r k (r k x) = r k x ∧
+    r k (d x) = d (p k x) ∧
+    (∀ i, x i - p k x i = h k (d x) i) ∧
+    (∀ i, x i - r k x i = d (h k x) i) := by
+  have pp (z : Seq) : p k (p k z) = p k z := by funext i; unfold p cut; split <;> rfl
+  refine ⟨pp x, ?_, ?_, ?_, ?_⟩
+  · unfold r; rw [left,pp]
+  · unfold r; rw [left]
+  · intro i; simp only [p,cut,h,left]; split <;> omega
+  · intro i
+    have e := congrFun (right x) i
+    have pieces (j : Nat) : h k x j = solve x j - p k (solve x) j := by
+      unfold h p cut
+      split <;> omega
+    unfold r
+    unfold d at e ⊢
+    simp only [pieces,Int.mul_sub]
+    split <;> omega
+
+theorem stage_filtered (k : Nat) : Filtered (p k) ∧ Filtered (r k) ∧ Filtered (h k) := by
+  have a : Filtered (p k) := by
+    intro l y hy i hi
+    simp [p,cut,hy i hi]
+  refine ⟨a, fun l y hy => filtered_d l _ (a l _ (filtered l y hy)), ?_⟩
+  intro l y hy i hi
+  simp [h,filtered l y hy i hi]
+
+theorem stable (n k : Nat) (hk : n ≤ k) (x : Seq) :
+    InLevel n (p k x) ∧ InLevel n (r k x) ∧ ∀ i, i < n → h k x i = solve x i := by
+  have a (y : Seq) : InLevel n (p k y) := by
+    intro i hi
+    simp [p,cut,show i < k by omega]
+  exact ⟨a x, filtered_d n _ (a _), fun i hi => ite_eq_left (by omega)⟩
+"""
+    goal=("Contractible ∧ (∀ n k : Nat, n ≤ k → ∀ x : Seq, InLevel n (p k x) ∧ "
+          "InLevel n (r k x) ∧ ∀ i, i < n → h k x i = solve x i)")
+    return source,goal,"exact ⟨inverse,stable⟩"
+
+
+def stream_proof(s,ok):
+    stem,goal,proof=(difference if s["kind"]=="product_difference" else triangular)(s,ok)
+    return ("import Init\nnamespace RE2.Simultaneous\nabbrev Seq := Nat → Int\n"+stem+
+            "theorem decision : "+goal+" := by\n  "+proof+"\nend RE2.Simultaneous\n"),goal
+
+def extension_proof(s,ok):
+    source = "import Init\nnamespace RE2.Simultaneous\n"
+    if s["kind"]=="finite_field_prediction":
+        p,n,e=s["prime"],s["degree"],s["exponent"]
+        source+=f"""def q : Nat := {p}^{e}
+def predicted (n : Nat) := if n%2=0 then 1 else q^((n+1)/2)-1
+theorem arithmetic : predicted {n} = {prediction(s)[1][0][1]} := by decide
+"""
+        # No group identification axiom. An actual comparison is a premise.
+        test=f"order = {s['order']}"
+        goal=f"∀ order : Nat, order = predicted {n} → "+(test if ok else "¬ ("+test+")")
+        proof="intro order comparison; rw [comparison]; decide"
+    else:
+        xs=s["products"]
+        source+=r"""
+/- On a degree zero commutative line the endomorphism is determined by
+its scalar. Write the positive arity as n+1. The augmentation ignores
+the permutation labels. Reduced cells with repeated neighbors are zero. -/
+def aug (a : Int) (n k : Nat) : Int := if k=0 then a^n else 0
+theorem unary (a : Int) : aug a 0 0 = 1 := by simp [aug]
+theorem equivariant (a : Int) (n k : Nat) (σ τ : Fin (n+1) → Fin (n+1)) :
+    (fun _ : Fin (n+1) → Fin (n+1) => aug a n k) σ =
+    (fun _ : Fin (n+1) → Fin (n+1) => aug a n k) τ := rfl
+theorem edge (a : Int) (n : Nat) : aug a n 0 - aug a n 0 = 0 := by omega
+theorem higher_face (a : Int) (n k : Nat) : aug a n (k+1) = 0 := by simp [aug]
+theorem insert (a : Int) (n m k l : Nat) :
+    aug a (n+m) (k+l) = aug a n k * aug a m l := by
+  cases k <;> cases l <;> simp [aug,Int.pow_add]
+theorem positive_shuffle (a : Int) (n m k l : Nat) (h : 0 < k+l)
+    (signs : List Int) : (signs.map (fun sign => sign * aug a (n+m) (k+l))).sum = 0 := by
+  induction signs with
+  | nil => rfl
+  | cons _ _ ih => simp only [List.map_cons,List.sum_cons,ih]; unfold aug; rw [ite_eq_right (Nat.ne_of_gt h)]; simp
+"""
+        source+=f"""def weight : Int := ({s["weight"]})
+theorem filtered (n : Nat) : ((n:Int)+1) * weight ≤ weight := by unfold weight; omega
+def mul : Int := ({xs[0]})
+"""
+        eqs=" ∧ ".join(f"aug mul {i+1} 0 = ({a})" for i,a in enumerate(xs))
+        if ok:
+            goal=f"({eqs}) ∧ ∀ n m k l, aug mul (n+m) (k+l) = aug mul n k * aug mul m l"
+            proof="exact ⟨by decide, insert mul⟩"
+        else:
+            goal=f"¬ ({eqs})"
+            proof="decide"
+    return source+"theorem decision : "+goal+" := by\n  "+proof+"\nend RE2.Simultaneous\n",goal

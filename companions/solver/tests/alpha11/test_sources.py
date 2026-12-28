@@ -39,6 +39,20 @@ def questions():
         bands[k][1][1]=str(3+int(bands[k][1][1]))
         q["objects"]["problem"]["source"]["bands"]=bands
         yield q,True
+    for n,assembly in enumerate(("product","completion")):
+        for i,k,a in ((0,0,1),(1,0,-1),(2,0,3),(3,2,1),(4,1,-2)):
+            q=question("CA5")
+            model=q["objects"]["problem"]
+            model["target"]="limit"
+            bands=[[["0","0"],["0","0"]] for _ in range(k+1)]
+            bands[0][1][1]="1"
+            bands[k][0][0]=str(a)
+            model["source"].update(assembly=assembly,bands=bands)
+            yield q,i<2
+    for name in ("CB2","CP2"):
+        q=question(name)
+        q["objects"]["problem"]["target"]="limit"
+        yield q,False
     for assembly in ("completion","direct_sum","product"):
         q=question("PIECE")
         q["objects"][q["subject"]]["index"]["assembly"]=assembly
@@ -74,7 +88,7 @@ def qualify(solver,lean):
         reject(lambda:v.check(changed,proof,lean=lean))
         count+=1
         print(count,q["subject"],positive,flush=True)
-    assert count==19
+    assert count==31
 
 
 if __name__=="__main__":

@@ -23,8 +23,16 @@ pub(super) fn derive(
     } else {
         json!({"status":"obstructed","separator":response})
     };
-    let root = json!({"source_sha256":digest(s),"system_sha256":digest(&system),"ring":s["ring"],
+    let mut root = json!({"source_sha256":digest(s),"system_sha256":digest(&system),"ring":s["ring"],
         "predicate":req.input["objective"]["predicate"],"basis":system["basis"],"decision":result});
+    if s["kind"] == "finite_field_prediction" {
+        root["comparison_proved"] = json!(false);
+        root["requires"] = json!("finite_field_K_group_comparison");
+        root["predicted_order"] = system["rhs"][0].clone();
+    } else if s["kind"] == "strict_augmentation" {
+        root["scalars"] = s["scalars"].clone();
+        root["scope"] = json!("strict_rank_one_positive_arity");
+    }
     let mut ids = BTreeMap::new();
     let mut nodes = vec![];
     need(choice.slots.len() == 3, "wrong lift graph")?;

@@ -8,7 +8,7 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 | --- | --- | --- |
 | Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | All 156 default tools pass their examples. |
 | Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 59 tools run with Python alone. Ask `engine_status` which backends are available. |
-| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` for the two extra composition calls. |
+| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` to add `composition_plan`, `composition_solve` and `linked_review` in this checkout. |
 
 [Connect a client](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Workflow guide](#get-guidance-inside-a-client) · [Tool reference](#tool-reference) · [Troubleshooting](#troubleshooting)
 

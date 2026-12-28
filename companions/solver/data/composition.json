@@ -126,6 +126,47 @@
       "quantifiers": [
         "given_comparison"
       ]
+    },
+    "variable_lag": {
+      "predicate": "two_sided_inverse",
+      "scope": "prefix_filtered_streams",
+      "quantifiers": [
+        "all_inputs",
+        "all_levels"
+      ]
+    },
+    "countable_sweep": {
+      "predicate": "filtered_elimination",
+      "scope": "two_term_product",
+      "quantifiers": [
+        "all_cutoffs",
+        "all_inputs",
+        "all_levels"
+      ]
+    },
+    "product_difference": {
+      "predicate": "surjective_difference",
+      "scope": "integral_rank_one_tower",
+      "quantifiers": [
+        "all_right_sides",
+        "all_levels"
+      ]
+    },
+    "finite_field_prediction": {
+      "predicate": "predicted_order",
+      "scope": "conditional_quillen_formula",
+      "quantifiers": [
+        "specified_field",
+        "positive_degree"
+      ]
+    },
+    "strict_augmentation": {
+      "predicate": "all_arity_action",
+      "scope": "strict_rank_one_positive_arity",
+      "quantifiers": [
+        "every_positive_arity",
+        "all_normalized_degrees"
+      ]
     }
   },
   "rules": [
@@ -1278,6 +1319,236 @@
       ],
       "engine": "rust",
       "predicate": "class_equality",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "variable_lag",
+      "rule": "variable_lag_v1",
+      "strategy": "triangular",
+      "requires": [
+        "triangular_system_v1",
+        "simultaneous_response_v1",
+        "triangular_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "triangular_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "triangular_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "two_sided_inverse",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "countable_sweep",
+      "rule": "countable_sweep_v1",
+      "strategy": "sweep",
+      "requires": [
+        "sweep_system_v1",
+        "simultaneous_response_v1",
+        "sweep_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "sweep_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "sweep_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "filtered_elimination",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "product_difference",
+      "rule": "product_difference_v1",
+      "strategy": "difference",
+      "requires": [
+        "difference_system_v1",
+        "simultaneous_response_v1",
+        "difference_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "difference_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "difference_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "surjective_difference",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "finite_field_prediction",
+      "rule": "finite_field_prediction_v1",
+      "strategy": "field_order",
+      "requires": [
+        "field_order_system_v1",
+        "simultaneous_response_v1",
+        "field_order_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "field_order_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "field_order_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "predicted_order",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "strict_augmentation",
+      "rule": "strict_augmentation_v1",
+      "strategy": "commutative",
+      "requires": [
+        "commutative_system_v1",
+        "simultaneous_response_v1",
+        "commutative_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "commutative_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "commutative_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "all_arity_action",
       "capabilities": [
         "construct",
         "replay",

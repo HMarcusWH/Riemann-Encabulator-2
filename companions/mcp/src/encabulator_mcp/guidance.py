@@ -214,7 +214,7 @@ def lookup(profile, guide):
             from .workflows import CONDITIONS
             detail.update(examples=["condition:"+k for k in CONDITIONS if k != "whole_limit"],
                           interpretation="Read equivalence before using the converse. Check each assignment separately "
-                                         "with composition.py specialize. Shift and shear have offline Lean translators.")
+                                         "with composition.py specialize. Shift, shear and the source differential have Lean translators.")
         if key == "integral_schur":
             detail.update(integral_schur=book[key],
                           interpretation="Read verification.conclusion. Cancellation and original image membership "

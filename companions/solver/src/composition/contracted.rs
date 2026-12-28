@@ -7,7 +7,7 @@ pub(super) fn validate(s: &V) -> Res<()> {
     exact(s, &["kind", "target", "grading", "source"])?;
     need(
         (s["target"] == "colimit"
-            || (s["target"] == "limit" && s["source"]["kind"] == "integral_schur"))
+            || (s["target"] == "limit" && s["source"]["assembly"] != "direct_sum"))
             && s["grading"] == "cohomological",
         "source target or grading",
     )?;
@@ -167,14 +167,31 @@ pub(super) fn derive(
         if !projection {
             facts.push(json!({"assembly":s["assembly"],"delay":t["delay"],"connecting_degree":1,"pivot":cert["witness"]["selected"]}));
         }
-        facts.push(t.clone());
-        facts.push(json!({"criterion":if strong{"delayed"}else{"incomplete_target"},"support":s["assembly"]}));
+        let inverse = req.subject["target"] == "limit";
+        let strong = if inverse {
+            t["kernel_free"] == 0
+                && t["cokernel_free"] == 0
+                && t["head_free"] == 0
+                && array(&t["torsion"])?.is_empty()
+        } else {
+            strong
+        };
+        facts.push(if inverse {
+            json!({"colimit":t,"limit":"zero_threads"})
+        } else {
+            t.clone()
+        });
+        facts.push(json!({"criterion":if inverse{"zero_colimit"}else if strong{"delayed"}else{"incomplete_target"},"support":s["assembly"]}));
         let mut root = verdict(req, strong);
         for k in ["delay", "torsion", "head_free"] {
             root[k] = t[k].clone();
         }
         if !strong {
-            root["reason"] = json!("incomplete_target");
+            root["reason"] = json!(if inverse {
+                "nonzero_colimit"
+            } else {
+                "incomplete_target"
+            });
         }
         facts.push(root);
     }

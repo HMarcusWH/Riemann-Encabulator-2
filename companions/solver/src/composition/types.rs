@@ -407,6 +407,11 @@ impl<'a> CompositionRequest<'a> {
             {
                 missing.push("direct_sum".into());
             }
+            if self.kind == "finite_field_prediction"
+                && self.subject["comparison"] == "unconditional"
+            {
+                missing.push("finite_field_K_group_comparison".into());
+            }
             if r["strategy"] == "whole_limit" && self.subject["target"] != "limit" {
                 missing.push("limit_target".to_owned());
             }

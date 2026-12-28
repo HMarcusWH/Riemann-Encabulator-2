@@ -418,7 +418,8 @@ def certify(s, evidence, lean, load):
     if kind in ("shear","differential"):
         theorem = translator.THEOREM
     else:
-        theorem = "RE2.ConditionInstance." + ("torsion" if s["law"]["block"] == "torsion" else "strong_iff")
+        theorem = "RE2.ConditionInstance." + ("torsion" if s["law"]["block"] == "torsion" else
+                                                   "strong_iff" if s["variables"] else "specialized")
     return dict(format="encabulator/conditions-lean-v1",
                 compiler=dict(version=runtime.formal.VERSION, commit=runtime.formal.COMMIT),
                 source_sha256=sha256(raw(s)).hexdigest(), evidence_sha256=sha256(raw(evidence)).hexdigest(),

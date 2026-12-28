@@ -1,5 +1,7 @@
 # Riemann Encabulator documentation
 
+**Development checkout** · [Alpha.11 walkthrough](ALPHA11.md) · [Coverage by subject, target and proof type](ALPHA11-COVERAGE.md)
+
 Start with a question and decide what would count as an answer. You can [check two rank bounds](../README.md#try-a-result-in-one-command) with Python alone, [connect an agent](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) or [use Rust locally](GETTING_STARTED.md#install-from-a-local-checkout). This guide covers Rust **2.0.0-alpha.10** and MCP **0.8.0**. Choose an installer from the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence).
 
 ## Choose a reader path

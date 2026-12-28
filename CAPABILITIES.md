@@ -1,5 +1,7 @@
 # Executable capabilities
 
+For alpha.11 development, see [composition coverage](docs/ALPHA11-COVERAGE.md). The tables distinguish native construction, independent arithmetic review and per-instance Lean support. A model can start with one filtered complex and [derive its convergence question](docs/ALPHA11.md).
+
 The [solver guide](docs/SOLVER.md) covers the 52 methods in the alpha.10 checkout, corresponding scopes and the executable replay test. Start with `goal_plan` to see which method can answer a question. See [Boardman convergence](docs/BOARDMAN.md) for towers, crossing differentials and whole-plane obstructions.
 
 Choose the result you need first. The tables below describe the inputs, the implementation to run and the evidence to keep.

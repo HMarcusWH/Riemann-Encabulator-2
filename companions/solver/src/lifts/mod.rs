@@ -6,8 +6,18 @@ use num_traits::{One, Zero};
 use serde_json::{json, Value as V};
 use std::collections::BTreeSet;
 
-pub(crate) const KINDS: &[&str] = &["joint_tensor_lift", "tower_section", "k0_comparison"];
+pub(crate) const KINDS: &[&str] = &[
+    "joint_tensor_lift",
+    "tower_section",
+    "k0_comparison",
+    "product_difference",
+    "variable_lag",
+    "countable_sweep",
+    "finite_field_prediction",
+    "strict_augmentation",
+];
 mod classes;
+mod extensions;
 mod tower;
 fn require(ok: bool, why: &str) -> Res<()> {
     if ok {
@@ -162,6 +172,42 @@ fn tensor(s: &V) -> Res<System> {
     Ok(sys)
 }
 
+/// The pivot must be a unit on the zeroth quotient. A zero transition
+/// is a separate positive product-difference case (identity map).
+fn stream(s: &V) -> Res<System> {
+    require(s["ring"] == "Z", "integral streams")?;
+    let scalar = |x: &V| -> Res<Z> {
+        let v = integer(x)?;
+        require(v.bits() <= 20, "stream coefficient")?;
+        Ok(v)
+    };
+    let pivot = if s["kind"] == "product_difference" {
+        exact(s, &["kind", "ring", "transition"])?;
+        let m = scalar(&s["transition"])?;
+        if m.is_zero() {
+            Z::one()
+        } else {
+            m
+        }
+    } else {
+        exact(
+            s,
+            &["kind", "ring", "diagonal", "divisor", "slope", "offset"],
+        )?;
+        require(
+            matches!(s["divisor"].as_u64(), Some(2..=64)),
+            "nondecreasing dependency",
+        )?;
+        scalar(&s["slope"])?;
+        scalar(&s["offset"])?;
+        scalar(&s["diagonal"])?
+    };
+    Ok(System {
+        names: vec!["inverse_unit".to_owned()],
+        rows: vec![(vec![pivot], Z::one(), Z::zero())],
+    })
+}
+
 pub(crate) fn compile(s: &V) -> Res<V> {
     require(
         matches!(s["ring"].as_str(), Some("Z" | "Q")),
@@ -171,6 +217,9 @@ pub(crate) fn compile(s: &V) -> Res<V> {
         Some("joint_tensor_lift") => tensor(s)?,
         Some("tower_section") => tower::tower(s)?,
         Some("k0_comparison") => classes::classes(s)?,
+        Some("finite_field_prediction") => extensions::field(s)?,
+        Some("strict_augmentation") => extensions::augmentation(s)?,
+        Some("variable_lag" | "countable_sweep" | "product_difference") => stream(s)?,
         _ => return Err("unknown linear presentation".into()),
     };
     system.finish()

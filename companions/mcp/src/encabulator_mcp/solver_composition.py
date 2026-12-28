@@ -219,7 +219,7 @@ def describe():
                     "objectives": ["compression","strong"],
                     "assembly": ["completion","product","direct_sum"],
                     "workflow": "Keep the original request through plan, solve and action=check. For explicit pivots "
-                                "use p=1–6 and x,y=0–6. On direct_sum the pivot needs constant determinant ±1. "
+                                "use p=1–16 and x,y=0–6. On direct_sum the pivot needs constant determinant ±1. "
                                 "Product and completion need only a unit at zero.",
                     "shears": "A residual may reach a single delayed matrix by at most 16 reversible operations "
                               "[row or column,target,source,lag,signed factor]. Prefix maps stay in the original "
@@ -231,8 +231,8 @@ def describe():
                     "interpret": "Read compression and convergence separately. A failed pivot alone cannot refute "
                                  "strong convergence for the induced filtration on ordinary cohomology. Check "
                                  "status and the scope of any projection before interpreting objective_met.",
-                    "formal": "Offline contraction and transport for an explicit invertible product or completion pivot "
-                              "with objective compression. No per-request formal strong certificate."},
+                    "formal": "For causal_complex, request contraction and transport with an explicit invertible pivot "
+                              "with objective compression. Use contracted_convergence for formal source strength."},
                 "integral_tower": {
                     "goal": "Check derived-limit vanishing for a repeated word of multiplication maps.",
                     "layout": "modulus is 0 for Z or >=2 for a cyclic group. period lists 1–16 multipliers. "
@@ -280,11 +280,11 @@ def supports_formal(request):
     subject = objects.get(name) if isinstance(objects, dict) and isinstance(name, str) else None
     if not isinstance(subject, dict):
         return False
-    if subject.get("kind") in ("integral_schur", "filtered_family", "contracted_convergence","joint_tensor_lift","tower_section","k0_comparison"):
+    if subject.get("kind") in ("integral_schur", "filtered_family", "contracted_convergence","joint_tensor_lift","tower_section","k0_comparison","product_difference","variable_lag","countable_sweep","finite_field_prediction","strict_augmentation"):
         return True
     if subject.get("kind") == "parametric":
         law = subject.get("law")
-        return isinstance(law, dict) and law.get("type") in ("shift", "shear")
+        return isinstance(law, dict) and law.get("type") in ("shift", "shear","differential")
     cells = subject.get("cells")
     return (subject.get("kind") == "causal_complex" and subject.get("objective") == "compression" and
             subject.get("assembly") in ("product", "completion") and isinstance(cells, list) and

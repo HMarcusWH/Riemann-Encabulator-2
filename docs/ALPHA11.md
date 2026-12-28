@@ -2,6 +2,8 @@
 
 Alpha.10 and MCP 0.8.0 remain the released artifacts. Build the solver, native worker and wheel together from the same commit to use these additions. A request digest binds the policy, evidence level and resource limits.
 
+The [coverage table](ALPHA11-COVERAGE.md) maps 22 subjects to 29 strategies. Select the mathematical objective before selecting a proof route. In particular, changing the requested target changes the theorem.
+
 ## Start with one complex
 
 [The finite example](../companions/solver/tests/alpha11/F2.request.json) uses the differential
@@ -53,6 +55,19 @@ The indexed compression route also accepts an exceptional head and two polynomia
 
 [VariableLag](../companions/boardman/lean/VariableLag.lean) handles group-valued streams by strict predecessor recursion. [StableSweep](../companions/boardman/lean/StableSweep.lean) constructs the contraction from a sequence on complete separated groups when each quotient stabilizes for projection, inclusion and homotopy. The [examples](../companions/boardman/lean/SweepExamples.lean) include a halving recurrence, a false continuation at index 64 and a drifting homotopy. These generic theorems alone do not authorize an arbitrary model in the solver.
 
+## Infinite targets and comparisons
+
+For the supported product and completion models, the all-level delay theorem gives a strong colimit. The [zero-thread comparison](../companions/boardman/lean/ZeroThreadLimit.lean) constructs the inverse limit. Strong convergence to that limit holds exactly when the original colimit vanishes. A positive delay leaves a free head. A nonunit can also leave a nonzero quotient at delay zero. Both witnesses refute a limit claim. Use the same input with a separate request for each target.
+
+| Request | What to check |
+|---|---|
+| [variable_lag](../companions/solver/examples/composition/variable_lag.json) | Integer streams indexed by natural numbers. The value at zero is diagonal. Later values subtract a linear weight times the coordinate at the integer quotient by a divisor of at least two. The inverse proof uses all earlier coordinates it needs. |
+| [countable_sweep](../companions/solver/examples/composition/countable_sweep.json) | For this triangular family, each cutoff has two idempotent residual maps, the chain identity and the two homotopy identities. Both projections vanish modulo each fixed prefix and the correction stabilizes to the inverse. |
+| [product_difference](../companions/solver/examples/composition/product_difference.json) | Constant integer transitions. Zero and both signs of one admit all right sides. For absolute value above one the alternating right side has no integral solution. |
+| [differential](../companions/solver/examples/conditions/differential.json) | Set `formal=true` to check the degrees, the square of the matrix and the length bound for every path of nonzero entries. A graph alone leaves differential coverage pending. |
+| [finite_field_prediction](../companions/solver/examples/composition/finite_field_prediction.json) | The order-eight example concerns the arithmetic prediction for degree three over the field of three elements. The group comparison is an explicit premise. Asking for an unconditional comparison stays open. |
+| [strict_augmentation](../companions/solver/examples/composition/strict_augmentation.json) | Integer coefficients represent the degree-zero rational line, or zero and one represent the binary line. The binary constant determines higher powers. Positive-dimensional cells act by zero. No coherent extension of arbitrary input tables is inferred. |
+
 ## Reproduce the gates
 
 [The installed runner](../companions/solver/tests/alpha11/stdio_gate.py) requires two fresh installations of the same wheel. It starts subprocesses outside the checkout, with a producer-free reviewer. `--out` retains the statements, receipts, budgets, candidate and original request. The expected fixed-rule split is nine positive, one negative and two open. The additional IF2-P control refutes convergence by a separate projected cokernel rule. It has the same source as IF2 and a different objective.
@@ -63,6 +78,9 @@ python -IBS companions/solver/tests/alpha11/stdio_gate.py \
   --native "$NATIVE" --lean "$LEAN" --out alpha11-evidence
 python -IBS companions/solver/tests/alpha11/test_lean.py "$LEAN"
 python -IBS companions/solver/tests/alpha11/test_sources.py "$cli" "$LEAN"
+python -IBS companions/solver/tests/alpha11/test_streams.py "$cli" "$LEAN"
+python -IBS companions/solver/tests/alpha11/test_extensions.py "$cli" "$LEAN"
+python -IBS companions/solver/tests/alpha11/test_search.py "$cli"
 python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$LEAN"
 python -IBS companions/solver/tests/test_ic_causal.py "$cli"
 python -IB companions/solver/tests/test_linked_workflow.py "$cli"

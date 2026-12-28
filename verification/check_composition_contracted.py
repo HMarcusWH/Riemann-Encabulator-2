@@ -10,7 +10,7 @@ causal = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(causal)
 sc = causal.sc
 formal = sc.formal
-PINS = dict(causal.PINS,FiniteLimit="b6979a3838bc33b905fbadb0b9941427625ed1f0c7d509c31651c3c03bf22787",CausalAssembly="eb97907484af9a7564990c913fbe49c039d4d6d07c6e65c06c189aa831c8e1dd",FiniteFilteredTarget="006a33036b37690c85b8f47b5578b0c35c9c336a598f1db7ee5226d1ae861922",CausalTarget="c0f749f56e4fa69bbbc7865a6e8ba6a365e8c8a4f0473e456c086f831b06e565",CausalSupport="56e08b97742c162ccd9430c7bfd2903ea73ef7a0f853ef7a09ac131d2dcdff2d")
+PINS = dict(causal.PINS,ZeroThreadLimit="3f72d5f2191b1ebe8c0f7cb3c470f636f97fcb0434b07f96bce1853b2bd2a38b",FiniteLimit="b6979a3838bc33b905fbadb0b9941427625ed1f0c7d509c31651c3c03bf22787",CausalAssembly="eb97907484af9a7564990c913fbe49c039d4d6d07c6e65c06c189aa831c8e1dd",FiniteFilteredTarget="006a33036b37690c85b8f47b5578b0c35c9c336a598f1db7ee5226d1ae861922",CausalTarget="c0f749f56e4fa69bbbc7865a6e8ba6a365e8c8a4f0473e456c086f831b06e565",CausalSupport="56e08b97742c162ccd9430c7bfd2903ea73ef7a0f853ef7a09ac131d2dcdff2d")
 
 
 def finite(x,cert,ctx):
@@ -137,7 +137,7 @@ def render(req,candidate,ctx):
     cert=candidate["nodes"][0]["evidence"]
     if x["kind"]=="integral_schur":
         return inverse_proof(x,cert,ctx) if "acyclic" in ctx else finite(x,cert,ctx)
-    return causal_source(x,cert)
+    return causal_source(x,cert,req["objects"][req["subject"]]["target"]=="limit")
 
 
 @functools.lru_cache(maxsize=2)
@@ -175,12 +175,13 @@ def certify(req,candidate,ctx,lean,expected=None):
 ASSEMBLY=causal.MODULES+("FiniteFilteredTarget","CausalTarget","CausalSupport","CausalAssembly")
 
 
-def causal_source(x,cert):
+def causal_source(x,cert,inverse=False):
     """Use the verified causal block decoder. The instance must prove the
     delayed law on streams. Evidence from a finite prefix is never imported.
     """
     p,w,h=map(sum,zip(*x["cells"]))
     data=cert["witness"]
+    basis=""
     selection=data.get("selected")
     if p==0:
         if isinstance(selection,list):
@@ -191,7 +192,26 @@ def causal_source(x,cert):
             raise NotImplementedError("no pivot")
         p=len(rows)
         if rows!=list(range(p)) or cols!=rows:
-            raise NotImplementedError("basis permutation")
+            def order(pick,size):
+                if isinstance(selection,list):
+                    axis=list(range(size))
+                    axis[0],axis[pick[0]]=pick[0],axis[0]
+                    return axis
+                return pick+[i for i in range(size) if i not in pick]
+            r,c=order(rows,h),order(cols,w)
+            orig=[[[int(a) for a in row] for row in band] for band in x["bands"]]
+            moved=[[[band[i][j] for j in c] for i in r] for band in orig]
+            # The generated stream coordinates are indexed by the original axes
+            # in this order. Check recovery of every original band in the kernel.
+            basis=f"""
+def restore (band : List (List Int)) :=
+  ({[r.index(i) for i in range(h)]} : List Nat).map (fun i =>
+    ({[c.index(j) for j in range(w)]} : List Nat).map (fun j =>
+       ((band[i]?).getD [])[j]?.getD 0))
+theorem originalCoordinates :
+    ({moved} : List (List (List Int))).map restore = {orig} := by decide
+"""
+            x=dict(x,bands=[[[str(i) for i in row] for row in b] for b in moved])
         w,h=w-p,h-p
     if w!=1 or h!=1 or "shears" in data:
         raise NotImplementedError("residual presentation")
@@ -203,7 +223,7 @@ def causal_source(x,cert):
     ns="RE2.Compression.CausalInstance"
     raw=causal.render(dict(x,cells=[[p,w,h]],assembly="product",objective="compression"),
                       dict(nodes=[dict(evidence=data)]))
-    text="import CausalAssembly\n"+raw.split("end "+ns)[0]
+    text="import CausalAssembly\n"+raw.split("end "+ns)[0]+basis
     defs=",".join(f"c{key}{j},{key}{j}" for key in "abgf" for j in range(len(bands)))
     text+="""
 open RE2.Compression.CausalAssembly RE2.Compression.CausalTarget RE2.Compression.CausalSupport
@@ -262,14 +282,31 @@ def projection : KernelProjection coeff where
 """
     goal="source.couple.Strong ((CausalTarget.colimit delayed projection).F (twoTerm residual).couple)"
     term="CausalTarget.strong_source reduction delayed projection"
+    name="sourceStrong"
+    modules=ASSEMBLY
+    if inverse:
+        modules+=("ZeroThreadLimit",)
+        text="import ZeroThreadLimit\n"+text
+        goal="source.couple.Strong ((ZeroThread.target reduction delayed).F source.couple)"
+        lemma="(ZeroThread.test reduction delayed projection)"
+        if k>0 or abs(val)!=1:
+            name="sourceRefutation"
+            goal="¬ "+goal
+            witness=("ZeroThread.head (by decide)" if k>0 else
+                     f"ZeroThread.quotient 1 (by intro x; change {sc.num(val)} * x ≠ 1; omega)")
+            term=f"fun h => ({witness}) ({lemma}.mp h)"
+        else:
+            term=f"{lemma}.mpr (ZeroThread.unit (by intro x; change {sc.num(val)}*x = 0 → x = 0; omega) (by intro y; exact ⟨{sc.num(val)} * y, by change {sc.num(val)} * ({sc.num(val)} * y) = y; omega⟩))"
     if x["assembly"]=="completion":
+        goal="("+goal+")"
+        term="("+term+")"
         goal+=" ∧ PrefixCompletion X ∧ PrefixCompletion Y ∧ PrefixCompletion Z"
         term=f"⟨{term},completion X,completion Y,completion Z⟩"
-    text+=f"""theorem sourceStrong : {goal} := {term}
-theorem checkedStatement : {goal} := sourceStrong
+    text+=f"""theorem {name} : {goal} := {term}
+theorem checkedStatement : {goal} := {name}
 end {ns}
 """
-    return text,ns+".sourceStrong",goal,ASSEMBLY
+    return text,ns+"."+name,goal,modules
 
 
 def direct_sum(text,ns,p,bands,val,k,projected,defs):

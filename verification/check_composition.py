@@ -19,7 +19,7 @@ CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
 IC = {"causal_complex":"check_ic", "integral_tower":"check_ic", "presented_map":"check_ic_presented"}
-LINEAR = {"joint_tensor_lift","tower_section","k0_comparison"}
+LINEAR = {"joint_tensor_lift","tower_section","k0_comparison","product_difference","variable_lag","countable_sweep","finite_field_prediction","strict_augmentation"}
 NATIVE = set(IC) | LINEAR | {"contracted_convergence", "parametric", "integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
 
 
@@ -123,7 +123,7 @@ def validate(req, *, _derive=None):
     elif kind=="contracted_convergence":
         fields(s,"kind source target grading")
         src=s["source"]
-        need(p["version"]==2 and (s["target"]=="colimit" or (s["target"]=="limit" and type(src)==dict and src.get("kind")=="integral_schur")) and s["grading"]=="cohomological"
+        need(p["version"]==2 and (s["target"]=="colimit" or (s["target"]=="limit" and type(src)==dict and src.get("assembly")!="direct_sum")) and s["grading"]=="cohomological"
              and type(src)==dict,"source target or grading")
         if src.get("kind")=="integral_schur":
             load("check_integral_schur").validate(src)
@@ -220,6 +220,8 @@ def options(req,s):
         missing = []
         if derived and r["strategy"]=="projected_refutation" and s["source"].get("assembly")!="direct_sum":
             missing.append("direct_sum")
+        if s["kind"]=="finite_field_prediction" and s["comparison"]=="unconditional":
+            missing.append("finite_field_K_group_comparison")
         if r["strategy"] == "whole_limit" and s["target"] != "limit":
             missing.append("limit_target")
         if o["required_rule"] not in (None,r["rule"]):
