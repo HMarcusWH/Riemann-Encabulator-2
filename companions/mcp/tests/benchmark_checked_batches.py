@@ -25,8 +25,8 @@ def reference(name, n, single):
 async def run(repeats):
     configure()
     report = []
-    for name, sizes in [("exact_arithmetic", [1, 16, 64, 128]),
-                        ("linear_program", [1, 4, 8]), ("psd_budget", [1, 16, 64, 128])]:
+    for name, sizes in [("exact_arithmetic", [1, 8, 16, 32, 64, 128]),
+                        ("linear_program", [1, 4, 8]), ("psd_budget", [1, 8, 16, 32, 64, 128])]:
         batch = name + "_batch"
         row = registry.example(batch)["items"][0]
         single = {k: v for k, v in row.items() if k != "id"}
@@ -43,7 +43,10 @@ async def run(repeats):
                 if got != reference(name, n, expected) or limits.result_bytes(got) > limits.RESULT_LIMIT:
                     raise ValueError((name, n, "different checked reply"))
         for n, times in timings.items():
+            request = {"items": [dict(row, id=str(j)) if "id" in row else row for j in range(n)]} if n else single
             report.append({"tool": batch if n else name, "items": n or 1,
+                           "request_bytes": len(limits.encode(request)),
+                           "reply_bytes": limits.result_bytes(reference(name, n, expected)),
                            "ns": times, "median_ns_per_item": median(times)/(n or 1)})
     result = {"samples": report, "python": sys.version.split()[0], "repeats": repeats}
     if sys.platform == "linux":

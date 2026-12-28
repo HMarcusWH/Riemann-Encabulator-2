@@ -10,6 +10,65 @@ from encabulator_mcp.solver_composition import REGISTRY
 
 
 class Workflows(unittest.TestCase):
+    def test_find_stored_proof_without_a_producer(self):
+        profile = "solver-composition"
+        for guide in ("find:review a stored parametric certificate for two weights",
+                      "composition:parametric", "condition:parametric"):
+            link = guidance.lookup(profile, guide)["stored_example"]
+            self.assertEqual(link["guide"], "review:parametric")
+            args = guidance.lookup(profile, link["guide"])["arguments"]
+            self.assertEqual(args["action"], "check")
+            self.assertIn("proof", args)
+        other = guidance.lookup("linear", "find:check existing parametric certificate")
+        self.assertEqual(other["stored_example"]["profile"], profile)
+        with self.assertRaises(ToolFailure):
+            guidance.lookup("linear", "review:parametric")
+
+    def test_reject_stale_edges(self):
+        profiles = {p:set(registry.advertised(p)) for p in registry.PROFILES}
+        for change in ("cycle", "role", "alias", "missing", "hidden"):
+            data = workflows.catalogue()
+            row = data["workflows"]["W17"]
+            edge = data["journeys"]["J01"]["edges"][0]
+            if change == "cycle":
+                edge["target"] = edge["source"]
+            elif change == "role":
+                edge["role"] = "inference"
+            elif change == "alias":
+                row["aliases"].append("")
+            elif change == "missing":
+                data["protocols"]["goal"]["calls"].clear()
+            else:
+                row["tools"].append("missing")
+            with self.assertRaises(ValueError):
+                workflows.validate(data, profiles)
+
+    def test_intent(self):
+        for text, expected in (("lim¹","W52"), ("lim^1","W52"), ("derived inverse limit","W52"),
+                               ("one shared witness","W17"), ("same vector","W17"),
+                               ("stalled minor test","W42"), ("completion versus direct sum","W57"),
+                               ("W17","W17"), ("J01","J01")):
+            item = guidance.lookup("full", "find:"+text)
+            self.assertEqual(item["candidates"][0]["id"],expected)
+        self.assertEqual(guidance.lookup("full","find:W99")["status"],"clarify")
+        self.assertIn("clarify", guidance.lookup("full","find:torsion"))
+        with self.assertRaises(ToolFailure):
+            guidance.lookup("laws","read:composition_solve")
+        with self.assertRaises(ToolFailure):
+            guidance.lookup("full","review:integral_schur")
+        from encabulator_mcp.solver_composition import _digest, composition_solve
+        with patch("encabulator_mcp.solver_composition._supports_native",side_effect=AssertionError):
+            for kind in json.loads(REGISTRY.read_bytes())["contracts"]:
+                row = guidance.lookup("solver-composition","review:"+kind)
+                args = row["arguments"]
+                self.assertEqual(args["action"],"check")
+                result = composition_solve(**args)
+                self.assertEqual(_digest(result),row["expected_sha256"])
+                self.assertFalse(result["formal"])
+                args["request"]["objective"]["scope"] = "altered"
+                with self.assertRaises(ToolFailure):
+                    composition_solve(**args)
+
     def test_links(self):
         def read(path):
             return json.loads((ROOT/path).read_bytes())

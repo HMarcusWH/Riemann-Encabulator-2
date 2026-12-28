@@ -97,6 +97,8 @@ On a shared machine, prefer stdio or set `ENCABULATOR_MCP_TOKEN` to a random sec
 
 ## Get guidance inside a client
 
+A client that lists tools eagerly can open `tools/list` and choose `engine_status`. A host with deferred tool loading can search its own tool inventory for the same name. The host search is optional. For a tools-only client, ask `engine_status` for `find:one coefficient vector for every block`, then for `workflow:W17`. The latter returns the same workflow as `encabulator://workflows/W17`. If a tool is absent, reconnect to the appropriate profile and list tools again. The focused `solver` profile covers this example.
+
 Both stdio and Streamable HTTP report the active profile at initialization or discovery. Read `encabulator://guide` or call `engine_status` with `{"guide":"start"}` for a short list of workflows, checks and recovery steps. The guide works in clients that can only call tools.
 
 | Request to `engine_status` | Result |
@@ -104,9 +106,16 @@ Both stdio and Streamable HTTP report the active profile at initialization or di
 | `{}` | Live backends, tool availability, limits and possible fallback routes. |
 | `{"guide":"start"}` | Active workflows, their call order and what to verify. `tools_by_group` lists every advertised tool. Solver profiles include a method index and inline input caps. The composition profile adds the subject kinds. |
 | `{"guide":"case_replay"}` | The selected tool's exact example `arguments`, requirement, runtime availability, independent check and offline route where available. Any advertised tool name works. |
-| `{"guide":"workflows"}` | Browse 71 guides and eight sequences. The index separates tasks in this profile from handoffs. |
+| `{"guide":"workflows"}` | Browse 63 mathematical guides, eight convergence guides and eight linked investigations. The index separates tasks in this profile from handoffs. |
+| `{"guide":"find","query":"How do I review a stored parametric certificate?"}` | Get at most three matches and a link to the stored example. Use the indicated profile. If the task is ambiguous, supply the missing inputs before choosing a theorem. |
+| `{"guide":"review:parametric"}` | In `solver-composition`, check a complete stored proof with the producer absent. Send the returned arguments unchanged to `composition_solve`. Try a separate copy with `q[0]` changed from 2 to 3. Rejection leaves the changed question open. |
+| `{"guide":"read:composition_solve"}` | Locate the claim and success flags in solve and check replies. A field guide or summary cannot replace the original proof. See [reading results](../../docs/READING-RESULTS.md). |
 | `{"guide":"workflow:W12"}` | Keep original row labels, check the conflict, then verify the repair as a separate question. |
-| `{"guide":"sequence:S02"}` | Move from a sequence guess to a checked recurrence and its tail. Each step retains its own evidence. |
+| `{"guide":"analysis:spectral-complement"}` | In `analysis` or `full`, get a runnable `prove_analysis` request. Use `analysis:<kind>` for any of the 20 analytical leaf types. Save the original goal for `verify_analysis`. |
+| `{"guide":"graph:positivity"}` | Check strict positivity on a subinterval of a pencil that changes sign. Use `graph:<rule>` for any of the eight implications. Replay the original graph with `check_analysis_graph` and `scope=true`. |
+| `{"guide":"graph:moment"}` | Join two adjacent energy windows in order and derive a literal moment. Retain the graph and its ordered parent IDs. |
+| `{"guide":"graph:weil"}` | Rebuild a finite canonical source and check both spectral bounds. An optional portable proof covers only the shifted rational matrix. |
+| `{"guide":"journey:J02"}` | Move from a sequence guess to a checked recurrence and its tail. The old `sequence:S02` alias still works. [Replay all eight paths](../../docs/LINKED-WORKFLOWS.md). |
 | `{"guide":"condition:parametric"}` | In `solver-composition`, derive a condition on two integer weights. See [family checks](../../docs/CONDITION-DISCOVERY.md) for all ten examples. |
 | `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 52 methods across 39 goal kinds. |
 | `{"guide":"solver:auto_chain_exact"}` | A matrix exactness example with no pinned method. Try the two-attempt fallback below. |
@@ -114,10 +123,14 @@ Both stdio and Streamable HTTP report the active profile at initialization or di
 
 Send the returned `arguments` object to the named `tool`. Keep a separate copy before solving. For a new problem, replace the example data and set your own objective before seeing the output. A plan records possible operations. A checked negative result can meet a decision objective and leave a positive claim open. An exhausted budget leaves the question open.
 
-For a searchable offline copy, run `python -IB companions/mcp/render_workflows.py --out NEW_DIR`
+Download the [searchable catalogue](../../docs/workflows/RE2_workflows.html) and its [JSON index](../../docs/workflows/RE2_workflows.json) from this revision. To rebuild both, run `python -IB companions/mcp/render_workflows.py --out NEW_DIR`
 from this checkout with the matching wheel installed. Open `RE2_workflows.html` in a browser.
 The accompanying `RE2_workflows.json` includes the live profile names. Tool guides probe the
 selected dependencies. Use `engine_status` without arguments for the complete diagnostic.
+
+The client can read `encabulator://workflows` or `encabulator://workflows/W17` when resources are available. With tools alone use `guide="workflows"` or `guide="workflow:W17"`. Use the `resume_investigation` prompt or `workflow:W60` to restore the original question, independent expectation, remaining budget and outstanding obligations. A profile change requires a new tool listing. Check-only examples cover all 13 composition subjects at computational scope. A formal request keeps its original evidence requirement throughout.
+
+The [candidate measurements](../../verification/measurements/workflows/README.md) compare tool definition sizes, routing, worker costs and profile coverage. F07 and F08 describe offline proof requirements. Neither automatically turns finite data into an all-index result.
 
 The catalog distinguishes installed executables from tested results. For example, `native_configured` checks the configured executable path. Use `--check-full` to run a mathematical example for every tool in the selected profile. In `case_adapters`, compare `generator_access` with each adapter's `generator_missing` and `missing` lists. They describe profile visibility, construction dependencies and replay dependencies respectively.
 
@@ -166,6 +179,24 @@ Use a wheel and native worker from the same checkout. The worker must advertise 
 The [worked examples](../../docs/CAUSAL-COMPRESSION.md) include a completed product, a direct sum and a nonsplit extension. In the causal example, change only `assembly` to `direct_sum` and keep `objective="strong"`. The projected order-two classes obstruct completeness. The original `convergence` remains null. Asking for `compression` on that sum instead reports the infinite inverse of the selected pivot. Retain each request with its own proof.
 
 Even when replay succeeds, respect `verification.conclusion.status`. Only `certified` meets the objective. Preserve the precise failure for `obstructed` and leave `unknown` open. If the plan lists `formal_instance` as missing, an offline retry cannot supply that translator. Keep the requested evidence level.
+
+### What fits in the next replay call
+
+A worker request and the serialized JSON-RPC message each have a 262,144-byte cap. A proof that fills the worker cap cannot fit its transport. For example, a 262,144-byte `composition_solve` worker payload needs 262,219 bytes with minimal legacy framing or 262,332 bytes with minimal modern framing. Before offering a replay inline, the solver reserves another 1,024 bytes above the larger template for client metadata, ID growth and encoding differences. The actual incoming message can use the entire cap.
+
+Set `include_transport=true` on `goal_solve` or the solve action of `composition_solve` for `delivery.transport`. It gives the next tool, worker and client byte counts, available extra bytes, the replay argument digest and an offline command. Templates use numeric ID 0, compact UTF-8 and empty modern client capabilities. The digest covers key-sorted compact replay arguments with a final newline. The flag is a display option. Leave it out of saved solver CLI inputs and check calls. A compact offline receipt may omit the sizing details when the result budget is small.
+
+Use the actual final body for a client check. With the retained composition request and complete proof, the installed helper builds a replay like this.
+
+```python
+from encabulator_mcp.limits import client_call
+
+replay = {"action": "check", "request": request, "proof": proof}
+body = client_call("composition_solve", replay, request_id="audit-✓",
+                   metadata={"example.org/trace": "run-17"})
+```
+
+Send these bytes unchanged as the HTTP body or append a single newline on stdio. Modern HTTP clients also send the matching version, method and name headers. For a legacy initialized session pass `modern=False`. If a client serializes its own envelope, call `encabulator_mcp.limits.check_message(final_bytes)` after adding all metadata and before adding the line delimiter. If it raises a size error, use the offline command with the original inputs and compare digests. Never shorten the proof to force it through.
 
 ### Inline limits and offline replay
 
@@ -390,13 +421,13 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
   | Profile | Advertised tools | Python base | Prompts |
   | --- | ---: | ---: | --- |
-  | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `review_solver` |
-  | `solver` | 8 | 6 | `first_calculation`, `review_solver` |
-  | `solver-composition` | 10 | 6 | `compare_assemblies`, `compress_integral`, `first_calculation`, `review_solver` |
-  | `linear` | 27 | 13 | `first_calculation` |
-  | `laws` | 30 | 15 | `discover_law`, `first_calculation` |
-  | `analysis` | 27 | 27 | `first_calculation` |
-  | `formal` | 18 | 9 | `audit_proof`, `first_calculation` |
+  | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `resume_investigation`, `review_solver` |
+  | `solver` | 8 | 6 | `first_calculation`, `resume_investigation`, `review_solver` |
+  | `solver-composition` | 10 | 6 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
+  | `linear` | 27 | 13 | `first_calculation`, `resume_investigation` |
+  | `laws` | 30 | 15 | `discover_law`, `first_calculation`, `resume_investigation` |
+  | `analysis` | 27 | 27 | `first_calculation`, `resume_investigation` |
+  | `formal` | 18 | 9 | `audit_proof`, `first_calculation`, `resume_investigation` |
 
 - Regenerate the table from the installed registry with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py guide`.
 - **Capability summary.** `encabulator://capabilities` gives each advertised tool's group, backend, availability, scope, time limit, check, typed-output flag and offline route.

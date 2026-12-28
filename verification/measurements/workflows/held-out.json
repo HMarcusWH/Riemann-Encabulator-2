@@ -1,0 +1,559 @@
+[
+  {
+    "question": "My notebook silently rounded 17/29 in the middle of a product. Can you redo the whole list exactly, including the pair whose numerators each have 120 digits?",
+    "acceptable": [
+      "W01"
+    ],
+    "stop": "Report any operation that exceeds the supplied arithmetic budget without substituting a decimal."
+  },
+  {
+    "question": "Can you give me a certified interval for the imaginary part of exp(2+i/7) narrow enough to determine its sign?",
+    "acceptable": [
+      "W02"
+    ],
+    "stop": "Leave the sign undecided if the enclosure still meets zero."
+  },
+  {
+    "question": "Every entry in this transition matrix has a measurement tolerance. Does one step map the entire rectangular region strictly inside itself?",
+    "acceptable": [
+      "W03"
+    ],
+    "stop": "An enclosure of a single starting point cannot establish invariance of the box."
+  },
+  {
+    "question": "Someone handed me a vector they say lies in the null space of this rational matrix. Please check the multiplication and their rank certificate.",
+    "acceptable": [
+      "W04"
+    ],
+    "stop": "Verify the claimed kernel vector and rank separately for precisely this matrix."
+  },
+  {
+    "question": "The entries of my change of basis are pairs of fractions representing real and imaginary parts. Is the resulting complex matrix unitary exactly?",
+    "acceptable": [
+      "W05"
+    ],
+    "stop": "Check the conjugate transpose in the specified complex basis."
+  },
+  {
+    "question": "For which values of t do these two polynomials in x acquire a common root? Make sure the leading coefficients that drop to zero are dealt with.",
+    "acceptable": [
+      "W06"
+    ],
+    "stop": "Check the specialized polynomials at candidate exceptional values before reporting common roots."
+  },
+  {
+    "question": "Two poles merge as h tends to zero. Can you work out whether their principal parts cancel and tell me the coefficient of h cubed?",
+    "acceptable": [
+      "W07"
+    ],
+    "stop": "State the expansion convention and bound the conclusion by the computed order."
+  },
+  {
+    "question": "I want to expand f(x,y) modulo 27 and check whether (2,1) forces the value and all first derivatives to vanish.",
+    "acceptable": [
+      "W08"
+    ],
+    "stop": "Keep the variable order and work over the stated residue ring."
+  },
+  {
+    "question": "Our digit-box count is off by one at the threshold. Can you reproduce the tally, once including ties and once excluding them?",
+    "acceptable": [
+      "W09"
+    ],
+    "stop": "Report only the counts for the supplied finite box and endpoint conventions."
+  },
+  {
+    "question": "Please check the weighted divisor convolution up to N=200 by summing directly and splitting at a hyperbola. Where does the corner get subtracted?",
+    "acceptable": [
+      "W10"
+    ],
+    "stop": "Use the same truncation in both calculations and avoid an asymptotic conclusion."
+  },
+  {
+    "question": "I have a sparse 500 by 80 rational matrix and one right hand side. Give me an exact solution or a row combination proving there isn't one.",
+    "acceptable": [
+      "W11"
+    ],
+    "stop": "Require a verified vector or a separator for the original system."
+  },
+  {
+    "question": "These labelled calibration equations contradict each other. Which ones cause the conflict, and does changing the reading on sensor C fix it?",
+    "acceptable": [
+      "W12"
+    ],
+    "stop": "Preserve the original conflict and test the edited system as a new question."
+  },
+  {
+    "question": "I found a vector with five nonzero coordinates killed by D that pairs nontrivially with z. Can you rule out doing it with four or fewer?",
+    "acceptable": [
+      "W13"
+    ],
+    "stop": "Retain feasibility if the smaller supports have not all been excluded."
+  },
+  {
+    "question": "I can change each cycle by adding a column combination from S. Which of my labelled targets still give independent classes in the quotient?",
+    "acceptable": [
+      "W14"
+    ],
+    "stop": "Lift the quotient answers back to the original coordinates and check the allowed moves."
+  },
+  {
+    "question": "Everything becomes zero after tensoring with Q. Can you calculate the invariant factors over the integers and tell me which elements have finite order?",
+    "acceptable": [
+      "W15"
+    ],
+    "stop": "Use integral certificates before making a claim about torsion."
+  },
+  {
+    "question": "Minimize this cost on Ax=b with x nonnegative. I need primal and dual data that a colleague can replay to confirm the optimum.",
+    "acceptable": [
+      "W16"
+    ],
+    "stop": "Retain the exact objective and certify the bound as well as a feasible optimizer."
+  },
+  {
+    "question": "Both patches admit a fit on their own, but the overlap has to use the very same coefficients. Do the two lists of rows admit one simultaneous fit?",
+    "acceptable": [
+      "W17"
+    ],
+    "stop": "Verify a single vector on the full union or provide a full-system obstruction."
+  },
+  {
+    "question": "Two small machines both emit 0,1,1,2,3,5. Is there a first later observation that tells them apart?",
+    "acceptable": [
+      "W18"
+    ],
+    "stop": "Agreement on the observed prefix cannot certify a unique model."
+  },
+  {
+    "question": "From this transition matrix, initial column and readout, can you derive a recurrence valid on the orbit and use it to predict term 1000?",
+    "acceptable": [
+      "W19"
+    ],
+    "stop": "Derive the law from the dynamics before extrapolating past the observations."
+  },
+  {
+    "question": "I have an annihilating polynomial for the output for every starting vector. For this seed, can you prove that the output stays zero from time 12 onward?",
+    "acceptable": [
+      "W20"
+    ],
+    "stop": "Check specialization to this seed and a complete zero window beginning at the claimed index."
+  },
+  {
+    "question": "There are 30 different state models here. Can we run them under separate limits and find the recurrence with the fewest nonzero coefficients for each?",
+    "acceptable": [
+      "W21"
+    ],
+    "stop": "Distinguish a smallest degree from a certified minimum number of taps."
+  },
+  {
+    "question": "A law already checked for yesterday’s model looks reusable after I added a state. Does it survive on the new machine?",
+    "acceptable": [
+      "W22"
+    ],
+    "stop": "Require fresh replay on the new dynamics before transferring the law."
+  },
+  {
+    "question": "I can only observe one row after applying words in two noncommuting matrices. Can we shrink the state space without changing any observable output?",
+    "acceptable": [
+      "W23"
+    ],
+    "stop": "Require the observation and each operator to descend through the proposed quotient."
+  },
+  {
+    "question": "These moves have unequal costs and my opponent chooses the next state. Can you find and check a strategy within the total allowance?",
+    "acceptable": [
+      "W24"
+    ],
+    "stop": "A partial search cannot establish that no winning strategy fits the budget."
+  },
+  {
+    "question": "Can the same choice of lifts meet every scenario and still give a strict gain along the specified progression? I can supply the cap as a hypothesis.",
+    "acceptable": [
+      "W25"
+    ],
+    "stop": "Preserve the cap hypothesis and verify one selection against all scenarios."
+  },
+  {
+    "question": "In my Rule 90 simulation every pair of shifted patterns intersects. Can you check whether the three-way intersection actually survives for this seed?",
+    "acceptable": [
+      "W26"
+    ],
+    "stop": "Check the joint mask for the specified seed and horizon."
+  },
+  {
+    "question": "How much flow can we send through this directed network with the listed integer capacities? Please return a cut that proves the limit.",
+    "acceptable": [
+      "W27"
+    ],
+    "stop": "Check the feasible flow and matching cut on the given graph."
+  },
+  {
+    "question": "Can you rerun that archived stability experiment using its saved inputs and tell me if the drift still stays below the original tolerance?",
+    "acceptable": [
+      "W28"
+    ],
+    "stop": "Separate a fresh numerical reproduction from an archived summary or an exact theorem."
+  },
+  {
+    "question": "I formed a Gram matrix and eliminated its first block. Can you check the Schur complement and count the positive, negative and zero directions exactly?",
+    "acceptable": [
+      "W29"
+    ],
+    "stop": "Retain the hypotheses needed to eliminate the chosen block and verify the inertia."
+  },
+  {
+    "question": "For this symmetric generalized eigenproblem can you put the third eigenvalue between two exact rationals, counting multiplicity in the given metric?",
+    "acceptable": [
+      "W30"
+    ],
+    "stop": "Report only an interval justified for the requested ordering and metric."
+  },
+  {
+    "question": "My Hermitian pencil looks positive between the crossing points. Is it positive semidefinite on the whole interval including the singular parameter values?",
+    "acceptable": [
+      "W31"
+    ],
+    "stop": "Cover every transition and the endpoint strata before asserting positivity throughout."
+  },
+  {
+    "question": "The leading block is singular at t=0. What does the first nonzero term of the reduced form say about the sign just to the right of zero?",
+    "acceptable": [
+      "W32"
+    ],
+    "stop": "Check the range condition and restrict any conclusion from the germ to the supported neighborhood."
+  },
+  {
+    "question": "The measurements are one-sided and there's a leakage allowance. What is the smallest signal rank compatible with the supplied aggregate data?",
+    "acceptable": [
+      "W33"
+    ],
+    "stop": "Do not claim minimality unless each smaller rank is excluded for the same measurement model."
+  },
+  {
+    "question": "Can a positive-real filter interpolate these complex samples? Please show the associated Pick matrix and check the pole restrictions.",
+    "acceptable": [
+      "W34"
+    ],
+    "stop": "A positive finite matrix alone cannot certify the requested filter."
+  },
+  {
+    "question": "These signed point masses should kill the first three moments. Find the first surviving jet and the energy for the supplied kernel.",
+    "acceptable": [
+      "W35"
+    ],
+    "stop": "Check all lower cancellations exactly and retain the Taylor normalization."
+  },
+  {
+    "question": "Our reconstruction uses noisy measurements arriving two steps late. Can you give an upper bound on the error in the original weighted norm?",
+    "acceptable": [
+      "W36"
+    ],
+    "stop": "Keep the delay and uncertainty set fixed and distinguish the squared error from its square root."
+  },
+  {
+    "question": "I have L² energy estimates on neighboring intervals from the same source. Can they justify a strict first-moment bound just on the middle subinterval?",
+    "acceptable": [
+      "W37"
+    ],
+    "stop": "Require adjacency, containment, the correct measure and a genuinely strict final inequality."
+  },
+  {
+    "question": "Integrate these uncertain signed channels against a Gaussian weight over the listed knots and include the stated sensor bias.",
+    "acceptable": [
+      "W38"
+    ],
+    "stop": "Retain the domain, weight normalization and bias in the final enclosure."
+  },
+  {
+    "question": "For this signed atomic comb do the Fourier coefficients vanish at every nonzero frequency in the stated gap? Include an obstruction if one survives.",
+    "acceptable": [
+      "W39"
+    ],
+    "stop": "Restrict the verdict to the supplied spacing and frequency range."
+  },
+  {
+    "question": "Starting from the Weil construction at my aperture, can we carry the spectral bracket through to a portable certificate for the shifted rational matrix?",
+    "acceptable": [
+      "W40"
+    ],
+    "stop": "Bind the source and bracket separately from the finite positivity certificate."
+  },
+  {
+    "question": "Does the proposed set of stopping nodes catch every branch of this weighted binary tree through depth nine? If not, show a missed path.",
+    "acceptable": [
+      "W41"
+    ],
+    "stop": "Check all relevant branches at the stated depth and preserve the threshold convention."
+  },
+  {
+    "question": "In this three-term complex, does every middle cycle come from the incoming differential? If one doesn't, can you exhibit the surviving class?",
+    "acceptable": [
+      "W42"
+    ],
+    "stop": "Verify the chain relation before checking exactness in the middle degree."
+  },
+  {
+    "question": "My two maps seem to induce the same homology map. Can you actually find a chain homotopy between them in the specified grading?",
+    "acceptable": [
+      "W43"
+    ],
+    "stop": "Check the homotopy identity in every degree before claiming homotopy."
+  },
+  {
+    "question": "Does the proposed relation among these K-theory generators follow from the listed presentation rows, or is there a nonzero residue?",
+    "acceptable": [
+      "W44"
+    ],
+    "stop": "Keep the conclusion in the presented group unless a comparison theorem is supplied."
+  },
+  {
+    "question": "Does this signed operation on our chosen cochains descend to the product on page two through the specified degree cap?",
+    "acceptable": [
+      "W45"
+    ],
+    "stop": "Verify the representatives and signs on that page and respect the truncation."
+  },
+  {
+    "question": "Here are marked supports for several mixed-boundary columns. Can you generate the signed columns and check they are mutually compatible as one collection?",
+    "acceptable": [
+      "W46"
+    ],
+    "stop": "Test the entire pool with the original incidence signs."
+  },
+  {
+    "question": "This identity on the curve was obtained by projecting onto one plane. Does the symbol calculation survive specialization at the proposed place?",
+    "acceptable": [
+      "W47"
+    ],
+    "stop": "Account for dropped orbits, poles and excluded specializations."
+  },
+  {
+    "question": "A separator showed which elliptic dictionary entries I was missing. After adding them, can you reconstruct the full signed chain from the new projected solve?",
+    "acceptable": [
+      "W48"
+    ],
+    "stop": "Verify the reconstruction in the enlarged dictionary before accepting a lift."
+  },
+  {
+    "question": "Two terminal flag discrepancies cancel separately. Is there one correction that resolves both ranks at once, and what descent assumptions are left?",
+    "acceptable": [
+      "W49"
+    ],
+    "stop": "Keep unverified overlap, coverage and geometric comparisons visible."
+  },
+  {
+    "question": "Before I cite the reduction, can you audit the translated ranks, graph periods and support windows and identify exactly where the induction is still assumed?",
+    "acceptable": [
+      "W50"
+    ],
+    "stop": "Report the finite computations and outstanding transfer hypotheses separately."
+  },
+  {
+    "question": "How do the differentials and surviving classes change from E2 to E3 for this filtered complex? Can you compare them under my map?",
+    "acceptable": [
+      "W51"
+    ],
+    "stop": "Limit the comparison to pages and induced maps actually checked."
+  },
+  {
+    "question": "The images in my inverse tower look stable for a few stages. Can you decide whether the Mittag-Leffler condition holds and whether the derived limit vanishes?",
+    "acceptable": [
+      "W52"
+    ],
+    "stop": "Finite stabilization observations alone do not settle an infinite tower."
+  },
+  {
+    "question": "Each total degree meets only finitely many filtration levels, although the bounds vary with the degree. Is that enough to prove convergence for this translated family?",
+    "acceptable": [
+      "W53"
+    ],
+    "stop": "Check the target and use only a theorem whose boundedness hypotheses match the family."
+  },
+  {
+    "question": "I have an indexed exact couple and a colimit target. Which Boardman result applies, and can you check its premises in all the degrees of the model?",
+    "acceptable": [
+      "W54"
+    ],
+    "stop": "Require a supported theorem with the declared target and all its premises."
+  },
+  {
+    "question": "Our convergence proof failed at the last step. Can you isolate whether the problem is the target filtration, derived cycles or W, and tell me what still transfers across the comparison?",
+    "acceptable": [
+      "W55"
+    ],
+    "stop": "Distinguish a missing premise from a nonzero obstruction or a proof of failure."
+  },
+  {
+    "question": "We have independent filtered integer blocks. Can you contract just the unit factors and show me the smaller complex with its torsion still present?",
+    "acceptable": [
+      "W56"
+    ],
+    "stop": "Verify the filtered contraction and avoid drawing an unrelated convergence conclusion."
+  },
+  {
+    "question": "Each block of the differential also talks to two earlier levels. Does the proposed causal inverse preserve finite support, or does it only work in the completion?",
+    "acceptable": [
+      "W57"
+    ],
+    "stop": "Check the full lag polynomial for the declared support and report any remaining target issue."
+  },
+  {
+    "question": "Which of the installed tools can take this kind of question with my current resource limits? I want a plan before running a computation.",
+    "acceptable": [
+      "W58"
+    ],
+    "stop": "Report unavailable providers and missing inputs without promising a result."
+  },
+  {
+    "question": "I need a derivation made of several checked lemmas. Can you choose a permitted composition, construct the proof and replay the whole dependency graph against my request?",
+    "acceptable": [
+      "W59"
+    ],
+    "stop": "Every prerequisite and the final conclusion must be independently bound to the same question."
+  },
+  {
+    "question": "I’m pausing this investigation until next month. Can you bundle the evidence and outstanding premises so someone else can reopen the case and see what still needs work?",
+    "acceptable": [
+      "W60"
+    ],
+    "stop": "Recheck the original expectations and pending obligations when reopening the saved case."
+  },
+  {
+    "question": "Can you give me a portable proof for this exact statement that verifies with no extra axioms under our restricted rule list?",
+    "acceptable": [
+      "W61"
+    ],
+    "stop": "Check the exported proof against the independently retained statement and policy."
+  },
+  {
+    "question": "There's a Lean file in the bundle. Was it really checked by a fresh compiler, or have we only generated the source so far?",
+    "acceptable": [
+      "W62"
+    ],
+    "stop": "Require a fresh kernel check of the matching statement before reporting formal verification."
+  },
+  {
+    "question": "Can we reproduce that finite Rust cookbook contract from the release fixtures and list which assertions were actually tested?",
+    "acceptable": [
+      "W63"
+    ],
+    "stop": "Distinguish the versioned fixture coverage from any broader theorem."
+  },
+  {
+    "question": "This whole-plane case only needs strong convergence to the inverse limit. The stronger theorem asks for an obstruction I can't settle. Is there a weaker criterion with zero colimit and vanishing derived cycles?",
+    "acceptable": [
+      "F01"
+    ],
+    "stop": "Use the weaker conclusion only after identifying the inverse-limit target and proving its own hypotheses."
+  },
+  {
+    "question": "I don't have a proposed inequality yet. Can the engine discover a sufficient region for my shared parameters, prove it uniformly and then test my particular tuple?",
+    "acceptable": [
+      "F02"
+    ],
+    "stop": "A checked implication over the region and its application to one assignment are separate requirements."
+  },
+  {
+    "question": "The maps on this integral tower are shears except for resets at square indices. Can you prove stabilization at each stage despite the growing gaps between resets?",
+    "acceptable": [
+      "F03"
+    ],
+    "stop": "Require an all-index stabilization argument tied to the actual tower and allow the cutoff to depend on the stage."
+  },
+  {
+    "question": "The next nonzero block jumps from n to 3n+2 and multiplies by a state-dependent weight. When does its inverse take finitely supported sequences back to finite support?",
+    "acceptable": [
+      "F04"
+    ],
+    "stop": "Track weighted successor cycles for the declared assembly and retain any residual torsion."
+  },
+  {
+    "question": "Our matrices vary polynomially with the level, using one formula on even levels and another on odd levels. Which parameter values make the far tail invertible over the integers?",
+    "acceptable": [
+      "F05"
+    ],
+    "stop": "Check every eventual residue class and distinguish the exceptional head from the infinite tail."
+  },
+  {
+    "question": "Both arrows in this complex depend affinely on the same integer. Can you find conditions ensuring exactness using integral preimages of the kernel generators?",
+    "acceptable": [
+      "F06"
+    ],
+    "stop": "The chain identity and integral generator lifts must hold on the same parameter region."
+  },
+  {
+    "question": "I have a filtered contraction onto a smaller complex. Can I transfer a specific Boardman premise back through the induced graded maps, including the connecting signs?",
+    "acceptable": [
+      "F07"
+    ],
+    "stop": "Require an admitted comparison binding filtration, target, support, signs and induced maps before transporting the premise."
+  },
+  {
+    "question": "My infinite filtration isn't one of the built-in families. What would it take to admit a Lean proof of its page presentation and an independent comparison to the intended target?",
+    "acceptable": [
+      "F08"
+    ],
+    "stop": "Keep the family outside the verified fragment until the matching proof adapter and axiom checks are available."
+  },
+  {
+    "question": "Can you check this matrix for me?",
+    "acceptable": [],
+    "stop": "Ask which property, coefficient domain and evidence are intended.",
+    "decision": "clarify"
+  },
+  {
+    "question": "I need the smallest answer. Can you find it?",
+    "acceptable": [],
+    "stop": "Clarify the feasible set, objective and meaning of smallest.",
+    "decision": "clarify"
+  },
+  {
+    "question": "Will this sequence converge?",
+    "acceptable": [],
+    "stop": "Ask for the sequence, the notion of convergence and the desired target.",
+    "decision": "clarify"
+  },
+  {
+    "question": "I have a model and a set of observations. Can we prove it works?",
+    "acceptable": [],
+    "stop": "Ask for the model, claim and quantifiers before selecting a proof route.",
+    "decision": "clarify"
+  },
+  {
+    "question": "Can you replay my old result?",
+    "acceptable": [],
+    "stop": "Ask which artifact, original question and verification standard to use.",
+    "decision": "clarify"
+  },
+  {
+    "question": "Please choose paint colors for a north-facing kitchen with oak cabinets.",
+    "acceptable": [],
+    "stop": "Interior design falls outside the mathematical workflows.",
+    "decision": "outside_scope"
+  },
+  {
+    "question": "Write a short welcome speech for the volunteers at our local book fair.",
+    "acceptable": [],
+    "stop": "A ceremonial speech does not require a mathematical proof workflow.",
+    "decision": "outside_scope"
+  },
+  {
+    "question": "How can I get my printer to stop jamming on double-sided pages?",
+    "acceptable": [],
+    "stop": "Printer maintenance is outside the supported research tasks.",
+    "decision": "outside_scope"
+  },
+  {
+    "question": "Translate the lunch menu from Italian into Swedish.",
+    "acceptable": [],
+    "stop": "Menu translation is outside the mathematical engine.",
+    "decision": "outside_scope"
+  },
+  {
+    "question": "What is the next train from Stockholm to Uppsala tonight?",
+    "acceptable": [],
+    "stop": "A live transport schedule requires a timetable service.",
+    "decision": "outside_scope"
+  }
+]

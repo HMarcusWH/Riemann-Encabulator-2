@@ -74,6 +74,20 @@ def _call(op, args):
     if result.get("checked") is not True:
         raise ValueError("The native checker did not confirm the certificate")
     result["verified"] = True
+    if "certificate" in result and op in _REPLAY_INPUTS:
+        required, optional = _REPLAY_INPUTS[op]
+        replay = {k: v for k, v in args.items() if k in required | optional and v is not None}
+        replay["certificate"] = result["certificate"]
+        sizes, blocked = limits.replay_budget("linear_check", replay)
+        if blocked:
+            del result["certificate"]
+            if result.get("delivery") == "inline":
+                result["delivery"] = "omitted"
+            result["certificate_omitted"] = (
+                f"Replay needs {sizes['modern_bytes']} modern JSON-RPC bytes before extra metadata. "
+                f"Run encabulator-linear {op.replace('_', '-')} with the original operands and options "
+                "and --out CERT.json for offline replay."
+            )
     return result
 
 
@@ -189,8 +203,8 @@ def linear_affine_support(matrix: SparseMatrix, rhs: Vector, charged_columns: Co
                 "evidence_sha256": c.sha256(evidence)}
     result["continuation"] = followup
     if detail:
-        call = limits.call_bytes("linear_check", dict(operands, certificate=incumbent, continuation=evidence))
-        if call <= limits.REQUEST_LIMIT and limits.result_bytes(result) + len(c.canonical(evidence)) + 32 <= limits.RESULT_LIMIT:
+        _, blocked = limits.replay_budget("linear_check", dict(operands, certificate=incumbent, continuation=evidence))
+        if not blocked and limits.result_bytes(result) + len(c.canonical(evidence)) + 32 <= limits.RESULT_LIMIT:
             followup["evidence"] = evidence
         else:
             followup["evidence_omitted"] = "Replay offline with bounded_affine_support and check_affine_window"
@@ -379,11 +393,12 @@ def _envelope(c, kind, digests, body, detail, replay=None):
     out = {"certificate_sha256": c.sha256(certificate), "certificate_bytes": size}
     if not detail:
         return certificate, out
-    call = limits.call_bytes("linear_check", {"certificate": certificate, **(replay or {})})
+    sizes, blocked = limits.replay_budget("linear_check", {"certificate": certificate, **(replay or {})})
+    call = sizes["worker_bytes"]
     if size > limits.DETAIL_LIMIT:
         out["delivery"] = limits.offline("detail_limit", size, limits.DETAIL_LIMIT)
-    elif call > limits.REQUEST_LIMIT:
-        out["delivery"] = limits.offline("request_limit", call, limits.REQUEST_LIMIT)
+    elif blocked:
+        out["delivery"] = limits.offline(*blocked)
     else:
         out["certificate"] = certificate
         out["delivery"] = {"status": "inline", "bytes": size, "replay_call_bytes": call,
@@ -999,12 +1014,12 @@ def _sparse_stage(m, cost, b, body, detail, goal, policy):
         statement = doc["statement"]
         example = {"proof": doc, "goal": {"format": "encabulator/sparse-linear-goal-v1", "statement": statement},
                    "policy": {"format": "encabulator/sparse-linear-policy-v1", "allowedTypes": [statement["type"]]}}
-        size = limits.call_bytes("verify_sparse_linear", example)
-        out.update(minimum_replay_call_bytes=size, requires=["sparse_goal", "sparse_policy"])
+        sizes, blocked = limits.replay_budget("verify_sparse_linear", example)
+        out.update(minimum_replay_call_bytes=sizes["worker_bytes"], requires=["sparse_goal", "sparse_policy"])
     else:
         request = {"proof": doc, "goal": goal, "policy": policy}
-        size = limits.call_bytes("verify_sparse_linear", request)
-        out["replay_call_bytes"] = size
+        sizes, blocked = limits.replay_budget("verify_sparse_linear", request)
+        out["replay_call_bytes"] = sizes["worker_bytes"]
         try:
             receipt = verify_sparse_linear(**request)
         except ToolFailure as error:
@@ -1017,10 +1032,10 @@ def _sparse_stage(m, cost, b, body, detail, goal, policy):
                 out.update(status="rejected", code=Code.REJECTED, reason="Unexpected sparse replay receipt")
     if not detail:
         out["delivery"] = {"status": "not_requested"}
-    elif size > limits.REQUEST_LIMIT or len(wire) > limits.DETAIL_LIMIT:
+    elif blocked or len(wire) > limits.DETAIL_LIMIT:
         route = limits.OFFLINE_ROUTE + " --sparse-goal GOAL.json --sparse-policy POLICY.json"
-        out["delivery"] = (limits.offline("request_limit", size, limits.REQUEST_LIMIT, route)
-                           if size > limits.REQUEST_LIMIT else
+        out["delivery"] = (limits.offline(*blocked, route=route)
+                           if blocked else
                            limits.offline("detail_limit", len(wire), limits.DETAIL_LIMIT, route))
     else:
         out["document"] = doc

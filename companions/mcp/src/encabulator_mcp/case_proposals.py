@@ -52,16 +52,21 @@ def case_propose(adapter: Adapter, goal: dict[str, Any], seeds: list[dict[str, A
             answer["route"] = route
         # The caller must explicitly authorize assumptions on replay, never infer them from the proof.
         node["allowed_assumptions"] = assumptions
-        size = limits.call_bytes("case_replay", dict(nodes=[node], requested=None, max_work=100_000))
+        replay = dict(nodes=[node], requested=None, max_work=100_000)
+        sizes, blocked = limits.replay_budget("case_replay", replay)
+        size = sizes["worker_bytes"]
         answer["delivery"] = {"status": "inline", "replay_bytes": size}
-        if (size > limits.REQUEST_LIMIT or work > 100_000 or
+        if (blocked or work > 100_000 or
                 len(limits.encode(evidence)) > limits.DETAIL_LIMIT or limits.result_bytes(answer) > limits.RESULT_LIMIT):
             del answer["evidence"]
             answer["evidence_sha256"] = rc.sha256(rc.canonical(evidence))
             digest = rc.sha256(rc.canonical(request))
             command = OFFLINE.replace("REQUEST_SHA256", digest).replace("EVIDENCE_SHA256", answer["evidence_sha256"])
+            sizes.update(route=command, replay_sha256=rc.sha256(rc.canonical(replay)))
             answer["delivery"] = {"status": "offline", "replay_bytes": size, "request_sha256": digest,
-                                  "route": command}
+                                  "route": command, "transport": sizes}
+            if limits.result_bytes(answer) > limits.RESULT_LIMIT:
+                del answer["delivery"]["transport"]
         return answer
     except research_math._CaseLimit as exc:
         raise ToolFailure(Code.LIMIT, f"{exc.reason}. No checked proposal was delivered. "

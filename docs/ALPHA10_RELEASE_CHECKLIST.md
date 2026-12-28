@@ -14,6 +14,8 @@ The [manifest](../verification/release-packages-alpha10.json) pins twelve Cargo 
 
 ## Verify the MCP distribution
 
+Run the [expanded qualification panel](../verification/measurements/workflows/README.md) against the staged wheel. Check the original and swapped pairs, the computational example for each subject, and the two installed journey scripts. Require the candidate and the working rollback installation to live in different directories. Save both manifests. Record unavailable runners and incomplete model experiments separately. Never infer approval from a successful rehearsal.
+
 Build the sdist and wheel with `python -m build`. Follow the [MCP workflow](../.github/workflows/mcp.yml) to test the installed wheel and the [full installation](../companions/mcp/README.md#install-from-source). Run the installed client tests, rebuild the Linux bundle and install again outside the checkout. Compare the two installations with `install.py doctor --diff`. Confirm that all 156 full-profile examples pass and that the solver and composition profiles expose eight and ten tools respectively.
 
 Install the wheel with base dependencies only. Set `BASE_PYTHON` to that environment’s Python interpreter and run the [independent MCP replay](../verification/measurements/pr64/README.md#reproduce) from the matching repository root.

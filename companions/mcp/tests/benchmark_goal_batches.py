@@ -126,7 +126,8 @@ async def run(repeats):
         a, b, c, d = (example(i, op) for i in (2, 1, 4, 6))
         report[tool] = {}
         for label, args in (("single", a), ("one", {"batch": [a]}),
-                            ("repeated", {"batch": [a] * 4}), ("unrelated", {"batch": [a, b, c, d]}),
+                            ("repeated", {"batch": [a] * 4}), ("maximum", {"batch": [a] * 8}),
+                            ("unrelated", {"batch": [a, b, c, d]}),
                             ("invalid_middle", {"batch": [a, {}, c, d]})):
             report[tool][label] = await measure(repeats, tool, args)
     _, own, child = usage()

@@ -8,7 +8,7 @@ from typing_extensions import TypedDict
 from .bridge import native
 from .batches import batched, proposal_cache, shared_import
 from .failures import Code, ToolFailure
-from .limits import call_bytes, decode, encode, offline, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
+from .limits import call_bytes, decode, encode, offline, replay_budget, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
 from .registry import ROOT, tool
 from .research_math import Objective, _CaseLimit, _engine, _preflight, solver_preflight
 
@@ -47,7 +47,7 @@ def describe(kind):
             "example_objectives":objectives}
 
 
-def _verify(checker, args, reply, op):
+def _verify(checker, args, reply, op, *, include_transport=False):
     goal, objective = args["goal"], args["objective"]
     limits = args["limits"]
     entry = checker.provider(goal)
@@ -129,14 +129,18 @@ def _verify(checker, args, reply, op):
     _preflight(replay)
     if cost > limits["replay_work"]:
         raise ToolFailure(Code.LIMIT, "Independent replay exceeded the requested work budget")
-    size, output = call_bytes("case_replay", replay), result_bytes(reply)
-    if size <= REQUEST_LIMIT and output <= RESULT_LIMIT:
-        return None
+    sizes, blocked = replay_budget("case_replay", replay, REQUEST_LIMIT)
+    recipe = OFFLINE_ROUTES["goal_solve"]
+    full = reply
+    if include_transport:
+        sizes.update(route=recipe, replay_sha256=checker.digest(replay))
+        full = dict(reply, delivery=dict(reply["delivery"], transport=sizes))
+    output = result_bytes(full)
+    if blocked is None and output <= RESULT_LIMIT:
+        return full if include_transport else None
     # Only the checker constructs a summary, after verifying the complete
     # evidence and the objective. Reproduction has no remote handle or state.
-    constraint = (("request_limit", size, REQUEST_LIMIT) if size > REQUEST_LIMIT
-                  else ("result_limit", output, RESULT_LIMIT))
-    recipe = "encabulator-solver solve --request REQUEST.json --out NEW"
+    constraint = blocked or ("result_limit", output, RESULT_LIMIT)
     summary = {k:reply[k] for k in ("status", "route", "scope", "goal_sha256",
                                    "objective_sha256", "objective_met")}
     if has_trace:
@@ -144,6 +148,9 @@ def _verify(checker, args, reply, op):
     summary.update(delivery=offline(*constraint, route=recipe),
                    request_sha256=checker.digest(args), answer_sha256=checker.digest(reply),
                    evidence_sha256=checker.digest(evidence), conclusion_sha256=checker.digest(conclusion))
+    if not include_transport:
+        sizes.update(route=recipe, replay_sha256=checker.digest(replay))
+    summary["delivery"]["transport"] = sizes
     if result_bytes(dict(summary, conclusion=conclusion)) <= 2048:
         summary["conclusion"] = conclusion
     return summary
@@ -154,7 +161,7 @@ def _checker():
     return _engine().load_module("_solver_checker", ROOT / "verification/check_solver.py")
 
 
-def _execute(op, goal, objective, mode, limits):
+def _execute(op, goal, objective, mode, limits, *, include_transport=False):
     args = dict(goal=goal, objective=objective, mode=mode, limits=limits)
     try:
         _preflight(args)
@@ -182,7 +189,7 @@ def _execute(op, goal, objective, mode, limits):
             raise ToolFailure(Code.UNAVAILABLE, "Rebuild the operator-configured native binary with solver v1.") from exc
         raise
     try:
-        summary = _verify(checker, args, answer, op)
+        summary = _verify(checker, args, answer, op, include_transport=include_transport)
     except _CaseLimit as exc:
         raise exc.for_route(OFFLINE_ROUTES["goal_" + op]) from exc
     except ToolFailure:
@@ -208,14 +215,16 @@ def goal_plan(goal: dict[str, Any], objective: Objective, mode: Literal["direct"
 
 @tool
 @batched
-def goal_solve(goal: dict[str, Any], objective: Objective, mode: Literal["direct","auto"], limits: Limits) -> dict:
+def goal_solve(goal: dict[str, Any], objective: Objective, mode: Literal["direct","auto"],
+               limits: Limits, include_transport: bool = False) -> dict:
     """Construct and independently replay a finite answer in the original coordinates.
 
     Inspect objective_met separately. A certified obstruction may settle a decision while leaving a
     positive request unmet. For offline delivery reproduce the answer and check its digest.
     Retain the original goal, expected parents and objective for case_replay.
+    Set include_transport=true for delivery.transport with replay bytes, headroom and the offline route.
 
     Or pass only batch, a list of 1–8 complete requests. Inspect each ordered item for result or
     failure. Limits apply separately within one worker and each item gets an equal response share.
     """
-    return _execute("solve", goal, objective, mode, limits)
+    return _execute("solve", goal, objective, mode, limits, include_transport=include_transport)

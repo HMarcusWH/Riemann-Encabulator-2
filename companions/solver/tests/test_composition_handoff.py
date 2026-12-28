@@ -119,6 +119,7 @@ def roundtrip(tmp, solver, lean):
             mutations(q, proof, files)
         if contract["case_eligible"]:
             exported.add(review.identity(contract))
+            assert files["case-request"]["max_work"] == files["case-expected"]["max_work"] == q["limits"]["replay_work"]
             args = ["--expect", dest/"case-expected.json"]
             report = invoke("handoff", "--request", dest/"case-request.json", *args,
                             "--source-revision", revision, "--out", dest/"case", script=CASES)
@@ -133,6 +134,17 @@ def roundtrip(tmp, solver, lean):
             disconnected["candidate"]["nodes"][2]["parents"] = []
             rejects(review.check, q, disconnected, files)
         if contract["strategy"] == "joint":
+            # A changed budget or missing independent budget stops before packaging.
+            for other in (None, True, q["limits"]["replay_work"] - 1):
+                budget = deepcopy(files["case-expected"])
+                if other is None:
+                    budget.pop("max_work")
+                else:
+                    budget["max_work"] = other
+                pin = put(tmp / "budget.json", budget)
+                rejects(lambda: invoke("handoff", "--request", dest/"case-request.json", "--expect", pin,
+                        "--source-revision", revision, "--out", tmp/"invalid", script=CASES))
+                assert not (tmp/"invalid").exists()
             # A proof from another producer, including MCP, needs no solver for export.
             clone = tmp / "copied"
             assert invoke("handoff", "--request", path, "--proof", dest/"proof.json", "--out", clone) == receipt

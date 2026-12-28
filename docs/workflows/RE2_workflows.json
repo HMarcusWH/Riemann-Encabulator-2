@@ -1,0 +1,3406 @@
+{
+  "format": "encabulator/workflows-v1",
+  "workflows": {
+    "W01": {
+      "title": "Choose the arithmetic domain",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Normalize inputs as rationals. Check one operation, then batch independent operands. On bounded overflow repeat with big rationals under an explicit bit allowance.",
+      "review": "Keep fractions exact. Convert units or representations explicitly. A bit limit leaves an open calculation.",
+      "tools": [
+        "exact_arithmetic",
+        "exact_arithmetic_batch",
+        "arbitrary_arithmetic"
+      ],
+      "links": {
+        "core": [
+          "LIB",
+          "ERROR",
+          "NUMERIC",
+          "RATIONAL",
+          "ACCUMULATE",
+          "WIDE",
+          "WIDE-SCALAR-KERNEL",
+          "INTEGER2048"
+        ]
+      },
+      "stages": [],
+      "inputs": "rational operands and operation",
+      "aliases": [
+        "fraction overflow",
+        "exact arithmetic",
+        "large denominator",
+        "exact fractions",
+        "numerator",
+        "denominator",
+        "rounding",
+        "fraction arithmetic",
+        "rational product"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W02": {
+      "title": "Enclose a real or complex expression",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Start with a closed real interval. Select a validated real extension or complex rectangle. Split wide boxes before increasing Taylor precision.",
+      "review": "Retain domain restrictions and every subbox. Never cross an excluded branch cut or divide by an interval containing zero.",
+      "tools": [
+        "exact_interval",
+        "validated_interval",
+        "validated_rectangle"
+      ],
+      "links": {
+        "core": [
+          "INTERVAL"
+        ],
+        "domains": [
+          "expressions"
+        ]
+      },
+      "stages": [],
+      "inputs": "expression and rational endpoints",
+      "aliases": [
+        "outward rounding",
+        "transcendental enclosure",
+        "complex rectangle",
+        "interval",
+        "imaginary part",
+        "certified sign",
+        "transcendental",
+        "real part",
+        "exp",
+        "sin",
+        "cos"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W03": {
+      "title": "Certify an interval system or dynamical box",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Declare uncertainty and target norm. Run the system enclosure, the positive-definiteness test or the polynomial box map as appropriate. Subdivide only with a checked covering.",
+      "review": "Distinguish a trajectory enclosure from an invariant set and from contraction. A failed sufficient test is inconclusive.",
+      "tools": [
+        "validated_system",
+        "validated_positive_definite",
+        "validated_dynamics"
+      ],
+      "links": {
+        "domains": [
+          "lyapunov"
+        ]
+      },
+      "stages": [],
+      "inputs": "interval matrix or dynamical map and box",
+      "aliases": [
+        "fixed point",
+        "validated dynamics",
+        "interval linear system",
+        "positive definite box",
+        "invariant box",
+        "shrink",
+        "fixed point iteration",
+        "iterate",
+        "contraction mapping",
+        "box of starting values",
+        "invariant region",
+        "rectangular region",
+        "inside itself",
+        "tolerance",
+        "inclusion map"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W04": {
+      "title": "Check a finite matrix or candidate witness",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Build the exact matrix. Request a rank minor and kernel basis, then replay on the retained matrix. Check a proposed solution or separator against the original right-hand side.",
+      "review": "Require matching shapes and coefficient order. Rank alone leaves the inhomogeneous question open.",
+      "tools": [
+        "exact_matrix",
+        "core_linear",
+        "core_rank_check",
+        "core_witness_check"
+      ],
+      "links": {
+        "core": [
+          "MATRIX",
+          "SOLVE",
+          "ELIMINATION",
+          "CERTIFICATE",
+          "CORE-CERTIFICATE",
+          "SCALED-CERTIFICATE"
+        ]
+      },
+      "stages": [],
+      "inputs": "matrix and optional solution, kernel or minor",
+      "aliases": [
+        "finite matrix",
+        "rank witness",
+        "rank certificate",
+        "matrix multiplication",
+        "nullspace witness",
+        "minor certificate",
+        "matrix product",
+        "multiplication",
+        "rank minor",
+        "kernel verification"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W05": {
+      "title": "Compute with Gaussian rational matrices",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Form the adjoint and Hermitian Gram matrix. Solve with rational pairs or compute exact inertia. Check residuals in the original coordinates and conjugation convention.",
+      "review": "A sign count applies to the Hermitian form actually checked. A real block representation requires a dimension conversion.",
+      "tools": [
+        "complex_arithmetic",
+        "complex_gram",
+        "complex_solve",
+        "complex_inertia"
+      ],
+      "links": {
+        "domains": [
+          "covariance"
+        ]
+      },
+      "stages": [],
+      "inputs": "complex matrix entries as rational pairs",
+      "aliases": [
+        "Gaussian rationals",
+        "Hermitian matrix",
+        "complex inertia",
+        "Hermitian",
+        "complex rank",
+        "complex form",
+        "Gaussian field",
+        "Q(i)",
+        "realification",
+        "complex signature",
+        "complex matrix",
+        "unitary",
+        "real and imaginary",
+        "complex coordinates"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W06": {
+      "title": "Recover a polynomial identity or an exceptional parameter",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Normalize coefficient order. Factor or compute a gcd. Use a resultant to propose exceptional values and solve over the rational function field. Specialize separately at excluded points.",
+      "review": "Clear denominators with their nonzero conditions. A vanishing resultant needs a common-root check in the intended field.",
+      "tools": [
+        "exact_polynomial",
+        "polynomial_factor",
+        "polynomial_gcd",
+        "polynomial_resultant",
+        "parametric_solve"
+      ],
+      "links": {
+        "core": [
+          "POLYNOMIAL"
+        ],
+        "domains": [
+          "algebra",
+          "factor",
+          "ideal"
+        ]
+      },
+      "stages": [],
+      "inputs": "polynomial coefficients, ring and indeterminate",
+      "aliases": [
+        "resultant",
+        "special values",
+        "common factors",
+        "symbolic determinant"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W07": {
+      "title": "Track jets, series and coalescing poles",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Choose ordinary or factorial-normalized coefficients. Interpolate Hermite data, form the Laguerre or Laurent expansion, then check pole cancellation on the requested jet.",
+      "review": "Record normalization, distinct nodes, nonzero leading term and exclusive truncation order. A truncated equality controls only those coefficients.",
+      "tools": [
+        "core_polynomial",
+        "core_hermite",
+        "core_laguerre",
+        "core_laurent",
+        "complex_poles"
+      ],
+      "links": {
+        "core": [
+          "HERMITE",
+          "JETS",
+          "ORTHOGONAL-POLY",
+          "LAURENT",
+          "BASIS"
+        ],
+        "adapters": [
+          "laurent_product"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "expansion point, order and coefficient convention",
+      "aliases": [
+        "Laurent expansion",
+        "colliding poles",
+        "multiple poles",
+        "Taylor jets",
+        "pole",
+        "principal part",
+        "residue",
+        "Laurent coefficient"
+      ],
+      "selector": "core_hermite",
+      "profiles": [
+        "full"
+      ]
+    },
+    "W08": {
+      "title": "Check a multivariate or modular polynomial",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Evaluate exact coefficients and derivatives. Reduce in the declared residue ring. Check named multiplicities or compute the specified multinomial weight.",
+      "review": "Retain the modulus and variable order. Named roots with lower bounds do not exhaust the root set.",
+      "tools": [
+        "multivariate_polynomial",
+        "multivariate_residue",
+        "multivariate_roots",
+        "multivariate_weight"
+      ],
+      "links": {
+        "domains": [
+          "restricted-pairs"
+        ]
+      },
+      "stages": [],
+      "inputs": "ordered variables and modular or polynomial data",
+      "aliases": [
+        "polynomial residues",
+        "multiple variables",
+        "finite field roots",
+        "modulo",
+        "derivatives",
+        "multivariate root",
+        "polynomial congruence"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W09": {
+      "title": "Compare finite counting identities",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Specify strict endpoints and sort order. Compare threshold determinants or Möbius windows on overlapping domains. For digit boxes, replay the maximum bucket and unrank a specified member.",
+      "review": "Keep ties, ordering, cell conventions and count budgets explicit. Do not extrapolate a finite maximum.",
+      "tools": [
+        "threshold_determinant",
+        "finite_threshold",
+        "signed_mobius_sums",
+        "finite_mobius",
+        "finite_sphere"
+      ],
+      "links": {
+        "core": [
+          "MOBIUS",
+          "STRUCTURED-MINORS"
+        ],
+        "domains": [
+          "finite",
+          "sunflower"
+        ]
+      },
+      "stages": [],
+      "inputs": "finite set, threshold and counting weights",
+      "aliases": [
+        "Boolean lattice",
+        "sphere count",
+        "Möbius inversion"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W10": {
+      "title": "Check an arithmetic sum two ways",
+      "family": "01 / Exact computation",
+      "status": "ready",
+      "actions": "Build the finite convolution and weights. If the hyperbola identity applies, check its cutoff and three terms. Recompute boundary cells separately.",
+      "review": "Fix truncation and endpoints. The finite identity supplies no limiting estimate.",
+      "tools": [
+        "core_dirichlet",
+        "core_hyperbola",
+        "signed_mobius_sums"
+      ],
+      "links": {
+        "core": [
+          "DIRICHLET",
+          "ABEL",
+          "PRIME-HYPERBOLA",
+          "PRIME-LOG",
+          "DIVISOR-DEFECT"
+        ]
+      },
+      "stages": [],
+      "inputs": "integer cutoff and summand",
+      "aliases": [
+        "hyperbola method",
+        "Dirichlet convolution",
+        "arithmetic sums"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W11": {
+      "title": "Solve a sparse system or exhibit inconsistency",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "Fix the field. Compute rank and kernel as needed. For a rational system request a detailed solve and replay the inline certificate. Use the offline artifact path if omitted.",
+      "review": "Check Ax = b or yA = 0 and yb ≠ 0 on the retained inputs. Carry the field through replay.",
+      "tools": [
+        "linear_rank",
+        "linear_kernel",
+        "linear_solve",
+        "linear_check",
+        "verify_sparse_linear"
+      ],
+      "links": {
+        "adapters": [
+          "linear_certificate"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "sparse rows, right-hand side and field",
+      "aliases": [
+        "separator",
+        "linear system",
+        "null space",
+        "inconsistent equations",
+        "sparse matrix",
+        "right hand side",
+        "sparse",
+        "row combination"
+      ],
+      "selector": "linear_solve",
+      "profiles": [
+        "linear",
+        "full"
+      ]
+    },
+    "W12": {
+      "title": "Explain a conflict and test a repair",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "Preserve row labels. Extract the conflict, choose a proposed edit and solve that separately. Replay the original obstruction and the repaired witness as two results.",
+      "review": "Never overwrite the original goal. Report only the minimality actually certified.",
+      "tools": [
+        "linear_conflict",
+        "linear_solve",
+        "linear_check"
+      ],
+      "links": {
+        "adapters": [
+          "lp_conflict"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "labelled constraints and proposed edits",
+      "aliases": [
+        "inconsistent rows",
+        "repair inconsistent",
+        "conflicting constraints",
+        "irreducible conflict",
+        "offending rows",
+        "smallest conflict",
+        "contradict",
+        "clash",
+        "conflict",
+        "delete a row",
+        "infeasible subset",
+        "unsatisfiable core",
+        "discard a constraint"
+      ],
+      "profiles": [
+        "linear",
+        "full"
+      ]
+    },
+    "W13": {
+      "title": "Find a minimal support or a lower bound",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "State whether the target is affine or a nonzero detected class. Run the matching search, use exclusion levels for lower bounds, then replay the matching certificate.",
+      "review": "Track eligible columns, exhaustive levels and feasibility separately. A sparse witness gives only an upper bound until exclusion closes the gap.",
+      "tools": [
+        "linear_affine_support",
+        "linear_support",
+        "linear_exclude",
+        "linear_check"
+      ],
+      "links": {
+        "core": [
+          "SELECTOR",
+          "SURVIVOR"
+        ]
+      },
+      "stages": [],
+      "inputs": "matrix, allowed support and search allowance",
+      "aliases": [
+        "sparsest solution",
+        "exclude smaller",
+        "support minimum",
+        "fewer columns",
+        "nonzero coordinates",
+        "nonzero entries",
+        "fewer terms",
+        "sparsity lower bound",
+        "small support"
+      ],
+      "profiles": [
+        "linear",
+        "full"
+      ]
+    },
+    "W14": {
+      "title": "Quotient cycles by admissible moves",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "Validate the annihilation identity. Compute the gap and dual witnesses. Reduce target combinations or find sparse representatives under the block map.",
+      "review": "Check the representatives back in the original labelled space. Identical dimensions are insufficient for map equality.",
+      "tools": [
+        "linear_gap",
+        "linear_reduce",
+        "linear_block_quotient",
+        "linear_check"
+      ],
+      "links": {
+        "core": [
+          "BLOCK",
+          "PROJECTION"
+        ],
+        "domains": [
+          "shared-labels"
+        ]
+      },
+      "stages": [],
+      "inputs": "cycles, moves and blocks",
+      "aliases": [
+        "unreachable cycle",
+        "quotient by moves",
+        "block quotient"
+      ],
+      "profiles": [
+        "linear",
+        "full"
+      ]
+    },
+    "W15": {
+      "title": "Retain integral torsion",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "Fix the coefficient ring and bases. Compute Hermite or Smith transforms. Use integral homology for a pair of boundary maps or modular kernels over the stated ring. Use basis reduction only as preparation.",
+      "review": "Verify unimodular maps and divisibility. A rational solution or reduced basis cannot discharge integral membership.",
+      "tools": [
+        "linear_smith",
+        "linear_lll",
+        "lattice_smith",
+        "lattice_hermite",
+        "lattice_homology",
+        "lattice_module"
+      ],
+      "links": {
+        "methods": [
+          "integral_transform"
+        ],
+        "compositions": [
+          "presented_map"
+        ],
+        "adapters": [
+          "relation_member"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "integral generators, relations and target",
+      "aliases": [
+        "Smith form",
+        "Hermite normal form",
+        "integer lattice",
+        "divisibility",
+        "torsion",
+        "invariant factors",
+        "integral homology",
+        "integer coefficients",
+        "finite order"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W16": {
+      "title": "Optimize a linear objective and export its proof",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "Put the original problem in standard form with a recorded translation. Solve once or batch independent LPs. Replay the optimum or infeasibility and check an authorized portable export.",
+      "review": "Retain primal and dual data, signs and original coefficients. A proposed optimum with no accepted proof stays open.",
+      "tools": [
+        "linear_program",
+        "linear_program_batch",
+        "case_adapters",
+        "case_replay"
+      ],
+      "links": {
+        "adapters": [
+          "linear_program",
+          "linear_program_portable"
+        ],
+        "case_inferences": [
+          "lp_export"
+        ],
+        "domains": [
+          "linear-program",
+          "quadratic-program"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "linear objective, constraints and variable signs",
+      "aliases": [
+        "dual certificate",
+        "linear programming",
+        "optimality",
+        "unbounded program",
+        "slack variable",
+        "inequalities",
+        "primal dual",
+        "optimal cost",
+        "objective bound",
+        "LP translation",
+        "slack variables"
+      ],
+      "profiles": [
+        "linear",
+        "full"
+      ]
+    },
+    "W17": {
+      "title": "Solve for one common coefficient vector",
+      "family": "02 / Linear algebra and optimization",
+      "status": "ready",
+      "actions": "Partition only on independent components. For identical coefficient matrices reuse the reduction across right-hand sides. For shared variables test the entire ordered union or demand an explicit common witness.",
+      "review": "A decision can verify inconsistency. Only member=true exhibits a common solution. Keep the same vector on every row of a joint proof.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "q_sparse",
+          "q_prepared",
+          "q_components",
+          "shared_reduction",
+          "integral_transform"
+        ],
+        "compositions": [
+          "rational_panels"
+        ],
+        "case_inferences": [
+          "same_coefficients_v1"
+        ],
+        "adapters": [
+          "relation_member",
+          "relation_batch"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "complete labelled blocks, ring and shared variable order",
+      "aliases": [
+        "common solution",
+        "same vector",
+        "one vector",
+        "one coefficient vector",
+        "one shared witness",
+        "same coefficients",
+        "simultaneously",
+        "joint witness",
+        "shared coefficients",
+        "single calibration",
+        "simultaneous equations",
+        "fit both",
+        "joint calibration",
+        "common coefficients",
+        "one calibration",
+        "shared fit",
+        "simultaneous fit",
+        "single parameter set"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "branches": [
+        {
+          "id": "rational_decision",
+          "requires": "Q, decide the complete union",
+          "selector": "solver:q_sparse",
+          "tools": [
+            "goal_plan",
+            "goal_solve",
+            "case_replay"
+          ]
+        },
+        {
+          "id": "integral_decision",
+          "requires": "Z, retain divisibility",
+          "selector": "solver:integral_transform",
+          "tools": [
+            "goal_plan",
+            "goal_solve",
+            "case_replay"
+          ]
+        },
+        {
+          "id": "linked",
+          "requires": "Q, require same_coefficients_v1",
+          "selector": "composition:rational_panels",
+          "tools": [
+            "composition_plan",
+            "composition_solve"
+          ]
+        }
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W18": {
+      "title": "Expose ambiguity before fitting a sequence",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Classify continuations or distinguish competing models. Fit a monic or rational-ratio candidate from samples, test reserved terms and record the next separating observation.",
+      "review": "Finite agreement is evidence for a conjecture only. Preserve singular ratio steps. Escalate only with an exact model.",
+      "tools": [
+        "prefix_continuations",
+        "distinguish_models",
+        "fit_recurrence",
+        "native_conjecture",
+        "arbitrary_ratio"
+      ],
+      "links": {
+        "adapters": [
+          "distinguish_models"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "finite prefix and alternative models",
+      "aliases": [
+        "distinguish sequences",
+        "same prefix",
+        "next observation",
+        "next measurement",
+        "ambiguous sequence",
+        "different continuations",
+        "distinguishing input",
+        "agree initially",
+        "first terms",
+        "later term",
+        "first disagreement",
+        "separating observation",
+        "distinguishing experiment",
+        "proposed generators",
+        "first difference"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W19": {
+      "title": "Prove and forecast a model recurrence",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Normalize tap orientation. Derive a candidate from the model. Check it against the original matrix, output and initial state. Forecast from the verified seed only.",
+      "review": "Record state-specific versus all-state scope and whether minimality was checked.",
+      "tools": [
+        "convert_convention",
+        "discover_recurrence",
+        "check_recurrence",
+        "forecast_recurrence"
+      ],
+      "links": {
+        "adapters": [
+          "recurrence_route"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "exact transition, initial state and output map",
+      "aliases": [
+        "prove recurrence",
+        "predict terms",
+        "all initial states",
+        "recurrence law"
+      ],
+      "selector": "discover_recurrence",
+      "profiles": [
+        "laws",
+        "full"
+      ]
+    },
+    "W20": {
+      "title": "Specialize a global law to one orbit and a tail",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Derive the observable law for every state. Specialize on the retained orbit, recheck minimality, then test the required zero window in the orbit composition.",
+      "review": "A finite prefix needs a proved propagation law. Formal all-state recurrence and a particular zero tail are distinct claims.",
+      "tools": [
+        "native_observable",
+        "native_orbit",
+        "case_replay"
+      ],
+      "links": {
+        "case_inferences": [
+          "specialize_law"
+        ],
+        "compositions": [
+          "model_orbit"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "inputs": "law, model, observation and starting index",
+      "aliases": [
+        "one orbit",
+        "one initial state",
+        "after a transient",
+        "tail recurrence",
+        "seed",
+        "transient",
+        "readout",
+        "starting vector",
+        "eventually zero",
+        "vanishing tail",
+        "quiet",
+        "initial condition"
+      ],
+      "selector": "native_orbit",
+      "profiles": [
+        "laws",
+        "full"
+      ]
+    },
+    "W21": {
+      "title": "Plan many recurrences and minimize taps",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Allocate a per-model budget. Compare single and batched planning. Apply a monic filter with the retained index convention. Optimize support separately from order.",
+      "review": "Do not infer fewest taps from minimum degree. Keep each initial state and its own proof.",
+      "tools": [
+        "native_plan_recurrence",
+        "native_plan_recurrence_batch",
+        "native_filter",
+        "law_min_support"
+      ],
+      "links": {
+        "adapters": [
+          "law_min_support"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "recurrence candidates, tap order and budget",
+      "aliases": [
+        "fewest taps",
+        "batch recurrence",
+        "sparse recurrence",
+        "nonzero coefficients",
+        "fewest",
+        "batch models",
+        "separate limits"
+      ],
+      "profiles": [
+        "laws",
+        "full"
+      ]
+    },
+    "W22": {
+      "title": "Transfer a recurrence between models",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Build a checked law bank. Search for a reusable law or quotient. Transfer to the new model and replay over its entire orbit. Benchmark screening against a direct fit.",
+      "review": "A saved law is a proposal on the new subject. Record both validity and any new minimality result.",
+      "tools": [
+        "native_law_bank",
+        "native_transfer",
+        "screened_recurrence",
+        "native_orbit"
+      ],
+      "links": {
+        "adapters": [
+          "operator_words"
+        ],
+        "domains": [
+          "operators",
+          "word-stream",
+          "word-compression"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "source and target models, taps and state scope",
+      "aliases": [
+        "transfer a law",
+        "reuse recurrence",
+        "new model",
+        "different model",
+        "another model",
+        "second model",
+        "existing recurrence",
+        "library of recurrences",
+        "law library",
+        "swapped transition",
+        "second system",
+        "model transfer",
+        "redeploy",
+        "recurrence bank",
+        "law reuse"
+      ],
+      "profiles": [
+        "laws",
+        "full"
+      ]
+    },
+    "W23": {
+      "title": "Reduce an observable or operator system",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Normalize words and orientation. Construct the observable quotient. Replay against the unreduced operators, observation and any requested affine functional.",
+      "review": "The observation must factor through the quotient. A smaller dimension alone supplies no transfer theorem.",
+      "tools": [
+        "convert_convention",
+        "discover_quotient",
+        "check_quotient"
+      ],
+      "links": {
+        "adapters": [
+          "circle_quotient"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "operators, observations and quotient map",
+      "aliases": [
+        "observable quotient",
+        "reduce observable",
+        "hidden states",
+        "indistinguishable states"
+      ],
+      "selector": "discover_quotient",
+      "profiles": [
+        "analysis",
+        "full"
+      ]
+    },
+    "W24": {
+      "title": "Search for a finite or weighted strategy",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Pin actions and objective. Use the finite solver for a plain problem or a scheduler for weighted work. Replay the corresponding evidence with identical weight runs.",
+      "review": "Keep a search timeout open. Never mix the finite and weighted evidence formats.",
+      "tools": [
+        "solve_strategy",
+        "check_strategy",
+        "search_strategy",
+        "replay_strategy"
+      ],
+      "links": {
+        "domains": [
+          "ordered-transform"
+        ]
+      },
+      "stages": [],
+      "inputs": "finite actions, target and cost or weights",
+      "aliases": [
+        "weighted strategy",
+        "finite strategy",
+        "minimax"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W25": {
+      "title": "Measure gain and simultaneous lifts",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Record common labels, progression, cap, lanes, charge and assumptions. Propose a joint selection or gain witness. Use the registered tail implication only after checking all matching fields.",
+      "review": "One selection must work simultaneously. Preserve any external cap premise and the exact failure branch.",
+      "tools": [
+        "case_adapters",
+        "case_propose",
+        "case_replay"
+      ],
+      "links": {
+        "adapters": [
+          "gain_exclusion",
+          "simultaneous_lifts",
+          "witness_joint",
+          "witness_compare"
+        ],
+        "case_inferences": [
+          "gain_tail"
+        ],
+        "methods": [
+          "frequent_eventual",
+          "gain_contradiction"
+        ],
+        "domains": [
+          "joint-rounding",
+          "height-ledger",
+          "tensors"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "gain threshold, witnesses and common lift",
+      "aliases": [
+        "eventual gain",
+        "joint lift",
+        "frequent gain"
+      ],
+      "selector": "adapter:gain_exclusion",
+      "profiles": [
+        "linear",
+        "laws",
+        "analysis",
+        "formal",
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W26": {
+      "title": "Test a graph or cellular automaton conjecture",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Compare singleton, pair and joint Rule 90 intersections. Check the multiplier spectrum separately. For cycle stacks test joint masks and keep a counterexample when found.",
+      "review": "Do not transfer a pairwise statement to a joint claim. The single seed and graph conventions matter.",
+      "tools": [
+        "rule90_intersection",
+        "rule90_spectrum",
+        "graph_stack",
+        "stern_moments"
+      ],
+      "links": {
+        "kits": [
+          "graphs",
+          "overlap"
+        ],
+        "domains": [
+          "graph-construction",
+          "weighted-graphs",
+          "signed-correlation",
+          "signed-prefix"
+        ]
+      },
+      "stages": [],
+      "inputs": "graph layers or discrete time and seed",
+      "aliases": [
+        "cellular automaton",
+        "rule 90",
+        "graph stack",
+        "Stern moments"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W27": {
+      "title": "Solve a discrete optimization problem",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Look up the registered operation for paths, flows or trees. Supply the exact graph representation and capacities. Compare with a separately checked bound when available.",
+      "review": "Return the actual witness and domain assumptions. A JavaScript calculation does not create an inference edge.",
+      "tools": [
+        "domain_catalog",
+        "domain_call"
+      ],
+      "links": {
+        "domains": [
+          "shortest-paths",
+          "maximum-flow",
+          "spanning-trees"
+        ]
+      },
+      "stages": [],
+      "inputs": "domain, operation and discrete data",
+      "aliases": [
+        "integer optimization",
+        "discrete optimization",
+        "finite search"
+      ],
+      "selector": "domain:maximum-flow",
+      "profiles": [
+        "full"
+      ]
+    },
+    "W28": {
+      "title": "Replay an archived study or stress-test stability",
+      "family": "03 / Laws, dynamics and discrete models",
+      "status": "ready",
+      "actions": "Locate the record and snapshot. Recheck a submission, rerun a kit, or compare the archived recurrence policy. For stability, distinguish summary lookup from fresh numerical replay.",
+      "review": "Preserve generation, data, runtime and tolerances. An archived or numerical result has its recorded scope.",
+      "tools": [
+        "study_records",
+        "recheck_theorem",
+        "replay_study",
+        "native_recurrence_study",
+        "historical_capability",
+        "stability_certificate",
+        "replay_stability"
+      ],
+      "links": {
+        "kits": [
+          "archive",
+          "finite",
+          "stability"
+        ]
+      },
+      "stages": [],
+      "inputs": "study identifier, revision and comparison data",
+      "aliases": [
+        "historical run",
+        "archive",
+        "stability",
+        "replicate study"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W29": {
+      "title": "Compute finite Gram, Schur and inertia witnesses",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Form weighted Gram determinants, check the selected direction and test the symmetric border. Classify inertia with singular directions retained.",
+      "review": "Record kernel compatibility and the sign of the residual. This finite form alone gives no integral filtered contraction.",
+      "tools": [
+        "core_weighted_gram",
+        "core_gram",
+        "core_schur",
+        "core_inertia"
+      ],
+      "links": {
+        "core": [
+          "GRAM",
+          "GRAM-WITNESS",
+          "SCHUR",
+          "SCHUR-CLASSIFY",
+          "SCHUR-CONSTRUCT",
+          "CANONICAL-RESPONSE",
+          "COMPLETION",
+          "INERTIA",
+          "SYLVESTER"
+        ]
+      },
+      "stages": [],
+      "inputs": "finite Gram or block matrix and basis",
+      "aliases": [
+        "inertia",
+        "negative directions",
+        "Schur complement"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W30": {
+      "title": "Bound an eigenvalue or prove a uniform shift",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "For exact pencils compute the characteristic polynomial and refine an ordered bracket. For interval uncertainty use a strict eigenvalue bracket or a shared affine box. Try shift and PSD budgets as sufficient tests.",
+      "review": "Keep the metric, symmetry and correlations. A negative margin leaves the PSD question unresolved. Only split families with a covering argument.",
+      "tools": [
+        "core_characteristic",
+        "core_eigenvalue",
+        "core_shift",
+        "eigenvalue_bracket",
+        "affine_matrix_bound",
+        "psd_budget",
+        "psd_budget_batch"
+      ],
+      "links": {
+        "core": [
+          "CHARPOLY",
+          "METRIC",
+          "PENCIL",
+          "SPECTRAL-BOUNDS",
+          "GROUND"
+        ],
+        "domains": [
+          "eigenvalues"
+        ]
+      },
+      "stages": [],
+      "inputs": "matrix, parameter box, shift and operator hypotheses",
+      "aliases": [
+        "PSD budget",
+        "uniform bound",
+        "eigenvalue interval",
+        "positive semidefinite",
+        "symmetric matrix",
+        "shared uncertainty",
+        "uncertain gain",
+        "dependent coefficients",
+        "correlated errors",
+        "parameter box",
+        "matrix lower bound"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W31": {
+      "selector": "graph:positivity",
+      "title": "Prove positivity across spectral transitions",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Choose the direct, reducing-sector or automatic inertia profile. Supply all endpoints and algebraic transitions. Use the registered positivity edge on the covered interval, then request graph scope.",
+      "review": "Include singular strata, with exact comparisons or a conservative covering. A finite grid alone leaves an interval open.",
+      "tools": [
+        "analytical_examples",
+        "compose_analysis",
+        "check_analysis_graph"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "spectral-inertia",
+          "spectral-sectors",
+          "spectral-auto",
+          "uniform-positive"
+        ],
+        "analysis_inferences": [
+          "inertia-to-positivity"
+        ]
+      },
+      "stages": [
+        "analysis",
+        "graph"
+      ],
+      "inputs": "spectral windows, source, thresholds and gap assumptions",
+      "aliases": [
+        "eigenvalue crossing",
+        "spectral flow",
+        "transition windows",
+        "positivity across",
+        "change of inertia",
+        "rank changes",
+        "pencil",
+        "irrational root",
+        "touch zero",
+        "cross zero",
+        "transition point",
+        "continuous positivity",
+        "zero mode",
+        "root isolation",
+        "mesh",
+        "crossing point",
+        "parameter singularities",
+        "interval certificate"
+      ],
+      "profiles": [
+        "analysis",
+        "full"
+      ]
+    },
+    "W32": {
+      "selector": "analysis:spectral-complement",
+      "title": "Resolve a singular complement or local germ",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Supply the original pencil and sector. Check complement positivity or the range condition and first surviving Schur term. Use a separate reciprocal-ray proof for a whole ray.",
+      "review": "Keep pointwise, local and whole-ray claims distinct. A missing vanishing coefficient stops the corresponding local inference.",
+      "tools": [
+        "prove_analysis",
+        "verify_analysis"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "spectral-complement",
+          "spectral-schur-germ",
+          "reciprocal-ray"
+        ],
+        "core": [
+          "SCHUR-JETS",
+          "CONTACT"
+        ]
+      },
+      "stages": [
+        "analysis"
+      ],
+      "inputs": "singular block, local expansion and parameter",
+      "aliases": [
+        "local germ",
+        "singular complement",
+        "degenerate pivot",
+        "singular block",
+        "leading block",
+        "reduced form",
+        "leading term"
+      ],
+      "profiles": [
+        "analysis",
+        "full"
+      ]
+    },
+    "W33": {
+      "title": "Determine the least admissible signal rank",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Choose the one-sided measurement, relative trace or leakage model. Verify the input span and aggregates. For a profile certificate replay against the original goal.",
+      "review": "Record exactly which measurements, weights and multiplicities are hypotheses. An aggregate optimum need not realize a particular physical matrix.",
+      "tools": [
+        "hidden_rank",
+        "trace_rank",
+        "trace_rank_bound",
+        "spectral_tail_rank",
+        "prove_analysis",
+        "verify_analysis"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "hidden-rank",
+          "trace-rank"
+        ],
+        "kits": [
+          "spectral"
+        ],
+        "core": [
+          "OBSERVATIONS"
+        ]
+      },
+      "stages": [
+        "analysis"
+      ],
+      "inputs": "measurements, noise budget and spectral assumptions",
+      "aliases": [
+        "hidden dimension",
+        "minimum rank",
+        "hidden rank",
+        "signal leakage"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W34": {
+      "title": "Evaluate Gram kernels and positive-real filters",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Fix real or complex samples and poles. Build the matching Laplace or Pick matrix. Prove the filter goal in its own schema, then verify the exported finite proof under the right policy.",
+      "review": "A matrix sign count alone supplies no filter theorem. Preserve interpolation nodes, multiplicities and the proof policy.",
+      "tools": [
+        "core_laplace",
+        "core_pick",
+        "complex_laplace",
+        "complex_pick",
+        "positive_real_filter",
+        "verify_proof"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "positive-real-filter"
+        ],
+        "core": [
+          "LAPLACE-GRAM"
+        ],
+        "domains": [
+          "filter-bernstein",
+          "positive-real"
+        ]
+      },
+      "stages": [
+        "analysis"
+      ],
+      "inputs": "kernel, filter coefficients and positivity domain",
+      "aliases": [
+        "positive real",
+        "Laplace transform",
+        "Gram kernel"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W35": {
+      "title": "Compute moments, jets and kernel energies",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Fix nodes, signed masses and projection. Compute lower moments and their first surviving jet. Evaluate the matching kernel energy or weighted Jensen bound under its own sign conditions.",
+      "review": "Recheck vanishing, positivity of Jensen weights and Taylor scaling. A rounded zero is insufficient.",
+      "tools": [
+        "core_moments",
+        "core_moment_jet",
+        "core_kernel_energy",
+        "core_jensen"
+      ],
+      "links": {
+        "core": [
+          "MOMENTS",
+          "MOMENT-SPACE",
+          "MOMENT-FILTRATION",
+          "MOMENT-JETS",
+          "MOMENT-KERNEL",
+          "HANKEL",
+          "ENERGY"
+        ]
+      },
+      "stages": [],
+      "inputs": "kernel, moment order, measure and limits",
+      "aliases": [
+        "kernel energy",
+        "jet moments"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W36": {
+      "title": "Bound reconstruction error or delayed response",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Use the exact residual step as a diagnostic. Pick delayed jets, uncertain measurements, a causal Neumann trial or nested compression to fit the model. Replay its independent bound.",
+      "review": "Keep diagonal metrics, uncertainty sets, truncation and squared versus ordinary error attached. No automatic transfer between profiles.",
+      "tools": [
+        "core_residual",
+        "prove_analysis",
+        "verify_analysis"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "delayed-jets",
+          "uncertain-jets",
+          "causal-neumann",
+          "nested-compression"
+        ],
+        "core": [
+          "LEAST-SQUARES",
+          "RECOVERY",
+          "RESIDUAL-ITERATION",
+          "RESIDUAL-BOUNDS",
+          "TRANSPORT-BUDGET",
+          "ENERGY-BOUNDS",
+          "SPECTRAL-TRANSPORT"
+        ],
+        "domains": [
+          "displacement"
+        ]
+      },
+      "stages": [
+        "analysis"
+      ],
+      "inputs": "source, reconstruction map and delay",
+      "aliases": [
+        "causal response",
+        "residual bound",
+        "delayed reconstruction"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W37": {
+      "selector": "graph:moment",
+      "title": "Assemble a signed energy or moment window",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Check finite signed sums and common-level moment hypotheses. For literal energy, prove adjacent windows from one source, join them and request the strict moment bound on a contained interval.",
+      "review": "Compare U times (1/l − 1/r) strictly with the positive bound squared. Preserve measure and endpoints. Synthetic power and literal arithmetic profiles are separate.",
+      "tools": [
+        "core_integral",
+        "signed_sum",
+        "compose_analysis",
+        "check_analysis_graph"
+      ],
+      "links": {
+        "methods": [
+          "squarefree_sum",
+          "same_level_moments"
+        ],
+        "analysis_leaves": [
+          "power-energy",
+          "literal-ramp-energy",
+          "literal-ramp-moment"
+        ],
+        "analysis_inferences": [
+          "join-literal-energy",
+          "energy-to-literal-moment"
+        ],
+        "core": [
+          "PIECEWISE",
+          "ENERGY-EXCHANGE",
+          "SIGNED-SPECTRAL"
+        ],
+        "adapters": [
+          "energy_signed_window",
+          "energy_prefix"
+        ]
+      },
+      "stages": [
+        "goal",
+        "analysis",
+        "graph",
+        "case"
+      ],
+      "inputs": "measure, adjacent endpoints, source and signed contributions",
+      "aliases": [
+        "energy windows",
+        "moment window",
+        "join adjacent",
+        "adjacent intervals"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W38": {
+      "title": "Check weighted integral channels",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Enclose Gaussian weights over ordered knots or normalized exponential moments over the ray. Propagate signed uncertainty with bias. Batch compatible analytic primitives only.",
+      "review": "State the integral, domain and normalization used. Inputs belonging to the same channel need consistent bounds.",
+      "tools": [
+        "gaussian_weights",
+        "validated_integral",
+        "signed_sum",
+        "native_analytic_batch"
+      ],
+      "links": {
+        "core": [
+          "CALIBRATION",
+          "CHARGES"
+        ]
+      },
+      "stages": [],
+      "inputs": "weights, measure, channel and interval",
+      "aliases": [
+        "Gaussian channels",
+        "validated integral",
+        "weighted integral"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W39": {
+      "title": "Certify a finite Fourier gap or its obstruction",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Group equal atomic masses and sparse frequencies. Ask the signed-comb profile for the specified spacing. Independently check the gap and sign or degree obstruction.",
+      "review": "Respect the spacing and degree scope. Record the separate infinite-lift hypotheses on a positive result.",
+      "tools": [
+        "core_atoms",
+        "core_sparse_frequency",
+        "signed_comb",
+        "prove_analysis",
+        "verify_analysis"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "signed-comb"
+        ],
+        "core": [
+          "ATOM-GROUP",
+          "SIGNED-ATOMS",
+          "ATOMIC-SPECTRAL",
+          "SPARSE-FREQUENCY",
+          "PERIODIC"
+        ]
+      },
+      "stages": [
+        "analysis"
+      ],
+      "inputs": "atoms, signs and frequency domain",
+      "aliases": [
+        "signed comb",
+        "Fourier gap",
+        "sparse frequency"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W40": {
+      "selector": "graph:weil",
+      "title": "Carry a canonical Weil source into a finite proof",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Reconstruct the aperture-specific source. Request a lower bound, upper bound, bracket or directional enclosure. Check the graph with scope. If exporting, verify the rational child and retain all source parents.",
+      "review": "A standalone child omits the analytic derivation. Conditional channels stay conditional. Only the exact registered tuple supports the pilot export.",
+      "tools": [
+        "compose_analysis",
+        "analysis_graph_batch",
+        "check_analysis_graph",
+        "case_replay",
+        "verify_proof"
+      ],
+      "links": {
+        "analysis_leaves": [
+          "canonical-weil-source",
+          "weil-direction"
+        ],
+        "analysis_inferences": [
+          "weil-spectrum-bracket",
+          "weil-spectrum-lower",
+          "weil-spectrum-upper",
+          "canonical-weil-direction",
+          "positive-weil-direction"
+        ],
+        "adapters": [
+          "weil_source",
+          "weil_bracket",
+          "weil_portable"
+        ],
+        "case_inferences": [
+          "weil_bracket",
+          "weil_export"
+        ],
+        "compositions": [
+          "weil_export"
+        ],
+        "core": [
+          "SPECTRAL-SOURCE"
+        ],
+        "domains": [
+          "source",
+          "source-analytic",
+          "pinned-source"
+        ]
+      },
+      "stages": [
+        "composition",
+        "analysis",
+        "graph",
+        "case"
+      ],
+      "inputs": "canonical source, graph, direction and export goal",
+      "aliases": [
+        "Weil direction",
+        "canonical Weil",
+        "Weil spectrum",
+        "finite export"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W41": {
+      "title": "Check stopping covers and populations",
+      "family": "04 / Spectral analysis and bounds",
+      "status": "ready",
+      "actions": "Evaluate the rooted binary tree. Check the candidate stopping cover or a strict high path on the same weights. Compare any proposed population rule independently.",
+      "review": "Keep finite depth and strict versus weak inequalities. An uncovered node prevents a global cover claim.",
+      "tools": [
+        "core_tree",
+        "core_cookbook"
+      ],
+      "links": {
+        "core": [
+          "TREE",
+          "TREE-CONSTRUCT",
+          "POPULATION"
+        ]
+      },
+      "stages": [],
+      "inputs": "rooted tree, stopping rule and weights",
+      "aliases": [
+        "stopping cover",
+        "population",
+        "high path"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "W42": {
+      "title": "Compute homology and decide exactness",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Check the successive differential is zero. Compute homology. For the matrix exactness goal try complementary minors, then a witnessed gap when allowed. Use the parity route only for its own sequence.",
+      "review": "Bind dimensions, signs, field and exact object. Reserve both attempts for auto mode. A missing minor alone gives no counterexample.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "based_homology",
+          "minor_pair",
+          "gap_witness",
+          "parity_sequence"
+        ],
+        "core": [
+          "SOLVER-GRADED"
+        ],
+        "domains": [
+          "homology"
+        ],
+        "adapters": [
+          "chain_homology",
+          "chain_exact"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "ordered maps, field and degree convention",
+      "aliases": [
+        "exact in the middle",
+        "middle exactness",
+        "every cycle",
+        "boundary maps",
+        "stalled minor test",
+        "consecutive matrices",
+        "complementary minors",
+        "cycle is a boundary",
+        "nonboundary"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "extra": {
+        "linear_exactness": "linear"
+      },
+      "selector": "solver:auto_chain_exact",
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W43": {
+      "title": "Compare complexes by a homotopy, cone or tensor",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Check a chain map in the supplied grading. Solve homotopy equations, test cone acyclicity or form the signed tensor. Recompute the differential identity.",
+      "review": "Only infer a quasi-isomorphism when the required cone hypothesis holds. Keep Koszul signs and the precise map.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "homotopy_equations",
+          "cone_comparison",
+          "koszul_tensor"
+        ],
+        "core": [
+          "SOLVER-CHAIN-MAP"
+        ],
+        "adapters": [
+          "chain_homotopy",
+          "chain_cone",
+          "chain_tensor"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "chain complexes, comparison maps and signs",
+      "aliases": [
+        "chain homotopy",
+        "mapping cone",
+        "tensor product"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W44": {
+      "title": "Prove a K-theory relation or locate a residue",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Choose a finite presentation, a supported field class or a Milnor derivation. Match any split triple to its coordinates and original presentation row in the dual-sequence composition.",
+      "review": "A higher comparison diagram retains its missing theorem. A presentation calculation has the declared presentation scope.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "grothendieck_smith",
+          "field_classes",
+          "symbol_derivation",
+          "higher_interface"
+        ],
+        "compositions": [
+          "dual_sequence"
+        ],
+        "adapters": [
+          "k_presentation",
+          "k_field",
+          "k_milnor",
+          "k_comparison"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "generators, relations and class",
+      "aliases": [
+        "Grothendieck group",
+        "K theory",
+        "residue class"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W45": {
+      "title": "Check a bounded operation against a page product",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Fix degree caps, action and common representatives. Verify the signed operation. For the supported dual-action tuple also compare its page product.",
+      "review": "Record cap and page. A changed sign, page or basis must break the transfer.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "bounded_barratt_eccles"
+        ],
+        "compositions": [
+          "dual_action"
+        ],
+        "core": [
+          "SOLVER-SIGNED-ACTION"
+        ],
+        "adapters": [
+          "operad_action"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "operation, arity, page and product",
+      "aliases": [
+        "operad",
+        "Barratt Eccles",
+        "page multiplication"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W46": {
+      "title": "Build a compatible signed dictionary",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Generate mixed-boundary columns from marked support. Test compatibility of the entire pool. Use pullbacks, symmetries and character reductions only after checking their operands.",
+      "review": "Keep labels and incidence signs. Positive pair tests cannot replace joint compatibility.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "marked_minor_faces",
+          "compatible_pool"
+        ],
+        "adapters": [
+          "pullback",
+          "symmetry",
+          "characters",
+          "signed_primitive_image",
+          "array_signed",
+          "array_pool"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "signed generators, faces and target relations",
+      "aliases": [
+        "signed dictionary",
+        "minor faces",
+        "compatible signs"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W47": {
+      "title": "Project or specialize a curve identity",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Test both projection planes and record retained orbits. Check the finite symbol derivation. Audit substitutions and admissible places against their original data.",
+      "review": "Preserve denominator and specialization conditions. Finite dictionary failure leaves larger dictionaries open.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_adapters",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "both_planes",
+          "symbol_templates"
+        ],
+        "adapters": [
+          "substitution",
+          "good_place_ledger",
+          "curve_project",
+          "symbols_relation"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "curve identity, planes, shift and specialization",
+      "aliases": [
+        "both planes",
+        "curve projection",
+        "specialize curve"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W48": {
+      "title": "Repair an elliptic dictionary and test a full lift",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Solve the prepared grid. Feed a separator into an enlarged dictionary as a search hint. Recheck the new instance. Require reconstruction of the projected solution and every signed boundary.",
+      "review": "Keep the frontier if incomplete. Use signed_lift only for its matching reconstruction. A projection alone gives no global filling.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_adapters",
+        "case_propose",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "prepared_signed_grid",
+          "separator_enlargement"
+        ],
+        "adapters": [
+          "support_enlargement",
+          "generator_enlargement",
+          "pivot_trace",
+          "w3_trace",
+          "cubical_lift",
+          "signed_full_lift",
+          "lift_cost_search",
+          "signed_cubical_trace",
+          "elliptic_repair"
+        ],
+        "case_inferences": [
+          "signed_lift"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "elliptic dictionary, unresolved labels and lift equations",
+      "aliases": [
+        "dictionary repair",
+        "signed lift",
+        "elliptic lift",
+        "missing generators"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W49": {
+      "title": "Test joint terminal flags and descent",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Compute order-six block images. Compare the prescribed representatives in the quotient. Solve a single equation for all flags. Check relative coverage, face cancellation and remaining defects.",
+      "review": "Retain missing cells, overlap and comparison obligations. Neither a finite flag solution nor an image calculation proves class vanishing by itself.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_adapters",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "order_six_blocks",
+          "terminal_comparison",
+          "joint_terminal_flags"
+        ],
+        "adapters": [
+          "flag_descent",
+          "descent_witness",
+          "relative_filling",
+          "relative_image_coverage",
+          "joint_face_cancellation",
+          "elliptic_block_image",
+          "elliptic_terminal_member"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "ordered terminal flags and common coefficients",
+      "aliases": [
+        "order six",
+        "terminal flags",
+        "flag descent",
+        "overlap discrepancies"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W50": {
+      "selector": "adapter:graph_periods",
+      "title": "Audit transfer, periods and reduction claims",
+      "family": "05 / Homology, K-theory and elliptic problems",
+      "status": "ready",
+      "actions": "Identify chart, sector and support. Replay translated ranks, graph periods and any sum windows. List general induction and comparison obligations explicitly.",
+      "review": "Report the conditional comparison and remaining hypotheses alongside the exact finite result.",
+      "tools": [
+        "case_adapters",
+        "case_summary",
+        "case_replay"
+      ],
+      "links": {
+        "adapters": [
+          "graph_chain_translate",
+          "graph_periods",
+          "disjoint_translate_rank",
+          "prime_transfer",
+          "quadratic_dependency",
+          "reduction_obligations",
+          "integer_sum_window"
+        ],
+        "core": [
+          "TRANSLATE2"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "maps, periods, dictionary and target",
+      "aliases": [
+        "period transfer",
+        "reduction audit"
+      ],
+      "profiles": [
+        "linear",
+        "laws",
+        "analysis",
+        "formal",
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W51": {
+      "title": "Derive and compare spectral pages",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "Supply the filtered complex or indexed exact couple. Check lifts and derived maps at the specified indices. Compare successive representatives to an independently computed target when the registered pilot applies.",
+      "review": "The page comparison requires actual maps. Equal ranks, a long plateau or a finite prefix cannot establish convergence of an infinite family.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "filtered_lifts",
+          "derived_couple",
+          "exact_couple_verify",
+          "spectral_derive",
+          "spectral_infinity"
+        ],
+        "compositions": [
+          "filtered_pages"
+        ],
+        "core": [
+          "SOLVER-FILTERED-MAP"
+        ],
+        "adapters": [
+          "spectral_page",
+          "couple_unrolled",
+          "spectral_infinity"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "filtered maps, degrees and page representatives",
+      "aliases": [
+        "spectral sequence page",
+        "permanent cycles",
+        "representative ambiguity",
+        "filtered complex",
+        "differentials",
+        "surviving classes",
+        "E2",
+        "E3",
+        "adjacent pages"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W52": {
+      "title": "Diagnose a tower before using a convergence theorem",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "Fix direct or inverse orientation. Compute the matching limit, analyze eventual images and evaluate the first derived inverse limit on the supported presentation. For a cyclic integral period inspect the product and image chain.",
+      "review": "A zero limit does not imply a zero derived limit. A standalone tower needs a checked identification with the couple before it supplies a premise.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "tower_limit",
+          "tower_colimit",
+          "tower_lim1",
+          "tower_mittag_leffler"
+        ],
+        "compositions": [
+          "integral_tower"
+        ],
+        "adapters": [
+          "tower_limit",
+          "tower_colimit",
+          "tower_derived",
+          "tower_mittag_leffler"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "tower direction, integral transition maps and index law",
+      "aliases": [
+        "lim1",
+        "lim^1",
+        "derived inverse limit",
+        "Mittag Leffler",
+        "inverse tower",
+        "image stabilizes"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "selector": "solver:tower_lim1",
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W53": {
+      "title": "Prove bounded or translated convergence",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "Identify the bounded filtration or registered translated family. Check the target quotient and degree convention. Use the supported half-plane or whole-plane method only when its hypotheses match.",
+      "review": "Retain the distinction between degreewise bounds and one uniform bound. An arbitrary filtered source cannot be substituted for the four-bar pilot.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "bounded_filtration",
+          "boardman_half",
+          "boardman_whole",
+          "filtration_verify"
+        ],
+        "compositions": [
+          "filtered_family"
+        ],
+        "core": [
+          "FILTERED-HALF"
+        ],
+        "adapters": [
+          "convergence_strong",
+          "filtration_complete"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "bounded filtration or translated family and target",
+      "aliases": [
+        "bounded convergence",
+        "translated filtration"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W54": {
+      "title": "Select a Boardman theorem on an indexed couple",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "Fix target direction and check exactness first. For exiting or entering support check 6.1 or 7.1. For 8.2 bind conditional convergence and the cycle obstruction, then establish W directly or by crossing. Replay the full request. For the limit alone also test whole_limit, retaining the W diagnostic.",
+      "review": "All parents must identify the same couple and target. Missing vanishing evidence leaves the theorem open. State the actual theorem, not just a Boolean.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "methods": [
+          "exact_couple_verify",
+          "convergence_conditional",
+          "convergence_re_infinity",
+          "convergence_whole_obstruction",
+          "convergence_crossing",
+          "convergence_boardman"
+        ],
+        "compositions": [
+          "indexed_couple"
+        ],
+        "case_inferences": [
+          "boardman_exact_v1",
+          "boardman_target_v1",
+          "boardman_cycles_v1",
+          "boardman_W_v1",
+          "boardman_crossing_v1"
+        ],
+        "adapters": [
+          "couple_unrolled",
+          "convergence_conditional",
+          "convergence_re_infinity",
+          "convergence_whole_obstruction",
+          "convergence_crossing",
+          "convergence_strong"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "indexed exact couple, grading and target direction",
+      "aliases": [
+        "Boardman theorem",
+        "strong convergence",
+        "whole obstruction",
+        "crossing",
+        "Boardman proof",
+        "conditional convergence",
+        "derived cycles"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "W55": {
+      "title": "Explain a failed convergence attempt and transport valid facts",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "Ask for the obstruction report. Inspect the target filtration, derived cycles and W separately. Check a comparison morphism and the specific induced isomorphisms before reusing a conclusion.",
+      "review": "Report a nonvanishing obstruction, missing hypothesis and failed convergence as distinct outcomes. Require the exact comparison direction.",
+      "tools": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "convergence_explain",
+          "convergence_compare",
+          "convergence_whole_obstruction",
+          "convergence_re_infinity"
+        ],
+        "adapters": [
+          "convergence_strong",
+          "convergence_compare",
+          "convergence_whole_obstruction",
+          "convergence_re_infinity"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "failed theorem, target and proposed comparison",
+      "aliases": [
+        "failed convergence",
+        "missing vanishing",
+        "comparison transfer",
+        "incomplete hypothesis",
+        "comparison map",
+        "missing hypothesis",
+        "reversed comparison"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W56": {
+      "title": "Compress integral blocks with torsion intact",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "For independent cochain blocks, check the original Smith form, permissible unit pivots and filtered contraction. Transport both rays and the residual comparison back to the original object.",
+      "review": "Inspect original-image membership separately from cancellation. Nonunits and weight-changing pivots need explicit residual treatment. Formal replay runs offline.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "integral_schur"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "inputs": "cochain maps, integral weights, assembly and target",
+      "aliases": [
+        "integral Schur",
+        "filtered contraction",
+        "Smith diagonal",
+        "integral compression",
+        "preserve torsion",
+        "filtered integer",
+        "unit factors",
+        "independent blocks",
+        "smaller complex",
+        "contract"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "W57": {
+      "title": "Test an interacting causal complex",
+      "family": "06 / Towers and spectral sequences",
+      "status": "ready",
+      "actions": "Fix sum or product support and filtration. Check a supported scalar or block pivot and the delayed target. Replay the prefix inverse or the one-way obstruction on the original subject.",
+      "review": "An infinite inverse may leave the direct sum. Keep residual cases unknown when no theorem covers them. Formal contraction needs a separate successful check.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "causal_complex"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "inputs": "lag bands, pivot, filtration and support",
+      "aliases": [
+        "causal complex",
+        "completion versus direct sum",
+        "delayed pivot",
+        "infinite inverse",
+        "interacting blocks",
+        "impulse",
+        "lag",
+        "delayed",
+        "banded",
+        "finite prefix inverse",
+        "infinite support",
+        "finite support",
+        "delayed differential"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "W58": {
+      "title": "Select a reachable route",
+      "family": "07 / Proof delivery and reproducibility",
+      "status": "ready",
+      "actions": "Read engine_status without arguments and with guide=start. Pin goal, scope and budget. For one supported question request a plan and inspect missing work before generating and replaying evidence. In rational composition use policy version 2 to reserve a finishable route. Keep an explicit required_rule for a mandatory derivation.",
+      "review": "Do not infer success from a plan. For linked subjects reconnect to solver-composition and retain the independent request.",
+      "tools": [
+        "engine_status",
+        "goal_plan",
+        "goal_solve",
+        "case_adapters",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "fixture_cover"
+        ],
+        "adapters": [
+          "audit_coverage"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "goal, objective and permitted capabilities",
+      "aliases": [
+        "route selection",
+        "provider availability",
+        "which tool"
+      ],
+      "profiles": [
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W59": {
+      "title": "Construct and check a linked proof",
+      "family": "07 / Proof delivery and reproducibility",
+      "status": "ready",
+      "actions": "Load the matching composition guide. Retain the independent request, review policy and estimate each strategy, solve once and send the full proof with the original request to the check action.",
+      "review": "Check the actual conclusion and objective_met separately. A verified obstruction can leave the positive objective unmet. A check action may work without a producer.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "rational_panels",
+          "indexed_couple",
+          "filtered_family",
+          "filtered_pages",
+          "model_orbit",
+          "weil_export",
+          "dual_sequence",
+          "dual_action",
+          "integral_schur",
+          "presented_map",
+          "integral_tower",
+          "causal_complex",
+          "parametric"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "inputs": "original subject, rules, assumptions and budget",
+      "aliases": [
+        "proof composition",
+        "proof graph",
+        "linked proof",
+        "checkpoint"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "W60": {
+      "title": "Create and reopen a research case",
+      "family": "07 / Proof delivery and reproducibility",
+      "status": "ready",
+      "actions": "List adapters and inspect generator access. Propose only where available. Bind parent roles and the expected statement, then replay. For larger evidence pack, resume, compare and hand off offline.",
+      "review": "At most 16 inline research nodes per call. Hints and scheduling edges have no proof authority. Keep independent assumptions and checker versions.",
+      "tools": [
+        "case_adapters",
+        "case_propose",
+        "case_summary",
+        "case_replay"
+      ],
+      "links": {
+        "methods": [
+          "supplier_audit"
+        ],
+        "adapters": [
+          "proof_lineage"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case"
+      ],
+      "inputs": "original goals, policy, budget, roles and evidence",
+      "aliases": [
+        "research case",
+        "reopen case",
+        "resume proof",
+        "parent binding"
+      ],
+      "profiles": [
+        "linear",
+        "laws",
+        "analysis",
+        "formal",
+        "solver",
+        "solver-composition",
+        "full"
+      ]
+    },
+    "W61": {
+      "title": "Construct a portable proof and check policy",
+      "family": "07 / Proof delivery and reproducibility",
+      "status": "ready",
+      "actions": "Build and inspect the typed goal. Plan a proof, check the established object against a separately retained goal and use the policy-specific verifier. Test a changed input as a rejection control.",
+      "review": "Keep assumption authorization explicit. The complement and conditional policies require their matching native checks. Rejection leaves the new goal open.",
+      "tools": [
+        "build_goal",
+        "show_goal",
+        "plan_proof",
+        "admit_proof",
+        "verify_proof",
+        "verify_native"
+      ],
+      "links": {
+        "domains": [
+          "certificates",
+          "inequality-lift",
+          "typed-target"
+        ]
+      },
+      "stages": [],
+      "inputs": "independent goal, proof and allowed hypotheses",
+      "aliases": [
+        "portable proof",
+        "admission policy",
+        "extra assumption",
+        "intended statement",
+        "allowed axioms",
+        "theorem file",
+        "self assertion",
+        "authorized premises",
+        "trust policy",
+        "hypothesis audit"
+      ],
+      "profiles": [
+        "formal",
+        "full"
+      ]
+    },
+    "W62": {
+      "title": "Distinguish Lean export from a fresh proof",
+      "family": "07 / Proof delivery and reproducibility",
+      "status": "ready",
+      "actions": "For a closed finite proof export the generated consumer and expected statement. Compile them offline. For named groups compare the archived receipt with fresh replay. Use the recurrence entry point for its specific trajectory claim.",
+      "review": "Bind theorem statement, source revision, toolchain and axioms. Exported source or a stored receipt alone cannot establish a fresh kernel verdict.",
+      "tools": [
+        "verify_proof",
+        "lean_export",
+        "lean_receipts",
+        "lean_replay",
+        "lean_recurrence"
+      ],
+      "links": {
+        "adapters": [
+          "recurrence_route"
+        ]
+      },
+      "stages": [
+        "case"
+      ],
+      "inputs": "formal statement, source revision and compiler",
+      "aliases": [
+        "kernel check",
+        "Lean export",
+        "Lean replay",
+        "axiom report"
+      ],
+      "profiles": [
+        "formal",
+        "full"
+      ]
+    },
+    "W63": {
+      "title": "Reproduce a finite core contract",
+      "family": "07 / Proof delivery and reproducibility",
+      "status": "ready",
+      "actions": "Select a cookbook ID or exact contract. Run the recipe or replay the recorded fixtures. Compare the release, module, tested claims and failure controls.",
+      "review": "Report fixture coverage separately from theorem coverage. Use the Rust API for lower-level evidence unavailable through MCP.",
+      "tools": [
+        "core_cookbook",
+        "core_contracts",
+        "core_replay"
+      ],
+      "links": {
+        "core": [
+          "LIB",
+          "ERROR"
+        ]
+      },
+      "stages": [],
+      "inputs": "core contract ID and reference build",
+      "aliases": [
+        "contract regression",
+        "reference fixtures"
+      ],
+      "profiles": [
+        "full"
+      ]
+    },
+    "F01": {
+      "title": "Retrieve the weaker inverse-limit theorem",
+      "family": "08 / Convergence criteria",
+      "status": "ready",
+      "actions": "Choose the limit target. Request boardman_whole_limit_v1 on one exact indexed couple and check the actual limit structure, zero colimit and zero derived cycles. Keep W diagnostics.",
+      "review": "The symmetric interval family should establish strong convergence to its limit without also claiming 8.13. Forced 8.2 and 8.13 stay unchanged.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "methods": [
+          "convergence_boardman",
+          "convergence_explain"
+        ],
+        "adapters": [
+          "convergence_strong"
+        ],
+        "compositions": [
+          "indexed_couple"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case",
+        "composition"
+      ],
+      "example": "whole_limit",
+      "inputs": "indexed couple and actual inverse-limit target",
+      "aliases": [
+        "whole limit",
+        "symmetric interval",
+        "W nonzero",
+        "strong inverse limit",
+        "weaker theorem",
+        "whole plane",
+        "inverse limit alone"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F02": {
+      "title": "Discover a parameter condition and certify the implication",
+      "family": "08 / Convergence criteria",
+      "status": "ready",
+      "actions": "Declare integer variables and share their names across the family. Ask for discover_conditions. Replay the formula and its assignment or a proof of emptiness. Apply a checked formula with the offline specialize action.",
+      "review": "Report sufficiency only after replay of the universal implication. An instance also needs a proof of the condition. Necessity and minimality require their own witnesses.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "methods": [
+          "convergence_conditional"
+        ],
+        "adapters": [
+          "convergence_conditional"
+        ],
+        "compositions": [
+          "parametric"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case",
+        "composition"
+      ],
+      "example": "parametric",
+      "inputs": "source law, shared integer parameters, assembly and target",
+      "aliases": [
+        "synthesize conditions",
+        "parameter condition",
+        "sufficient condition",
+        "apply condition",
+        "sufficient region",
+        "synthesize",
+        "discover condition",
+        "universal condition"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F03": {
+      "title": "Detect vanishing along nonperiodic integral towers",
+      "family": "08 / Convergence criteria",
+      "status": "ready",
+      "actions": "Choose the shear law. Check the stage-dependent square cutoff and horizontal image, or the alternating obstruction after the final zero. Use the crossing law to find a bound on a supplied finite graph separately.",
+      "review": "A tower ML verdict concerns the specified tower. Differential coverage is a separate premise for a crossing bound. A cycle without a potential leaves it open.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "methods": [
+          "tower_mittag_leffler",
+          "tower_lim1",
+          "convergence_re_infinity",
+          "convergence_whole_obstruction"
+        ],
+        "adapters": [
+          "tower_mittag_leffler",
+          "tower_derived",
+          "convergence_re_infinity",
+          "convergence_whole_obstruction"
+        ],
+        "compositions": [
+          "parametric"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case",
+        "composition"
+      ],
+      "example": "shear_squares",
+      "inputs": "shear polynomial and zero-level law",
+      "aliases": [
+        "square spaced zeros",
+        "nonperiodic tower",
+        "shear tower"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F04": {
+      "title": "Derive a criterion for unbounded-lag shifts",
+      "family": "08 / Convergence criteria",
+      "status": "ready",
+      "actions": "Use a finite successor function, weight per state and level map q·n+d with q,d positive. Derive a cycle test for finite support and check the product separately. The torsion block reduces to diag(A,2I).",
+      "review": "The pivot condition cannot remove repeated 2-torsion. For a formal result replay the exact family offline with Lean.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "parametric",
+          "causal_complex"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "example": "transient",
+      "inputs": "successor, weights, affine level maps and assembly",
+      "aliases": [
+        "unbounded lag",
+        "weighted shift",
+        "live cycle",
+        "affine jump",
+        "state dependent weight",
+        "finitely supported sequences",
+        "weighted successor"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F05": {
+      "title": "Solve parametric integral block tails",
+      "family": "08 / Convergence criteria",
+      "status": "ready",
+      "actions": "Specify finite head blocks and polynomial tails on each residue class. Bind n to the actual level. Derive and check the positive-degree coefficient equations and constant-unit tests on the sum.",
+      "review": "Preserve the head even when it does not affect eventuality. A product does not require the direct-sum unit test. This route provides computational evidence.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "parametric",
+          "integral_schur"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "example": "block_nn",
+      "inputs": "finite head and square matrices on polynomial residue classes",
+      "aliases": [
+        "polynomial tail",
+        "eventually unimodular",
+        "polynomial blocks",
+        "polynomially",
+        "odd levels",
+        "even levels",
+        "residue classes"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F06": {
+      "title": "Discover exactness conditions for shared affine maps",
+      "family": "08 / Convergence criteria",
+      "status": "ready",
+      "actions": "Check the affine chain identity with shared variables. Try zero restrictions and certify the integral kernel enclosure by a unimodular basis and individual lifts.",
+      "review": "The condition is sufficient. A missing lift or failed specialization leaves exactness open. Rational span alone cannot certify integral exactness.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "methods": [
+          "minor_pair",
+          "gap_witness"
+        ],
+        "adapters": [
+          "chain_exact"
+        ],
+        "compositions": [
+          "parametric"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case",
+        "composition"
+      ],
+      "example": "affine",
+      "inputs": "incoming and outgoing integer coefficient matrices with shared parameters",
+      "aliases": [
+        "affine uncertainty",
+        "shared parameters",
+        "uniform exactness",
+        "all parameter values",
+        "affine maps",
+        "uncertain entries"
+      ],
+      "retain": [
+        "original request",
+        "objective",
+        "limits",
+        "allowed hypotheses",
+        "evidence",
+        "ordered parents"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F07": {
+      "title": "Transport a filtered compression into a Boardman proof",
+      "family": "08 / Convergence criteria",
+      "status": "offline",
+      "actions": "Check the integral contraction, then prove a signed filtered comparison on the chosen graded object in Lean. Supply it to the graded adapter before applying any Boardman theorem. An automatic bridge between independent inputs is unavailable.",
+      "review": "Reject a changed weight, sign, assembly, target or parent. Never compose an arbitrary finite page calculation with an unrelated tower.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "integral_schur",
+          "causal_complex",
+          "indexed_couple"
+        ],
+        "methods": [
+          "convergence_compare"
+        ],
+        "adapters": [
+          "convergence_compare"
+        ]
+      },
+      "stages": [
+        "goal",
+        "composition",
+        "case"
+      ],
+      "inputs": "filtered contraction and signed comparison on adjacent degrees",
+      "aliases": [
+        "transport convergence",
+        "compression transport",
+        "graded comparison",
+        "induced graded map",
+        "transfer premise",
+        "Boardman premise",
+        "comparison morphism"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    },
+    "F08": {
+      "title": "Admit general proof-bearing infinite inputs",
+      "family": "08 / Convergence criteria",
+      "status": "offline",
+      "actions": "Use the offline GradedAdapter interfaces. Supply a filtered complex, an unrolled couple or a page presentation with proved target comparison. Compile and audit the specialization against the expected theorem. The MCP accepts only registered typed subjects.",
+      "review": "For bilateral shifts compare the full product with a lower-bounded Laurent assembly. Missing completeness, support or comparison stays open. Do not promise a total automatic decision procedure.",
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "methods": [
+          "filtration_verify",
+          "spectral_infinity",
+          "convergence_boardman"
+        ],
+        "adapters": [
+          "filtration_complete",
+          "spectral_infinity",
+          "convergence_strong"
+        ],
+        "compositions": [
+          "parametric",
+          "indexed_couple"
+        ]
+      },
+      "stages": [
+        "goal",
+        "case",
+        "composition"
+      ],
+      "inputs": "checked all-index presentation and target comparison",
+      "aliases": [
+        "external presentation",
+        "custom Lean",
+        "arbitrary spectral sequence"
+      ],
+      "profiles": [
+        "solver-composition"
+      ]
+    }
+  },
+  "protocols": {
+    "goal": {
+      "calls": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "bind": "Preserve goal, original objective, mode and limits. Use the specified adapter. Recheck the retained expected statement and require objectives.complete. If evidence is omitted, use the offline checker.",
+      "fallback": "For matrix chain.exact without a method, auto mode permits minor_pair followed by gap_witness. Keep the requested field and exact object."
+    },
+    "composition": {
+      "calls": [
+        "composition_plan",
+        "composition_solve",
+        "composition_solve"
+      ],
+      "bind": "Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.",
+      "fallback": "Use offline independent replay for large evidence or formal requests. Use an expected plan if the exact strategy matters. Keep v1 case exports secondary."
+    },
+    "analysis": {
+      "calls": [
+        "prove_analysis",
+        "verify_analysis"
+      ],
+      "bind": "Use an independently retained goal. Preserve source, measure, unit, endpoints and premises.",
+      "fallback": "If an enclosure is inconclusive, refine a new goal and replay again."
+    },
+    "graph": {
+      "calls": [
+        "compose_analysis",
+        "check_analysis_graph"
+      ],
+      "bind": "Retain the graph, original sources and ordered edges. Replay with scope=true. State every inherited premise.",
+      "fallback": "Without a checked implication keep results separate. Batch only graphs whose inputs are pinned independently."
+    },
+    "case": {
+      "calls": [
+        "case_adapters",
+        "case_propose",
+        "case_replay"
+      ],
+      "bind": "Inspect generator_access. Propose only for an adapter listing case_propose. Otherwise use the listed producer or supplied evidence. Verify against original expectations, authorized assumptions and parents.",
+      "fallback": "Use the portable offline case for large artifacts. Distinguish hint, schedule and inference."
+    }
+  },
+  "journeys": {
+    "J01": {
+      "title": "Resolve inconsistent constraints",
+      "guides": [
+        "W12",
+        "W11",
+        "W17",
+        "W59"
+      ],
+      "profiles": "linear or full, then solver-composition for a linked proof",
+      "steps": "Keep the untouched rows and exact labels. Check an inconsistency witness. For each edit, create a new instance and verify the candidate there. Test one common vector on the original union when that is the objective.",
+      "contract": "Use the direct system for a membership decision. If the review demands a joint derivation, require same_coefficients_v1. Replay the full proof even if both components are solvable.",
+      "control": "Change just one local solution to a different valid vector. The common-witness join must reject it.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W12",
+          "target": "W11",
+          "role": "schedule"
+        },
+        {
+          "source": "W11",
+          "target": "W17",
+          "role": "schedule"
+        },
+        {
+          "source": "W17",
+          "target": "W59",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J02": {
+      "title": "Turn a sequence guess into a checked tail",
+      "guides": [
+        "W18",
+        "W19",
+        "W20",
+        "W62"
+      ],
+      "profiles": "laws, then solver-composition and optional offline Lean",
+      "steps": "Separate ambiguous models first. Freeze the model and observation. Prove the all-state law, check specialization to the chosen initial state and match a full zero window. Keep a named Lean claim separate.",
+      "contract": "The checked edges are specialize_law and, on its supported tuple, orbit_tail_v1. A sample fit is only a hint. Recheck minimality after restriction.",
+      "control": "Offer the same prefix from two models or move the window over a nonzero term. Reject the unsupported tail.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W18",
+          "target": "W19",
+          "role": "schedule"
+        },
+        {
+          "source": "W19",
+          "target": "W20",
+          "role": "schedule"
+        },
+        {
+          "source": "W20",
+          "target": "W62",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J03": {
+      "title": "Carry a spectral enclosure to a portable statement",
+      "guides": [
+        "W31",
+        "W40",
+        "W59",
+        "W61",
+        "W62"
+      ],
+      "profiles": "analysis or full, then solver-composition for the fixed pilot, then formal or offline",
+      "steps": "Reconstruct the canonical source once in a graph batch. Check the requested bracket and source identity. Retain the graph with scope. If eligible, export the finite shifted matrix, verify its own proof and archive the complete parent chain.",
+      "contract": "Use the source-specific Weil graph edge and registered export. A portable finite matrix by itself establishes only its own predicate. The fixed pilot cannot be substituted for an arbitrary aperture.",
+      "control": "Modify aperture, vector, slack or a parent digest. The dependent claim must fail even if the child matrix stays positive.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W31",
+          "target": "W40",
+          "role": "schedule"
+        },
+        {
+          "source": "W40",
+          "target": "W59",
+          "role": "schedule"
+        },
+        {
+          "source": "W59",
+          "target": "W61",
+          "role": "schedule"
+        },
+        {
+          "source": "W61",
+          "target": "W62",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J04": {
+      "title": "Build a verified bound from adjacent energy windows",
+      "guides": [
+        "W37",
+        "W38",
+        "W60"
+      ],
+      "profiles": "analysis, then an offline graph handoff if large",
+      "steps": "Pin the source and measure. Verify two adjacent literal quadratic windows, join once and derive the requested contained first-moment bound. Store the original plan, evidence and inherited hypotheses.",
+      "contract": "Use join-literal-energy followed by energy-to-literal-moment. Retain the analytical envelope if no matching case adapter exists. A list of numerical bounds cannot replace the graph.",
+      "control": "Introduce a gap between windows or set the requested strict inequality to equality. The edge must fail.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W37",
+          "target": "W38",
+          "role": "schedule"
+        },
+        {
+          "source": "W38",
+          "target": "W60",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J05": {
+      "title": "Test terminal flags after a dictionary repair",
+      "guides": [
+        "W46",
+        "W47",
+        "W48",
+        "W49",
+        "W50",
+        "W60"
+      ],
+      "profiles": "solver or full, followed by the offline case checker for large bundles",
+      "steps": "Generate compatible signed columns. Extend the finite dictionary using a separator. Recompute the signed lift, check relative coverage and solve a common terminal equation. Keep each revised dictionary and its original labels.",
+      "contract": "Use signed_lift only for its registered projection-to-reconstruction step. Treat dictionary enlargement as a search hint. Track quotient comparison, overlap and global vanishing as separate obligations.",
+      "control": "Delete one required relative cell or change a sign. An unresolved comparison must remain visible after handoff.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W46",
+          "target": "W47",
+          "role": "schedule"
+        },
+        {
+          "source": "W47",
+          "target": "W48",
+          "role": "schedule"
+        },
+        {
+          "source": "W48",
+          "target": "W49",
+          "role": "schedule"
+        },
+        {
+          "source": "W49",
+          "target": "W50",
+          "role": "schedule"
+        },
+        {
+          "source": "W50",
+          "target": "W60",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J06": {
+      "title": "Diagnose an integral convergence obstruction",
+      "guides": [
+        "W15",
+        "W52",
+        "W56",
+        "W57",
+        "W54",
+        "W55"
+      ],
+      "profiles": "full for diagnoses, solver-composition for each eligible subject",
+      "steps": "First choose the input type. For independent blocks test filtered Smith contraction. For a finite-lag interaction test the causal rule. For a tower, compute its own derived-limit objective. For an indexed couple, check the target and authorized Boardman premises.",
+      "contract": "These are alternative checked branches. Use an existing supported comparison or retain separate receipts. The general automatic contraction-to-couple bridge is proposed in F07. Only claim convergence when the target conclusion actually says so.",
+      "control": "Swap product and direct sum, change one delay, alter the target or leave a nonunit pivot. Require the precise obstruction or an honest unknown.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W15",
+          "target": "W52",
+          "role": "schedule"
+        },
+        {
+          "source": "W52",
+          "target": "W56",
+          "role": "schedule"
+        },
+        {
+          "source": "W56",
+          "target": "W57",
+          "role": "schedule"
+        },
+        {
+          "source": "W57",
+          "target": "W54",
+          "role": "schedule"
+        },
+        {
+          "source": "W54",
+          "target": "W55",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J07": {
+      "title": "Test an LP or support claim under a new budget",
+      "guides": [
+        "W13",
+        "W14",
+        "W16",
+        "W60",
+        "W61"
+      ],
+      "profiles": "linear, full or formal according to the proof policy",
+      "steps": "Pin the eligible support. Solve a standard-form relaxation when a sound translation exists. Check the bound and any feasible exact representative separately. Replay every smaller-support exclusion where a minimum is claimed.",
+      "contract": "Use lp_export for its authorized optimum. A relaxation becomes a lower bound for the original problem only with a checked translation. Preserve the exclusion proof and all omitted levels.",
+      "control": "Delete the final exclusion level. Preserve feasibility but remove the unsupported minimality claim.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "edges": [
+        {
+          "source": "W13",
+          "target": "W14",
+          "role": "schedule"
+        },
+        {
+          "source": "W14",
+          "target": "W16",
+          "role": "schedule"
+        },
+        {
+          "source": "W16",
+          "target": "W60",
+          "role": "schedule"
+        },
+        {
+          "source": "W60",
+          "target": "W61",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J08": {
+      "title": "Discover and then apply a sufficient condition",
+      "guides": [
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08"
+      ],
+      "profiles": "solver-composition with offline Lean for formal goals",
+      "steps": "Choose a parametric family. Bind quantified unknowns once. Synthesize a region from obstructions, test counterexamples, prove the implication for all permitted indices and replay it. Discharge the region separately for each chosen instance.",
+      "contract": "Return the symbolic condition, exact object, scoped implication, outstanding premises and instance receipts. Use the separate specialization check. General presentations require an offline Lean adapter.",
+      "control": "Change one shared parameter occurrence or the filtration. Reject the old receipt. Any claim of necessity needs a separate proof.",
+      "state": "guided",
+      "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
+      "branches": {
+        "synthesis": "F02",
+        "alternative_families": [
+          "F03",
+          "F04",
+          "F05",
+          "F06"
+        ],
+        "optional_transport": "F07",
+        "external_extension": "F08"
+      },
+      "edges": [
+        {
+          "source": "F02",
+          "target": "F03",
+          "role": "schedule"
+        },
+        {
+          "source": "F03",
+          "target": "F04",
+          "role": "schedule"
+        },
+        {
+          "source": "F04",
+          "target": "F05",
+          "role": "schedule"
+        },
+        {
+          "source": "F05",
+          "target": "F06",
+          "role": "schedule"
+        },
+        {
+          "source": "F06",
+          "target": "F07",
+          "role": "schedule"
+        },
+        {
+          "source": "F07",
+          "target": "F08",
+          "role": "schedule"
+        }
+      ]
+    }
+  }
+}

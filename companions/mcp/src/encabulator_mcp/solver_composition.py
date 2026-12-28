@@ -9,7 +9,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from .bridge import native
 from .failures import Code, ToolFailure
-from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, encode, offline, result_bytes
+from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, encode, offline, replay_budget, result_bytes
 from .registry import ROOT, tool
 from .research_math import _CaseLimit, _preflight, solver_preflight
 
@@ -333,24 +333,26 @@ def _bound(value, request_digest, proof_digest, objective):
         raise ToolFailure(Code.REJECTED, "Composition changed the required rule")
 
 
-def _deliver(request, result):
+def _deliver(request, result, *, include_transport=False):
     """Offer inline evidence only if the next verifier can consume it intact."""
     limits = request["limits"]
     full = dict(result, delivery={"status": "inline"})
-    n = result_bytes(full)
-    reason, size, limit = "result_limit", n, limits["max_result_bytes"]
+    blocked = sizes = None
     if result["proof"] is not None:
         replay = {"request": request, "action": "check", "proof": result["proof"]}
-        used = call_bytes("composition_solve", replay)
-        if used > limits["max_request_bytes"]:
-            reason, size, limit = "request_limit", used, limits["max_request_bytes"]
-        else:
+        sizes, blocked = replay_budget("composition_solve", replay, limits["max_request_bytes"])
+        if blocked is None:
             try:
                 _preflight(replay)
             except ToolFailure:
                 raise ToolFailure(Code.LIMIT, "The complete proof requires offline replay. " + OFFLINE_SOLVE) from None
-    if size <= limit:
+        if include_transport:
+            sizes.update(route=OFFLINE_SOLVE, replay_sha256=_digest(replay))
+            full["delivery"]["transport"] = sizes
+    n = result_bytes(full)
+    if blocked is None and n <= limits["max_result_bytes"]:
         return full
+    reason, size, limit = blocked or ("result_limit", n, limits["max_result_bytes"])
     if len(encode(result)) + 1 > limits["max_result_bytes"]:
         raise ToolFailure(Code.LIMIT, "A complete result exceeds max_result_bytes. Repeat with a larger offline limit.")
     summary = {k: result[k] for k in ("status", "request_sha256", "objective_met")}
@@ -358,15 +360,27 @@ def _deliver(request, result):
                    delivery=offline(reason, size, limit, route=OFFLINE_SOLVE))
     if result["verification"] is not None:
         summary["proof_sha256"] = result["verification"]["proof_sha256"]
+    if sizes is not None:
+        if not include_transport:
+            sizes.update(route=OFFLINE_SOLVE, replay_sha256=_digest(replay))
+        summary["delivery"]["transport"] = sizes
+        if result_bytes(summary) > limits["max_result_bytes"]:
+            del summary["delivery"]["transport"]
+    if result_bytes(summary) > limits["max_result_bytes"]:
+        raise ToolFailure(Code.LIMIT, "The receipt exceeds max_result_bytes. Use " + OFFLINE_SOLVE)
     return summary
 
 
-def _execute(action, request, proof=None):
+def _execute(action, request, proof=None, *, include_transport=False):
     if (action == "check") != (proof is not None) or action not in ("plan", "solve", "check"):
         raise ToolFailure(Code.INVALID, "Provide proof only for action check, which requires it")
     args = {"request": request}
     if action != "plan":
         args["action"] = action
+    if include_transport:
+        if action != "solve":
+            raise ToolFailure(Code.INVALID, "include_transport applies to solve only")
+        args["include_transport"] = True
     if proof is not None:
         if not isinstance(proof, dict):
             raise ToolFailure(Code.INVALID, "Expected a full proof object")
@@ -402,7 +416,7 @@ def _execute(action, request, proof=None):
                     _bound(verified, pin, _digest(result["proof"]), request["objective"])
                 elif result["proof"] is not None or result["verification"] is not None or result["objective_met"]:
                     raise ToolFailure(Code.REJECTED, "An open search cannot assert a checked result")
-                value = _deliver(request, result)
+                value = _deliver(request, result, include_transport=include_transport)
         if value["request_sha256"] != pin:
             raise ToolFailure(Code.REJECTED, "Composition response changed the request")
         if result_bytes(value) > request["limits"]["max_result_bytes"]:
@@ -433,13 +447,18 @@ def composition_plan(request: Request) -> dict:
 
 
 @tool
-def composition_solve(request: Request, action: Literal["solve", "check"] = "solve", proof: Object | None = None) -> dict:
+def composition_solve(request: Request, action: Literal["solve", "check"] = "solve",
+                      proof: Object | None = None, include_transport: bool = False) -> dict:
     """Compose and replay a bounded proof or independently check it against the retained request.
 
     Use action check with proof for Python-only verification, even when the solve backend is unavailable.
-    Inspect objective_met separately. For integral families read verification.conclusion.status:
-    certified meets the objective, obstructed includes a scoped witness, unknown leaves it open.
+    For a stored computational example call engine_status with guide='review:<kind>', e.g. 'review:parametric'.
+    Inspect objective_met separately. Read verification.conclusion for a checked solve and
+    conclusion for a check. On causal, presented-map and cyclic-tower questions inspect its
+    status. For integral Schur inspect cancelled and image_member, and for rational panels
+    member. A verified decision can be negative. Conditions require a separate assignment.
     For causal complexes distinguish convergence from projected_target. A projection only
     proves the stated obstruction. A delivery receipt requires the full proof for replay.
+    Set include_transport=true on solve for next-call bytes, headroom and the offline route.
     """
-    return _execute(action, request, proof)
+    return _execute(action, request, proof, include_transport=include_transport)

@@ -79,7 +79,8 @@ def specification(name):
     if name == "composition_solve":
         schema["oneOf"] = [
             {"properties": {"action": {"const": "solve"}, "proof": {"type": "null"}}},
-            {"required": ["action", "proof"], "properties": {"action": {"const": "check"}, "proof": {"type": "object"}}},
+            {"required": ["action", "proof"], "properties": {"action": {"const": "check"}, "proof": {"type": "object"},
+                                                             "include_transport": {"const": False}}},
         ]
     return {
         "name": name,

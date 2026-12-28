@@ -90,6 +90,20 @@ async def check(full=False, *, profile="full", available_profile=None):
                 group.create_task(probe(name))
     except* ValueError as errors:
         raise SystemExit("\n".join(map(str, errors.exceptions))) from None
+    # Tool-level readiness describes construction. Also exercise a real
+    # producer-free check when it is the only supported composition action.
+    if "composition_solve" in names and (full or available_profile is not None):
+        from .service import capabilities
+        from .solver_composition import _digest
+        from .workflows import review
+        kind = "rational_panels"
+        cap = capabilities(profile, ["composition_solve"], subject=kind, action="check")
+        if cap["tools"]["composition_solve"]["actions"]["check"]:
+            fixture = review(kind)
+            result = await execute("composition_solve", fixture["arguments"], profile=profile)
+            if _digest(result) != fixture["expected_sha256"]:
+                raise SystemExit("Failed independent rational-panel review")
+            report["reviewed_actions"] = ["composition_solve.check.rational_panels"]
     count = len(names) if available_profile is None else report["profile"]["advertised"]
     print(json.dumps({**report, "tools": count, "passed": passed}, indent=2))
 

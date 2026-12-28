@@ -21,10 +21,19 @@ RATIONAL = {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"}
 INTEGER_TEXT = {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)$"}
 SPARSE = {"type": "array", "items": {"type": "array", "prefixItems": [NATURAL, RATIONAL], "items": False,
                                       "minItems": 2}}
+TRANSPORT = {
+    "type": "object",
+    "required": ["tool", "worker_bytes", "worker_limit", "legacy_bytes", "modern_bytes",
+                 "message_limit", "reserve_bytes", "max_extra_bytes", "route", "replay_sha256"],
+    "properties": {"tool": {"type": "string"}, "worker_bytes": NATURAL, "worker_limit": NATURAL,
+                   "legacy_bytes": NATURAL, "modern_bytes": NATURAL, "message_limit": NATURAL,
+                   "reserve_bytes": NATURAL, "max_extra_bytes": NATURAL, "route": {"type": "string"},
+                   "replay_sha256": HEX},
+}
 DELIVERY = {"type": "object", "required": ["status"],
             "properties": {"status": {"enum": ["inline", "offline", "not_requested"]},
                            "route": {"type": "string"}, "reason": {"type": "string"},
-                           "bytes": NATURAL, "limit": NATURAL}}
+                           "bytes": NATURAL, "limit": NATURAL, "transport": TRANSPORT}}
 CERTIFIED = {"checked": {"const": True}, "verified": {"const": True}, "replay": {"type": "object"},
              "certificate": {"type": "object"}, "certificate_sha256": HEX, "certificate_bytes": NATURAL,
              "certificate_omitted": {"type": "string"}, "delivery": DELIVERY, "matrix_sha256": HEX}
@@ -199,14 +208,16 @@ def _composition_outputs():
     result.pop("$defs")
     result["properties"]["verification"] = {"anyOf": [checked, {"type": "null"}]}
     result["properties"]["delivery"] = dict(_object(status={"const": "inline"}), additionalProperties=False)
+    result["properties"]["delivery"]["properties"]["transport"] = TRANSPORT
     result["required"].append("delivery")
     result["oneOf"] = [
         {"properties": {"status": {"const": "checked"}, "verification": checked, "proof": {"type": "object"}}},
         {"properties": {"status": {"const": "open"}, "verification": {"type": "null"},
                         "proof": {"type": "null"}, "objective_met": {"const": False}}},
     ]
-    delivery = _object(status={"const": "offline"}, reason={"enum": ["request_limit", "result_limit"]},
+    delivery = _object(status={"const": "offline"}, reason={"enum": ["request_limit", "result_limit", "client_limit"]},
                        bytes=NATURAL, limit=NATURAL, route={"type": "string"})
+    delivery["properties"]["transport"] = TRANSPORT
     receipt = _object(format={"const": "encabulator/composition-delivery-v1"}, result_sha256=HEX, request_sha256=HEX,
                       status={"enum": ["checked", "open"]}, objective_met={"type": "boolean"}, delivery=delivery)
     receipt["properties"]["proof_sha256"] = HEX

@@ -75,17 +75,25 @@ def core_replay(contract_id: Annotated[str, Field(max_length=100)]) -> dict:
 
 
 @tool
-def engine_status(guide: Annotated[str, Field(min_length=1, max_length=96)] | None = None) -> dict:
+def engine_status(guide: Annotated[str, Field(min_length=1, max_length=96)] | None = None,
+                  query: Annotated[str, Field(min_length=1, max_length=1024)] | None = None) -> dict:
     """Report live backends and limits, or request a compact guide without reading resources.
 
     Set guide to 'start' for workflows, or a listed tool name for exact call arguments and checks.
-    Use 'workflows', 'workflow:W01' or 'sequence:S01' for profile-aware task guides.
+    Discover by intent with 'find:<short task>' or guide='find' and query for longer questions.
+    Use 'workflows', 'workflow:W01', 'journey:J01' or 'read:<tool>' to explore or interpret.
     Where offered use 'solver:<method>', 'composition:<kind>' or 'condition:<example>'.
+    In solver-composition, 'review:<kind>' returns a stored request and proof for check only.
     No arguments returns the complete active profile, availability and recovery routes.
     """
     from .service import runtime
     from .guidance import lookup
     profile = os.environ.get("ENCABULATOR_WORKER_PROFILE", "full")
+    if guide == "find" and query is not None:
+        from .workflow_search import search
+        return search(profile, query)
+    if query is not None or guide == "find":
+        raise ToolFailure(Code.INVALID, "Use a query only with guide='find'.")
     return runtime(profile) if guide is None else lookup(profile, guide)
 
 

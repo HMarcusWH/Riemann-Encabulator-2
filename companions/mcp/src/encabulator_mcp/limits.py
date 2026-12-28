@@ -7,6 +7,12 @@ the worker's compact encoding. Equality with a limit fits; one byte more does no
 import json
 import math
 
+MODERN = "2026-07-28"
+PREFIX = "io.modelcontextprotocol/"
+VERSION = PREFIX + "protocolVersion"
+CAPABILITIES_KEY = PREFIX + "clientCapabilities"
+MESSAGE_LIMIT = 256 * 1024   # complete HTTP JSON body or stdio line before its delimiter
+CLIENT_RESERVE = 1024        # extra client metadata, id growth or whitespace for the next call
 REQUEST_LIMIT = 256 * 1024   # a whole worker request: [tool, arguments]
 RESULT_LIMIT = 512 * 1024    # a whole worker response: {"ok": result}
 DETAIL_LIMIT = 384 * 1024    # an optional inline artifact
@@ -43,6 +49,67 @@ def decode(raw):
 def call_bytes(tool, arguments):
     """Encoded size of the worker request that would replay an artifact."""
     return len(encode([tool, arguments]))
+
+
+def _frame(tool, arguments, modern, request_id, metadata):
+    if (type(tool) is not str or not tool or type(arguments) is not dict or
+            type(request_id) not in (int, str) or type(modern) is not bool or
+            (metadata is not None and type(metadata) is not dict)):
+        raise ValueError("Invalid MCP call envelope")
+    params = {"name": tool, "arguments": arguments}
+    meta = dict(metadata or {})
+    if modern:
+        if meta.setdefault(VERSION, MODERN) != MODERN or type(meta.setdefault(CAPABILITIES_KEY, {})) is not dict:
+            raise ValueError("Invalid modern protocol metadata")
+        if PREFIX + "clientInfo" in meta:
+            info = meta[PREFIX + "clientInfo"]
+            if type(info) is not dict or any(type(info.get(k)) is not str for k in ("name", "version")):
+                raise ValueError("Invalid modern clientInfo")
+    elif VERSION in meta:
+        raise ValueError("Legacy calls cannot set per-request protocolVersion")
+    if meta or metadata is not None:
+        params["_meta"] = meta
+    return encode({"jsonrpc": "2.0", "id": request_id, "method": "tools/call", "params": params})
+
+
+def check_message(raw):
+    """Check the final serialized JSON body, before HTTP headers or a stdio line ending."""
+    if type(raw) is not bytes:
+        raise TypeError("Pass exact UTF-8 bytes")
+    if len(raw) > MESSAGE_LIMIT:
+        raise ValueError("MCP body exceeds 256 KiB. Use the offline route without truncating evidence.")
+    return raw
+
+
+def client_call(tool, arguments, *, modern=True, request_id=0, metadata=None):
+    """Return size-checked JSON-RPC bytes. Send verbatim, without further serialization."""
+    raw = _frame(tool, arguments, modern, request_id, metadata)
+    if call_bytes(tool, arguments) > REQUEST_LIMIT:
+        raise ValueError("Worker input too large. Use the offline route without truncating evidence.")
+    return check_message(raw)
+
+
+def replay_budget(tool, arguments, worker_limit=None):
+    """Measure worker and JSON-RPC separately. Only delivery reserves client headroom.
+
+    Both templates use numeric id 0. Compute their exact lengths by replacing
+    the empty argument object, avoiding repeated encoding of a large proof.
+    A custom cap can reduce the worker budget but never enlarge it.
+    """
+    cap = REQUEST_LIMIT if worker_limit is None else min(REQUEST_LIMIT, worker_limit)
+    worker = call_bytes(tool, arguments)
+    extra = worker - call_bytes(tool, {})
+    legacy = len(_frame(tool, {}, False, 0, None)) + extra
+    modern = len(_frame(tool, {}, True, 0, None)) + extra
+    largest = max(legacy, modern)
+    sizes = dict(tool=tool, worker_bytes=worker, worker_limit=cap, legacy_bytes=legacy,
+                 modern_bytes=modern, message_limit=MESSAGE_LIMIT, reserve_bytes=CLIENT_RESERVE,
+                 max_extra_bytes=max(0, MESSAGE_LIMIT - largest))
+    if worker > cap:
+        return sizes, ("request_limit", worker, cap)
+    if largest > MESSAGE_LIMIT - CLIENT_RESERVE:
+        return sizes, ("client_limit", largest, MESSAGE_LIMIT - CLIENT_RESERVE)
+    return sizes, None
 
 
 def result_bytes(result):

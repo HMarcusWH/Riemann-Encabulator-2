@@ -1,0 +1,15 @@
+{
+  "design_only": true,
+  "unit": "one task, one pinned environment, one replicate",
+  "variants":["reference","focused_profile","new_guidance_same_host","new_guidance_deferred_host"],
+  "task_id":null,"task_family":null,"test_split":null,"replicate":null,"revision":null,
+  "model_snapshot":null,"host":null,"runtime_profile":null,"tool_manifest_digest":null,
+  "settings":null,"declared_budget":null,"original_question_ref":null,"independent_expectation_ref":null,
+  "applicable_routes":[],"retrieved":[],"eligible_verifier_retrieved":null,"trace_ref":null,
+  "requested_claims":[],"reported_claims":[],"objective_met":null,"receipt_refs":[],
+  "conditional_premises_preserved":null,"scope_preserved":null,"kernel_receipt_if_required":null,
+  "invalid_mutation_accepted":null,"unsupported_promotion":null,"correct_abstention":null,
+  "verified_completion":null,"failure_stage":null,"first_missing_condition":null,
+  "usage":{"input_tokens":null,"output_tokens":null,"tool_calls":null,"profile_switches":null,"retries":null,"total_ms":null,"replay_ms":null,"peak_rss_bytes":null},
+  "grading":"Compare claims against the independent expectation and checked receipts. Give equivalent eligible paths credit. Refutations can complete decision tasks. A correct abstention is scored separately from a proof. Missing observations stay null."
+}

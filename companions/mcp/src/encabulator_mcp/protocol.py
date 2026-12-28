@@ -4,15 +4,11 @@ import binascii
 import re
 
 from .guidance import instructions
-from .limits import decode
+from .limits import CAPABILITIES_KEY, MESSAGE_LIMIT, MODERN, PREFIX, VERSION, decode
 from .service import CAPABILITIES, INFO, RPCError
-from .worker import REQUEST_LIMIT
 
-MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 VERSIONS = [MODERN, *LEGACY]
-PREFIX = "io.modelcontextprotocol/"
-VERSION = PREFIX + "protocolVersion"
 
 
 class InvalidEnvelope(RPCError):
@@ -33,7 +29,7 @@ def failure(error, request_id=None):
 
 
 def parse(raw):
-    if len(raw) > REQUEST_LIMIT:
+    if len(raw) > MESSAGE_LIMIT:
         raise RPCError(-32600, "Message exceeds 256 KiB", status=413)
     try:
         message = decode(raw)
@@ -52,8 +48,10 @@ def valid_info(obj):
 
 
 def unsupported(version):
-    return RPCError(-32022, "Unsupported protocol version",
-                    {"supported": VERSIONS, "requested": version})
+    # Do not echo a message-sized metadata value back as error details.
+    size = len(version.encode())
+    detail = {"requested": version} if size <= 128 else {"requested_bytes": size}
+    return RPCError(-32022, "Unsupported protocol version", {"supported": VERSIONS, **detail})
 
 
 def decode_name(value):
@@ -109,7 +107,7 @@ class Protocol:
             if headers is not None:
                 check_headers(headers, method, params, version, modern)
             if modern:
-                if not isinstance(version, str) or not isinstance(meta.get(PREFIX + "clientCapabilities"), dict):
+                if not isinstance(version, str) or not isinstance(meta.get(CAPABILITIES_KEY), dict):
                     raise RPCError(-32602, "Provide protocolVersion and clientCapabilities in _meta")
                 if PREFIX + "clientInfo" in meta and not valid_info(meta[PREFIX + "clientInfo"]):
                     raise RPCError(-32602, "Invalid clientInfo")

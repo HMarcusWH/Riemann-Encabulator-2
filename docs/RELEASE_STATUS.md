@@ -2,6 +2,8 @@
 
 ## Current source checkout
 
+The [expanded alpha.10 and MCP 0.8.0 test record](../verification/measurements/workflows/README.md) covers the completion-first planner, [integral conditions](CONDITION-DISCOVERY.md), 71 guides and [eight linked investigations](LINKED-WORKFLOWS.md). It distinguishes historical proof identity, fresh results, live client pilots and outstanding release checks.
+
 **Rust 2.0.0-alpha.10 and MCP 0.8.0 are unpublished candidates.** Use [the source workflow](END_TO_END.md#select-the-twelve-package-revision) until the [planned release page](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) and the registry archives are available. Follow the [candidate checklist](ALPHA10_RELEASE_CHECKLIST.md). The published installation remains [alpha.9 with MCP 0.7.0](#alpha9-release-evidence).
 
 The [subsequent solver run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) checked all 48 original requests on [`694bffb8`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49). Use the matching development wheel and native producer, or replay the stored proofs with Python alone. This is a source improvement since alpha.9.

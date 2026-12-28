@@ -92,6 +92,8 @@ Add `--handoff NEW_DIR/handoff.json` to check the [evidence contract and associa
 
 ### Hand off a case and the next experiment
 
+When an inline request sets `max_work`, pin the same positive integer in the independently prepared expectation. A missing or changed allocation stops handoff before packaging. The original solver and composition limits call this field `replay_work`. Legacy requests with no explicit allocation still accept the reviewer's chosen budget. For ordinary `check`, add `--require-objectives` when an affirmative goal must be met. A valid refutation can succeed in ordinary replay and fail that stronger completion requirement.
+
 Save either the verified planner reply or the arguments to `case_replay` as `request.json`. Use the separate expected statement above for the planner example. For a general case supply matching node ids and independently written expectations. In an installed wheel replace the script path below with `-m encabulator_mcp._engine.companions.discovery.research_case`.
 
 ```bash

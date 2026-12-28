@@ -103,7 +103,7 @@ def compatible(req, choice, proof):
                           parents=parents, expected_parents=parents, expected_goal_sha256=v.digest(goal)))
     return {"case-request": dict(nodes=nodes, requested=["root"], max_work=req["limits"]["replay_work"]),
             "case-expected": dict(format="encabulator/research-case-expected-v1", nodes=expected,
-                                  requested=["root"])}
+                                  requested=["root"], max_work=req["limits"]["replay_work"])}
 
 
 def documents(req, proof, receipt):

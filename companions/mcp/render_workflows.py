@@ -13,7 +13,12 @@ def render(book):
     for key, row in book["workflows"].items():
         links = "".join(f'<dt>{escape(label.replace("_"," "))}</dt><dd>{tags(items)}</dd>'
                         for label, items in row["links"].items())
-        entry = "condition:"+row["example"] if row.get("example") else "workflow:"+key
+        entry = "workflow:"+key
+        branches = [branch["selector"] for branch in row.get("branches", [])]
+        if row.get("selector"):
+            branches.insert(0, row["selector"])
+        if row.get("example"):
+            branches.append("condition:"+row["example"])
         rows.append(f'''<article id="{key}" data-profiles="{' '.join(row['profiles'])}"
 data-family="{escape(row['family'])}">
 <p class="eyebrow">{key} · {escape(row['family'])} · {row['status']}</p>
@@ -21,15 +26,18 @@ data-family="{escape(row['family'])}">
 <p>{escape(row['actions'])}</p><p class="review">{escape(row['review'])}</p>
 <details><summary>Calls and evidence</summary>
 <dl><dt>engine_status guide</dt><dd>{tags([entry])}</dd>
+<dt>Inputs</dt><dd>{escape(row['inputs'])}</dd>
+{('<dt>Focused guides</dt><dd>'+tags(branches)+'</dd>') if branches else ''}
 <dt>Profiles</dt><dd>{tags(row['profiles'])}</dd>
 <dt>Tools</dt><dd>{tags(row['tools'])}</dd>{links}
 <dt>Protocols</dt><dd>{tags(row["stages"])}</dd></dl>
 {''.join('<p>'+escape(book['protocols'][stage]['bind'])+'</p>' for stage in row['stages'])}
 </details></article>''')
     sequences = []
-    for key, seq in book["sequences"].items():
+    for key, seq in book["journeys"].items():
         links = " ".join(f'<a href="#{item}">{item}</a>' for item in seq["guides"])
         sequences.append(f'''<details><summary>{key} · {escape(seq["title"])}</summary>
+<p>{tags(["journey:"+key, seq["state"]])} {escape(seq["profiles"])}</p>
 <p>{escape(seq["steps"])}</p><p>{escape(seq["contract"])}</p>
 <p class="review">{escape(seq["control"])}</p>{links}</details>''')
     options = lambda names: "".join("<option>"+escape(n)+"</option>" for n in names)
@@ -67,7 +75,7 @@ premises to one object. Keep formal requirements during fallback.</p>
 <p>Policy 2 considers completion costs before preferences. Policy 1 retains checkpoint-first search.
 For a common vector across panels, require the joint rule if you need the linked proof. Never use a
 different assignment for each row.</p></details>
-<details><summary>Explore eight worked sequences</summary>''' + "".join(sequences) + '''</details>
+<details><summary>Explore eight linked investigations</summary>''' + "".join(sequences) + '''</details>
 </header><nav><input id="query" type="search" aria-label="Search workflows" placeholder="Search title, tool or method">
 <select aria-label="Profile" id="profile"><option value="">All profiles</option>''' + options(workflows.ORDER) + '''
 </select><select id="family" aria-label="Family"><option value="">All families</option>''' + options(sorted(
@@ -101,6 +109,7 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     book = workflows.catalogue()
+    book.pop("sequences", None)  # Keep the canonical J identifiers in both files.
     files = {"RE2_workflows.html": render(book),
              "RE2_workflows.json": json.dumps(book, ensure_ascii=False, indent=2)+"\n"}
     for name, text in files.items():

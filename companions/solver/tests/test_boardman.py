@@ -71,7 +71,7 @@ def composite(full, reviewer, tmp, route):
     stale[-1]["parents"].reverse()
     assert not complete(stale)
     # Save the checked multi-premise problem with independent inputs.
-    expected={"format":"encabulator/research-case-expected-v1","requested":["target_claim"],"nodes":{n["id"]:dict(adapter=n["adapter"],
+    expected={"format":"encabulator/research-case-expected-v1","requested":["target_claim"],"max_work":100000,"nodes":{n["id"]:dict(adapter=n["adapter"],
               goal_sha256=n["expected_goal_sha256"],allowed_assumptions=[],parents=n["expected_parents"],
               objective=n["objective"]) for n in nodes}}
     src=tmp/("composite-"+route)

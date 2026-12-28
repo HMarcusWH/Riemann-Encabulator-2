@@ -6,6 +6,8 @@ The previous [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-
 
 ## 2.0.0-alpha.10 and MCP 0.8.0 · In preparation
 
+The candidate adds [all-index condition discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CONDITION-DISCOVERY.md), an opt-in completion-first policy, bounded shared analysis and [eight linked investigations](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LINKED-WORKFLOWS.md). The MCP can find a guide from a question, show the fields to check and supply a stored proof for each composition subject. Reply delivery accounts for the next request's framing. Cancellation during startup now waits for child cleanup. [Expanded test results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/workflows/README.md) separate preserved proofs from new tests.
+
 The [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA10_RELEASE_CHECKLIST.md) covers the twelve Rust packages and the separate server distribution. The full MCP profile has 156 tools. The opt-in `solver` and `solver-composition` profiles expose eight and ten tools respectively. The standalone solver remains a private Rust consumer included with the native distribution.
 
 

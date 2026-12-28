@@ -20,6 +20,12 @@ Look for `original_billion 999900`, `leak_billion 980001` and `Mutations rejecte
 
 **Rust 2.0.0-alpha.10 · MCP 0.8.0** · [Build from source](docs/GETTING_STARTED.md#install-from-a-local-checkout) · [Twelve Rust packages](#what-the-rust-crates-do) · [Verification records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). Until the [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) is available, use this checkout for the new features. The [alpha.9 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) include MCP 0.7.0 and predate the solver.
 
+### Try a negative decision, then a linked proof
+
+Two panels require the same rational coefficient to equal 1 and 2. Subtract the first row from the second. The left side is zero and the right side is one. That contradiction **completes a decision** about existence. A request to exhibit a common coefficient remains unmet. [Read the four possible objectives](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/READING-RESULTS.md).
+
+With the candidate MCP wheel installed, run `python -IB verification/measurements/workflows/tasks.py` from the repository root. It also checks an all-level result for a two-state weighted shift, then changes one coefficient to confirm that the original proof no longer applies. For a linked derivation, [follow J01](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LINKED-WORKFLOWS.md) and require the same vector on both panels. [Browse the 71 guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#get-guidance-inside-a-client) or ask `engine_status` for `find:one vector for all panels`.
+
 ## Why build the Encabulator?
 
 **Can solving one mathematical problem change how we solve the next?**
@@ -273,6 +279,8 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 
 ### Current solver
+
+The [expanded candidate benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/workflows/README.md) keep the original 48 questions separate from 21 budget and scope challenges. The opt-in completion-first planner decided **16 of 21** compared with 11 under the original policy. Two searches stayed open, two lacked required evidence and one input was invalid.
 
 | Question | Measured result |
 | --- | --- |

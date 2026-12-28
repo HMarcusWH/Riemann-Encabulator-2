@@ -1621,10 +1621,16 @@ def handoff(request_path, expected_path, out, revision):
     if isinstance(req, dict) and "node" in req:
         # The planner's status and search history have no authority over replay.
         method = req.get("handoff")
-        req = {"nodes": [req["node"]]}
+        req = {"nodes": [req["node"]], **{k: req[k] for k in ("requested", "max_work") if k in req}}
     exact(req, ("nodes",), ("requested", "max_work"), what="inline request")
     need(isinstance(req["nodes"], list) and 1 <= len(req["nodes"]) <= MAX_NODES, "expected 1 to 256 nodes")
     expected = read_expected(expected_path)
+    if "max_work" in req:
+        # A supplied producer budget may never silently replace the
+        # independent allocation or turn a bounded replay into an unlimited one.
+        need(type(req["max_work"]) is int and req["max_work"] > 0, "max_work is a positive integer")
+        need("max_work" in expected, "explicit max_work requires a matching independent expectation")
+        need(req["max_work"] == expected["max_work"], "handoff max_work differs from independent expectation")
     nodes = []
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
