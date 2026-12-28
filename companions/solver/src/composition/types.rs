@@ -427,7 +427,7 @@ impl<'a> CompositionRequest<'a> {
             let translated = self.kind == "parametric"
                 && matches!(
                     self.subject["law"]["type"].as_str(),
-                    Some("shift" | "shear")
+                    Some("shift" | "shear" | "differential")
                 );
             if o["formal"] == true
                 && !derived

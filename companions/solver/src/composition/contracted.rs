@@ -52,6 +52,9 @@ pub(super) fn reduction(s: &V, prior: Option<&V>, m: &mut Meter) -> Res<V> {
     } else {
         need(m.max_bits >= 4096, "budget")?;
         m.charge(indexed::reserve())?;
+        if let Some(cert) = prior {
+            return crate::ic_causal::replay_choice(s, &cert["witness"]["selected"]);
+        }
         ic::solve(s)
     }
 }
@@ -59,6 +62,26 @@ fn verdict(req: &CompositionRequest, positive: bool) -> V {
     json!({"status":if positive{"certified"}else{"obstructed"},"strong_convergence":positive,
       "source_sha256":digest(&req.subject["source"]),"target":req.subject["target"],
       "formal_scope":if req.input["objective"]["formal"]!=true{"computational"}else if positive{"source_strong"}else{"source_refutation"}})
+}
+
+/// Only charge later premises after establishing their predecessor.
+/// Failure of a pivot is local to this rule and permits other routes.
+pub(super) fn blocked(choice: &Choice, cert: &V) -> Option<String> {
+    let c = cert.get("conclusion")?;
+    let projection = choice.strategy == "projected_refutation";
+    if projection && cert["witness"].get("projection").is_none() {
+        return Some("polynomial_projection".to_owned());
+    }
+    if !projection && c["compression"] != true {
+        return Some(
+            c["pivot_obstruction"]
+                .as_str()
+                .or(c["obstruction"].as_str())
+                .unwrap_or("pivot")
+                .to_owned(),
+        );
+    }
+    None
 }
 
 pub(super) fn derive(
@@ -127,16 +150,8 @@ pub(super) fn derive(
         facts.push(root);
     } else {
         let c = &cert["conclusion"];
-        let projected = cert["witness"].get("projection").is_some();
-        if projection && !projected {
-            return Ok(Err("polynomial_projection".into()));
-        }
-        if !projection && c["compression"] != true {
-            return Ok(Err(c["pivot_obstruction"]
-                .as_str()
-                .or(c["obstruction"].as_str())
-                .unwrap_or("pivot")
-                .into()));
+        if let Some(reason) = blocked(choice, cert) {
+            return Ok(Err(reason));
         }
         let t = if projection {
             &c["projected_target"]

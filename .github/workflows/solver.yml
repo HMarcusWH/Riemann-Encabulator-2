@@ -60,6 +60,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/reviewer"
           reviewer="$RUNNER_TEMP/reviewer/bin/python"
           "$reviewer" -m pip install "$RUNNER_TEMP"/wheel/*.whl
+          python -IBS companions/solver/tests/alpha11/test_search.py "$cli"
           python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$lean"
           python -IBS companions/solver/tests/alpha11/stdio_gate.py \
             --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \

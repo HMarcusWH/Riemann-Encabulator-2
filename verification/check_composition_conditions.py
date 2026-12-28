@@ -65,7 +65,7 @@ def parse(s, budget):
     need(type(law) is dict)
     kind = law.get("type")
     targets = dict(shift="ordinary_cohomology", polynomial="ordinary_cohomology",
-                   shear="ML", affine="exactness", crossing="chain_bound")
+                   shear="ML", affine="exactness", crossing="chain_bound", differential="chain_bound")
     need(type(kind) is str and kind in targets and targets[kind] == s["target"])
     need(s["assembly"] == "product" or
          (s["assembly"] == "sum" and s["target"] == "ordinary_cohomology"))
@@ -148,6 +148,17 @@ def parse(s, budget):
                         index = (min(i, j), max(i, j), r, c)
                         coeffs[index] = budget.num(coeffs[index] + budget.dot(row, col))
         need(not any(coeffs.values()), "affine chain identity")
+    elif kind=="differential":
+        fields(law, "type degrees matrix")
+        degree=list(map(small,seq(law["degrees"],1,12)))
+        n=len(degree)
+        d=[list(map(small,seq(row,n))) for row in seq(law["matrix"],n)]
+        blocks=[]
+        for j,col in enumerate(zip(*d)):
+            targets=[i for i,x in enumerate(col) if x]
+            need(all(degree[i]==degree[j]+1 for i in targets),"differential grading")
+            need(all(budget.dot(row,col)==0 for row in d),"differential square")
+            blocks.append(targets)
     else:
         fields(law, "type successors")
         graph = seq(law["successors"], 1, 64)
@@ -324,7 +335,7 @@ def check(s, root, bits, work):
     fields(a, "formula satisfying refuting equivalence certificate obligations")
     law = s["law"]
     kind = law["type"]
-    exact = kind not in ("affine", "crossing")
+    exact = kind not in ("affine", "crossing", "differential")
     obligations = ["differential_coverage"] if kind == "crossing" else []
     direct_sum = s["assembly"] == "sum"
     if kind == "shift":
@@ -341,7 +352,7 @@ def check(s, root, bits, work):
     elif kind == "affine":
         tests, cert = affine(s, a["certificate"], budget)
     else:
-        tests, cert = crossing(law["successors"], a["certificate"], budget)
+        tests, cert = crossing(blocks if kind=="differential" else law["successors"], a["certificate"], budget)
     need(raw(a["certificate"]) == raw(cert) and raw(a["formula"]) == raw(tests)
          and a["equivalence"] is exact and a["obligations"] == obligations, "altered derivation")
     # Constant contradictions prove emptiness. Other uninstantiated formulas
@@ -386,8 +397,9 @@ def certify(s, evidence, lean, load):
     runtime = load("check_composition_schur")
     compiler = runtime.formal._compiler(lean)
     kind = s["law"]["type"]
-    need(kind in ("shift", "shear"), "no formal translator for this law")
-    translator = load("check_composition_weighted" if kind == "shift" else "check_composition_shear")
+    need(kind in ("shift", "shear","differential"), "no formal translator for this law")
+    translator = (Differential if kind=="differential" else
+                  load("check_composition_weighted" if kind == "shift" else "check_composition_shear"))
     pins = {**runtime.PINS, **PINS}
     sources = []
     for name in translator.MODULES:
@@ -403,7 +415,7 @@ def certify(s, evidence, lean, load):
             (work / (name + ".olean")).write_bytes(data)
             reports[name] = report
         reports["Submitted"] = runtime.audit(compiler, work, "Submitted", instance)
-    if kind == "shear":
+    if kind in ("shear","differential"):
         theorem = translator.THEOREM
     else:
         theorem = "RE2.ConditionInstance." + ("torsion" if s["law"]["block"] == "torsion" else "strong_iff")
@@ -413,3 +425,46 @@ def certify(s, evidence, lean, load):
                 modules={k: pins[k] for k in translator.MODULES},
                 checked={k: dict(declarations=n, theorems=t, axioms=list(a)) for k, (n,t,a) in reports.items()},
                 declaration=theorem, proof=instance, proof_sha256=sha256(instance.encode()).hexdigest())
+
+class Differential:
+    """The repeated finite cochain matrix is the only source of edges."""
+    THEOREM = "RE2.ConditionInstance.no_long_chain"
+    MODULES = ()
+
+    @staticmethod
+    def source(s, evidence):
+        law = s["law"]
+        n = len(law["matrix"])
+        cert = evidence["certificate"]
+        return f"""namespace RE2.ConditionInstance
+set_option maxHeartbeats 8000000
+abbrev State := Fin {n}
+def data : List (List Int) := {law["matrix"]}
+def d (i j : State) := ((data[i.val]?).getD [])[j.val]?.getD (0 : Int)
+def degree (i : State) := (({law["degrees"]} : List Int)[i.val]?).getD 0
+def height (i : State) := (({cert["potential"]} : List Nat)[i.val]?).getD 0
+def bound : Nat := {cert["bound"]}
+
+theorem square : ∀ i j : State, (List.ofFn (fun k : State => d i k * d k j)).sum = 0 := by
+  decide
+theorem covers : ∀ i j : State, d j i ≠ 0 → degree j = degree i + 1 ∧ height j < height i := by
+  decide
+theorem bounded : ∀ i : State, height i ≤ bound := by decide
+
+theorem length_bound (p : Nat → State) (k : Nat)
+    (edges : ∀ i, i < k → d (p (i+1)) (p i) ≠ 0) : height (p k) + k ≤ height (p 0) := by
+  induction k with
+  | zero => exact Nat.le_refl _
+  | succ k ih =>
+    have prev := ih fun i h => edges i (by omega)
+    have step := (covers _ _ (edges k (by omega))).2
+    omega
+
+theorem no_long_chain (p : Nat → State) :
+    ¬ (∀ i, i < bound+1 → d (p (i+1)) (p i) ≠ 0) := by
+  intro edges
+  have a := length_bound p _ edges
+  have b := bounded (p 0)
+  omega
+end RE2.ConditionInstance
+"""

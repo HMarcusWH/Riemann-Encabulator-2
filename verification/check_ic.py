@@ -283,13 +283,28 @@ def projected_target(projection, p, x, y, bands):
     return claim
 
 
-def causal(s, witness):
+def verified_selection(pick,x,y):
+    """Only assert admissibility. The determinant test follows on the reordered matrix."""
+    def axis(a,n):
+        return type(a) is int and 0 <= a < n
+    if type(pick) is list:
+        need(len(pick)==2 and axis(pick[0],y) and axis(pick[1],x),"pivot coordinate")
+    else:
+        fields(pick,"rows columns")
+        for a,n in ((pick["rows"],y),(pick["columns"],x)):
+            need(type(a) is list and 2<=len(a)<=n and all(axis(i,n) for i in a)
+                 and sorted(set(a))==a, "pivot axis")
+        need(len(pick["rows"])==len(pick["columns"]),"pivot shape")
+    return pick
+
+
+def causal(s, witness, *, chosen=False):
     p, x, y, bands = read_causal(s)
     finite = s["assembly"] == "direct_sum"
     extra = {}
     need(type(witness) is dict, "malformed causal witness")
     if p == 0:
-        pick = automatic_pivot(bands, x, y, finite)
+        pick = verified_selection(witness.get("selected"),x,y) if chosen else automatic_pivot(bands, x, y, finite)
         if pick is None:
             same(witness, {"selected": None}, "unexpected automatic witness")
             return dict(status="unknown", compression=False, convergence=None, obstruction=None, selected=None)
@@ -309,6 +324,8 @@ def causal(s, witness):
     d, n = verify_polynomials(core, p, x, y, bands)
     obstruction = ("pivot_at_zero" if abs(d[0]) != 1 else
                    "infinite_inverse" if finite and len(d) > 1 else None)
+    if chosen and extra:
+        need(obstruction is None, "inadmissible pivot")
     if "projection" in witness:
         need(obstruction == "infinite_inverse" and s["objective"] == "strong"
              and "shears" not in witness, "unexpected projection")
@@ -333,11 +350,11 @@ def causal(s, witness):
                 convergence=convergence, **extra)
 
 
-def check(s, certificate):
+def check(s, certificate, *, chosen=False):
     fields(certificate, "conclusion witness")
     if s["kind"] == "integral_tower":
         expected = tower(s)
     else:
-        expected = dict(conclusion=causal(s, certificate["witness"]), witness=certificate["witness"])
+        expected = dict(conclusion=causal(s, certificate["witness"], chosen=chosen), witness=certificate["witness"])
     same(certificate, expected, "integral verdict differs from independent replay")
     return expected["conclusion"]

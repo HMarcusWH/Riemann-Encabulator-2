@@ -154,14 +154,23 @@ impl<'a> Search<'a> {
             }
             let src = &self.req.subject["source"];
             let cert = if let Some(value) = saved {
-                let replay = contracted::reduction(src, Some(&value), &mut self.replay)?;
-                need(replay == value, "changed source prefix")?;
-                replay
+                let from_checkpoint = self.restored.remove(&key);
+                if from_checkpoint {
+                    let replay = contracted::reduction(src, Some(&value), &mut self.replay)?;
+                    need(replay == value, "changed source prefix")?;
+                }
+                self.trace
+                    .push(json!({"event":if from_checkpoint{"restored"}else{"shared"},
+                    "goal_sha256":key}));
+                value
             } else {
                 let value = contracted::reduction(src, None, &mut self.build)?;
                 self.cache.insert(key, value.clone());
                 value
             };
+            if let Some(reason) = contracted::blocked(a, &cert) {
+                return Ok(Err(reason));
+            }
             for _ in 1..a.slots.len() {
                 self.reserve()?;
             }

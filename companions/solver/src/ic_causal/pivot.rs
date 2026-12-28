@@ -90,6 +90,50 @@ impl<'a> Minors<'a> {
 }
 
 impl Input {
+    pub(super) fn choose(&mut self, choice: &Value) -> Result<()> {
+        let (x, y) = (self.d.width, self.d.rows.len());
+        let index = |z: &Value, n: usize| {
+            z.as_u64()
+                .filter(|v| *v < n as u64)
+                .map(|v| v as usize)
+                .ok_or_else(|| "invalid pivot coordinate".to_owned())
+        };
+        if let Some(pair) = choice.as_array() {
+            require(pair.len() == 2, "scalar pivot arity")?;
+            self.d.rows.swap(0, index(&pair[0], y)?);
+            let col = index(&pair[1], x)?;
+            for row in &mut self.d.rows {
+                row.swap(0, col);
+            }
+            self.p = 1;
+        } else {
+            let axes = |a: &Value, n: usize| -> Result<Vec<usize>> {
+                let v = array(a)?
+                    .iter()
+                    .map(|z| index(z, n))
+                    .collect::<Result<Vec<_>>>()?;
+                require(
+                    v.len() >= 2 && v.windows(2).all(|w| w[0] < w[1]),
+                    "invalid pivot order",
+                )?;
+                Ok(v)
+            };
+            let rows = axes(&choice["rows"], y)?;
+            let cols = axes(&choice["columns"], x)?;
+            require(
+                rows.len() == cols.len() && choice == &json!({"rows":rows,"columns":cols}),
+                "invalid block",
+            )?;
+            self.p = rows.len();
+            let order = pivot_first(&cols, x);
+            self.d.rows = pivot_first(&rows, y)
+                .into_iter()
+                .map(|r| order.iter().map(|&c| self.d.rows[r][c].clone()).collect())
+                .collect();
+        }
+        Ok(())
+    }
+
     /// Preserve the v1 scalar swaps and the stable order outside a block.
     /// No selected pivot is trusted across a construction/replay boundary.
     pub(super) fn select(&mut self) -> Option<Value> {

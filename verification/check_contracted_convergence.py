@@ -93,7 +93,7 @@ def check(req,s,choice,proofs,load,digest,raw,structural=0):
     else:
         if bits<4096 or work<32768+len(proofs):
             raise OverflowError("causal replay budget")
-        c=load("check_ic").check(source,cert)
+        c=load("check_ic").check(source,cert,chosen=True)
         need(("projection" in cert["witness"])==projected,"wrong projection rule")
         if projected:
             need(not c["compression"] and c["obstruction"]=="incomplete_target","missing source obstruction")

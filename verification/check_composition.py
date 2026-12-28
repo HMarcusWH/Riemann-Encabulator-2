@@ -227,7 +227,7 @@ def options(req,s):
         missing.extend(x for x in r["requires"] if x not in p["allowed_operations"])
         causal = (s["kind"] == "causal_complex" and s["assembly"] != "direct_sum"
                   and s["objective"] == "compression" and any(c[0] for c in s["cells"]))
-        translated = s["kind"] == "parametric" and s["law"]["type"] in ("shift", "shear")
+        translated = s["kind"] == "parametric" and s["law"]["type"] in ("shift", "shear", "differential")
         if o.get("formal") and not (s["kind"] in LINEAR or derived or causal or translated or s["kind"] in ("filtered_family","integral_schur")):
             missing.append("formal_instance")
         slots, depths = [], {}

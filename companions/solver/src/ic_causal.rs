@@ -552,6 +552,29 @@ pub fn solve(subject: &Value) -> Result<Value> {
     Input::parse(subject, false)?.solve()
 }
 
+/// A contracted proof claims the stated pivot works. It makes no claim
+/// of lexicographic minimality. Replay that pivot without searching minors.
+pub(crate) fn replay_choice(subject: &Value, selected: &Value) -> Result<Value> {
+    let mut input = Input::parse(subject, true)?;
+    if input.p != 0 {
+        require(selected.is_null(), "unexpected pivot")?;
+        return solve_problem(input.problem());
+    }
+    if selected.is_null() {
+        // An open checkpoint has no mathematical verdict.
+        return input.solve();
+    }
+    input.choose(selected)?;
+    let mut answer = solve_problem(input.problem())?;
+    require(
+        answer["conclusion"]["compression"] == true,
+        "inadmissible pivot",
+    )?;
+    answer["witness"]["selected"] = selected.clone();
+    answer["conclusion"]["selected"] = selected.clone();
+    Ok(answer)
+}
+
 fn solve_problem(problem: Problem) -> Result<Value> {
     let reduction = problem.reduce();
     let mut obstruction = reduction.obstruction(problem.finite_support);
