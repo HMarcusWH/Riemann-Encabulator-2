@@ -15,9 +15,21 @@ from .transports import http_app, stdio
 PROBES = json.loads(Path(__file__).with_name("probes.json").read_bytes())
 
 
+OPT_IN_PROBES = {
+    "composition_plan": {"format": "encabulator/composition-plan-v1", "status": "planned",
+                         "alternatives.0.strategy": "joint", "alternatives.0.nodes": 3,
+                         "alternatives.0.slots.2.parents": ["row_0", "row_1"]},
+    "composition_solve": {"status": "checked", "objective_met": True, "verification.status": "verified",
+                          "verification.rule": "same_coefficients_v1", "verification.conclusion.member": True,
+                          "verification.scope": "finite_dictionary", "verification.assumptions": [],
+                          "verification.formal": False, "delivery.status": "inline"},
+}
+
+
 def check_result(name, result):
     """Match stable mathematical fields, excluding timings and platform-specific output."""
-    for field, expected in PROBES[name].items():
+    expectations = OPT_IN_PROBES if name in OPT_IN_PROBES else PROBES
+    for field, expected in expectations[name].items():
         value = result
         try:
             for part in field.split("."):
@@ -34,6 +46,8 @@ async def check(full=False, *, available_profile=None):
     checks = ("exact_arithmetic", "rule90_intersection", "discover_recurrence", "verify_proof")
     if set(PROBES) != set(catalogue()) or not all(PROBES.values()):
         raise SystemExit("Tool inventory and self-test expectations differ")
+    if available_profile == "solver-composition" and set(advertised(available_profile)) - (PROBES.keys() | OPT_IN_PROBES.keys()):
+        raise SystemExit("Selected profile includes an unprobed tool")
     report = runtime() if available_profile is None else runtime(available_profile)
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
@@ -77,7 +91,7 @@ def main():
                         help="stdio (default) or loopback Streamable HTTP at /mcp")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port (default 8765)")
     parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
-                        help="advertise every tool (full, the default) or one family")
+                        help="advertise the stable full set (default) or an explicit profile")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="run a local self-test and exit")
     action.add_argument("--example", metavar="TOOL", help="execute a built-in tool example and exit")

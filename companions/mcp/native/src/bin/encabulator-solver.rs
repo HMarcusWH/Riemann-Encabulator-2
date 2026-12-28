@@ -10,6 +10,7 @@ use std::{
 };
 const MAX: usize = 64 << 20;
 const HELP: &str = concat!(
+    "encabulator-solver (compose-plan|compose-solve|compose-continue|compose-check) --request DOCUMENT.json | ",
     "encabulator-solver catalogue | (plan|expect|solve) --request REQUEST.json [--out NEW] | ",
     "check --case DIR --expect ORIGINAL_REQUEST.json | ",
     "resume --case DIR --receipt OPEN.json --request REVISED_REQUEST.json --out NEW"
@@ -164,6 +165,9 @@ fn execute(a: &[String]) -> Result<Value, String> {
     if !(a.len() == 3 || a.len() == 5 && a[0] == "solve" && a[3] == "--out") || a[1] != "--request"
     {
         return Err(HELP.into());
+    }
+    if let Some(op) = a[0].strip_prefix("compose-") {
+        return enc_solver::composition::run(op, &read(Path::new(&a[2]))?);
     }
     let req = Request::parse(read(Path::new(&a[2]))?)?;
     match a[0].as_str() {

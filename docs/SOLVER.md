@@ -4,6 +4,8 @@ This development checkout implements the bounded workflows from [issue #63](http
 
 For inverse systems, unrolled couples and recurrence-based obstructions see the [Boardman specification](BOARDMAN.md). The executable presentations are finite descriptions of potentially infinite objects.
 
+For a goal that depends on several answers, start with [composition](SOLVER_COMPOSITION.md). Its request fixes one shared subject, the order of quantifiers and any required route. An independent checker reconstructs the obligations and checks the chosen witnesses. The two composition calls are opt-in. The eight-tool solver profile and individual goal formats are unchanged.
+
 ## Start with one shared unknown
 
 The [example request](../companions/solver/examples/request.json) asks for one rational number `u`. The boundary block requires `u = 1`. The side condition requires `u = 0`. Each block has a solution on its own. Stacking the rows preserves the common variable. Subtracting the second row from the first cancels its coefficient and leaves a target of one. This is a certificate of impossibility on the supplied dictionary.

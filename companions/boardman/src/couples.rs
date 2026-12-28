@@ -281,9 +281,13 @@ fn combine(bound: &mut Poly, p: Poly) {
         *x = (*x).max(y)
     }
 }
-/// Construct a certificate for every bar, not just for the requested probes.
-/// All limits and infinite sums below are taken degreewise.
-pub fn certify(data: &V) -> R<V> {
+enum Family {
+    Interval(Bar),
+    Grid(grid::Grid),
+}
+
+// Parsing and probe validation can be requested independently of theorem search.
+fn presentation(data: &V) -> R<(Vec<Family>, Vec<V>)> {
     fields(data, &["grading", "bars"], &["probes"])?;
     let homological = data["grading"] == "homological";
     require(
@@ -296,10 +300,6 @@ pub fn certify(data: &V) -> R<V> {
         None => &[],
     };
     require(raw.len() <= 32 && probes.len() <= 96, "couple size limit")?;
-    enum Family {
-        Interval(Bar),
-        Grid(grid::Grid),
-    }
     let bars = raw
         .iter()
         .map(|x| {
@@ -310,6 +310,29 @@ pub fn certify(data: &V) -> R<V> {
             }
         })
         .collect::<R<Vec<_>>>()?;
+    let mut values = vec![];
+    for x in probes {
+        let b = integer(&x["bar"], 0, 31)? as usize;
+        values.push(match bars.get(b).ok_or("probe bar missing")? {
+            Family::Interval(a) => {
+                fields(x, &["bar", "n", "s", "page", "depth"], &[])?;
+                a.probe(x)?
+            }
+            Family::Grid(g) => g.probe(x)?,
+        });
+    }
+    Ok((bars, values))
+}
+
+/// Validate an indexed presentation without asserting convergence.
+pub fn validate(data: &V) -> R<()> {
+    presentation(data).map(|_| ())
+}
+
+/// Construct a certificate for every bar, not just for the requested probes.
+/// All limits and infinite sums below are taken degreewise.
+pub fn certify(data: &V) -> R<V> {
+    let (bars, values) = presentation(data)?;
     let mut rows = vec![];
     let (mut entering, mut exiting) = (true, true);
     let mut bounded = true;
@@ -442,17 +465,6 @@ pub fn certify(data: &V) -> R<V> {
            "inner_lim1":if inner=="zero"{"zero"}else{"product_mod_sum"},
            "outer_map":inner,"W":if row_w{"product_mod_sum"}else{"zero"},
            "crossing_bounds":cross}));
-    }
-    let mut values = vec![];
-    for x in probes {
-        let b = integer(&x["bar"], 0, 31)? as usize;
-        values.push(match bars.get(b).ok_or("probe bar missing")? {
-            Family::Interval(a) => {
-                fields(x, &["bar", "n", "s", "page", "depth"], &[])?;
-                a.probe(x)?
-            }
-            Family::Grid(g) => g.probe(x)?,
-        });
     }
     // A constant-degree family can escape simultaneously towards both
     // ends iff its K-infinity row obstructions persist in the colimit.

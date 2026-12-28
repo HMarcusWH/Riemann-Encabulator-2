@@ -1,0 +1,351 @@
+"""Opt-in cross-goal planning, checked execution and producer-free proof replay."""
+from hashlib import sha256
+import importlib.util
+import json
+from typing import Annotated, Any, Literal
+
+from pydantic import ConfigDict, Field, TypeAdapter, ValidationError, with_config
+from typing_extensions import NotRequired, TypedDict
+
+from .bridge import native
+from .failures import Code, ToolFailure
+from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, encode, offline, result_bytes
+from .registry import ROOT, tool
+from .research_math import _preflight, solver_preflight
+
+OPTIONAL = {"composition_plan": "composition planner", "composition_solve": "composition producer"}
+OFFLINE_PLAN = "encabulator-solver compose-plan --request REQUEST.json"
+OFFLINE_SOLVE = ("python -IB companions/discovery/composition.py solve --request REQUEST.json "
+                 "--out NEW_DIR --solver /installed/encabulator-solver")
+OFFLINE_CHECK = "python -IB companions/discovery/composition.py check --request REQUEST.json --proof NEW_DIR/proof.json"
+COORDINATOR = ROOT / "companions/discovery/composition.py"
+CHECKER = ROOT / "verification/check_composition.py"
+REGISTRY = ROOT / "companions/solver/data/composition.json"
+_SAMPLE = ROOT / "companions/solver/examples/composition.json"
+EXAMPLES = {name: {"request": json.loads(_SAMPLE.read_bytes())} for name in OPTIONAL if _SAMPLE.is_file()}
+_STRICT = ConfigDict(strict=True, extra="forbid")
+Digest = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+Object = dict[str, Any]
+
+
+@with_config(_STRICT)
+class Limits(TypedDict):
+    max_nodes: Annotated[int, Field(ge=1, le=16)]
+    max_depth: Annotated[int, Field(ge=1, le=16)]
+    max_attempts: Annotated[int, Field(ge=1, le=32)]
+    construct_work: Annotated[int, Field(ge=1, le=10_000_000)]
+    replay_work: Annotated[int, Field(ge=1, le=100_000)]
+    max_bits: Annotated[int, Field(ge=1, le=65536)]
+    max_request_bytes: Annotated[int, Field(ge=1, le=REQUEST_LIMIT)]
+    max_result_bytes: Annotated[int, Field(ge=1, le=RESULT_LIMIT)]
+
+
+@with_config(_STRICT)
+class Objective(TypedDict):
+    predicate: str
+    quantifiers: list[str]
+    scope: str
+    required_rule: str | None
+    allowed_assumptions: Annotated[list[str], Field(max_length=0)]
+    formal: NotRequired[bool]
+
+
+@with_config(_STRICT)
+class Policy(TypedDict):
+    version: Annotated[int, Field(ge=1, le=1)]
+    allowed_operations: list[str]
+    allow_experimental: Annotated[bool, Field(json_schema_extra={"const": False})]
+    preferred_strategies: NotRequired[list[str]]
+
+
+@with_config(_STRICT)
+class Request(TypedDict):
+    format: Literal["encabulator/composition-request-v1"]
+    objects: dict[str, Object]
+    subject: str
+    objective: Objective
+    policy: Policy
+    limits: Limits
+
+
+@with_config(_STRICT)
+class Slot(TypedDict):
+    id: str
+    method: str
+    parents: list[str]
+
+
+@with_config(_STRICT)
+class Estimate(TypedDict):
+    min_attempts: Annotated[int, Field(ge=0)]
+    goal_bytes: Annotated[int, Field(ge=0)]
+    min_replay_work: Annotated[int, Field(ge=0)]
+
+
+@with_config(_STRICT)
+class Alternative(TypedDict):
+    rule: str
+    strategy: str
+    engine: Literal["rust", "python"]
+    nodes: int
+    depth: int
+    slots: list[Slot]
+    missing: list[str]
+    estimate: Estimate
+
+
+@with_config(_STRICT)
+class Plan(TypedDict):
+    format: Literal["encabulator/composition-plan-v1"]
+    status: Literal["planned"]
+    request_sha256: Digest
+    subject_sha256: Digest
+    registry_sha256: Digest
+    alternatives: list[Alternative]
+    missing: list[str]
+
+
+@with_config(_STRICT)
+class Verification(TypedDict):
+    format: Literal["encabulator/composition-check-v1"]
+    status: Literal["verified"]
+    request_sha256: Digest
+    proof_sha256: Digest
+    objective_met: bool
+    conclusion: Object
+    scope: str
+    rule: str
+    assumptions: list[str]
+    formal: bool
+
+
+@with_config(_STRICT)
+class Result(TypedDict):
+    format: Literal["encabulator/composition-result-v1"]
+    status: Literal["checked", "open"]
+    request_sha256: Digest
+    objective_met: bool
+    proof: Object | None
+    verification: Verification | None
+    trace: list[Object]
+    missing: list[str]
+    work: Object
+
+
+def _load(path):
+    # Both paths come from the installed wheel. Nothing in a request identifies code.
+    spec = importlib.util.spec_from_file_location("_mcp_" + path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _supports_native():
+    try:
+        cap = native("composition", "capabilities", {}, timeout=2)
+        return cap == {"format": "encabulator/composition-capabilities-v1", "version": 1} and type(cap["version"]) is int
+    except (ValueError, KeyError, TypeError, OSError):
+        return False
+
+
+def readiness(status):
+    """Report default actions separately from producer-free verification."""
+    def installed(path, operations):
+        try:
+            api = _load(path)
+            return all(callable(getattr(api, op, None)) for op in operations)
+        except (ImportError, OSError, ValueError, RuntimeError):
+            return False
+
+    registered = REGISTRY.is_file()
+    check = registered and installed(CHECKER, ("check",))
+    plan = registered and status["native"] and _supports_native() and installed(COORDINATOR, ("plan", "solve"))
+    return {"composition checker": check, "composition planner": plan,
+            "composition producer": plan and check and status["native solver"]}
+
+
+def _digest(obj):
+    wire = json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    return sha256((wire + "\n").encode()).hexdigest()
+
+
+def describe():
+    """Only installed data identifies example files and admitted contracts."""
+    registry = json.loads(REGISTRY.read_bytes())
+    examples = [_SAMPLE, *sorted((_SAMPLE.parent / "composition").glob("*.json"))]
+    requests = {}
+    for path in examples:
+        question = json.loads(path.read_bytes())
+        subject = question["objects"][question["subject"]]
+        requests[subject["kind"]] = question
+    methods = {m for row in registry["rules"] for _, m, _ in row["slots"]}
+    providers = json.loads(REGISTRY.with_name("catalogue.json").read_bytes())["routes"]
+    return {"registry_sha256": _digest(registry), "contracts": registry["contracts"],
+            "rules": registry["rules"], "examples": requests,
+            "leaf_adapters": {r["id"]: r["adapter"] for r in providers if r["id"] in methods},
+            "formal_delivery": "offline"}
+
+
+def _validate(schema, value, code):
+    try:
+        return TypeAdapter(schema).validate_python(value, strict=True)
+    except ValidationError as exc:
+        error = exc.errors(include_input=False, include_context=False)[0]
+        raise ToolFailure(code, f"Invalid composition {error['loc']}: {error['msg']}") from exc
+
+
+def _precheck(args, action):
+    route = {"plan": OFFLINE_PLAN, "solve": OFFLINE_SOLVE, "check": OFFLINE_CHECK}[action]
+    name = "composition_plan" if action == "plan" else "composition_solve"
+    request = _validate(Request, args["request"], Code.INVALID)
+    if request["policy"]["allow_experimental"] is not False:
+        raise ToolFailure(Code.INVALID, "Experimental rules cannot supply composition evidence")
+    if call_bytes(name, args) > request["limits"]["max_request_bytes"]:
+        raise ToolFailure(Code.LIMIT, "Composition request with envelope exceeds the byte limit. " + route)
+    try:
+        _preflight(args)
+    except (TypeError, KeyError) as exc:
+        raise ToolFailure(Code.INVALID, "Malformed input during allocation preflight") from exc
+    except ToolFailure as exc:
+        if exc.code != Code.LIMIT:
+            raise
+        raise ToolFailure(Code.LIMIT, str(exc).split(". Keep the complete")[0] + ". Use " + route) from exc
+    indexed = request["objects"].get(request["subject"], {})
+    if indexed.get("kind") == "indexed_couple":
+        data = json.dumps(indexed.get("couple"), ensure_ascii=False, separators=(",", ":")).encode()
+        if len(data) > 131072:
+            raise ToolFailure(Code.LIMIT, "Boardman data exceeds 131,072 compact bytes")
+    if action != "plan" and request["objective"].get("formal"):
+        raise ToolFailure(Code.UNAVAILABLE, "Formal replay requires the offline CLI. " + route + " --lean /installed/lean")
+    return request
+
+
+class _BackendFailure(Exception):
+    """Keep ToolFailure (a ValueError) out of the coordinator's open-search path."""
+
+
+def _leaf(module, op, args):
+    try:
+        if (module, op) == ("solver", "solve"):
+            solver_preflight(args["goal"])
+        elif module != "composition" or op not in ("capabilities", "plan", "solve", "check"):
+            raise ToolFailure(Code.INVALID, "Unsupported composition operation")
+        return native(module, op, args)
+    except ToolFailure as exc:
+        if exc.code == Code.FAILED and str(exc) == "Unknown native module":
+            exc = ToolFailure(Code.UNAVAILABLE, "Install the matching composition-enabled native backend.")
+        raise _BackendFailure(exc) from exc
+    except (ValueError, KeyError, TypeError) as exc:
+        raise _BackendFailure(ToolFailure(Code.FAILED, "Invalid native composition reply")) from exc
+
+
+def _bound(value, request_digest, proof_digest, objective):
+    if value["request_sha256"] != request_digest or value["proof_sha256"] != proof_digest:
+        raise ToolFailure(Code.REJECTED, "Composition check did not bind the requested subject and proof")
+    if value["scope"] != objective["scope"] or value["assumptions"] or value["formal"]:
+        raise ToolFailure(Code.REJECTED, "Unexpected composition scope, assumptions or formal claim")
+    if objective["required_rule"] is not None and value["rule"] != objective["required_rule"]:
+        raise ToolFailure(Code.REJECTED, "Composition changed the required rule")
+
+
+def _deliver(request, result):
+    """Offer inline evidence only if the next verifier can consume it intact."""
+    limits = request["limits"]
+    full = dict(result, delivery={"status": "inline"})
+    n = result_bytes(full)
+    reason, size, limit = "result_limit", n, limits["max_result_bytes"]
+    if result["proof"] is not None:
+        replay = {"request": request, "action": "check", "proof": result["proof"]}
+        used = call_bytes("composition_solve", replay)
+        if used > limits["max_request_bytes"]:
+            reason, size, limit = "request_limit", used, limits["max_request_bytes"]
+        else:
+            try:
+                _preflight(replay)
+            except ToolFailure:
+                raise ToolFailure(Code.LIMIT, "The complete proof requires offline replay. " + OFFLINE_SOLVE) from None
+    if size <= limit:
+        return full
+    if len(encode(result)) + 1 > limits["max_result_bytes"]:
+        raise ToolFailure(Code.LIMIT, "A complete result exceeds max_result_bytes. Repeat with a larger offline limit.")
+    summary = {k: result[k] for k in ("status", "request_sha256", "objective_met")}
+    summary.update(format="encabulator/composition-delivery-v1", result_sha256=_digest(result),
+                   delivery=offline(reason, size, limit, route=OFFLINE_SOLVE))
+    if result["verification"] is not None:
+        summary["proof_sha256"] = result["verification"]["proof_sha256"]
+    return summary
+
+
+def _execute(action, request, proof=None):
+    if (action == "check") != (proof is not None) or action not in ("plan", "solve", "check"):
+        raise ToolFailure(Code.INVALID, "Provide proof only for action check, which requires it")
+    args = {"request": request}
+    if action != "plan":
+        args["action"] = action
+    if proof is not None:
+        if not isinstance(proof, dict):
+            raise ToolFailure(Code.INVALID, "Expected a full proof object")
+        args["proof"] = proof
+    request = _precheck(args, action)
+    pin = _digest(request)
+    try:
+        if action == "check":
+            # Never import the coordinator or call a native producer in this path.
+            proof_pin = _digest(proof)
+            value = _validate(Verification, _load(CHECKER).check(request, proof), Code.REJECTED)
+            _bound(value, pin, proof_pin, request["objective"])
+        else:
+            coordinator = _load(COORDINATOR)
+            if action == "plan":
+                value = _validate(Plan, coordinator.plan(request, _leaf), Code.REJECTED)
+                if (value["subject_sha256"] != _digest(request["objects"][request["subject"]]) or
+                        value["registry_sha256"] != _digest(json.loads(REGISTRY.read_bytes()))):
+                    raise ToolFailure(Code.REJECTED, "Plan does not match the subject and installed rules")
+            else:
+                # The coordinator reserves and performs independent replay before returning.
+                if not CHECKER.is_file():
+                    raise ToolFailure(Code.UNAVAILABLE, "Independent composition checker unavailable")
+                result = _validate(Result, coordinator.solve(request, _leaf), Code.REJECTED)
+                if result["status"] == "checked":
+                    verified = result["verification"]
+                    if not verified or result["proof"] is None or verified["objective_met"] is not result["objective_met"]:
+                        raise ToolFailure(Code.REJECTED, "Missing or inconsistent composition verification")
+                    _bound(verified, pin, _digest(result["proof"]), request["objective"])
+                elif result["proof"] is not None or result["verification"] is not None or result["objective_met"]:
+                    raise ToolFailure(Code.REJECTED, "An open search cannot assert a checked result")
+                value = _deliver(request, result)
+        if value["request_sha256"] != pin:
+            raise ToolFailure(Code.REJECTED, "Composition response changed the request")
+        if result_bytes(value) > request["limits"]["max_result_bytes"]:
+            raise ToolFailure(Code.LIMIT, "Composition result exceeds the requested byte limit")
+        return value
+    except _BackendFailure as exc:
+        raise exc.args[0] from None
+    except ToolFailure:
+        raise
+    except (ImportError, OSError, RuntimeError) as exc:
+        raise ToolFailure(Code.UNAVAILABLE, "Required composition provider or checker is unavailable") from exc
+    except OverflowError as exc:
+        raise ToolFailure(Code.LIMIT, str(exc)) from exc
+    except (ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
+        raise ToolFailure(Code.REJECTED if action == "check" else Code.INVALID, str(exc)) from exc
+
+
+@tool
+def composition_plan(request: Request) -> dict:
+    """List policy-authorized alternatives and missing inputs for a fixed composition request.
+
+    Read encabulator://composition/v1 for installed contracts. A plan has no mathematical verdict.
+    Keep the original request for independent proof replay.
+    """
+    return _execute("plan", request)
+
+
+@tool
+def composition_solve(request: Request, action: Literal["solve", "check"] = "solve", proof: Object | None = None) -> dict:
+    """Compose and replay a bounded proof or independently check it against the retained request.
+
+    Use action check with proof for Python-only verification, even when the solve backend is unavailable.
+    Inspect objective_met separately. A delivery receipt requires the full proof for replay.
+    """
+    return _execute(action, request, proof)

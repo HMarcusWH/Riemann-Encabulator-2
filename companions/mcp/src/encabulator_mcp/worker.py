@@ -30,7 +30,7 @@ def deadline(name):
         return 180
     if name in {"screened_recurrence", "study_records", "recheck_theorem"}:
         return 45
-    if name.startswith("linear_") or name in {"case_replay", "case_propose", "verify_sparse_linear"}:
+    if name.startswith("linear_") or name in {"case_replay", "case_propose", "verify_sparse_linear", "composition_solve"}:
         return 90
     if name.startswith("polynomial_") or name == "parametric_solve":
         return 60

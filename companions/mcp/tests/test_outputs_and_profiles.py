@@ -17,7 +17,7 @@ from encabulator_mcp import outputs
 from encabulator_mcp.backends import available, configure
 from encabulator_mcp.failures import Code, ToolFailure
 from encabulator_mcp.registry import backend_for, PROFILES, TOOLS, advertised, catalogue, example
-from encabulator_mcp.service import PROMPTS, RPCError, Service, prompts
+from encabulator_mcp.service import _availability, PROMPTS, RPCError, Service, prompts
 from encabulator_mcp.worker import execute
 
 try:
@@ -40,7 +40,8 @@ class OutputSchemas(unittest.TestCase):
     def setUpClass(cls):
         configure()
         cls.native = available()["native"]
-        cls.validators = {name: Draft202012Validator(spec["outputSchema"]) for name, spec in catalogue().items()}
+        cls.specifications = catalogue() | catalogue("solver-composition")
+        cls.validators = {name: Draft202012Validator(spec["outputSchema"]) for name, spec in cls.specifications.items()}
 
     def valid(self, name, value):
         errors = sorted(self.validators[name].iter_errors(value), key=str)
@@ -50,18 +51,20 @@ class OutputSchemas(unittest.TestCase):
         self.assertFalse(self.validators[name].is_valid(value), f"{name} accepted {json.dumps(value)[:200]}")
 
     def test_every_schema_is_well_formed(self):
-        for name, spec in catalogue().items():
+        for name, spec in self.specifications.items():
             Draft202012Validator.check_schema(spec["outputSchema"])
             self.assertEqual(spec["outputSchema"]["type"], "object", name)
         self.assertEqual(set(outputs.SCHEMAS), {
             "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
             "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
             "convert_convention", "native_plan_recurrence", "native_plan_recurrence_batch",
-            "exact_arithmetic_batch", "linear_program_batch", "goal_plan", "goal_solve"})
+            "exact_arithmetic_batch", "linear_program_batch", "goal_plan", "goal_solve",
+            "composition_plan", "composition_solve"})
 
     def test_examples_and_actual_success(self):
+        readiness = _availability("solver-composition")
         for name in outputs.SCHEMAS:
-            if backend_for(name) in ("native", "native solver") and not available()[backend_for(name)]:
+            if backend_for(name) != "base" and not readiness[backend_for(name)]:
                 with self.assertRaises(ToolFailure) as missing:
                     run(name, example(name))
                 self.assertEqual(missing.exception.code, Code.UNAVAILABLE)
@@ -187,10 +190,13 @@ class Profiles(unittest.TestCase):
     def setUpClass(cls):
         configure()
 
-    def test_full_is_the_default_and_every_tool(self):
-        self.assertEqual(advertised(), sorted(TOOLS))
+    def test_full_is_the_stable_default_and_opt_in_tools_are_separate(self):
+        names = advertised()
+        self.assertEqual(len(names), 156)
+        self.assertEqual(set(TOOLS) - set(names), {"composition_plan", "composition_solve"})
+        self.assertEqual(set(advertised("solver-composition")), set(advertised("solver")) | (set(TOOLS) - set(names)))
         listed = dispatch(Service(), "tools/list", {})["tools"]
-        self.assertEqual([t["name"] for t in listed], sorted(TOOLS))
+        self.assertEqual([t["name"] for t in listed], names)
 
     def test_current_guides_match_advertised_inventory(self):
         checkout = Path(__file__).resolve().parents[3]
@@ -276,7 +282,7 @@ class Profiles(unittest.TestCase):
                 if profile == "full":
                     self.assertEqual(tools, PROMPTS[name][0])
                 calls.update(tools)
-            status = available()
+            status = _availability(profile)
             for tool in sorted(calls):
                 with self.subTest(profile=profile, tool=tool):
                     arguments = json.loads(dispatch(service, "resources/read", {

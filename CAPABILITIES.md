@@ -8,6 +8,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 | --- | --- |
 | Call Encabulator from an MCP client | [Install the server](companions/mcp/README.md) · [Tools and their execution requirements](companions/mcp/README.md#tool-reference) |
 | Check whether a verified calculation meets my objective | [Reconstruct a signed chain and change the request](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) |
+| Find one proof that satisfies several requirements | [Solver composition](docs/SOLVER_COMPOSITION.md) · [MCP workflow](companions/mcp/README.md#compose-several-checked-steps) |
 | Review a result, recover work or reuse a method | [Research cases](#portable-research-cases) · [Worked handoff](README.md#continue-a-research-campaign) |
 | Calculate with exact data or verify a portable proof | [Core, profiles and proof tools](#exact-libraries-and-portable-proofs) |
 | Decide a finite Fourier gap or bound a hidden rank | [Native analytical decisions](#native-analytical-decisions) |
@@ -96,6 +97,18 @@ The [Rust API guide](docs/API.md#native-research-apis-in-alpha8) gives the input
 | Rational-ratio discovery | [Arbitrary precision](profiles/arbitrary-precision/README.md) | A fitted relation of degree at most three and exact rational forecasts |
 | Reuse and fallback | [Theorems](companions/theorems/README.md) | A checked prefix fit and its route. Call `verify_minimal` for the supplied model |
 | Exact optimum replay | [Proof verifier](companions/proof-verifier/README.md) | A two-rule opt-in policy for an independently supplied filter goal and proof |
+
+## Solver composition in this checkout
+
+The [composition registry](companions/solver/data/composition.json) specifies which ordered premises, coefficient domains, targets and scopes may be combined. Keep the original [request](companions/solver/examples/composition.json) before planning. The opt-in `solver-composition` profile adds two calls to the eight-tool `solver` profile. The default `full` profile remains at 156 tools.
+
+| Task | Entry point | Evidence and scope |
+| --- | --- | --- |
+| Determine which rules can apply | `composition_plan` or `encabulator-solver compose-plan` | Admitted alternatives, missing obligations and cost estimates. Planning establishes no mathematical result. |
+| Find a common rational witness | [Rational panels](companions/solver/examples/composition.json) | Verify a single coefficient vector on every row. A full-system obstruction can refute the requested existence claim. |
+| Combine indexed convergence checks | [Boardman routes](docs/BOARDMAN.md) and [the filtered family](companions/solver/examples/composition/filtered_family.json) | The named direction, exact couple, cycle and obstruction checks belong to one presentation. Formal replay of the designated source family also requires Lean offline. |
+| Compose finite calculations | [Five cross-domain pilots](docs/COMPOSITION-PILOTS.md) | Page and target checks, model-specific zero tails, a finite matrix claim, a specified K₀ presentation and a bounded product calculation. Each uses its registered scope. |
+| Verify the selected derivation against the original request | [`composition_solve` with `action="check"`](docs/SOLVER_COMPOSITION.md) | The independent Python verifier reconstructs the questions and dependencies. Keep the full proof, checked conclusion, scope, assumptions and `objective_met`. |
 
 ## Portable research cases
 

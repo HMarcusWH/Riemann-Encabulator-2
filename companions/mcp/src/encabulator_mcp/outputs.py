@@ -173,6 +173,43 @@ SCHEMAS.update({
 })
 
 
+def _composition_outputs():
+    from pydantic import TypeAdapter
+    from .solver_composition import Plan, Result, Verification
+
+    # Inline the single nested schema. MCP outputSchema wraps both successes and failures.
+    checked = TypeAdapter(Verification).json_schema()
+    result = TypeAdapter(Result).json_schema()
+    result.pop("$defs")
+    result["properties"]["verification"] = {"anyOf": [checked, {"type": "null"}]}
+    result["properties"]["delivery"] = dict(_object(status={"const": "inline"}), additionalProperties=False)
+    result["required"].append("delivery")
+    result["oneOf"] = [
+        {"properties": {"status": {"const": "checked"}, "verification": checked, "proof": {"type": "object"}}},
+        {"properties": {"status": {"const": "open"}, "verification": {"type": "null"},
+                        "proof": {"type": "null"}, "objective_met": {"const": False}}},
+    ]
+    delivery = _object(status={"const": "offline"}, reason={"enum": ["request_limit", "result_limit"]},
+                       bytes=NATURAL, limit=NATURAL, route={"type": "string"})
+    receipt = _object(format={"const": "encabulator/composition-delivery-v1"}, result_sha256=HEX, request_sha256=HEX,
+                      status={"enum": ["checked", "open"]}, objective_met={"type": "boolean"}, delivery=delivery)
+    receipt["properties"]["proof_sha256"] = HEX
+    receipt.update(additionalProperties=False, oneOf=[
+        {"properties": {"status": {"const": "checked"}}, "required": ["proof_sha256"]},
+        {"properties": {"status": {"const": "open"}, "objective_met": {"const": False}},
+         "not": {"required": ["proof_sha256"]}},
+    ])
+    plan = TypeAdapter(Plan).json_schema()
+    definitions = plan.pop("$defs")
+    plan["properties"]["alternatives"]["items"] = definitions["Alternative"]
+    definitions["Alternative"]["properties"]["slots"]["items"] = definitions["Slot"]
+    definitions["Alternative"]["properties"]["estimate"] = definitions["Estimate"]
+    return {"composition_plan": plan, "composition_solve": {"oneOf": [result, checked, receipt]}}
+
+
+SCHEMAS.update(_composition_outputs())
+
+
 def schema_for(name):
     """The output schema the catalogue advertises for a tool."""
     if name not in SCHEMAS:

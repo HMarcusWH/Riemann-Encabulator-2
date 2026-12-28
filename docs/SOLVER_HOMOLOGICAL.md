@@ -2,6 +2,8 @@
 
 The [seventeen examples](../companions/solver/examples/homological) are complete `goal` objects. Each file name identifies the method. Select an objective in the corresponding scope and inspect the resulting conclusion. A successful replay can certify a negative answer. For example, a separating functional certifies that a proposed pair of maps has no cochain homotopy.
 
+[Composition](SOLVER_COMPOSITION.md) now connects filtered lifts to their target, an exact sequence to a presentation row, and a bounded action to its page product. See the [five checked pilots](COMPOSITION-PILOTS.md) for exact input restrictions. The [graded Lean example](COMPOSITION-LEAN.md) establishes its own filtered-to-indexed identification and uses output rows for its differential. The finite complex inputs below still use columns.
+
 ## Run and verify
 
 From the repository root, with Cargo dependencies and Lean 4.37.1 installed, run

@@ -26,4 +26,6 @@ mod api;
 mod boardman;
 mod relation;
 pub use api::*;
+pub mod composition;
 pub mod wire;
+pub use composition::Composer;

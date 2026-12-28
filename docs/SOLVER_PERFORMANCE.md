@@ -11,6 +11,8 @@ cargo run --release --locked --offline \
 
 Each short workload uses 32 trials after one warm-up per mode. The driver alternates which method runs first. The timer includes source assembly, exact solution and Rust replay. The separate recheck uses the stored answer. Parsing, MCP startup and Python checks are excluded. The process high-water mark was 4,780 KiB on Linux for the complete run. The driver reports raw samples and the process high-water mark if available.
 
+For comparisons of standalone calls, hand-assembled proofs and automatic selection with and without method history, see the [composition campaign](SOLVER_COMPOSITION.md#reproducible-comparisons). Those measurements include the cost of checking the selected graph. The single-provider results below have their own timing boundaries.
+
 ## Single targets
 
 The diagonal case solves $2 I_n x=e_1$. The coupled case joins consecutive pairs with a rational off-diagonal entry. The deficient case duplicates a column and leaves the target row unsupported. The connected case is bidiagonal with the last unit target. All direct and automatic answers agreed, including the negative case. Times are microseconds. IQR is the difference of the order statistics at zero-based indices 24 and 8.

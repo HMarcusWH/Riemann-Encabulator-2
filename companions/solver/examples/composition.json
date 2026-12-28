@@ -1,0 +1,60 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "panels": {
+      "kind": "rational_panels",
+      "ring": "Q",
+      "variables": [
+        "u",
+        "v"
+      ],
+      "rows": [
+        {
+          "id": "left",
+          "coefficients": [
+            "1",
+            "1"
+          ],
+          "rhs": "1"
+        },
+        {
+          "id": "right",
+          "coefficients": [
+            "0",
+            "1"
+          ],
+          "rhs": "1"
+        }
+      ]
+    }
+  },
+  "subject": "panels",
+  "objective": {
+    "predicate": "common_solution",
+    "quantifiers": [
+      "exists_vector",
+      "for_all_rows"
+    ],
+    "scope": "finite_dictionary",
+    "required_rule": null,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 1,
+    "allowed_operations": [
+      "same_coefficients_v1",
+      "q_sparse"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 8,
+    "max_attempts": 24,
+    "construct_work": 1000000,
+    "replay_work": 100000,
+    "max_bits": 4096,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

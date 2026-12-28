@@ -353,3 +353,26 @@ pub fn run(op: &str, args: &Value) -> Res<Value> {
         _ => Err("unknown solver operation".into()),
     }
 }
+
+// Composition uses one ledger for all rule attempts, including failed ones.
+// Reuse Request's routing and verification without resetting fuel per leaf.
+pub(crate) fn composition_leaf(
+    goal: &Value,
+    meter: &mut Meter,
+    evidence: Option<&Value>,
+) -> Res<Value> {
+    let scope = if goal["kind"] == "relation.member" {
+        "finite_dictionary"
+    } else {
+        enc_boardman::descriptor(goal["method"].as_str().ok_or("missing method")?)?.1
+    };
+    let req = Request::parse(
+        json!({"goal":goal,"mode":"direct","objective":{"scope":scope,"conclusion":{"decided":true},"allowed_assumptions":[]},
+        "limits":{"construct_work":meter.remaining().max(1),"replay_work":meter.remaining().max(1),"max_bits":meter.max_bits,"max_attempts":1}}),
+    )?;
+    let plan = req.start(meter)?;
+    match evidence {
+        Some(ev) => plan.verify(goal, ev, meter),
+        None => plan.construct(&req, meter),
+    }
+}

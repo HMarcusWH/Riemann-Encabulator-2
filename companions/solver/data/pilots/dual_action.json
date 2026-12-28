@@ -1,0 +1,16 @@
+{
+  "kind": "dual_action",
+  "ring": "Q",
+  "algebra": "dual_numbers",
+  "basis": [
+    "one",
+    "epsilon"
+  ],
+  "filtration": [
+    0,
+    1
+  ],
+  "arity": 3,
+  "degree": 1,
+  "page": 1
+}

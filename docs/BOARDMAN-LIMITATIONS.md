@@ -1,5 +1,7 @@
 # Boardman coverage and outstanding work
 
+One [formal source identification](COMPOSITION-LEAN.md) is supported for the rational family `nonuniform_blocks_v1`, the graded colimit and Theorem 8.2. The checker rebuilds an instance with the installed compiler. Other indexed inputs retain their original computational scope.
+
 [Specification](BOARDMAN.md) · [Executable cases](BOARDMAN-CERTIFICATES.md) · [Lean audit](BOARDMAN-LEAN.md)
 
 ## Supported boundaries

@@ -58,6 +58,7 @@ PROMPTS = {
 
 
 STARTERS = {
+    "solver-composition": ("composition_plan", "Save the request. Call composition_solve and use its check action on the full proof."),
     "solver": ("goal_plan", "Keep the question fixed. Call goal_solve then case_replay and compare objectives."),
     "linear": ("linear_conflict", "Identify the conflicting rows and explain the minimality claim."),
     "analysis": ("prove_analysis", "Explain the resulting bound and any assumptions still required."),
@@ -88,8 +89,16 @@ class RPCError(Exception):
         self.status = status
 
 
-def runtime(profile="full"):
+def _availability(profile):
     status = available()
+    if profile == "solver-composition":
+        from .solver_composition import readiness
+        status.update(readiness(status))
+    return status
+
+
+def runtime(profile="full"):
+    status = _availability(profile)
     implementations = modules()
     names = advertised(profile)
     active = {group_for(name) for name in names}
@@ -104,6 +113,8 @@ def runtime(profile="full"):
             base += 1
         groups[group].append({"name": name, "requires": backend, "available": ready,
                               "seconds": deadline(name), "recovery_check": recovery.CHECKS[name]})
+        if name == "composition_solve":
+            groups[group][-1]["actions"] = {"solve": ready, "check": status["composition checker"]}
         if not ready:
             missing[name] = backend
     return {
@@ -147,7 +158,10 @@ def capabilities(profile="full"):
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
     )
-    status = available()
+    status = _availability(profile)
+    if profile == "solver-composition":
+        from .solver_composition import OFFLINE_PLAN, OFFLINE_SOLVE
+        offline.update(composition_plan=OFFLINE_PLAN, composition_solve=OFFLINE_SOLVE)
     tools = {}
     for name in advertised(profile):
         backend = backend_for(name)
@@ -156,6 +170,10 @@ def capabilities(profile="full"):
                        "scope": doc, "seconds": deadline(name), "check": recovery.CHECKS[name],
                        "typed_output": name in outputs.SCHEMAS,
                        "offline_route": offline.get(name)}
+        if name == "composition_solve":
+            from .solver_composition import OFFLINE_CHECK
+            tools[name]["actions"] = {"solve": status[backend], "check": status["composition checker"]}
+            tools[name]["offline_check"] = OFFLINE_CHECK
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}
 
@@ -173,7 +191,7 @@ def resources():
 def not_advertised(name, profile):
     return RPCError(-32602, f"{name} is implemented but not advertised in the {profile} profile",
                     {"profile": profile, "implemented": True, "advertised": False,
-                     "remedy": "restart the server with --profile full"})
+                     "remedy": "restart the server with --profile " + ("full" if name in advertised() else "solver-composition")})
 
 
 def read_resource(uri, profile="full"):
@@ -181,6 +199,11 @@ def read_resource(uri, profile="full"):
         data = runtime(profile)
     elif uri == "encabulator://capabilities":
         data = capabilities(profile)
+    elif uri == "encabulator://composition/v1":
+        if "composition_plan" not in advertised(profile):
+            raise not_advertised("composition_plan", profile)
+        from .solver_composition import describe
+        data = describe()
     elif uri.startswith("encabulator://solver/v1/"):
         if "goal_plan" not in advertised(profile):
             raise not_advertised("goal_plan", profile)
@@ -222,7 +245,11 @@ class Service:
         if method == "tools/list":
             return {"tools": self.listed}
         if method == "resources/list":
-            return {"resources": resources()}
+            listed = resources()
+            if "composition_plan" in self.names:
+                listed.append({"uri": "encabulator://composition/v1", "mimeType": "application/json",
+                               "name": "Composition contracts, rule prerequisites, leaf adapters and examples"})
+            return {"resources": listed}
         if method == "resources/templates/list":
             templates = [
                 {"uriTemplate": "encabulator://examples/{name}", "name": "Example tool arguments",

@@ -42,3 +42,19 @@ and the other domain types.
 The library does not use a network, run commands, write files or load plugins.
 Callers choose the output location in the CLI. The independent Python case
 checker can verify an exported case without a compiler or solver executable.
+
+## Compose checked premises
+
+Use the [composition guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/SOLVER_COMPOSITION.md) and [rule registry](data/composition.json) for questions that depend on several compatible results. The original `Request` and `Solver` interface continues to serve individual goals. Save the [composition request](examples/composition.json) independently and apply `wire::validate_bytes` before parsing untrusted input.
+
+- `Composer::plan(&request)` lists permitted alternatives, estimated costs and missing premises.
+- `Composer::solve(&request)` searches the native subset. `Composer::check(&request, &candidate)` replays a selected native candidate. A native candidate can still require a formal check.
+- The [offline coordinator](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/companions/discovery/composition.py) also supports Python providers. It returns checked evidence only after [independent verification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/verification/check_composition.py) against the original request. Check `objective_met` separately. Use the offline Lean option for the designated formal example.
+
+To inspect the common-vector example from the repository root, run
+
+```sh
+encabulator-solver compose-plan --request companions/solver/examples/composition.json
+```
+
+For MCP, start the [`solver-composition` profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/companions/mcp/README.md#compose-several-checked-steps) and read `encabulator://composition/v1`. Its two additional calls are `composition_plan` and `composition_solve`. The latter accepts `action="check"` and the complete proof for review without a native producer.

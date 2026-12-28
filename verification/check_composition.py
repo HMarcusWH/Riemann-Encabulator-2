@@ -1,0 +1,335 @@
+"""Independent request-to-proof checker. No native solver or search is used.
+
+The caller supplies the original question separately. Only the installed
+versioned contracts can generate expected questions, parents and scopes.
+"""
+from functools import lru_cache
+from hashlib import sha256
+import importlib.util
+import json
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DATA = ROOT / "companions/solver/data"
+REGISTRY = json.loads((DATA / "composition.json").read_bytes())
+CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
+            replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
+LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
+NATIVE = {"rational_panels", "indexed_couple", "filtered_family"}
+
+
+@lru_cache(maxsize=20)
+def load(name):
+    spec = importlib.util.spec_from_file_location("_composition_"+name, HERE/(name+".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def need(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+def raw(obj):
+    return (json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                       allow_nan=False)+"\n").encode()
+
+
+def digest(obj):
+    return sha256(raw(obj)).hexdigest()
+
+
+def fields(obj, keys, optional=()):
+    required = set(keys.split())
+    need(type(obj) is dict and required <= obj.keys() <= required.union(optional), "expected "+keys)
+
+
+def strict(obj, depth=0):
+    need(depth <= 64, "composition too deep")
+    if type(obj) is dict:
+        for key, value in obj.items():
+            need(type(key) is str and key != "$serde_json::private::Number", "invalid object key")
+            strict(value, depth+1)
+    elif type(obj) is list:
+        for v in obj:
+            strict(v, depth+1)
+    else:
+        need(obj is None or type(obj) in (str, bool) or
+             type(obj) is int and -(1<<63) <= obj < 1<<64, "invalid typed value")
+
+
+def names(x):
+    need(type(x) is list and all(type(k) is str and LABEL.fullmatch(k) for k in x)
+         and len(set(x)) == len(x), "expected unique identifiers")
+    return set(x)
+
+
+def panels(s):
+    fields(s, "kind ring variables rows")
+    need(s["ring"] == "Q" and 1 <= len(names(s["variables"])) <= 512 and
+         type(s["rows"]) is list and 1 <= len(s["rows"]) <= 64, "invalid system")
+    blocks = []
+    def col(x):
+        return [] if x == "0" else [["entry",x]]
+    for r in s["rows"]:
+        fields(r, "id coefficients rhs")
+        need(type(r["coefficients"]) is list and len(r["coefficients"]) == len(s["variables"]),
+             "changed column basis")
+        cols = list(map(col, r["coefficients"]))
+        rhs = col(r["rhs"])
+        if not any(cols) and not rhs:
+            rhs = [["entry","1"], ["entry","-1"]]
+        blocks.append(dict(id=r["id"],columns=cols,target=rhs))
+    names([b["id"] for b in blocks])
+    return dict(format="encabulator/solver-goal-v1", kind="relation.member", ring="Q",
+                method="q_sparse", variables=s["variables"], blocks=blocks)
+
+
+def validate(req):
+    strict(req)
+    fields(req, "format objects subject objective policy limits")
+    need(req["format"] == "encabulator/composition-request-v1", "unknown composition request")
+    limits = req["limits"]
+    fields(limits, " ".join(CAPS))
+    for k, cap in CAPS.items():
+        need(type(limits[k]) is int and 0 < limits[k] <= cap, "invalid "+k)
+    need(len(raw(req)) <= limits["max_request_bytes"], "request budget")
+    names([req["subject"]])
+    need(type(req["objects"]) is dict and list(req["objects"]) == [req["subject"]], "unbound subjects")
+    s = req["objects"][req["subject"]]
+    need(type(s) is dict and type(s.get("kind")) is str, "untyped subject")
+    kind = s["kind"]
+    contract = REGISTRY["contracts"].get(kind)
+    o = req["objective"]
+    fields(o,"predicate quantifiers scope required_rule allowed_assumptions",["formal"])
+    need(contract and all(o[k] == v for k,v in contract.items()) and
+         o["allowed_assumptions"] == [] and type(o.get("formal",False)) is bool, "unsupported objective")
+    rules = [r for r in REGISTRY["rules"] if r["kind"] == kind]
+    need(o["required_rule"] is None or o["required_rule"] in [r["rule"] for r in rules], "unknown required rule")
+    p = req["policy"]
+    fields(p, "version allowed_operations allow_experimental", ["preferred_strategies"])
+    need(type(p["version"]) is int and p["version"] == 1 and p["allow_experimental"] is False,
+         "unapproved rule policy")
+    need(names(p["allowed_operations"]) <= {k for r in rules for k in r["requires"]} and
+         names(p.get("preferred_strategies",[])) <= {r["strategy"] for r in rules}, "unknown operation or hint")
+    if kind == "rational_panels":
+        load("check_solver").compile_rows(panels(s), limits["max_bits"])
+    elif kind == "indexed_couple":
+        fields(s,"kind couple target")
+        need(type(s["couple"]) is dict and len(raw(s["couple"])) <= 131073 and
+             s["target"] in ("limit","colimit"), "indexed subject")
+        # Parse the full indexed grammar, including the typed probes.
+        load("check_boardman_couples").certify(s["couple"])
+    elif kind == "filtered_family":
+        fields(s,"kind source target")
+        need(raw(s["source"]) == raw(REGISTRY["source"]) and s["target"] == "colimit", "unidentified filtered source")
+    else:
+        load("check_composition_pilots").validate(s)
+    return s
+
+
+def options(req,s):
+    """Expand installed templates only. Never copy caller-proposed edges."""
+    p,o,l = req["policy"],req["objective"],req["limits"]
+    result = []
+    for r in REGISTRY["rules"]:
+        if r["kind"] != s["kind"]:
+            continue
+        need(r["predicate"] == o["predicate"] and r["binding"] == "identical_subject"
+             and set(r["projections"]) == {item[0] for item in r["slots"][:-1]}, "invalid rule signature")
+        missing = []
+        if o["required_rule"] not in (None,r["rule"]):
+            missing.append("required_rule")
+        missing.extend(x for x in r["requires"] if x not in p["allowed_operations"])
+        if o.get("formal") and s["kind"] != "filtered_family":
+            missing.append("formal_instance")
+        slots, depths = [], {}
+        for name,method,parents in r["slots"]:
+            if name == "panels":
+                ids = ["row_"+str(i) for i in range(len(s["rows"]))]
+                if len(ids) < 2:
+                    missing.append("distinct_panels")
+            else:
+                ids = [name]
+            parents = list(depths) if parents == ["panels"] else parents
+            need(len(parents) == len(set(parents)) and set(parents) <= depths.keys(), "illegal edge")
+            for slot in ids:
+                need(slot not in depths, "repeated slot")
+                depths[slot] = 1+max((depths[x] for x in parents),default=0)
+                slots.append(dict(id=slot,method=method,parents=parents))
+        if depths["root"] > l["max_depth"]:
+            missing.append("max_depth")
+        if len(slots) > l["max_nodes"]:
+            missing.append("max_nodes")
+        choice = dict(rule=r["rule"],strategy=r["strategy"],engine=r["engine"],missing=missing,
+                      slots=slots,nodes=len(slots),depth=depths["root"])
+        if r["engine"] == "python":
+            size, reserve = len(raw(s)), 4096*len(slots)
+        else:
+            goals = questions(req,s,choice)
+            size = sum(len(raw(g)) for g in goals.values())
+            reserve = sum(4096+4*(len(raw(g["data"]))-1) if "data" in g else 1 for g in goals.values())
+        choice["estimate"] = dict(min_attempts=len(slots),goal_bytes=size,min_replay_work=reserve)
+        result.append(choice)
+    hints = p.get("preferred_strategies",[])
+    def rank(r):
+        strategy, estimate = r["strategy"], r["estimate"]
+        return (len(r["missing"]), hints.index(strategy) if strategy in hints else len(hints),
+                strategy == "direct", estimate["min_replay_work"], r["nodes"], estimate["goal_bytes"], r["rule"])
+    return sorted(result, key=rank)
+
+
+def checker_identity(kind):
+    """Pin checker sources and the data they interpret, excluding producers."""
+    paths = [HERE/"check_composition.py", DATA/"composition.json", DATA/"catalogue.json",
+             HERE/"check_case_contract.py", HERE/"check_solver.py", HERE/"check_linear.py"]
+    if kind in ("indexed_couple","filtered_family"):
+        bm = ROOT/"companions/boardman"
+        paths.extend([HERE/("check_"+n+".py") for n in ("boardman_towers","boardman_couples","solver_boardman")])
+        paths += [bm/"data/boardman-claims.json",bm/"lean/Boardman.lean"]
+        if kind == "filtered_family":
+            paths.append(HERE/"check_composition_formal.py")
+            paths.extend((bm/"lean").glob("Composition*.lean"))
+    elif kind not in NATIVE:
+        paths.append(HERE/"check_composition_pilots.py")
+        paths.append(DATA/("pilots/"+kind+".json"))
+        if kind in ("filtered_pages","dual_sequence","dual_action"):
+            paths.append(HERE/"check_solver_homological.py")
+            paths.extend((ROOT/"companions/solver/lean").glob("*.lean"))
+        elif kind == "model_orbit":
+            paths.extend([HERE/"check_recurrence_route.py",HERE/"check_law_support.py"])
+        elif kind == "weil_export":
+            paths += [DATA/"pilots/weil/statement.json",HERE/"check_proof_v1.py"]
+            analysis = ROOT/"companions/discovery/analysis"
+            paths.append(analysis/"checker_dependencies.json")
+            paths.extend(p for p in analysis.glob("*.py") if not p.name.startswith("test_"))
+    return digest({p.relative_to(ROOT).as_posix():sha256(p.read_bytes()).hexdigest() for p in paths})
+
+
+def selected(req,s,rule,strategy):
+    matches = [r for r in options(req,s) if r["rule"]==rule and r["strategy"]==strategy and not r["missing"]]
+    need(len(matches)==1, "not an admitted derivation for this objective")
+    return matches[0]
+
+
+def questions(req,s,choice):
+    if choice["engine"] == "python":
+        q = load("check_composition_pilots").goals(s)
+        return {**q,"root":dict(subject=s,objective=req["objective"],rule=choice["rule"])}
+    if s["kind"] == "rational_panels":
+        root = panels(s)
+        goals = {}
+        if choice["strategy"] == "joint":
+            goals = {"row_"+str(i):dict(root,blocks=[b]) for i,b in enumerate(root["blocks"])}
+        return {**goals,"root":root}
+    couple = s["couple"] if s["kind"]=="indexed_couple" else REGISTRY["couple"]
+    direction = s["target"]
+    mode = choice["strategy"]
+    theorem = {"entering":"7.1","exiting":"6.1"}.get(mode,"8.2")
+    if s["kind"]=="filtered_family":
+        load("check_composition_formal").validate(s["source"],couple,direction,theorem,mode)
+    items = {}
+    catalogue = load("check_solver").ROUTES
+    for slot in choice["slots"]:
+        name,method = slot["id"],slot["method"]
+        data = couple
+        if name == "target":
+            data = dict(couple=couple,target=direction)
+        elif name == "root":
+            data = dict(couple=couple,target=direction,theorem=theorem,obstruction=mode if theorem=="8.2" else "auto")
+        kind = next(row["goal"] for row in catalogue if row["id"]==method)
+        items[name] = dict(format="encabulator/solver-goal-v1",method=method,kind=kind,data=data)
+    return items
+
+
+def expected_parents(slot,pins):
+    return [dict(id=p,role="inference",receipt_sha256=pins[p]) for p in slot["parents"]]
+
+
+def native_check(req,s,choice,goals,proofs,structural):
+    solver = load("check_solver")
+    case = load("check_case_contract")
+    parents = {}
+    spent = structural
+    for key,g in goals.items():
+        ev = proofs[key]
+        claim,work = solver.check(g,ev,req["limits"]["max_bits"])
+        spent += work
+        need(spent <= req["limits"]["replay_work"], "replay work exceeded")
+        if key != "root":
+            parents[key] = dict(goal=g,evidence=ev,conclusion=claim)
+    if choice["rule"] in ("same_coefficients_v1","boardman_8_2_v1"):
+        edges = []
+        for key,row in parents.items():
+            rational = choice["rule"]=="same_coefficients_v1"
+            suffix = ("crossing" if choice["strategy"]=="crossing" else "W") if key=="w" else key
+            edges.append(dict(id=key,role="inference",conclusion=row["conclusion"]["type"],
+                              transformation="stack" if rational else "apply",
+                              rule=choice["rule"] if rational else "boardman_"+suffix+"_v1"))
+        case.bridges(dict(adapter=g["kind"].replace(".","_"),parents=edges),dict(parents=edges),parents,g,claim,ev)
+    if s["kind"] == "rational_panels":
+        return claim, claim["member"] is True
+    need(claim["strong_convergence"] is True and claim["boardman_applied"] is True and
+         claim["theorem"]==g["data"]["theorem"] and claim["target"]==s["target"], "wrong theorem or target")
+    if choice["strategy"] in ("entering","exiting"):
+        need(parents["exact"]["conclusion"][choice["strategy"]] is True and
+             parents["target"]["conclusion"]["conditional"] is True and
+             ("cycles" not in parents or parents["cycles"]["conclusion"]["RE_zero"] is True), "half-plane obligations")
+    return claim,True
+
+
+def verify(req,proof,lean):
+    s = validate(req)
+    strict(proof)
+    fields(proof,"format request_sha256 subject_sha256 registry_sha256 checker_sha256 plan_sha256 candidate formal_receipt")
+    candidate = proof["candidate"]
+    fields(candidate,"nodes rule strategy")
+    choice = selected(req,s,candidate["rule"],candidate["strategy"])
+    need(proof["format"]=="encabulator/composition-proof-v1" and proof["request_sha256"]==digest(req)
+         and proof["subject_sha256"]==digest(s) and proof["registry_sha256"]==digest(REGISTRY)
+         and proof["plan_sha256"]==digest(choice) and proof["checker_sha256"]==checker_identity(s["kind"]),
+         "changed request, scope, checker or selected plan")
+    l = req["limits"]
+    need(len(raw(proof)) <= l["max_result_bytes"],"proof byte limit")
+    nodes = candidate["nodes"]
+    need(type(nodes) is list and len(nodes)==choice["nodes"],"missing or surplus nodes")
+    structural = len(nodes)+len(raw(proof))//64
+    need(structural + choice["estimate"]["min_replay_work"] <= l["replay_work"],
+         "insufficient structural or provider work")
+    goals = questions(req,s,choice)
+    pins,proofs = {},{}
+    for slot,n in zip(choice["slots"], nodes, strict=True):
+        fields(n,"id method goal_sha256 parents evidence")
+        key = slot["id"]
+        need(n["id"]==key and n["method"]==slot["method"] and n["goal_sha256"]==digest(goals[key])
+             and raw(n["parents"])==raw(expected_parents(slot,pins)), "node or witness binding")
+        proofs[key] = n["evidence"]
+        pins[key] = digest(n)
+    if choice["engine"]=="python":
+        need(l["max_bits"]>=4096, "pilot bit budget")
+        details = load("check_composition_pilots").check(s,{k:v for k,v in proofs.items() if k!="root"})
+        need(raw(proofs["root"])==raw(details),"changed derived result")
+        claim,met = details,True
+    else:
+        claim,met = native_check(req,s,choice,goals,proofs,structural)
+    formal = req["objective"].get("formal",False)
+    if formal:
+        need(s["kind"]=="filtered_family" and lean is not None, "formal checker unavailable")
+        load("check_composition_formal").check(s["source"],REGISTRY["couple"],s["target"],"8.2",
+                                               choice["strategy"],proof["formal_receipt"],lean=lean)
+    else:
+        need(proof["formal_receipt"] is None, "unexpected formal receipt")
+    return dict(format="encabulator/composition-check-v1",status="verified",request_sha256=digest(req),
+                proof_sha256=digest(proof),objective_met=met,conclusion=claim,scope=req["objective"]["scope"],
+                rule=choice["rule"],assumptions=[],formal=formal)
+
+
+def check(request, proof, *, lean=None):
+    """Validate an independently bound request and the entire reachable proof."""
+    try:
+        return verify(request,proof,lean)
+    except (TypeError,KeyError,IndexError,StopIteration,AssertionError,ArithmeticError,AttributeError) as e:
+        raise ValueError("invalid composition evidence") from e

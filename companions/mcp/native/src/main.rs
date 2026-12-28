@@ -50,12 +50,17 @@ fn request() -> Result<Value, Failure> {
         return Err("Expected named arguments".into());
     }
     match module.as_str() {
-        "solver" => {
+        "solver" | "composition" => {
             enc_solver::wire::validate_bytes(&bytes).map_err(|message| Failure {
                 message,
                 kind: Some("invalid_input"),
             })?;
-            enc_solver::run(&op, &args).map_err(|message| Failure {
+            let call = if module == "composition" {
+                enc_solver::composition::run
+            } else {
+                enc_solver::run
+            };
+            call(&op, &args).map_err(|message| Failure {
                 kind: Some(if message == "budget" {
                     "resource_limit"
                 } else if op == "check" {

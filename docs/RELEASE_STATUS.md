@@ -8,6 +8,8 @@ The arbitrary-precision package adds divided powers, improves sparse reduction c
 
 The current checkout adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 80 adapters including 39 solver goals with 52 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. These checkout additions are outside the tagged alpha.9 release.
 
+The [composition implementation](SOLVER_COMPOSITION.md) is available in the development checkout. Use a matching local wheel and native executable for its ten-tool profile. The published alpha.9 crates and MCP 0.7.0 downloads predate these changes. The default development inventory remains 156 tools.
+
 The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the candidate scope. The four additional contracts have an additive production proposal. Historical qualification and published benchmark records below retain their original scope.
 
 Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.9 checklist](ALPHA9_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [alpha.9 comparison](../verification/measurements/alpha9/README.md) links each new measurement to the original replay instructions. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.

@@ -1,5 +1,7 @@
 # Exact couples from indexed intervals
 
+The [all-integer example](COMPOSITION-LEAN.md) derives two intervals and two rays from the original filtered complex. Its [composition request](../companions/solver/examples/composition/filtered_family.json) exercises the formal bridge. An indexed-only request starts at the displayed bars and carries no claim about the originating complex.
+
 The [Rust constructor](../companions/boardman/src/couples.rs) and [independent Python interpreter](../verification/check_boardman_couples.py) accept the same finite description of an infinite exact couple. Each constructs its own certificate for **all** degrees. A probe asks for the actual maps and groups at a specified index. Omitting every probe leaves the universal conclusions unchanged.
 
 The formulas follow [Boardman, *Conditionally Convergent Spectral Sequences*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/boardman-SS.pdf), particularly equations (0.1), (5.1), (8.7), Lemma 8.1 and the example on pp. 26–27. The algebra below establishes the hypotheses for the supported presentations. The Rust and Python results are computational checks. They do not constitute a formalization of Boardman's general theorems.

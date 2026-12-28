@@ -52,7 +52,7 @@ For the [three-observation transfer example](../mcp/PLANNER.md), save this as `e
 
 The digest binds the original goal including the model, degree cap, format and scope. Compute it from the caller's goal with `rc.sha256(rc.canonical(goal))` in the research case module. This case encoding includes a final newline. The recurrence evidence uses its own format and digest. Keep the two separate.
 
-- `scope` on an expectation can pin the human label. The objective uses `verified_scope` from the checked mathematics. Recurrences distinguish `samples`, `given_initial_state` and `all_states`. Lifts distinguish `finite_scenarios` from `closed_band`. Gain uses `integer_progression`, flags use `finite_dictionary` and other adapters use `exact_goal` with the independently supplied goal digest.
+- `scope` on an expectation can pin the human label. The objective uses `verified_scope` from the checked mathematics. Recurrences distinguish `samples`, `given_initial_state` and `all_states`. Lifts distinguish `finite_scenarios` from `closed_band`. Gain uses `integer_progression`, flags use `finite_dictionary` and solver goals use their checked method scope. Other adapters use `exact_goal` with the independently supplied goal digest.
 - `conclusion` in the objective specifies exact fields to match. For example, `{"status":"no_common_lift"}` can satisfy a refutation request. For a model recurrence, `minimal` invokes an independent check of the first d shifted columns in the claimed scope. For an optimality question specify the adapter's checked optimal status or bound. A missing field cannot satisfy an objective.
 - The outer `allowed_assumptions` admits a conditional replay. The objective's list separately limits which premises can remain at completion. Use an empty list for an unconditional result. Neither list supplies a missing mathematical premise.
 - For MCP, the corresponding node fields are `expected_goal_sha256`, `expected_parents`, `expected_conclusion` and `objective`. Supply expectations from the original question. An inline replay otherwise binds the goal provided with the request.
@@ -67,12 +67,28 @@ For an inference, independently specify the same ordered list under `parents` in
 
 | Rule | What the checker requires |
 | --- | --- |
+| `same_coefficients_v1` | At least two positive rational membership parents with identical ordered variables and one common solution. Stack their blocks in order and check the same solution at the root. |
+| `boardman_exact_v1`, `boardman_target_v1`, `boardman_cycles_v1`, then `boardman_W_v1` or `boardman_crossing_v1` | The four ordered premises must establish exactness, conditional convergence to the requested target, vanishing of the cycle obstruction and the chosen whole-plane argument on exactly the same presentation. The checked child must apply 8.2 successfully. |
 | `specialize_law` | Same matrix, output and law, moving from all initial states to a specified one. Minimality is checked again on request. |
 | `gain_tail` | Same family, progression, cap, lanes, charge, prices and admissibility. The parent starts no later and proves at least the requested separation. The external cap implication remains a premise. |
 | `weil_bracket`, `weil_export`, `lp_export` | The existing independent graph or portable proof adapter reconstructs the relationship from the indicated parent. |
 | `signed_lift` | A `signed_full_lift` with `claim: "reconstruction"` must reproduce the exact signed chain from one `projected-solution` parent for the same cycle. A `direct_witness` can establish a filling independently. |
 
 Inspect `inference_rules` in `case_adapters` for accepted parent conclusion types. A finite lift cannot supply a cap on an infinite progression. If the child holds on its own but the claimed inference fails, the reviewer can inspect `own_claim_only` and the missing relationship.
+
+### Check an automatically selected derivation
+
+Use [solver composition](../../docs/SOLVER_COMPOSITION.md) when the reviewer knows the question and permitted rules before the producer chooses the intermediate steps. Keep the [request](../solver/examples/composition.json) separately. The [composition checker](../../verification/check_composition.py) reconstructs the allowed graph from this request and the chosen rule and strategy. It checks ordered dependencies and witness identities. A changed valid witness can require fresh checks downstream even when a Boolean conclusion is unchanged.
+
+From the repository root, an offline reviewer with the original request and the complete proof can run
+
+```sh
+python -IB companions/discovery/composition.py check --request REQUEST.json --proof NEW_DIR/proof.json
+```
+
+Add `--expect EXPECTATION.json` to compare a separately retained plan expectation and `--lean /installed/lean` for the formal route. The [opt-in MCP profile](../mcp/README.md#compose-several-checked-steps) accepts `composition_solve` with `action="check"`, `request` and `proof` for nonformal proofs. A verified refutation can leave the positive objective unmet.
+
+For `q_sparse`, `same_coefficients_v1` and `boardman_8_2_v1`, the coordinator also exports `case-request.json` and `case-expected.json`. These support case replay, inspection and handoff of the underlying goals. Check the original composition request separately to verify the selected strategy, subject construction and any required formal result. The producer's copy of an expectation cannot establish the reviewer's intent.
 
 ### Hand off a case and the next experiment
 

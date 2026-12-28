@@ -17,6 +17,8 @@ The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementat
 
 Start with `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/BOARDMAN.md). These additions require the development checkout. The published packages above are the earlier release.
 
+For a question with several premises, use the [automatic composition planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/SOLVER_COMPOSITION.md). It checks that the pieces use the same mathematical objects and witnesses. The optional `solver-composition` MCP profile adds `composition_plan` and `composition_solve`. An [offline Lean example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/COMPOSITION-LEAN.md) starts from a filtered complex with no uniform last page and verifies strong convergence degree by degree.
+
 ## Why build the Encabulator?
 
 **Can solving one mathematical problem change how we solve the next?**

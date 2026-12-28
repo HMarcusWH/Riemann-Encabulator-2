@@ -37,13 +37,14 @@ def example(route):
 class Recovery(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.names = registry.catalogue()
+        cls.names = registry.catalogue() | registry.catalogue("solver-composition")
 
     def test_every_command_and_failure_code_has_a_procedure(self):
         report = service.runtime()
         self.assertEqual(self.names.keys(), recovery.CHECKS.keys())
         self.assertEqual(set(Code), report["recovery_actions"].keys())
-        rows = {r["name"]: r for group in report["groups"].values() for r in group}
+        rows = {r["name"]: r for entry in (report, service.runtime("solver-composition"))
+                for group in entry["groups"].values() for r in group}
         self.assertEqual(self.names.keys(), rows.keys())
         for name, row in rows.items():
             for code in Code:
