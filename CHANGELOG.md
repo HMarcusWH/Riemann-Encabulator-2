@@ -4,6 +4,7 @@ The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 
 ## Unreleased · Finite solver and portable cases
 
+- Checked [Zeta-23 quotient transfers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/ZETA23-TRANSFER.md), an integral filtered contraction and vanishing transport in Lean. The parity example preserves its order-two cokernel.
 - Added [bounded mathematical composition](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/SOLVER_COMPOSITION.md) for eight subject types. Rust searches authorized derivations, retries incompatible rational witnesses and records checkpoints. The independent Python checker reconstructs each selected proof from the original question.
 - Added the ten-tool `solver-composition` profile, five cross-domain rules, historical compatibility fixtures and a Lean 4.37.1 translation for one graded rational family through both obstruction proofs of Boardman 8.2.
 

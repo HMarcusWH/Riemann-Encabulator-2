@@ -59,6 +59,8 @@ jobs:
           lean="$(cat "$RUNNER_TEMP/compiler")"
           python -IB "$tests/test_composition_baselines.py"
           python -IB companions/boardman/tests/test_composition_lean.py "$lean"
+          python -IB companions/boardman/tests/test_schur_lean.py "$lean"
+          python -IB "$tests/test_integral_schur.py" "$cli"
           python -IB "$tests/test_composition_boardman.py" "$cli"
           python -IB "$tests/test_composition_grids.py" "$cli"
           python -IB "$tests/test_composition_pilots.py" "$cli"

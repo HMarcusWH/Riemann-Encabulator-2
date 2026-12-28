@@ -2,6 +2,8 @@
 
 Start here when the question fixes a mathematical object and several results must fit together. A [composition request](../companions/solver/examples/composition.json) fixes the object, the quantifiers in order, the allowed operations, any required rule, and the budget. The planner selects a proof within the [installed rules](../companions/solver/data/composition.json). The reviewer uses the original question and the full proof. The two parties can work on different machines.
 
+See the [Zeta-23 transfer audit](ZETA23-TRANSFER.md) for the integral example, the hypotheses required to transport vanishing and the limits of the current executable grammar.
+
 This is a development feature. Use a matching checkout and wheel. The default development MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten.
 
 ## One witness for two panels

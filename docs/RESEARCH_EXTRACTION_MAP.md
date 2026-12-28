@@ -2,6 +2,8 @@
 
 The [finite solver](SOLVER.md) turns three research streams into checked goals. Follow [signed frames and terminal flags](SOLVER_ELLIPTIC.md) from their source functions, [common witnesses and finite energy](SOLVER_ZETA.md) from the pinned Zeta snapshots, and [based complexes and filtered products](SOLVER_HOMOLOGICAL.md) from the parity and exactness examples. Each guide separates the executable claim from its remaining comparison or uniformity obligations.
 
+The [Zeta-23 source inventory](ZETA23-TRANSFER.md) checks 18 candidate files and records the quotient layers, filtered integral example and obstruction transport adapted to the local Lean foundation.
+
 The [composition planner](SOLVER_COMPOSITION.md) reuses the shared-coefficient test, the two checks of the whole-plane obstruction and [five finite or model-specific inferences](COMPOSITION-PILOTS.md). The [filtered source proof](COMPOSITION-LEAN.md) binds the four indexed summands, filtration, degree shifts and colimit to one explicit rational family. A checked precedent can supply the next search order. Every application checks the new witnesses.
 
 The [alpha.9 transfer study](tensor-transfer.md) traces the sixth Zeta-23 proof route, the latest Beilinson–Soulé reductions and a recurrence found in RE2's own solver. It lists the new case adapters, Lean theorems, Rust primitive and paired measurements.

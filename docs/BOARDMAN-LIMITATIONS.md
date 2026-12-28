@@ -2,6 +2,8 @@
 
 One [formal source identification](COMPOSITION-LEAN.md) is supported for the rational family `nonuniform_blocks_v1`, the graded colimit and Theorem 8.2. The checker rebuilds an instance with the installed compiler. Other indexed inputs retain their original computational scope.
 
+The [integral Lean benchmark](ZETA23-TRANSFER.md#the-unit-pivot-example) needs a nonsplit transition from the integers to the integers modulo two. The signed bar providers cannot encode that map. The benchmark is separate from the formal composition request.
+
 [Specification](BOARDMAN.md) · [Executable cases](BOARDMAN-CERTIFICATES.md) · [Lean audit](BOARDMAN-LEAN.md)
 
 ## Supported boundaries

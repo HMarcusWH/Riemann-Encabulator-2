@@ -2,6 +2,8 @@
 
 [Boardman.lean](../companions/boardman/lean/Boardman.lean) proves the strong convergence conclusion of [Boardman, *Conditionally Convergent Spectral Sequences*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/boardman-SS.pdf), Theorem 8.2, for both target directions in an element presentation of unrolled exact couples of abelian groups. The proof uses the maps of the couple throughout. There is no boundedness, finite generation, uniform stabilization or interval decomposition premise in the whole-plane theorem.
 
+The [integral example and transport proofs](ZETA23-TRANSFER.md#checked-transfers-in-re2) have their own Lean audit. They use the same Boardman definitions and do not extend the executable interval grammar.
+
 ## Offline check
 
 Run from the repository root with a local Lean 4.37.1 installation.
