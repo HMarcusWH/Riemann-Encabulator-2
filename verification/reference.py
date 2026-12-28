@@ -239,3 +239,7 @@ run_x13_reference(root)
 from x08_reference import run as run_x08_reference
 
 run_x08_reference(root)
+
+from graded_reference import run as run_graded_reference
+
+run_graded_reference(root)

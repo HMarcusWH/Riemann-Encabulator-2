@@ -1,6 +1,7 @@
 # Canonical byte identities for registry inputs and shared text fixtures.
 * text=auto
 *.rs text eol=lf
+*.lean text eol=lf
 *.py text eol=lf
 *.json text eol=lf
 *.tsv text eol=lf
