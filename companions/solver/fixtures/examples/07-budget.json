@@ -1,0 +1,77 @@
+{
+  "draft": true,
+  "solve_call": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "goal_solve",
+      "arguments": {
+        "goal": {
+          "format": "encabulator/solver-goal-v1",
+          "kind": "relation.member",
+          "ring": "Q",
+          "variables": [
+            "u"
+          ],
+          "blocks": [
+            {
+              "id": "d",
+              "columns": [
+                [
+                  [
+                    "face",
+                    "1"
+                  ]
+                ]
+              ],
+              "target": [
+                [
+                  "face",
+                  "1"
+                ]
+              ]
+            },
+            {
+              "id": "gamma",
+              "columns": [
+                [
+                  [
+                    "face",
+                    "1"
+                  ]
+                ]
+              ],
+              "target": []
+            }
+          ]
+        },
+        "objective": {
+          "scope": "finite_dictionary",
+          "conclusion": {
+            "decided": true
+          },
+          "allowed_assumptions": []
+        },
+        "mode": "direct",
+        "limits": {
+          "construct_work": 1,
+          "replay_work": 100000,
+          "max_bits": 1024,
+          "max_attempts": 2
+        }
+      }
+    }
+  },
+  "expected_solve": {
+    "goal_sha256": "e24cfe04f557f4145d0ca4e4a7c97da445d095d24e0d94389ec4f1374e93dcb9",
+    "objective_sha256": "200655d40e0473f20fa31362bef18cbaace95173392d4991a23702f37ba3eb9f",
+    "scope": "finite_dictionary",
+    "status": "open",
+    "objective_met": false,
+    "reason": "budget",
+    "missing": [
+      "compile_union"
+    ]
+  }
+}

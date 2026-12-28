@@ -50,6 +50,27 @@ fn request() -> Result<Value, Failure> {
         return Err("Expected named arguments".into());
     }
     match module.as_str() {
+        "solver" | "composition" => {
+            enc_solver::wire::validate_bytes(&bytes).map_err(|message| Failure {
+                message,
+                kind: Some("invalid_input"),
+            })?;
+            let call = if module == "composition" {
+                enc_solver::composition::run
+            } else {
+                enc_solver::run
+            };
+            call(&op, &args).map_err(|message| Failure {
+                kind: Some(if message == "budget" {
+                    "resource_limit"
+                } else if op == "check" {
+                    "certificate_rejected"
+                } else {
+                    "invalid_input"
+                }),
+                message,
+            })
+        }
         "profiles" => profiles::run(&op, &args),
         "core_ops" => core_ops::run(&op, &args),
         "laws" => laws::run(&op, &args),

@@ -1,0 +1,16 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "tower.limit",
+  "method": "tower_limit",
+  "data": {
+    "direction": "inverse",
+    "ring": "Z",
+    "family": {
+      "kind": "periodic",
+      "prefix": [],
+      "cycle": [
+        2
+      ]
+    }
+  }
+}

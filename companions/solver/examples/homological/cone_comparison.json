@@ -1,0 +1,50 @@
+{
+  "kind": "chain.cone",
+  "method": "cone_comparison",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "source": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      1
+    ],
+    "d": [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "target": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      1
+    ],
+    "d": [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "f": [
+    [
+      "1",
+      "0"
+    ],
+    [
+      "0",
+      "1"
+    ]
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "k.presentation",
+  "method": "grothendieck_smith",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Z",
+  "generators": [
+    "u",
+    "v"
+  ],
+  "relations": [
+    [
+      "2",
+      "0"
+    ],
+    [
+      "0",
+      "3"
+    ]
+  ]
+}

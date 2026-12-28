@@ -1,0 +1,39 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "relation.member",
+  "ring": "Q",
+  "variables": [
+    "x",
+    "y"
+  ],
+  "blocks": [
+    {
+      "id": "map",
+      "columns": [
+        [
+          [
+            "a",
+            "2"
+          ]
+        ],
+        [
+          [
+            "b",
+            "-3"
+          ]
+        ]
+      ],
+      "target": [
+        [
+          "a",
+          "1"
+        ],
+        [
+          "b",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "method": "q_components"
+}

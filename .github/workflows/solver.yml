@@ -1,0 +1,91 @@
+name: Solver construction and independent replay
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Stage the tools and the wheel
+        run: |
+          rustup target add thumbv7em-none-eabihf
+          cargo fetch --locked --manifest-path companions/boardman/Cargo.toml
+          cargo fetch --locked --manifest-path companions/solver/Cargo.toml
+          cargo fetch --locked --manifest-path companions/mcp/native/Cargo.toml
+          python -m pip install build 'jsonschema>=4.23,<5'
+          python -m build --wheel --outdir "$RUNNER_TEMP/wheel"
+          python -m pip install "$RUNNER_TEMP"/wheel/*.whl
+          python -IB companions/mcp/formal_setup.py "$RUNNER_TEMP/lean" > "$RUNNER_TEMP/compiler"
+      - name: Test the Rust clients and core
+        run: |
+          cargo check --offline --locked --target thumbv7em-none-eabihf
+          cargo test --offline --locked --test graded_core --test graded_reference
+          cargo test --offline --locked --release --manifest-path companions/boardman/Cargo.toml
+          cargo package --locked --offline --manifest-path companions/boardman/Cargo.toml
+          cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml
+          cargo build --offline --locked --release --manifest-path companions/mcp/native/Cargo.toml
+      - name: Probe the opt-in composition profile and verify installed MCP handoff
+        run: |
+          export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+          python -IB companions/mcp/tests/test_solver_composition.py
+          python -IB companions/mcp/tests/test_schur_mcp.py
+          python -IB companions/mcp/tests/test_ic_mcp.py
+          python -IB -m encabulator_mcp --profile solver-composition --check-available > "$RUNNER_TEMP/composition-profile.json"
+          python -IB - "$RUNNER_TEMP/composition-profile.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as source:
+              profile = json.load(source)
+          if not profile["ready"] or len(profile["passed"]) != 10:
+              raise SystemExit(f'Incomplete composition profile probes: {profile["unavailable"]}')
+          PY
+      - name: Exercise the composition planner and independent checkers
+        run: |
+          export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+          cli="$CARGO_TARGET_DIR/release/encabulator-solver"
+          tests=companions/solver/tests
+          lean="$(cat "$RUNNER_TEMP/compiler")"
+          python -IB "$tests/test_composition_baselines.py"
+          python -IB companions/boardman/tests/test_composition_lean.py "$lean"
+          python -IB companions/boardman/tests/test_schur_lean.py "$lean"
+          python -IB "$tests/test_integral_schur.py" "$cli"
+          python -IB "$tests/test_schur_composition.py" "$cli"
+          python -IB "$tests/test_schur_formal.py" "$cli" "$lean"
+          python -IB "$tests/test_ic_presented.py" "$cli"
+          python -IB "$tests/test_ic_causal.py" "$cli"
+          python -IB "$tests/test_ic_composition.py" "$cli" "$lean"
+          python -IB "$tests/test_composition_boardman.py" "$cli"
+          python -IB "$tests/test_composition_grids.py" "$cli"
+          python -IB "$tests/test_composition_pilots.py" "$cli"
+          python -IB "$tests/test_composition.py" "$cli" "$lean"
+          python -IB "$tests/composition_campaign.py" "$cli" > "$RUNNER_TEMP/composition-campaign.json"
+      - name: Exercise all routes and replay the proof sources offline
+        run: |
+          export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+          cli="$CARGO_TARGET_DIR/release/encabulator-solver"
+          tests=companions/solver/tests
+          python -IB companions/boardman/tests/test_lean.py "$(cat "$RUNNER_TEMP/compiler")"
+          python -IB "$tests/test_boardman.py" "$cli"
+          python -IB "$tests/test_lean.py" "$(cat "$RUNNER_TEMP/compiler")"
+          python -IB "$tests/test_homological.py" "$cli"
+          python -IB "$tests/test_elliptic.py" "$cli"
+          python -IB "$tests/elliptic_replay.py" "$cli"
+          python -IB "$tests/zeta_campaign.py" "$cli" --full
+          python -IB -m unittest discover -s companions/mcp/tests -p test_solver.py
+          python -IB "$tests/test_solver_resume.py" "$cli"
+          python -IB "$tests/test_delivery.py" "$cli"
+          python -IB "$tests/end_to_end.py" "$cli"

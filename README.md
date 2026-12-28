@@ -6,10 +6,22 @@
 
 RE2 helps researchers and AI agents find a pattern, check what it proves and reuse the method on a new problem. You keep the question, the evidence and any assumptions the next researcher will need.
 
-- **From source** · [Run a research case with Python](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#replay-a-case-from-current-source) or [connect an agent](#run-as-an-mcp-server). The current checkout includes the recurrence planner and resumable cases.
+- **From source** · [Run a research case with Python](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#replay-a-case-from-current-source) or [connect an agent](#run-as-an-mcp-server). The current checkout includes the finite solver, composition planner and resumable research cases.
 - **Rust packages** · [Start with Rust](#quick-start) or [choose among twelve alpha.9 packages](#what-the-rust-crates-do). The research server and case tools run separately.
 
 [Why](#why-build-the-encabulator) · [How](#how-discovery-accumulates) · [What it can do](#what-the-encabulator-can-do) · [Examples](#mathematics-in-action) · [Research results](#research-applications) · [Benchmark guide](#which-benchmark-answers-your-question) · [AI agents](#run-as-an-mcp-server) · [Rust](#quick-start) · [Documentation](#documentation)
+
+## New in this checkout
+
+The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) lets a Rust application or MCP client ask a question, inspect the proposed methods and carry the answer to an independent reviewer. For example, two equations may each be solvable while requiring different values of the same unknown. RE2 can exhibit the conflicting rows, accept a revised dictionary and recheck it.
+
+Call `engine_status` with `{"guide":"start"}` for the workflows in your session. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). These additions require the development checkout. The published packages above are the earlier release.
+
+For a question with several premises, use the [automatic composition planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md). It checks that the pieces use the same mathematical objects and witnesses. The optional `solver-composition` MCP profile adds `composition_plan` and `composition_solve`. An [offline Lean example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/COMPOSITION-LEAN.md) starts from a filtered complex with no uniform last page and verifies strong convergence degree by degree.
+
+The [integral compression workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) finds cancellable pairs in filtered integer cochains and retains torsion. For a finite complex or an indexed family, the offline verifier can rebuild the submitted maps in Lean and check the induced isomorphisms on spectral pages and both Boardman obstruction groups.
+
+For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), try `engine_status` with `{"guide":"composition:causal_complex"}`. The example reduces an infinite differential to twice the right shift. Its inverse step works on a completed product but sends a single impulse outside the direct sum. The solver distinguishes a failed pivot, an incomplete target and an undecided convergence question. It can also [check maps of presented groups](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/presented_map.json) and [compute periodic tower obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/integral_tower.json).
 
 ## Why build the Encabulator?
 
@@ -80,7 +92,7 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 
 ### Mathematical domains
 
-The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **154 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **202 documented contracts**. These counts overlap.
+The full [Model Context Protocol (MCP) server](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) in this checkout exposes **156 tools**. Through `domain_call` alone, an agent can invoke **149 operations across 37 JavaScript domains**. The [analytical companion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/analysis/analysis_cli.py) handles **20 analytical profiles**. The Rust core has **206 documented contracts**. These counts overlap.
 
 <details>
 <summary>Explore the mathematics by field</summary>
@@ -279,6 +291,18 @@ python3 -I companions/mcp/install.py --full
 ```
 
 A successful full installation passes every listed tool’s example. Append `--codex` for Codex CLI registration or [connect your client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#connect-a-client) using the generated configuration. The [installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) also covers a Linux bundle and a 59-tool Python base for Windows, macOS and Linux.
+
+### Choose a workflow from the connected client
+
+Start with `engine_status` and no arguments to check which backends are available. For a smaller response, call it with the arguments below. A client with resource support can also read `encabulator://guide`.
+
+| Task | Arguments to `engine_status` | What to do next |
+| --- | --- | --- |
+| Find a workflow | `{"guide":"start"}` | Choose a task in the active profile and inspect its review step. |
+| Check whether the same coefficients solve two blocks | `{"guide":"solver:q_sparse"}` | Keep the returned `arguments`. Send them unchanged to `goal_plan` and `goal_solve`. The example verifies a negative answer. |
+| Compress filtered cochains | `{"guide":"composition:integral_schur"}` | With `--profile solver-composition`, plan, solve and check the full proof against the retained request. One pair cancels and the order-two obstruction survives. |
+
+The default profile has 156 tools. The [composition profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#compose-several-checked-steps) has ten, including two exclusive to that profile. Start it with `./.mcp-local/venv/bin/encabulator-mcp --profile solver-composition` or append `"--profile", "solver-composition"` to the generated client arguments. A review-only installation can check a computational proof even without the Rust producer. For a Lean certificate, follow the [offline workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay).
 
 ### Give an agent a research problem
 

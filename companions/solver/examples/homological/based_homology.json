@@ -1,0 +1,31 @@
+{
+  "kind": "chain.homology",
+  "method": "based_homology",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "complex": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      1,
+      1
+    ],
+    "d": [
+      [
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  }
+}

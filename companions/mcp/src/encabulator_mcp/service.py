@@ -3,7 +3,7 @@ import asyncio
 import json
 import sys
 
-from . import __version__, fallbacks, recovery, studies
+from . import __version__, fallbacks, guidance, recovery, studies
 from .backends import available
 from .failures import Code, ToolFailure
 from .registry import ROOT, TOOLS, advertised, backend_for, example, group_for, modules, specification
@@ -11,15 +11,6 @@ from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, dead
 
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
 CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}, "completions": {}}
-INSTRUCTIONS = (
-    "Use reduced rational strings such as -3/5. Read encabulator://catalog and "
-    "encabulator://examples/{name} for requirements and inputs. Retain the user's goal before "
-    "planning a proof. A sample fit, stored result, conditional bound or open search is not "
-    "an unconditional proof. Report domains, bounds and verification status. "
-    "On tool errors, inspect recovery and use only alternatives that cover the required result. "
-    "Recommendations do not establish the goal."
-)
-
 KITS = {
     "archive": "Recurrence ambiguity and prior experiments",
     "finite": "Finite stability and the cache correction",
@@ -29,6 +20,14 @@ KITS = {
     "stability": "Sharp stability and unrestricted lengths",
 }
 PROMPTS = {
+    "review_solver": (
+        {"engine_status", "goal_plan", "goal_solve", "case_replay"},
+        "Check whether one set of coefficients satisfies two blocks.",
+        "Get the goal_plan example from engine_status with guide='goal_plan'. Retain the arguments. "
+        "Check availability before using goal_plan and goal_solve with the same arguments. "
+        "For inline evidence use the adapter from the guide and the original goal and objective in "
+        "case_replay. Report the membership answer separately from whether the decision was verified. "
+        "If construction is unavailable, demonstrate only the separate case_replay example."),
     "first_calculation": (
         {"exact_arithmetic", "rule90_intersection"},
         "Run an exact sum and check a known intersection.",
@@ -58,6 +57,8 @@ PROMPTS = {
 
 
 STARTERS = {
+    "solver-composition": ("composition_plan", "Save the request. Call composition_solve and use its check action on the full proof."),
+    "solver": ("goal_plan", "Keep the question fixed. Call goal_solve then case_replay and compare objectives."),
     "linear": ("linear_conflict", "Identify the conflicting rows and explain the minimality claim."),
     "analysis": ("prove_analysis", "Explain the resulting bound and any assumptions still required."),
     "laws": ("discover_recurrence", "Describe the law, its initial state scope and minimality."),
@@ -75,6 +76,21 @@ def prompts(profile, names):
             active["first_calculation"] = (
                 f"Run a checked example with {tool}.",
                 f"Call {tool} with the arguments from encabulator://examples/{tool}. {task}")
+    if "composition_plan" in names and "composition_solve" in names:
+        active["compare_assemblies"] = (
+            "Test one interacting complex on a completion and on a direct sum.",
+            "Use engine_status to find the causal complex in the integral composition guide. "
+            "Save the supplied strong convergence question. Use composition_plan then composition_solve "
+            "and replay with its check action. Compare with a separately retained direct sum request. "
+            "Distinguish a pivot obstruction from a convergence obstruction. If no applicable proof exists "
+            "leave that objective open.")
+        active["compress_integral"] = (
+            "Cancel integral pairs and check for torsion.",
+            "Read the integral Schur example in encabulator://composition/v1. Wrap it in the request field. "
+            "Save that original request. Check engine_status, call composition_plan and composition_solve, "
+            "then repeat composition_solve with action check, the saved request and complete proof. "
+            "Report the residual matrix, the number of cancelled pairs and image membership separately. "
+            "Explain what is preserved and which convergence hypotheses remain.")
     return active
 
 
@@ -87,8 +103,16 @@ class RPCError(Exception):
         self.status = status
 
 
-def runtime(profile="full"):
+def _availability(profile):
     status = available()
+    if profile == "solver-composition":
+        from .solver_composition import readiness
+        status.update(readiness(status))
+    return status
+
+
+def runtime(profile="full"):
+    status = _availability(profile)
     implementations = modules()
     names = advertised(profile)
     active = {group_for(name) for name in names}
@@ -103,6 +127,8 @@ def runtime(profile="full"):
             base += 1
         groups[group].append({"name": name, "requires": backend, "available": ready,
                               "seconds": deadline(name), "recovery_check": recovery.CHECKS[name]})
+        if name == "composition_solve":
+            groups[group][-1]["actions"] = {"solve": ready, "check": status["composition checker"]}
         if not ready:
             missing[name] = backend
     return {
@@ -120,7 +146,7 @@ def runtime(profile="full"):
                     "note": "a tool outside the profile is implemented but not advertised or accepted"},
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
-        "instructions": INSTRUCTIONS,
+        "instructions": guidance.instructions(profile),
         # Narrow profiles include the portable target of every advertised fallback.
         "fallback_routes": fallbacks.catalogue() if profile == "full" else
         [dict(route, advertised=route["tool"] in names) for route in fallbacks.catalogue() if route["source"] in names],
@@ -140,11 +166,16 @@ def capabilities(profile="full"):
     offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
     offline.update(
         case_propose=OFFLINE,
+        goal_plan="encabulator-solver plan --request REQUEST.json",
+        goal_solve="encabulator-solver solve --request REQUEST.json --out NEW",
         linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
     )
-    status = available()
+    status = _availability(profile)
+    if profile == "solver-composition":
+        from .solver_composition import OFFLINE_PLAN, OFFLINE_SOLVE
+        offline.update(composition_plan=OFFLINE_PLAN, composition_solve=OFFLINE_SOLVE)
     tools = {}
     for name in advertised(profile):
         backend = backend_for(name)
@@ -153,12 +184,18 @@ def capabilities(profile="full"):
                        "scope": doc, "seconds": deadline(name), "check": recovery.CHECKS[name],
                        "typed_output": name in outputs.SCHEMAS,
                        "offline_route": offline.get(name)}
+        if name == "composition_solve":
+            from .solver_composition import OFFLINE_CHECK
+            tools[name]["actions"] = {"solve": status[backend], "check": status["composition checker"]}
+            tools[name]["offline_check"] = OFFLINE_CHECK
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}
 
 
 def resources():
-    return [{"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
+    return [{"uri": "encabulator://guide", "name": "Choose a workflow and check its result",
+             "mimeType": "application/json"},
+            {"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
              "mimeType": "application/json"},
             {"uri": "encabulator://capabilities", "name": "Compact capability summary of the advertised tools",
              "mimeType": "application/json"}] + [
@@ -170,14 +207,28 @@ def resources():
 def not_advertised(name, profile):
     return RPCError(-32602, f"{name} is implemented but not advertised in the {profile} profile",
                     {"profile": profile, "implemented": True, "advertised": False,
-                     "remedy": "restart the server with --profile full"})
+                     "remedy": "restart the server with --profile " + ("full" if name in advertised() else "solver-composition")})
 
 
 def read_resource(uri, profile="full"):
-    if uri == "encabulator://catalog":
+    if uri == "encabulator://guide":
+        data = guidance.start(profile)
+    elif uri == "encabulator://catalog":
         data = runtime(profile)
     elif uri == "encabulator://capabilities":
         data = capabilities(profile)
+    elif uri == "encabulator://composition/v1":
+        if "composition_plan" not in advertised(profile):
+            raise not_advertised("composition_plan", profile)
+        from .solver_composition import describe
+        data = describe()
+    elif uri.startswith("encabulator://solver/v1/"):
+        if "goal_plan" not in advertised(profile):
+            raise not_advertised("goal_plan", profile)
+        from .solver import describe
+        data = describe(uri.removeprefix("encabulator://solver/v1/"))
+        if not data:
+            raise RPCError(-32602, "Unknown solver goal")
     elif uri.startswith("encabulator://examples/"):
         name = uri.removeprefix("encabulator://examples/")
         modules()
@@ -212,13 +263,29 @@ class Service:
         if method == "tools/list":
             return {"tools": self.listed}
         if method == "resources/list":
-            return {"resources": resources()}
+            listed = resources()
+            if "composition_plan" in self.names:
+                listed.append({"uri": "encabulator://composition/v1", "mimeType": "application/json",
+                               "name": "Composition contracts, rule prerequisites, leaf adapters and examples"})
+            return {"resources": listed}
         if method == "resources/templates/list":
-            return {"resourceTemplates": [
+            templates = [
                 {"uriTemplate": "encabulator://examples/{name}", "name": "Example tool arguments",
-                 "description": "Use a name from tools/list.", "mimeType": "application/json"}]}
+                 "description": "Use a name from tools/list.", "mimeType": "application/json"}]
+            if "goal_plan" in self.names:
+                templates.append({"uriTemplate": "encabulator://solver/v1/{kind}", "mimeType": "application/json",
+                                  "name": "Solver prerequisites and examples",
+                                  "description": "Use a goal kind from case_adapters, such as relation.member."})
+            return {"resourceTemplates": templates}
         if method == "completion/complete":
             ref, arg = params.get("ref"), params.get("argument")
+            if ("goal_plan" in self.names and isinstance(ref, dict) and ref.get("type") == "ref/resource"
+                    and ref.get("uri") == "encabulator://solver/v1/{kind}" and isinstance(arg, dict)
+                    and arg.get("name") == "kind" and isinstance(arg.get("value"), str)):
+                from .solver import BASE
+                names = sorted({row["goal"] for row in json.loads((BASE / "data/catalogue.json").read_bytes())["routes"]
+                                if row["goal"].startswith(arg["value"])})
+                return {"completion": {"values": names, "total": len(names), "hasMore": False}}
             if (not isinstance(ref, dict) or ref.get("type") != "ref/resource"
                     or ref.get("uri") != "encabulator://examples/{name}"
                     or not isinstance(arg, dict) or arg.get("name") != "name"
@@ -263,7 +330,7 @@ class Service:
                 return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name, args)
             try:
                 async with self.slots:
-                    if name == "engine_status":
+                    if name in {"engine_status", "case_adapters"}:
                         result = await execute(name, args, profile=self.profile)
                     else:
                         result = await execute(name, args)

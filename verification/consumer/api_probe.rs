@@ -6403,3 +6403,62 @@ fn prepared_and_batched_optimization_interfaces() {
     let _: fn(&SeparatedPencils<'static>, Rational128Matrix<'_>, Rational128Matrix<'_>,
         &mut [Rational128], &mut [Rational128]) -> Result<bool, SylvesterError> = SeparatedPencils::check_solution;
 }
+
+#[test]
+fn based_complex_signatures() {
+    use riemann_encabulator::{chain_map, filtered_map, graded, signed_action};
+
+    // API_SIGNATURE riemann_encabulator::chain_map::commutes
+    let _: fn(Rational128Matrix<'_>, Rational128Matrix<'_>, Rational128Matrix<'_>)
+        -> Result<bool, WideError> = chain_map::commutes;
+    // API_SIGNATURE riemann_encabulator::chain_map::homotopy
+    let _: fn(Rational128Matrix<'_>, Rational128Matrix<'_>, Rational128Matrix<'_>,
+        Rational128Matrix<'_>, Rational128Matrix<'_>) -> Result<bool, WideError> = chain_map::homotopy;
+    // API_SIGNATURE riemann_encabulator::chain_map::zero_composite
+    let _: fn(Rational128Matrix<'_>, Rational128Matrix<'_>) -> Result<bool, WideError> =
+        chain_map::zero_composite;
+    // API_SIGNATURE riemann_encabulator::filtered_map::neighbors
+    let _: fn(i32, i32, u32) -> Result<[(i32, i32); 2], WideError> = filtered_map::neighbors;
+    // API_SIGNATURE riemann_encabulator::filtered_map::preserves
+    let _: fn(&[i32], &[i32], Rational128Matrix<'_>, i32) -> Result<bool, WideError> =
+        filtered_map::preserves;
+    // API_SIGNATURE riemann_encabulator::graded::degree
+    let _: fn(i32, graded::Grading, i32) -> Result<i32, WideError> = graded::degree;
+    // API_SIGNATURE riemann_encabulator::graded::homogeneous
+    let _: fn(&[i32], &[i32], Rational128Matrix<'_>, i32) -> Result<bool, WideError> =
+        graded::homogeneous;
+    // API_SIGNATURE riemann_encabulator::graded::tensor_index
+    let _: fn((usize, usize), (usize, usize)) -> Result<(usize, usize), WideError> =
+        graded::tensor_index;
+    // API_SIGNATURE riemann_encabulator::signed_action::complement_into
+    let _: fn(usize, &[usize], &mut [usize]) -> Result<i8, Error> = signed_action::complement_into;
+    // API_SIGNATURE riemann_encabulator::signed_action::face_into
+    let _: fn(&[usize], usize, &mut [usize]) -> Result<i8, Error> = signed_action::face_into;
+    // API_SIGNATURE riemann_encabulator::signed_action::koszul
+    let _: fn(i32, i32) -> i8 = signed_action::koszul;
+    // API_SIGNATURE riemann_encabulator::signed_action::permutation_sign
+    let _: fn(&[i32], &[usize]) -> Result<i8, Error> = signed_action::permutation_sign;
+}
+
+#[test]
+fn grading_traits_and_variants() {
+    use riemann_encabulator::graded::{degree, Grading};
+
+    // API_TRAIT riemann_encabulator::graded::Grading [Clone]
+    { fn check<T: core::clone::Clone>() {} check::<Grading>(); }
+    // API_TRAIT riemann_encabulator::graded::Grading [Copy]
+    { fn check<T: core::marker::Copy>() {} check::<Grading>(); }
+    // API_TRAIT riemann_encabulator::graded::Grading [Debug]
+    { fn check<T: core::fmt::Debug>() {} check::<Grading>(); }
+    // API_TRAIT riemann_encabulator::graded::Grading [Eq]
+    { fn check<T: core::cmp::Eq>() {} check::<Grading>(); }
+    // API_TRAIT riemann_encabulator::graded::Grading [PartialEq]
+    { fn check<T: core::cmp::PartialEq>() {} check::<Grading>(); }
+    for convention in [Grading::Chain, Grading::Cochain] {
+        let expected = match convention {
+            Grading::Chain => -1,
+            Grading::Cochain => 1,
+        };
+        assert_eq!(degree(1, convention, 0), Ok(expected));
+    }
+}

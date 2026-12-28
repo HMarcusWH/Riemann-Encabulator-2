@@ -58,6 +58,15 @@ def configure():
     os.environ["PATH"] = str(node.parent) + os.pathsep + os.environ.get("PATH", "")
 
 
+def solver_available():
+    from .bridge import native
+    try:
+        cap = native("solver", "capabilities", {}, timeout=2)
+        return cap == {"version":1,"routes":52,"goals":39} and all(type(x) is int for x in cap.values())
+    except (ValueError, KeyError, TypeError, OSError):
+        return False
+
+
 def available():
     from . import formal, studies  # noqa: F811
     from .proofs import _node
@@ -78,7 +87,8 @@ def available():
     research = source and all((path / name).is_file() for name in studies.required_sources())
     stability = all(
         find_spec(m) is not None for m in ("numpy", "scipy"))
-    return {"base": True, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
+    solver = binary("NATIVE") and solver_available()
+    return {"base": True, "native solver": solver, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
             "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
             "NumPy and SciPy": stability, "source": receipts,
             "SymPy or python-flint": polynomial_provider()[0] is not None,

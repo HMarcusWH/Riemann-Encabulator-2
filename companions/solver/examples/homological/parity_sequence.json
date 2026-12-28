@@ -1,0 +1,7 @@
+{
+  "kind": "chain.exact",
+  "method": "parity_sequence",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "cutoff": 5
+}

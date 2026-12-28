@@ -49,7 +49,36 @@ def signed_lift(parent, goal, conclusion):
     require(parent["goal"]["target"] == goal["source_cycle"], "signed lift changed the target cycle")
 
 
+def same_coefficients(parent, goal, conclusion):
+    require(goal["ring"] == parent["goal"]["ring"] == "Q", "only rational sub-block proofs compose")
+    require(goal["variables"] == parent["goal"]["variables"], "changed coefficient order")
+    require(parent["conclusion"]["member"] is True and conclusion["member"] is True, "need positive solutions")
+
+
+def boardman_premise(parent, goal, conclusion):
+    require(goal.get("method") == "convergence_boardman" and conclusion["theorem"] == "8.2"
+            and conclusion["strong_convergence"] is True, "expected positive whole-plane application")
+    g, c = parent["goal"], parent["conclusion"]
+    subject = g["data"]
+    if c["type"] == "convergence_conditional":
+        require(subject["target"] == goal["data"]["target"] and c["conditional"] is True, "conditional target")
+        subject = subject["couple"]
+    else:
+        fact = {"exact_couple_verify":"exact","convergence_re_infinity":"RE_zero",
+                "convergence_whole_obstruction":"W_zero","convergence_crossing":"W_zero_by_crossing"}[c["type"]]
+        require(c[fact] is True, "unproved Boardman premise")
+    require(g.get("method") == c["type"] and subject == goal["data"]["couple"],
+            "Boardman premise has a different subject or indexing")
+
+
+BOARDMAN = {"boardman_exact_v1":"exact_couple_verify","boardman_target_v1":"convergence_conditional",
+            "boardman_cycles_v1":"convergence_re_infinity","boardman_W_v1":"convergence_whole_obstruction",
+            "boardman_crossing_v1":"convergence_crossing"}
+
+
 RULES = {
+    **{r:(c,"convergence_strong",boardman_premise) for r,c in BOARDMAN.items()},
+    "same_coefficients_v1": ("relation_member", "relation_member", same_coefficients),
     "specialize_law": ("recurrence_route", "recurrence_route", specialize),
     "gain_tail": ("gain_exclusion", "gain_exclusion", gain_tail),
     "weil_bracket": ("canonical-weil-source", "weil_bracket", bracket),
@@ -59,10 +88,31 @@ RULES = {
 }
 
 
-def bridges(node, expected, parents, goal, conclusion):
+def bridges(node, expected, parents, goal, conclusion, evidence=None):
     incoming = node["parents"]
     if "parents" in expected:
         require(expected["parents"] == incoming, "parent relationships differ from the independent expectation")
+    rules = [p["rule"] for p in incoming if p.get("role")=="inference" and p.get("rule") in BOARDMAN]
+    if rules:
+        last = "boardman_crossing_v1" if conclusion.get("obstruction_route") == "crossing" else "boardman_W_v1"
+        require(rules == ["boardman_exact_v1","boardman_target_v1","boardman_cycles_v1",last]
+                and len(incoming) == len(parents) == 4, "incomplete Boardman 8.2 premise tuple")
+    joint = [p for p in incoming if p.get("role") == "inference" and p.get("rule") == "same_coefficients_v1"]
+    if joint:
+        require(len(joint) >= 2 and len(joint) == len(parents), "expected the full joint premise tuple")
+        require(node["adapter"] == "relation_member", "wrong joint adapter")
+        rows, solutions = [], []
+        for edge in joint:
+            require(edge["id"] in parents, "missing joint premise")
+            row = parents[edge["id"]]
+            require(row["goal"].get("kind") == "relation.member" and row["goal"].get("ring") == "Q",
+                    "expected rational membership premise")
+            rows += row["goal"]["blocks"]
+            solutions.append(row["evidence"]["leaf"]["certificate"]["solution"])
+        require(rows == goal["blocks"], "incomplete, changed or reordered blocks")
+        require(all(x == solutions[0] for x in solutions), "incompatible local coefficients")
+        require(evidence is not None and evidence["leaf"]["certificate"]["solution"] == solutions[0],
+                "different joint witness")
     for edge in incoming:
         if edge.get("role") != "inference":
             continue
@@ -85,6 +135,15 @@ def verified_scope(adapter, goal):
         return "integer_progression"
     if adapter == "simultaneous_lifts":
         return "closed_band" if "band" in goal else "finite_scenarios"
+    if goal.get("format") == "encabulator/solver-goal-v1" and adapter == str(goal.get("kind")).replace(".", "_"):
+        # The adapter verifies its route and the route's allowed scope separately.
+        from pathlib import Path
+        import json
+        routes = json.loads((Path(__file__).resolve().parents[1] / "companions/solver/data/catalogue.json").read_bytes())["routes"]
+        scopes = {r["scope"] for r in routes if r["goal"] == goal["kind"] and
+                  ("method" not in goal or r["id"] == goal["method"])}
+        require(len(scopes) == 1, "ambiguous verified scope")
+        return scopes.pop()
     if adapter == "flag_descent":
         return "finite_dictionary"
     return "exact_goal"

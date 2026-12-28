@@ -1,0 +1,35 @@
+#![forbid(unsafe_code)]
+pub mod elliptic;
+pub mod homological;
+pub mod ic;
+pub mod ic_causal;
+pub mod ic_presented;
+pub mod schur;
+pub mod zeta;
+#[derive(Clone, Debug)]
+pub struct Meter {
+    pub max_bits: usize,
+    pub remaining: usize,
+}
+impl Meter {
+    pub fn remaining(&self) -> usize {
+        self.remaining
+    }
+    pub fn new(work: usize, max_bits: usize) -> Self {
+        Self {
+            remaining: work,
+            max_bits,
+        }
+    }
+    pub fn charge(&mut self, n: usize) -> Result<(), String> {
+        self.remaining = self.remaining.checked_sub(n).ok_or("budget")?;
+        Ok(())
+    }
+}
+mod api;
+mod boardman;
+mod relation;
+pub use api::*;
+pub mod composition;
+pub mod wire;
+pub use composition::Composer;

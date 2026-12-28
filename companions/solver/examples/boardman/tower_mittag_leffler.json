@@ -1,0 +1,16 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "tower.mittag_leffler",
+  "method": "tower_mittag_leffler",
+  "data": {
+    "direction": "inverse",
+    "ring": "F:5",
+    "family": {
+      "kind": "periodic",
+      "prefix": [],
+      "cycle": [
+        2
+      ]
+    }
+  }
+}

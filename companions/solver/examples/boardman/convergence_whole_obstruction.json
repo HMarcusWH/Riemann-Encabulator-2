@@ -1,0 +1,29 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "convergence.whole_obstruction",
+  "method": "convergence_whole_obstruction",
+  "data": {
+    "grading": "cohomological",
+    "bars": [
+      {
+        "module": "Q",
+        "degree": [
+          0,
+          0,
+          0
+        ],
+        "domain": "N",
+        "left": [
+          1,
+          0,
+          0
+        ],
+        "right": [
+          1,
+          1,
+          0
+        ]
+      }
+    ]
+  }
+}

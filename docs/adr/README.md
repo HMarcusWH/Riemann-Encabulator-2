@@ -19,6 +19,7 @@ Use the topic to find an operation's assumptions, implementation choices and evi
 | Gram witnesses | [P17 and X01 scope](p17-x01-production-contracts.md) · [P17a construction](p17a-gram-contract.md) · [P17b completion](p17b-completion-contract.md) · [X01 two translates](x01-gram-and-two-translate.md) |
 | Elimination | [P20a determinant and rank](p20a-contract.md) · [P20b exact systems](p20b-solve-contract.md) · [X08 observability](x08-recovery-observability-contract.md) |
 | Schur response | [P21 overview](p21-contracts.md) · [P21a canonical response](p21a-canonical-response.md) · [P21b inertia](p21b-inertia-contract.md) · [P21c classification](p21c-classification.md) |
+| Graded and filtered complexes | [Bounded core operations](solver-bounded-core.md) · [Host solver and integral compression](../INTEGRAL-COMPRESSION.md) |
 | Metrics and projection | [P22a moment slices](p22a-moment-metric-contract.md) · [X06 least squares](x06-projection-contract.md) · [S01 residual iteration](s01-metric-residual-contract.md) · [X07 residual bounds](x07-residual-bounds-contract.md) |
 | Pencils and shifts | [P22b Sylvester separation](p22b-sylvester-contract.md) · [P22c complement shift](p22c-core-certificate-contract.md) · [X12 characteristic coefficients](x12-shift-characteristic-contract.md) |
 

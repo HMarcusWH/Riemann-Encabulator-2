@@ -1,0 +1,66 @@
+{
+  "kind": "operad.action",
+  "method": "bounded_barratt_eccles",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "complex": {
+    "grading": "cochain",
+    "degrees": [
+      0
+    ],
+    "d": [
+      [
+        "0"
+      ]
+    ]
+  },
+  "filtration": [
+    0
+  ],
+  "arity": 3,
+  "degree": 2,
+  "operations": [
+    [
+      [
+        "1"
+      ]
+    ],
+    [],
+    [],
+    [
+      [
+        "1"
+      ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

@@ -14,7 +14,8 @@ if not ROOT.is_dir():
 GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
           "research_math", "research_linear", "case_proposals",
           "core_ops", "profiles", "linear", "algebra", "laws", "recurrence_planner",
-          "formal", "studies", "contracts", "domains")
+          "formal", "studies", "contracts", "domains", "solver")
+OPT_IN_GROUPS = ("solver_composition",)
 TOOLS = {}
 
 
@@ -27,7 +28,7 @@ def tool(fn):
 
 def load_group(key):
     # The server resolves this key from the registered callable, never from tool arguments.
-    if key not in GROUPS:
+    if key not in GROUPS + OPT_IN_GROUPS:
         raise ValueError("Unknown tool group")
     return importlib.import_module("." + key, __package__)
 
@@ -44,7 +45,7 @@ def backend_for(name):
 
 @lru_cache
 def modules():
-    return {key: load_group(key) for key in GROUPS}
+    return {key: load_group(key) for key in GROUPS + OPT_IN_GROUPS}
 
 
 @lru_cache(maxsize=None)
@@ -64,11 +65,17 @@ def specification(name):
     backend = backend_for(name)
     desc = inspect.getdoc(TOOLS[name]) or name
     if backend != "base":
-        desc += f" Requires {backend}."
+        desc += f" Requires {backend}." if name != "composition_solve" else " Only solve requires a producer."
+    schema = model(name).model_json_schema()
+    if name == "composition_solve":
+        schema["oneOf"] = [
+            {"properties": {"action": {"const": "solve"}, "proof": {"type": "null"}}},
+            {"required": ["action", "proof"], "properties": {"action": {"const": "check"}, "proof": {"type": "object"}}},
+        ]
     return {
         "name": name,
         "description": desc + f" Example: encabulator://examples/{name}",
-        "inputSchema": model(name).model_json_schema(),
+        "inputSchema": schema,
         "outputSchema": outputs.schema_for(name),
         "annotations": {"readOnlyHint": True, "destructiveHint": False,
                         "idempotentHint": True, "openWorldHint": False},
@@ -76,19 +83,27 @@ def specification(name):
 
 
 @lru_cache
-def catalogue():
-    return {name: specification(name) for name in advertised()}
+def catalogue(profile="full"):
+    return {name: specification(name) for name in advertised(profile)}
 
 
-# Server-start profiles (issue #52, U7). Each names the groups it advertises; full is every
-# tool. Keep checkers and portable fallback targets available to each family. The
-# installed registry and probe table cover the full inventory. --check-available
-# exercises the ready subset of this profile.
-PROFILES = {"full": None, "linear": ("linear", "algebra"), "laws": ("laws", "discovery", "studies", "recurrence_planner"),
-            "analysis": ("analytic", "composition"), "formal": ("proofs", "formal")}
+# The stable full inventory and its probes remain unchanged. Opt-in groups
+# have their own probes, exercised by --profile NAME --check-available.
+PROFILES = {
+    "full": GROUPS,
+    "solver-composition": ("solver", "solver_composition"),
+    "solver": ("solver",),
+    "linear": ("linear", "algebra"),
+    "laws": ("laws", "discovery", "studies", "recurrence_planner"),
+    "analysis": ("analytic", "composition"),
+    "formal": ("proofs", "formal"),
+}
 SHARED = ("engine_status", "convert_convention")
 CASE_TOOLS = {"case_summary", "case_adapters", "case_replay", "case_propose"}
 PROFILE_EXTRAS = {
+    "full": set(),
+    "solver-composition": CASE_TOOLS,
+    "solver": CASE_TOOLS,
     "linear": CASE_TOOLS | {"linear_exactness", "verify_sparse_linear"},
     "laws": CASE_TOOLS | {"exact_polynomial"},  # native_filter recovery
     "analysis": CASE_TOOLS | {"affine_matrix_bound"},
@@ -102,8 +117,6 @@ def advertised(profile="full"):
         raise ValueError(f"unknown profile {profile!r}; choose one of {', '.join(PROFILES)}")
     modules()
     groups = PROFILES[profile]
-    if groups is None:
-        return sorted(TOOLS)
     return sorted(name for name in TOOLS if group_for(name) in groups or name in SHARED
                   or name in PROFILE_EXTRAS[profile])
 

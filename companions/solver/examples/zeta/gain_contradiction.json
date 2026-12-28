@@ -1,0 +1,74 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "witness.compare",
+  "context": {
+    "family": "F",
+    "field": "K",
+    "normality": "galois_K",
+    "digit_prime": 1000003,
+    "scale": "P",
+    "automorphism": "g"
+  },
+  "failure": "failed_bound",
+  "selector": {
+    "threshold": "1/10",
+    "displacement": "1/8"
+  },
+  "prices": {
+    "H": "H",
+    "J": "J"
+  },
+  "admissibility": {
+    "class": "C",
+    "prices": {
+      "H": "H",
+      "J": "J"
+    }
+  },
+  "upper": {
+    "context": {
+      "family": "F",
+      "field": "K",
+      "normality": "galois_K",
+      "digit_prime": 1000003,
+      "scale": "P",
+      "automorphism": "g"
+    },
+    "prices": {
+      "H": "H",
+      "J": "J"
+    },
+    "class": "C",
+    "from": 37,
+    "cap": "7/2"
+  },
+  "lower": {
+    "context": {
+      "family": "F",
+      "field": "K",
+      "normality": "galois_K",
+      "digit_prime": 1000003,
+      "scale": "P",
+      "automorphism": "g"
+    },
+    "prices": {
+      "H": "H",
+      "J": "J"
+    },
+    "class": "C",
+    "from": 50,
+    "request": "9/2"
+  },
+  "excess": {
+    "context": {
+      "family": "F",
+      "field": "K",
+      "normality": "galois_K",
+      "digit_prime": 1000003,
+      "scale": "P",
+      "automorphism": "g"
+    },
+    "origin": 3,
+    "stride": 7
+  }
+}

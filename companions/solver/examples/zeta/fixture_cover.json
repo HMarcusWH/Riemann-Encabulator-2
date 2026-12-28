@@ -1,0 +1,48 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "audit.coverage",
+  "requirements": [
+    "positive",
+    "negative",
+    "replay",
+    "unsupported",
+    "source"
+  ],
+  "fixtures": [
+    {
+      "id": "direct",
+      "covers": [
+        "positive",
+        "replay"
+      ]
+    },
+    {
+      "id": "mutation",
+      "covers": [
+        "negative",
+        "replay"
+      ]
+    },
+    {
+      "id": "unavailable",
+      "covers": [
+        "unsupported"
+      ]
+    },
+    {
+      "id": "source-replay",
+      "covers": [
+        "positive",
+        "replay",
+        "source"
+      ]
+    },
+    {
+      "id": "bad-source",
+      "covers": [
+        "negative",
+        "source"
+      ]
+    }
+  ]
+}

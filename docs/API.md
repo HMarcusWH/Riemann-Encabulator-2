@@ -2,9 +2,22 @@
 
 [Core operations](#core-operations) · [Recurrences](#working-with-recurrences) · [Proof verification](#checking-a-portable-proof-in-rust) · [Generate Rustdoc](#generate-rustdoc) · [Inherited contracts](#inherited-1x-contracts)
 
+## Graded complexes in the current checkout
+
+These [four bounded modules](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/adr/solver-bounded-core.md) are available in the development core. They take caller-owned data and require no solver runtime. In each matrix the rows index the target and the columns index the source.
+
+| Module | Operations | What to check |
+| --- | --- | --- |
+| [`graded`](../src/graded.rs) | `degree`, `tensor_index`, `homogeneous` | Convert a chain degree to its negative before applying a cohomological shift. Keep the basis order even for repeated degrees. |
+| [`signed_action`](../src/signed_action.rs) | `koszul`, `permutation_sign`, `face_into`, `complement_into` | A permutation lists the original positions in output order. Swapping two odd degrees contributes a minus sign. |
+| [`chain_map`](../src/chain_map.rs) | `zero_composite`, `commutes`, `homotopy` | The identities use exact `Rational128` arithmetic. Supply the degree and square-zero checks needed for a cochain interpretation. |
+| [`filtered_map`](../src/filtered_map.rs) | `preserves`, `neighbors` | A generator of weight $p$ belongs to $F^s$ for $s\le p$. The two page coordinates locate the incoming source and outgoing target. Their values require additional data. |
+
+Use the [Rust solver and native CLI](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) for search or the [composition coordinator](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) for linked premises. The host solver performs [integer compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) with arbitrary-precision arithmetic under explicit limits. The [integral providers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md) also handle interacting periods, maps modulo relations and cyclic inverse towers. The released alpha.9 package list follows.
+
 ## Rust packages and entry points
 
-**Checkout only.** The [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/src/divided_power.rs) adds `divided_power::primitive` and `check_primitive` for $P'-kP=F$ over rational coefficients in ascending divided powers. An empty input or zero rate gives `Ok(None)` from the solver. Replay rejects those inputs. Arithmetic limits return an error. See the [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) for the derivation and tests.
+**Added in alpha.9.** The [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.9/profiles/arbitrary-precision/src/divided_power.rs) includes `divided_power::primitive` and `check_primitive` for $P'-kP=F$ over rational coefficients in ascending divided powers. An empty input or zero rate gives `Ok(None)` from the solver. Replay rejects those inputs. Arithmetic limits return an error. See the [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) for the derivation and tests.
 
 Use the [alpha.9 installation guide](GETTING_STARTED.md#install-from-cratesio) for all twelve packages. Put the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use`. A dependency alias changes the import. Each manifest builds independently.
 

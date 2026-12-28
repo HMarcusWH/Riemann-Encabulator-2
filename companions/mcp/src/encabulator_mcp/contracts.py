@@ -75,10 +75,17 @@ def core_replay(contract_id: Annotated[str, Field(max_length=100)]) -> dict:
 
 
 @tool
-def engine_status() -> dict:
-    """Report installed backends, tool requirements and run limits without revealing host paths."""
+def engine_status(guide: Annotated[str, Field(min_length=1, max_length=96)] | None = None) -> dict:
+    """Report live backends and limits, or request a compact guide without reading resources.
+
+    Set guide to 'start' for workflows, or a listed tool name for exact call arguments and checks.
+    Where offered, use 'solver:<method>' or 'composition:<kind>' for a specific example.
+    No arguments returns the complete active profile, availability and recovery routes.
+    """
     from .service import runtime
-    return runtime(os.environ.get("ENCABULATOR_WORKER_PROFILE", "full"))
+    from .guidance import lookup
+    profile = os.environ.get("ENCABULATOR_WORKER_PROFILE", "full")
+    return runtime(profile) if guide is None else lookup(profile, guide)
 
 
 EXAMPLES = {"core_contracts": {"query": "Schur", "limit": 1},

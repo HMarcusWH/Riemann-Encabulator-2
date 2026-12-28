@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "goal_plan successful preflight",
+  "$comment": "Review draft for the first finite Q goal only. Semantic constraints are additional.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "goal_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "objective_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "scope": {
+      "const": "finite_dictionary"
+    },
+    "status": {
+      "const": "planned"
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40000
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40000
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40000
+        }
+      },
+      "required": [
+        "rows",
+        "columns",
+        "entries"
+      ]
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "const": "q_sparse"
+          },
+          "applicability": {
+            "enum": [
+              "eligible",
+              "blocked",
+              "unknown"
+            ]
+          },
+          "obligations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
+            },
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "route",
+          "applicability",
+          "obligations"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "required": [
+    "goal_sha256",
+    "objective_sha256",
+    "scope",
+    "status",
+    "shape",
+    "routes"
+  ]
+}

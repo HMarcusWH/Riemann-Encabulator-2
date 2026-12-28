@@ -2,6 +2,21 @@
 
 The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) includes twelve Rust packages. [MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) is distributed separately. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## Unreleased · Solver, composition and integral compression
+
+- Added [cross-period integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), presented abelian maps and periodic cyclic towers. Rust builds the evidence and Python independently checks it. Lean covers the limiting contraction, the product target for a delayed constant matrix, and the obstruction from finite support.
+- Added guided examples and producer-free checks for all three new composition subjects. Unsupported formal objectives now identify the missing translator.
+- Added an [MCP guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#get-guidance-inside-a-client) for all seven profiles, including tool-only clients. Profile checks now exercise the selected tools. Adapter discovery distinguishes a missing backend from a generator outside the active profile.
+- Hardened native reply parsing, separated producer readiness from independent replay and added a cross-transport proof test. Changed plans and returned receipts stay isolated from later checks. Exhausting the replay budget reports a resource limit.
+- Added [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) for finite cochains and blockwise indexed sums, products and completions. The independent checker regenerates the selected Lean proof and checks transport of the exact couples, pages and both Boardman obstruction groups.
+- Checked [Zeta-23 quotient transfers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ZETA23-TRANSFER.md), an integral filtered contraction and vanishing transport in Lean. The parity example preserves its order-two cokernel.
+- Added [bounded mathematical composition](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) for twelve subject types. Rust searches authorized derivations, retries incompatible rational witnesses and records checkpoints. The independent Python checker reconstructs each selected proof from the original question.
+- Added the ten-tool `solver-composition` profile, historical compatibility fixtures and a Lean 4.37.1 translation for one graded rational family through both obstruction proofs of Boardman 8.2.
+- Added [four bounded core modules and a private Rust solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) with 52 methods across 39 goal types. Added labelled rational and integral systems, shared reductions, checked tuple inference, elliptic and Zeta applications, finite homological and filtered constructions and scoped theorem dependencies.
+- Added the `encabulator-solver` file command, `goal_plan`, `goal_solve`, a focused MCP profile and producer-free case replay. The development server has 156 tools and 80 case adapters.
+- Added the standalone `enc-boardman` development package, indexed exact couples, simultaneous sections, recurrence grids, whole-plane obstruction checks and Lean transfer results. The solver now retains open checkpoints and compact reproduction receipts for oversized inline replays.
+- Added 19 kernel-checked declarations and an additive proposal for 206 core contracts. The previous release approval covers its original tree. No release is authorized by this entry.
+
 ## 2.0.0-alpha.9 · Checked discovery and replay
 
 [Published on 27 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Replay the current and historical benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md)

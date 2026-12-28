@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Single relation_member case_replay call",
+  "$comment": "Review draft for the first finite Q goal only. Semantic constraints are additional.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "const": "root"
+          },
+          "adapter": {
+            "const": "relation_member"
+          },
+          "adapter_version": {
+            "const": 1
+          },
+          "goal": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "relation.member"
+              },
+              "ring": {
+                "const": "Q"
+              },
+              "variables": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
+                },
+                "minItems": 1,
+                "maxItems": 40000,
+                "uniqueItems": true
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^-?[1-9][0-9]*(/[1-9][0-9]*)?(?![\\s\\S])",
+                              "maxLength": 2050
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "minItems": 0,
+                        "maxItems": 40000
+                      },
+                      "minItems": 1,
+                      "maxItems": 40000
+                    },
+                    "target": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_-]{0,63}(?![\\s\\S])"
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^-?[1-9][0-9]*(/[1-9][0-9]*)?(?![\\s\\S])",
+                            "maxLength": 2050
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 0,
+                      "maxItems": 40000
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "columns",
+                    "target"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 64
+              }
+            },
+            "required": [
+              "format",
+              "kind",
+              "ring",
+              "variables",
+              "blocks"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "const": "encabulator/relation-member-v1"
+              },
+              "goal_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              "row_keys_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              "leaf": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "format": {
+                    "const": "encabulator/linear-certificate-v1"
+                  },
+                  "kind": {
+                    "const": "solve"
+                  },
+                  "certificate": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "solution": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 39999
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^-?[1-9][0-9]*(/[1-9][0-9]*)?(?![\\s\\S])",
+                                  "maxLength": 2050
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "minItems": 0,
+                            "maxItems": 40000
+                          },
+                          "witness": {
+                            "type": "null"
+                          }
+                        },
+                        "required": [
+                          "solution",
+                          "witness"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "solution": {
+                            "type": "null"
+                          },
+                          "witness": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 39999
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^-?[1-9][0-9]*(/[1-9][0-9]*)?(?![\\s\\S])",
+                                  "maxLength": 2050
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "minItems": 1,
+                            "maxItems": 40000
+                          }
+                        },
+                        "required": [
+                          "solution",
+                          "witness"
+                        ]
+                      }
+                    ]
+                  },
+                  "matrix_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+                  },
+                  "rhs_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+                  }
+                },
+                "required": [
+                  "format",
+                  "kind",
+                  "certificate",
+                  "matrix_sha256",
+                  "rhs_sha256"
+                ]
+              }
+            },
+            "required": [
+              "format",
+              "goal_sha256",
+              "row_keys_sha256",
+              "leaf"
+            ]
+          },
+          "parents": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "expected_parents": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "expected_goal_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+          },
+          "objective": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "const": "finite_dictionary"
+              },
+              "conclusion": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "decided": {
+                    "const": true
+                  },
+                  "member": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "decided"
+                ]
+              },
+              "allowed_assumptions": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": [
+              "scope",
+              "conclusion",
+              "allowed_assumptions"
+            ]
+          },
+          "allowed_assumptions": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "adapter",
+          "adapter_version",
+          "goal",
+          "evidence",
+          "parents",
+          "expected_parents",
+          "expected_goal_sha256",
+          "objective",
+          "allowed_assumptions"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "requested": {
+      "const": [
+        "root"
+      ]
+    },
+    "max_work": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    }
+  },
+  "required": [
+    "nodes",
+    "requested",
+    "max_work"
+  ]
+}

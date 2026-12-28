@@ -6,11 +6,16 @@
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
+**Current checkout** · [One goal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) · [Composed proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) · [Boardman convergence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md) · [Integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) · [Solver measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_PERFORMANCE.md)
+
 ## Choose a reader path
 
 | What are you trying to do? | Start here | Check the result |
 | --- | --- | --- |
 | Use a Model Context Protocol client | [Install the server and connect a client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) | [Check a recurrence or reject an altered proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#try-a-mathematical-workflow) |
+| Require one witness across several steps | [Run a complete example](GETTING_STARTED.md#check-a-composed-answer) · [Choose an MCP profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#check-a-solver-connection) | Replay the selected derivation against the original request, then check `objective_met`. |
+| Work with filtered complexes | [Select a convergence criterion](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN-THEOREMS.md) · [Compress over the integers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) | Distinguish preservation of the obstruction groups from proof that they vanish. [Lean checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md#filtered-complexes-and-convergence) |
+| Couple successive periods or work with torsion | [Causal compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md) · [Presented maps and cyclic towers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md#compare-three-integral-questions) | Compare a certified claim, an obstruction and an undecided convergence question. |
 | Integrate a Rust library | [Install alpha.9](GETTING_STARTED.md#install-from-cratesio) · [Pick a package](API.md#rust-packages-and-entry-points) | [Add two fractions](../README.md#your-first-exact-calculation) and compare the result with `5/6`. |
 | Run a solver from the terminal | [Install a command](GETTING_STARTED.md#install-a-command) | Check a [minimum rank of 999,900](../README.md#minimum-rank-in-a-billion-dimensions). |
 | Find and check a recurrence | [Choose a solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RECURRENCE_SOLVERS.md) · [Build a Rust app](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) | Distinguish a prefix fit, a law on one orbit and a law for [every starting state](API.md#working-with-recurrences). |

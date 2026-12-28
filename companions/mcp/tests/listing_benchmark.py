@@ -29,7 +29,7 @@ def main(mode):
             print(f'  | `{profile}` | {data["advertised"]} | {data["base"]} | {names} |')
         return
     start = time.perf_counter()
-    specs = catalogue()
+    specs = catalogue() | catalogue("solver-composition")
     out = {"mode": mode, "build_ms": round((time.perf_counter() - start) * 1000, 1)}
     for profile in PROFILES:
         names = advertised(profile)

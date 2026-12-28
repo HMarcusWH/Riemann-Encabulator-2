@@ -22,6 +22,10 @@ ACTIONS = {
 # Keep these explicit. A new tool needs a reviewed postcondition even if
 # there is no independent engine for it. No client data goes in this table.
 CHECKS = {
+    "composition_plan": "Retain the original request and policy. A planned alternative proves no mathematical claim.",
+    "composition_solve": "Use action check with the original request and full proof. Check the rule, assumptions and objective_met.",
+    "goal_plan": "Compare the immutable goal and objective digests. A plan alone proves nothing.",
+    "goal_solve": "Match every original row, replay the evidence with case_replay and inspect objectives.complete.",
     # Portable mathematics
     "linear_program_batch": "Compare each certificate with its own original LP in request order. Inspect proof admission separately.",
     "exact_arithmetic_batch": "Check the ordered results against each original operation. Split a refused batch before resubmitting.",
@@ -207,6 +211,34 @@ def procedure(name, code, arguments=None):
     result = {"action": action, "instruction": instruction, "check": CHECKS[name],
               "automatic_retry": False,
               "requires": backend_for(name), "example": "encabulator://examples/" + name}
+    if name in {"goal_plan", "goal_solve"}:
+        result["offline_route"] = ("encabulator-solver plan --request REQUEST.json" if name == "goal_plan"
+                                   else "encabulator-solver solve --request REQUEST.json --out NEW")
+    if name == "case_replay":
+        from .research_math import _OFFLINE
+        result["offline_route"] = _OFFLINE
+    if name == "case_propose":
+        from .case_proposals import OFFLINE
+        result["offline_route"] = OFFLINE
+    if name in ("composition_plan", "composition_solve"):
+        from .solver_composition import OFFLINE_PLAN, OFFLINE_CHECK, OFFLINE_SOLVE, supports_formal
+        check = name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check"
+        if check:
+            result["requires"] = "composition checker"
+        route = OFFLINE_CHECK if check else OFFLINE_PLAN if name == "composition_plan" else OFFLINE_SOLVE
+        req = arguments.get("request") if isinstance(arguments, dict) else None
+        objective = req.get("objective") if isinstance(req, dict) else None
+        if name == "composition_solve" and isinstance(objective, dict) and objective.get("formal") is True:
+            if not supports_formal(req):
+                result.update(action="review_formal_scope", offline_route=OFFLINE_PLAN,
+                              instruction="Check composition_plan for formal_instance. "
+                                          "A computational receipt cannot satisfy a formal objective.")
+                return result
+            route += " --lean /installed/lean"
+            if code == Code.UNAVAILABLE:
+                result.update(action="use_offline_checker" if check else "use_offline_solver",
+                              instruction="Keep the formal objective. Use the offline route with the pinned Lean compiler.")
+        result["offline_route"] = route
     if name == "domain_call" and isinstance(arguments, dict):
         from .domains import _MANIFEST
         domain, op = arguments.get("domain"), arguments.get("operation")

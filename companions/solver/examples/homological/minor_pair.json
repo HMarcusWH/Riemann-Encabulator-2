@@ -1,0 +1,25 @@
+{
+  "kind": "chain.exact",
+  "method": "minor_pair",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "shape": [
+    1,
+    2,
+    1
+  ],
+  "incoming": [
+    [
+      "1",
+      "1"
+    ]
+  ],
+  "outgoing": [
+    [
+      "1"
+    ],
+    [
+      "-1"
+    ]
+  ]
+}

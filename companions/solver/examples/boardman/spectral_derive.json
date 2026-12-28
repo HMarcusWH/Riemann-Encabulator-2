@@ -1,0 +1,38 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "couple.unrolled",
+  "method": "spectral_derive",
+  "data": {
+    "grading": "cohomological",
+    "bars": [
+      {
+        "module": "Q",
+        "degree": [
+          0,
+          1,
+          0
+        ],
+        "domain": "N",
+        "left": [
+          0,
+          -1,
+          0
+        ],
+        "right": [
+          0,
+          0,
+          1
+        ]
+      }
+    ],
+    "probes": [
+      {
+        "bar": 0,
+        "n": 2,
+        "s": -3,
+        "page": 7,
+        "depth": 7
+      }
+    ]
+  }
+}

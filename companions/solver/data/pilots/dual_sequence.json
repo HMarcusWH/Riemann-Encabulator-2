@@ -1,0 +1,27 @@
+{
+  "kind": "dual_sequence",
+  "ring": "Q",
+  "algebra": "dual_numbers",
+  "basis": [
+    "one",
+    "epsilon"
+  ],
+  "generators": [
+    "line",
+    "dual"
+  ],
+  "inclusion": [
+    [
+      "0",
+      "1"
+    ]
+  ],
+  "projection": [
+    [
+      "1"
+    ],
+    [
+      "0"
+    ]
+  ]
+}

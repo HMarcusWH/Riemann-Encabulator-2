@@ -4,11 +4,13 @@ The [alpha.9 release](RELEASE_STATUS.md#current-source-checkout) includes all tw
 
 ## Current release work
 
-The bounded core has 202 selected contracts. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.9 procedure](ALPHA9_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+The current selection has 206 bounded-core contracts. It adds [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 52 methods for 39 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.9 procedure](ALPHA9_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Available in the checkout
 
-The [research continuity plan](research-continuity.md) now has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three additional case types and a metered Rust primitive. These changes remain outside the Rust archives.
+The [research continuity plan](research-continuity.md) has runnable acceptance checks for independent objectives, checked inferences, interruption and recovery, method transfer and reviewer handoff. The [transfer studies](tensor-transfer.md) supply three case types in the repository. Their divided-power operation shipped in the alpha.9 arbitrary-precision crate.
+
+The [composition planner](SOLVER_COMPOSITION.md) joins compatible premises and supports [independent integral blocks](INTEGRAL-COMPRESSION.md) and [causal interactions](CAUSAL-COMPRESSION.md) with finite lag. The [integral programme](INTEGRAL-COMPRESSION-PLAN.md) also covers maps between presented abelian groups and periodic cyclic towers. The [Boardman proofs](BOARDMAN-LEAN.md) cover the stated convergence criteria. Open extensions include arbitrary nonperiodic coupling, broader residual target calculations and further translation of convergence results into per-input Lean proofs. See the [executable limits](BOARDMAN-LIMITATIONS.md).
 
 The [current comparison](PERFORMANCE.md#recurrence-search-and-replay) verified all 1,400 models with direct methods and with fallback. On the separate 50-target planner panel, batching cut transfer-first time including replay from 2.998 to 2.650 s. Direct fitting took 2.634 s. A new policy for choosing transfer still needs an independent mixed workload with source checks, fallback and replay included.
 

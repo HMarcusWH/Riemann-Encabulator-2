@@ -1,0 +1,34 @@
+{
+  "kind": "k.comparison",
+  "method": "higher_interface",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "dimensions": [
+    1,
+    2,
+    3
+  ],
+  "arrows": [
+    [
+      [
+        "1",
+        "0"
+      ]
+    ],
+    [
+      [
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1",
+        "0"
+      ]
+    ]
+  ],
+  "weight": 2,
+  "motivic_degree": 0,
+  "k_degree": 4
+}

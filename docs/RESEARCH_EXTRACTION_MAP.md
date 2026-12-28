@@ -1,12 +1,20 @@
 # Research extraction map
 
+The [finite solver](SOLVER.md) turns three research streams into checked goals. Follow [signed frames and terminal flags](SOLVER_ELLIPTIC.md) from their source functions, [common witnesses and finite energy](SOLVER_ZETA.md) from the pinned Zeta snapshots, and [based complexes and filtered products](SOLVER_HOMOLOGICAL.md) from the parity and exactness examples. Each guide separates the executable claim from its remaining comparison or uniformity obligations.
+
+The [Zeta-23 source inventory](ZETA23-TRANSFER.md) checks 18 candidate files and records the quotient layers, filtered integral example and obstruction transport adapted to the local Lean foundation. [Integral compression](INTEGRAL-COMPRESSION.md) uses the quotient-image and truncation arguments on the original and reduced cochains. Its worked example retains a parity obstruction after cancelling a unit. The [Lean guide](LEAN_CHECKS.md#filtered-complexes-and-convergence) separates this preservation result from a convergence proof.
+
+The [next integral programme](INTEGRAL-COMPRESSION-PLAN.md) uses exact lifting modulo relations for maps between presented groups and computes stable images on periodic cyclic towers. [Causal compression](CAUSAL-COMPRESSION.md) allows interactions between periods. The [paired controls](SOLVER_COMPOSITION.md#compare-three-integral-questions) demonstrate why the coefficient group, the objective and the support convention matter.
+
+The [composition planner](SOLVER_COMPOSITION.md) reuses the shared-coefficient test, the two checks of the whole-plane obstruction and [five finite or model-specific inferences](COMPOSITION-PILOTS.md). The [filtered source proof](COMPOSITION-LEAN.md) binds the four indexed summands, filtration, degree shifts and colimit to one explicit rational family. A checked precedent can supply the next search order. Every application checks the new witnesses.
+
 The [alpha.9 transfer study](tensor-transfer.md) traces the sixth Zeta-23 proof route, the latest Beilinson–Soulé reductions and a recurrence found in RE2's own solver. It lists the new case adapters, Lean theorems, Rust primitive and paired measurements.
 
 For machine access use the [MCP research case workflow](../companions/discovery/CASES.md#replay-through-mcp). Its adapter catalogue separates generation from replay. The [linear bridge](../companions/mcp/LINEAR.md) also handles exactness, affine search continuations and the sparse proof policy.
 
 The [signed reconstruction](RESEARCH_METHODS.md#does-the-evidence-answer-the-question) is a worked example of extracting a relationship between two calculations. The `signed_lift` rule converts the specified projected solution to the full chain and checks its equations. A reviewer can require precisely that relationship. Replaying two valid endpoints on their own would leave the inference open.
 
-Use this map to follow a mathematical claim from its source to an executable operation and replay. The original catalogue covers the alpha.2 extraction. Alpha.8 retains the same 202 core contract bindings. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
+Use this map to follow a mathematical claim from its source to an executable operation and replay. The original catalogue covers the alpha.2 extraction. Alpha.8 and alpha.9 retain the same 202 core contract bindings. The current checkout adds [four bounded contracts](adr/solver-bounded-core.md) for graded coordinates, signed actions, chain maps and filtrations. The Zeta-23/RHRC research programme supplies constructive spectral arguments, exact reductions and analytical bounds that the engine specializes into finite contracts. This correspondence is a central part of the engine's mathematical foundation. Each extracted operation has its own hypotheses and proof obligations, recorded below.
 
 Start with the [spectral lineage case study](SPECTRAL_LINEAGE_CASE_STUDY.md) for a complete source-to-certificate example. [Research contributions and novelty](../NOVELTY.md) explains what is inherited and what is added. [Capabilities](../CAPABILITIES.md) identifies current executable coverage, [Architecture](ARCHITECTURE.md) connects the research and reuse cycles, and [Theorems](../THEOREMS.md) records statements and proof status. The [worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) explain further operations. The [historical archive](#dated-manuscript-archive) preserves the initial P16a.1 inventory.
 
@@ -36,20 +44,22 @@ The [three-case replay](RESEARCH_METHODS.md#check-a-transfer-in-the-current-chec
 
 ## Finite relation and descent checks
 
+The [solver catalogue](../companions/solver/data/catalogue.json) groups 52 methods by goal and replay scope. Use the [elliptic and symbol equations](SOLVER_ELLIPTIC.md) for a shared coefficient vector or a separator, the [homological examples](SOLVER_HOMOLOGICAL.md) for based complexes and filtered targets, the [Zeta workflow](SOLVER_ZETA.md) for common witnesses, arithmetic ancestry and finite energy checks, and [Boardman](BOARDMAN.md) for exact couples, limit obstructions and recurrence transfer.
+
 [Issue 52](ISSUE-52.md) maps each research operation to its finite input, checker, adverse control, resource limits and outstanding mathematical premises. Start with the two-row obstruction and its enlargement. For the [affine controls](../companions/mcp/LINEAR.md#charged-affine-support), preserve the charged set. For the [sparse wire pilot](../companions/proof-verifier/SPARSE.md), keep the goal and policy independent.
 
 ## From source to replay
 
-For the bounded core, find the contract ID in [module contracts](../verification/module_contracts.json), then read its `relation`, `anchors` and `bridge_obligations` in the [theorem map](../verification/theorem_map.json). Match each anchor to its source ID, repository, commit, file, blob and locator. The [selected fragments](../verification/epochs/production-selection.json) identify each proposed addition. The 202 bindings comprise 23 direct specializations, 105 adaptations and 74 support operations. The [1.x index](MATHEMATICAL_FOUNDATIONS.md#operation-by-operation-index) retains the original 63 within that total.
+For the bounded core, find the contract ID in [module contracts](../verification/module_contracts.json), then read its `relation`, `anchors` and `bridge_obligations` in the [theorem map](../verification/theorem_map.json). Match each anchor to its source ID, repository, commit, file, blob and locator. The [selected fragments](../verification/epochs/production-selection.json) identify each proposed addition. The current 206 bindings comprise 23 direct specializations, 109 adaptations and 74 support operations. The [1.x index](MATHEMATICAL_FOUNDATIONS.md#operation-by-operation-index) retains the original 63 within that total.
 
 | Source correspondence | Core bindings | Meaning of the count |
 | --- | ---: | --- |
 | `DIRECT` | 23 | A direct mathematical specialization, with its finite correspondence recorded. |
-| `ADAPTED` | 105 | A mathematical adaptation with explicit bridge obligations. |
+| `ADAPTED` | 109 | A mathematical adaptation with explicit bridge obligations. |
 | `SUPPORT` | 74 | A supporting operation, whose contract and authority remain explicit. |
-| **Total** | **202** | Contract bindings, including the inherited 63. This is not a count of original theorems. |
+| **Total** | **206** | Contract bindings, including the inherited 63. |
 
-The 128 direct and adapted bindings identify substantial mathematical extraction work. They do not measure a percentage of the code, establish historical priority, or show that every related Rust implementation follows automatically from its Lean source. Mathematical authority, the finite bridge, implementation correctness and independent qualification are separate evidence layers.
+The 132 direct and adapted bindings identify substantial mathematical extraction work. They do not measure a percentage of the code, establish historical priority, or show that every related Rust implementation follows automatically from its Lean source. Mathematical authority, the finite bridge, implementation correctness and independent qualification are separate evidence layers.
 
 The Python discovery and analytical companions use their own inputs and proof formats. For the Rust recurrence libraries, see [reuse a recurrence](#reuse-a-recurrence-in-rust). The [analytical dispatcher](../companions/discovery/analysis/analysis_cli.py) lists the supported leaf requests. The [graph rules](../companions/discovery/analysis/GRAPH.md#other-compositions) specify what can follow from them. Keep those claims separate from the core contract count and the [portable proof rules](../companions/proof-verifier/RULES.md).
 

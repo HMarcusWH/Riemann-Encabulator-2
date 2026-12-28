@@ -3,6 +3,7 @@ import asyncio
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -12,6 +13,8 @@ from unittest.mock import patch
 
 from encabulator_mcp import __main__ as cli
 from encabulator_mcp import registry, service, worker
+from encabulator_mcp.backends import KEYS
+from encabulator_mcp.failures import Code, ToolFailure
 
 
 class LazyWorkers(unittest.TestCase):
@@ -44,6 +47,60 @@ class LazyWorkers(unittest.TestCase):
 
 
 class Execution(unittest.IsolatedAsyncioTestCase):
+    async def test_pure_checkers_do_not_inherit_configured_producers(self):
+        async def inspect(*args, env, **kwargs):
+            self.assertFalse(set(KEYS).intersection(env))
+            raise OSError("isolated")
+
+        with patch.dict(os.environ, {k: "operator-configured" for k in KEYS}), \
+                patch("asyncio.create_subprocess_exec", inspect):
+            for name in ("verify_proof", "case_replay", "verify_sparse_linear", "composition_solve"):
+                with self.subTest(name=name), self.assertRaisesRegex(OSError, "isolated"):
+                    await worker.execute(name, {"action": "check"} if name == "composition_solve" else {})
+
+    async def test_worker_malformed_output_is_terminal(self):
+        with patch("asyncio.create_subprocess_exec") as spawn:
+            proc = spawn.return_value
+            proc.returncode = 0
+            for raw in (b'{"ok":{},"error":"capacity"}', b'{"ok":null}', b'{"ok":{},"ok":{}}',
+                        b'{"ok":{"a":1e9999}}', b'{}', b'not-json'):
+                proc.communicate.return_value = (raw, None)
+                with self.subTest(raw=raw), self.assertRaises(ToolFailure) as caught:
+                    await worker.execute("core_inertia", {"matrix": [[1]]})
+                self.assertEqual(caught.exception.code, Code.FAILED)
+                self.assertFalse(caught.exception.alternatives)
+
+    async def test_narrow_checks_use_only_advertised_calls(self):
+        profile = "solver-composition"
+        names = registry.advertised(profile)
+        report = {"profile": {"advertised": len(names), "name": profile}, "ready": True,
+                  "available_tools": names, "unavailable": {}}
+        calls = []
+
+        async def execute(name, _, *, profile="full"):
+            calls.append(name)
+            if name in {"case_adapters", "engine_status"}:
+                self.assertEqual(profile, "solver-composition")
+            return report if name == "engine_status" else {"profile": profile}
+
+        with patch.object(cli, "runtime", return_value=report) as runtime, \
+                patch.object(cli, "check_result"), patch.object(worker, "execute", execute):
+            for full in (False, True):
+                out = StringIO()
+                calls.clear()
+                with redirect_stdout(out):
+                    await cli.check(full, profile=profile)
+                runtime.assert_called_with(profile)
+                result = json.loads(out.getvalue())
+                self.assertEqual(result["tools"], len(names))
+                self.assertCountEqual(result["passed"], calls)
+                self.assertLessEqual(set(calls), set(names))
+                if full:
+                    self.assertCountEqual(calls, names)
+                else:
+                    self.assertEqual(len(calls), 4)
+                    self.assertTrue(all(registry.backend_for(tool) == "base" for tool in calls))
+
     def test_runtime_groups_cover_the_catalogue_once(self):
         groups = service.runtime()["groups"]
         self.assertEqual(tuple(groups), registry.GROUPS)

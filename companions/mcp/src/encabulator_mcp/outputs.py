@@ -157,7 +157,57 @@ SCHEMAS.update({
         conditional=_IDS, unresolved=_IDS, nodes={"type": "array", "items": {"type": "object"}},
         objectives=_object(met=_IDS, unmet=_IDS, unspecified=_IDS, complete={"type": "boolean"})),
     "case_propose": {"oneOf": [_CHECKED, _OPEN]},
+    "goal_plan": _object(status={"const": "planned"}, goal_sha256=HEX, objective_sha256=HEX,
+                         scope={"type": "string"}, routes={"type": "array", "minItems": 1}),
+    "goal_solve": {"oneOf": [
+        _object(status={"const": "checked"}, goal_sha256=HEX, objective_sha256=HEX,
+                scope={"type": "string"}, route={"type": "string"}, conclusion={"type": "object"},
+                objective_met={"type": "boolean"}, delivery=DELIVERY, evidence={"type": "object"}),
+        _object(status={"const": "checked"}, goal_sha256=HEX, objective_sha256=HEX,
+                scope={"type": "string"}, route={"type": "string"}, answer_sha256=HEX,
+                objective_met={"type": "boolean"}, delivery=DELIVERY, evidence_sha256=HEX,
+                conclusion_sha256=HEX, request_sha256=HEX),
+        _object(status={"const": "open"}, goal_sha256=HEX, objective_sha256=HEX,
+                scope={"type": "string"}, reason={"type": "string"}, objective_met={"const": False},
+                missing={"type": "array", "minItems": 1})]},
 })
+
+
+def _composition_outputs():
+    from pydantic import TypeAdapter
+    from .solver_composition import Plan, Result, Verification
+
+    # Inline the single nested schema. MCP outputSchema wraps both successes and failures.
+    checked = TypeAdapter(Verification).json_schema()
+    result = TypeAdapter(Result).json_schema()
+    result.pop("$defs")
+    result["properties"]["verification"] = {"anyOf": [checked, {"type": "null"}]}
+    result["properties"]["delivery"] = dict(_object(status={"const": "inline"}), additionalProperties=False)
+    result["required"].append("delivery")
+    result["oneOf"] = [
+        {"properties": {"status": {"const": "checked"}, "verification": checked, "proof": {"type": "object"}}},
+        {"properties": {"status": {"const": "open"}, "verification": {"type": "null"},
+                        "proof": {"type": "null"}, "objective_met": {"const": False}}},
+    ]
+    delivery = _object(status={"const": "offline"}, reason={"enum": ["request_limit", "result_limit"]},
+                       bytes=NATURAL, limit=NATURAL, route={"type": "string"})
+    receipt = _object(format={"const": "encabulator/composition-delivery-v1"}, result_sha256=HEX, request_sha256=HEX,
+                      status={"enum": ["checked", "open"]}, objective_met={"type": "boolean"}, delivery=delivery)
+    receipt["properties"]["proof_sha256"] = HEX
+    receipt.update(additionalProperties=False, oneOf=[
+        {"properties": {"status": {"const": "checked"}}, "required": ["proof_sha256"]},
+        {"properties": {"status": {"const": "open"}, "objective_met": {"const": False}},
+         "not": {"required": ["proof_sha256"]}},
+    ])
+    plan = TypeAdapter(Plan).json_schema()
+    definitions = plan.pop("$defs")
+    plan["properties"]["alternatives"]["items"] = definitions["Alternative"]
+    definitions["Alternative"]["properties"]["slots"]["items"] = definitions["Slot"]
+    definitions["Alternative"]["properties"]["estimate"] = definitions["Estimate"]
+    return {"composition_plan": plan, "composition_solve": {"oneOf": [result, checked, receipt]}}
+
+
+SCHEMAS.update(_composition_outputs())
 
 
 def schema_for(name):

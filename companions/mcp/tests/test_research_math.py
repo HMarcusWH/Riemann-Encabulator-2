@@ -42,6 +42,26 @@ def joint():
 
 
 class Inline(unittest.TestCase):
+    def test_generator_access_tracks_active_profile_independently_of_replay(self):
+        from encabulator_mcp.service import Service
+        with patch.dict(os.environ, ENCABULATOR_NATIVE="", ENCABULATOR_WORKER_PROFILE="full"):
+            for profile in ("solver-composition", "linear", "analysis"):
+                server = Service(profile)
+                packet = asyncio.run(server.dispatch("tools/call", {"name": "case_adapters"}))
+                self.assertFalse(packet["isError"], packet)
+                result = packet["structuredContent"]
+                self.assertEqual(result["profile"], profile)
+                self.assertIn("case_replay", server.names)
+                self.assertIn("goal_solve", result["generator_access"])
+                self.assertIn("linear_solve", result["generator_access"])
+                for tool, route in result["generator_access"].items():
+                    self.assertEqual(route["advertised"], tool in server.names)
+                    self.assertIn(tool, registry.advertised(route["profile"]))
+                for row in result["adapters"]:
+                    if row["generator"] == "goal_solve":
+                        self.assertIn("ENCABULATOR_NATIVE", row["generator_missing"])
+                        self.assertFalse(row["missing"])
+
     def assert_refused(self, code, **kw):
         with self.assertRaises(ToolFailure) as caught:
             api.case_replay(**kw)
@@ -213,8 +233,10 @@ class Inline(unittest.TestCase):
         with patch.dict(os.environ, {"ENCABULATOR_NATIVE": ""}):
             entries = api.case_adapters()["adapters"]
             missing = {row["adapter"]: row["generator_missing"] for row in entries if row.get("generator_missing")}
-            self.assertEqual(missing, {k: ["ENCABULATOR_NATIVE"] for k in
-                                       ("support_enlargement", "cubical_lift", "linear_certificate")})
+            solvers = {r["adapter"] for r in api._engine().SOLVER_ROUTES}
+            self.assertEqual(len(solvers), 39)
+            expected = solvers | {"support_enlargement", "cubical_lift", "linear_certificate"}
+            self.assertEqual(missing, {k: ["ENCABULATOR_NATIVE"] for k in expected})
             for row in entries:
                 self.assertNotIn("ENCABULATOR_NATIVE", row["missing"])
                 if row["adapter"] in missing:

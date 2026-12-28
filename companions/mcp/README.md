@@ -1,10 +1,77 @@
 # Riemann Encabulator 2 over MCP
 
-**MCP 0.7.0 · Rust alpha.9** · [Replay the benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Check distribution status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The full catalog includes 154 tools. Use `engine_status` to check which backends are available locally.
+**Development checkout · published baseline MCP 0.7.0 and Rust alpha.9** · [Replay the benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Check distribution status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The full catalog includes 156 tools. Use `engine_status` to check which backends are available locally.
 
 The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.7.0 is a separate companion to Rust 2.0.0-alpha.9.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
+
+## Get guidance inside a client
+
+Both stdio and Streamable HTTP report the active profile at initialization or discovery. Read `encabulator://guide` or call `engine_status` with `{"guide":"start"}` for a short list of workflows, checks and recovery steps. The guide works in clients that can only call tools.
+
+| Request to `engine_status` | Result |
+| --- | --- |
+| `{}` | Live backends, tool availability, limits and possible fallback routes. |
+| `{"guide":"start"}` | Active workflows, their call order and what to verify. Solver profiles include a method index. The composition profile adds the subject kinds. |
+| `{"guide":"case_replay"}` | The selected tool's exact example `arguments`, requirement, runtime availability, independent check and offline route where available. Any advertised tool name works. |
+| `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 52 methods across 39 goal kinds. |
+| `{"guide":"composition:integral_schur"}` | A wrapped composition request, applicable rules, separate solve and check availability and the offline commands. Requires `solver-composition`. |
+
+Send the returned `arguments` object to the named `tool`. Keep a separate copy before solving. For a new problem, replace the example data and set your own objective before seeing the output. A plan records possible operations. A checked negative result can meet a decision objective and leave a positive claim open. An exhausted budget leaves the question open.
+
+The catalog distinguishes installed executables from tested results. For example, `native_configured` checks the configured executable path. Use `--check-full` to run a mathematical example for every tool in the selected profile. In `case_adapters`, compare `generator_access` with each adapter's `generator_missing` and `missing` lists. They describe profile visibility, construction dependencies and replay dependencies respectively.
+
+On a tool error inspect `recovery`. A suggested alternative still needs the applicable inputs and its own check against the original question. If the tool is outside the profile, reconnect with the suggested profile. If its backend is missing, use a supported independent checker with existing evidence or the listed offline command. A rejected proof requires investigation. Changing the objective or dropping a premise cannot validate it.
+
+## Solver workflow in this checkout
+
+Build the matching server and native executable from the same commit. The published 0.7.0 artifacts predate this workflow. The new `solver` profile advertises eight tools. A client with no native binary can still inspect the goals and independently replay another installation's evidence.
+
+1. Call `case_adapters` with `{"adapter":"relation_member"}` or read `encabulator://solver/v1/relation.member`. Keep the original question and choose a success criterion.
+2. Start with `encabulator://examples/goal_plan`. The two blocks require the same variable to equal both one and zero. Inspect the row and column counts.
+3. Pass the same arguments to `goal_solve`. The finite decision succeeds with `member=false`. Add `"member":true` to the objective's `conclusion` and retry. The obstruction still checks and `objective_met` becomes false.
+4. For inline delivery, send the original goal, expected digest, objective and returned evidence to `case_replay`. For offline delivery, reproduce the answer locally with the matching CLI and check its digest before portable replay. Check `objectives.complete` separately from the evidence check. The [solver guide](../../docs/SOLVER.md) includes the offline file workflow, all methods and verification boundaries.
+
+### Compose several checked steps
+
+Start the matching development server with `--profile solver-composition`. This opt-in profile adds `composition_plan` and `composition_solve` to the eight solver tools. It has separate examples and probes. The analytical `composition` tools in the `analysis` profile retain their original contracts.
+
+Read `encabulator://composition/v1` for the installed subject contracts, permitted rules, examples and the solver method IDs that have a `case_adapters` entry. A rule in this inventory still requires its premises and a successful replay.
+
+1. Read `encabulator://examples/composition_plan`. Save the nested `request` independently as `REQUEST.json`. This example asks for a single vector satisfying both $u+v=1$ and $v=1$ over the rationals. A valid answer must use $u=0$, $v=1$ in both rows.
+2. Call `composition_plan` with that example. Inspect the permitted operations and missing obligations. The attempt, byte and work estimates guide method selection. The plan makes no mathematical claim.
+3. Call `composition_solve` with the same `request` and `"action":"solve"`. For a checked answer inspect `verification.rule`, `scope`, `assumptions` and `objective_met`. An open search reports missing obligations. A successful replay can still leave the requested objective unmet.
+4. To check a result in another installation, call `composition_solve` with `"action":"check"`, the retained `request` and the complete returned `proof`. This action uses the Python checker without the native solver. Inspect `actions.check` and `actions.solve` separately in `encabulator://capabilities`. The top-level availability of the tool and the example probe refer to construction. `case_replay` checks individual research cases. The composition checker also reconstructs the permitted graph from the original question.
+
+Use the `compress_integral` prompt for a guided example. For [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) use `examples.integral_schur` from `encabulator://composition/v1`. The sample reduces a two-by-two integer matrix to multiplication by two. The solve response has `objective_met=true` and `verification.conclusion.image_member=false`. The independent check returns `conclusion.image_member=false` directly. Use `action="check"` for the separate computational review. To request a Lean certificate, set `objective.formal` before solving and run the offline commands in the guide. The native capability probe requires the installed registry digest to match the server.
+
+### Interacting periods, quotient maps and towers
+
+For each of these `engine_status` guides, use the returned `arguments` verbatim for `composition_plan`, then for `composition_solve`. The `compare_assemblies` prompt walks through changing the assembly and keeping the proofs separate.
+
+| Guide | What to check |
+| --- | --- |
+| `composition:causal_complex` | Read `compression` first. A failed pivot cannot refute strong convergence. Inspect `convergence` for the separate target calculation. |
+| `composition:presented_map` | A lift of the given element need not extend to a section. Check `member`, `surjective` and `section_status` separately. |
+| `composition:integral_tower` | Report the stabilization time in whole periods. A nonzero derived-limit witness belongs to this tower. |
+
+The [worked examples](../../docs/CAUSAL-COMPRESSION.md) include a completed product, a direct sum and a nonsplit extension. Even when replay succeeds, respect `verification.conclusion.status`. Only `certified` meets the objective. Preserve the precise failure for `obstructed` and leave `unknown` open. If the plan lists `formal_instance` as missing, an offline retry cannot supply that translator. Keep the requested evidence level.
+
+### Inline limits and offline replay
+
+The inline limits are 16 nodes, depth 16, 32 attempts, 10 million construction units, 100,000 replay units and 65,536 bits. The request and the next proof replay each need to fit 256 KiB with their envelopes. The result can use up to 512 KiB. Smaller declared limits apply. Keep distant indices intact and use offline verification for large probes, a delivery receipt with `status: offline`, or a formal request. The receipt alone cannot establish the result.
+
+Run the profile checks and the equivalent file workflow in a matching checkout. Replace the solver path with the installed executable. Keep `REQUEST.json` independent of the output directory.
+
+```sh
+encabulator-mcp --profile solver-composition --check-available
+encabulator-solver compose-plan --request REQUEST.json
+python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver
+python -IB companions/discovery/composition.py check --request REQUEST.json --proof NEW_DIR/proof.json
+```
+
+For a formal request supply the trusted `--lean /installed/lean` option to both Python commands. Check the named theorem and its scope before drawing a conclusion about another presentation.
 
 ## Install from source
 
@@ -24,9 +91,9 @@ python3 -I companions/mcp/install.py --full
 
 Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
 
-The installer copies the engine and research inputs, provisions Python packages, builds six executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every tool example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
+The installer copies the engine and research inputs, provisions Python packages, builds seven executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every full-profile example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** For this checkout expect **154 tools listed. 154 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** For this checkout expect **156 tools listed. 156 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -52,6 +119,8 @@ In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-
 ## Connect a client
 
 If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
+
+To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The ten-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
 
 For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
 
@@ -118,7 +187,7 @@ Expect `comparison.outcome` to be `planner_only`. The saved doubling law helps r
 
 ### Exercise the full installation
 
-1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 105 distinct mapped regression tests for all 202 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
+1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 109 distinct mapped regression tests for all 206 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
 2. Run `core_cookbook` with `{}`, then use a listed recipe. The native executable contains all 65 compiled examples. It compares actual output with the guide.
 3. Call `domain_call` with `{"domain":"finite","operation":"expectation","args":[["1/3","2/3"],["1","4"]]}`. Expect an exact result of 3.
 4. Send `lean_recurrence` the matrix and output row above with `"coefficients":["1","1"]` and no initial state. Check for `kernel_checked` equal to true. Change a coefficient and expect rejection.
@@ -278,11 +347,13 @@ To **upgrade**, install a reviewed checkout or wheel to a fresh directory, rerun
 The server implements [per-request discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) and [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) with JSON responses. It accepts the legacy initialization handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 over stdio. Modern requests carry version and client capabilities in their metadata. HTTP also checks method, name and version headers. The two transports share the same tool registry. The server advertises only the supported features.
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits of the advertised tools. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
-- **Profiles.** Start the server with `--profile linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists every tool. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. A tool outside the profile is still implemented: a call to it is refused with `implemented: true` and the remedy `--profile full`. Each profile keeps `engine_status` and its family's checker. `--example` and `--check-available` honor the profile. `--check` and `--check-full` always report the full inventory.
+- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 156 tools. The two composition calls require `--profile solver-composition`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. A tool outside the profile is still implemented: a call to it is refused with `implemented: true` and a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example`, `--check`, `--check-available` and `--check-full` honor the selected profile. The quick check runs four probes. The available check skips missing engines and lists them. The full check requires every advertised backend.
 
   | Profile | Advertised tools | Python base | Prompts |
   | --- | ---: | ---: | --- |
-  | `full` | 154 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation` |
+  | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `review_solver` |
+  | `solver` | 8 | 6 | `first_calculation`, `review_solver` |
+  | `solver-composition` | 10 | 6 | `compare_assemblies`, `compress_integral`, `first_calculation`, `review_solver` |
   | `linear` | 27 | 13 | `first_calculation` |
   | `laws` | 30 | 15 | `discover_law`, `first_calculation` |
   | `analysis` | 27 | 27 | `first_calculation` |
@@ -290,10 +361,10 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
 
 - Regenerate the table from the installed registry with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py guide`.
 - **Capability summary.** `encabulator://capabilities` gives each advertised tool's group, backend, availability, scope, time limit, check, typed-output flag and offline route.
-- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. The same contract covers `native_plan_recurrence`, `convert_convention`, `case_adapters`, `case_propose`, `case_replay`, `linear_exactness` and `verify_sparse_linear`. Other tools keep an open object schema. Measure the current listing size with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
-- `first_calculation` uses a runnable Python example from the selected family. The other prompts appear when all required tools are advertised. Check runtime availability before using optional engines. Every profile includes `engine_status`, `convert_convention` and the four research case tools. The laws and formal profiles also include the portable fallback targets for `native_filter` and `lean_recurrence` respectively.
+- **Typed outputs.** `linear_support`, `linear_exclude`, `linear_program` and `native_orbit` advertise a typed `outputSchema`: their success shape, including partial results such as an open exclusion or a failed proof admission, or the structured failure. The same contract covers `native_plan_recurrence`, `convert_convention`, `case_adapters`, `case_propose`, `case_replay`, `linear_exactness`, `verify_sparse_linear`, `goal_plan`, `goal_solve`, `composition_plan` and `composition_solve`. Measure the current listing size with `./.mcp-local/venv/bin/python -IB companions/mcp/tests/listing_benchmark.py typed`, and with `unconstrained` for the comparison.
+- `review_solver` follows a shared-coefficient example through independent case replay. `compress_integral` checks a torsion-preserving reduction. `first_calculation` uses an example from the selected family. The other prompts appear when all required tools are advertised. Check runtime availability before using optional engines. Every profile includes `engine_status`, `convert_convention` and the four research case tools. The laws and formal profiles also include the portable fallback targets for `native_filter` and `lean_recurrence` respectively.
 - A stdio client can stop a pending call with `notifications/cancelled` and its request ID. Closing stdin after the last request lets pending results finish. Disconnecting an HTTP request cancels its pending computation.
-- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
+- A request is limited to 256 KiB. At most two fresh workers run concurrently, each returning up to 512 KiB. Most calls allow 25 seconds. Polynomial calls and `parametric_solve` allow 60 seconds. Linear tools, `case_propose`, `case_replay`, `verify_sparse_linear` and `composition_solve` allow 90 seconds. The screened, record and judgment tools allow 45 seconds, Lean kernel checks 180 seconds and study replays 420 seconds. Increase your client timeout for long calls. The MCP response also includes the JSON text copy. On Linux the worker has additional memory, CPU and file limits. Workers run with the operating-system permissions of the launcher. For larger receipts split batches or use the corresponding repository CLI.
 - Do not expose the local listener directly to other networks. Host and Origin checks allow the configured loopback endpoint. No user arguments select executables. The optional native binary and the Node installation are part of the operator's trust boundary.
 
 ## Reproduce the installation tests

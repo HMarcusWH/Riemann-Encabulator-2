@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "reference": "https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/boardman-SS.pdf",
+  "orientation": "A[s+1] to A[s], j degree 0, k degree +1, d_r from (s,m) to (s+r,m+1)",
+  "discharge": "Computed antecedents and published theorem instantiation. Formal dependency scope is documented separately.",
+  "rules": {
+    "1.4": "For a countable inverse tower, the limit and its first derived functor are kernel and cokernel of the product difference.",
+    "5.10": {"colimit":["limit_zero","derived_limit_zero"], "limit":["colimit_zero"]},
+    "6.1": ["exact","exiting","conditional"],
+    "7.1": ["exact","entering","conditional","RE_zero"],
+    "7.3": ["exact","entering","colimit","conditional","RE_zero"],
+    "7.4": ["exact","entering","limit","colimit_zero","RE_zero"],
+    "8.1": ["canonical_bidegrees","crossing_bound_in_each_total_degree"],
+    "8.2": ["exact","conditional","RE_zero","W_zero"],
+    "8.3": ["both_exact","both_conditional_same_target","couple_morphism","E_infty_iso","RE_iso","W_iso"],
+    "8.7": "W is the outer colimit of the first derived limits of the intersections of the eventual kernel with the successive images.",
+    "8.10": ["exact","colimit","conditional","RE_zero_and_W_zero_iff_strong"],
+    "8.13": ["exact","limit","colimit_zero","RE_zero_and_W_zero_iff_strong_and_RA_zero"]
+  }
+}
