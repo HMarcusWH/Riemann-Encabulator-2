@@ -4,6 +4,10 @@ The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 
 ## Unreleased · Solver, composition and integral compression
 
+- Corrected MCP recovery for oversized goals, formal-only requests and checked proposal delivery. Exposed the automatic second attempt, both Boardman strategies and the inline linear certificate option.
+- Added [generated solver challenges and renewed benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md). The solver workflow now compares the installed MCP against independent answers and checks that altered evidence and substituted requests fail.
+- Fixed the filter replay driver so NumPy can generate a separation witness before standard-library-only verification.
+
 - Added [cross-period integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), presented abelian maps and periodic cyclic towers. Rust builds the evidence and Python independently checks it. Lean covers the limiting contraction, the product target for a delayed constant matrix, and the obstruction from finite support.
 - Added guided examples and producer-free checks for all three new composition subjects. Unsupported formal objectives now identify the missing translator.
 - Added an [MCP guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#get-guidance-inside-a-client) for all seven profiles, including tool-only clients. Profile checks now exercise the selected tools. Adapter discovery distinguishes a missing backend from a generator outside the active profile.

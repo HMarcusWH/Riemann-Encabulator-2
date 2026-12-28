@@ -145,7 +145,9 @@ proof)
     python -B verification/research/filter_panels.py --out-dir "$out/panels"
     record filters.json python -IB "$records/proof/paired_filters.py" --baseline "$base/filters" --candidate "$PWD" --panels "$out/panels"
     python -B verification/research/filter_panels.py --refine --out-dir "$out/refined"
-    python -B -S verification/research/filter_resolution.py "$out/refined" --out "$out/separation.json"
+    # Proposal generation uses NumPy. Recheck the saved bounds with only the standard library.
+    python -IB verification/research/filter_resolution.py "$out/refined" --out "$out/separation.json"
+    python -IBS verification/research/filter_resolution.py "$out/refined" --verify "$out/separation.json"
     python -B qa/integration/filter/regenerate.py --host "$HELPER" --out "$out/cases"
     python -IB verification/research/delivery.py --cases "$out/cases" --panels "$out/refined"
     python -IB verification/test_sparse_linear.py --measure

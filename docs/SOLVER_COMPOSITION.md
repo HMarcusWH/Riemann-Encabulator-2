@@ -137,6 +137,8 @@ The native search shares construction and replay ledgers across alternatives. Py
 
 ## Reproducible comparisons
 
+The [renewed campaign](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) compares four strategies on the original fixtures and checks 48 generated inputs across three integral families. It distinguishes a checked negative result from an unknown. Every original request has its own receipt. A change of basis or a different proposed block starts a new question unless the checker also verifies the transport.
+
 Run the following checks with the matching wheel installed. The [dual baseline](../companions/solver/tests/composition_baselines/README.md) preserves the 37-method and 52-method inventories, their adapter manifests, six packed and inline case outcomes and the page and target checks. Use `--require-history` with both Git commits present to include the archived implementations.
 
 ```sh

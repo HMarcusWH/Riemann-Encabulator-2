@@ -9,10 +9,14 @@ from .bridge import native
 from .failures import Code, ToolFailure
 from .limits import call_bytes, offline, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
 from .registry import ROOT, tool
-from .research_math import Objective, _engine, _preflight, solver_preflight
+from .research_math import Objective, _CaseLimit, _engine, _preflight, solver_preflight
 
 OPTIONAL = dict.fromkeys(("goal_plan", "goal_solve"), "native solver")
 BASE = ROOT / "companions/solver"
+OFFLINE_ROUTES = {
+    "goal_plan": "encabulator-solver plan --request REQUEST.json",
+    "goal_solve": "encabulator-solver solve --request REQUEST.json --out NEW",
+}
 EXAMPLES = dict.fromkeys(OPTIONAL, json.loads((BASE / "examples/request.json").read_bytes()))
 
 
@@ -134,8 +138,13 @@ def _verify(checker, args, reply, op):
 
 def _execute(op, goal, objective, mode, limits):
     args = dict(goal=goal, objective=objective, mode=mode, limits=limits)
-    _preflight(args)
-    solver_preflight(goal)
+    try:
+        _preflight(args)
+        solver_preflight(goal)
+    except _CaseLimit as exc:
+        raise exc.for_route(OFFLINE_ROUTES["goal_" + op]) from exc
+    except (TypeError, KeyError) as exc:
+        raise ToolFailure(Code.INVALID, "Malformed input during allocation preflight") from exc
     rc = _engine()
     checker = rc.load_module("_solver_checker", ROOT / "verification/check_solver.py")
     try:
@@ -152,6 +161,8 @@ def _execute(op, goal, objective, mode, limits):
         raise
     try:
         summary = _verify(checker, args, answer, op)
+    except _CaseLimit as exc:
+        raise exc.for_route(OFFLINE_ROUTES["goal_" + op]) from exc
     except ToolFailure:
         raise
     except (FileNotFoundError, ImportError) as exc:

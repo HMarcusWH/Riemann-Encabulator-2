@@ -11,7 +11,7 @@ from .bridge import native
 from .failures import Code, ToolFailure
 from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, encode, offline, result_bytes
 from .registry import ROOT, tool
-from .research_math import _preflight, solver_preflight
+from .research_math import _CaseLimit, _preflight, solver_preflight
 
 OPTIONAL = {"composition_plan": "composition planner", "composition_solve": "composition producer"}
 OFFLINE_PLAN = "encabulator-solver compose-plan --request REQUEST.json"
@@ -193,13 +193,16 @@ def describe():
             "integral_families": {
                 "presented_map": {
                     "goal": "Test membership, a section, or primitivity in a finitely presented abelian group.",
-                    "layout": "Columns generate relations. Map rows are target coordinates. Use decimal strings.",
+                    "layout": "Each ambient rank is 1–6 with 0–6 relation columns. Map rows are target coordinates. "
+                              "Entries and rhs use canonical signed decimal strings up to 256 magnitude bits.",
                     "objectives": ["member","section","primitive"],
                     "interpret": "Surjective maps need not split. A redundant column is tested modulo target relations."},
                 "causal_complex": {
                     "goal": "Compress a periodic integral two-term differential on nonnegative periods.",
-                    "layout": "cells=[pivot,remaining source,remaining target] per phase. Pivot coordinates come first. "
-                              "bands[j] acts on inputs j periods earlier, zero before the origin.",
+                    "layout": "Each of 1–8 nonempty cells is [pivot,remaining source,remaining target] with ranks "
+                              "0–6. Put pivots first. For totals p,x,y use 1–7 bands of p+y rows and p+x columns "
+                              "of canonical signed decimal strings up to 64 magnitude bits. Band j acts on inputs "
+                              "j periods earlier, zero before the origin.",
                     "auto": "Set every pivot rank to zero to look for one eligible coordinate unit.",
                     "objectives": ["compression","strong"],
                     "assembly": ["completion","product","direct_sum"],
@@ -210,7 +213,8 @@ def describe():
                               "with objective compression. No per-request formal strong certificate."},
                 "integral_tower": {
                     "goal": "Check derived-limit vanishing for a repeated word of multiplication maps.",
-                    "layout": "modulus is 0 for Z or >=2 for a cyclic group. period lists signed integer strings.",
+                    "layout": "modulus is 0 for Z or >=2 for a cyclic group. period lists 1–16 multipliers. "
+                              "Use decimal strings up to 64 magnitude bits.",
                     "objectives": ["derived_zero"],
                     "interpret": "limit_order='0' is infinite cyclic. A nonzero class belongs to the cofinal tower "
                                  "of periods. This is not a whole-plane or strong convergence verdict."}},
@@ -261,10 +265,8 @@ def _precheck(args, action):
         _preflight(args)
     except (TypeError, KeyError) as exc:
         raise ToolFailure(Code.INVALID, "Malformed input during allocation preflight") from exc
-    except ToolFailure as exc:
-        if exc.code != Code.LIMIT:
-            raise
-        raise ToolFailure(Code.LIMIT, str(exc).split(". Keep the complete")[0] + ". Use " + route) from exc
+    except _CaseLimit as exc:
+        raise exc.for_route(route) from exc
     indexed = request["objects"].get(request["subject"], {})
     if indexed.get("kind") == "indexed_couple":
         data = json.dumps(indexed.get("couple"), ensure_ascii=False, separators=(",", ":")).encode()
@@ -289,6 +291,8 @@ def _leaf(module, op, args):
         elif module != "composition" or op not in ("capabilities", "plan", "solve", "check"):
             raise ToolFailure(Code.INVALID, "Unsupported composition operation")
         return native(module, op, args)
+    except _CaseLimit as exc:
+        raise _BackendFailure(exc.for_route(OFFLINE_SOLVE)) from exc
     except ToolFailure as exc:
         if exc.code == Code.FAILED and str(exc) == "Unknown native module":
             exc = ToolFailure(Code.UNAVAILABLE, "Install the matching composition-enabled native backend.")

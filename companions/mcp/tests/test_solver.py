@@ -104,6 +104,15 @@ class Solver(unittest.TestCase):
             with self.assertRaises(ToolFailure) as error:
                 cases.case_replay([node])
             self.assertEqual(error.exception.code,Code.LIMIT)
+            self.assertIn(cases._OFFLINE, str(error.exception))
+            request = dict(args(load("02"), "solve"), goal=goal)
+            for call in (solver.goal_plan, solver.goal_solve):
+                with self.assertRaises(ToolFailure) as failure:
+                    call(**request)
+                self.assertEqual(failure.exception.code, Code.LIMIT)
+                packet = failure.exception.result(call.__name__, request)["structuredContent"]
+                self.assertIn(packet["recovery"]["offline_route"], packet["message"])
+                self.assertNotIn("research_case", packet["message"])
 
     def test_old_native_and_untrusted_producer(self):
         request = args(load("02"),"solve")

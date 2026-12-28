@@ -250,8 +250,18 @@ def case_adapters(adapter: str | None = None) -> dict:
                        "result_bytes": RESULT_LIMIT, "max_window_n": 6, "max_pencil_radius": 5, "max_scan": 50}}
 
 
+class _CaseLimit(ToolFailure):
+    """The same preflight is used by case replay and by several different producers."""
+    def __init__(self, reason):
+        self.reason = reason
+        super().__init__(Code.LIMIT, f"{reason}. Keep the complete operands and replay offline with {_OFFLINE}")
+
+    def for_route(self, route):
+        return ToolFailure(Code.LIMIT, f"{self.reason}. Keep the complete operands. Use {route}")
+
+
 def _limit(reason):
-    raise ToolFailure(Code.LIMIT, f"{reason}. Keep the complete operands and replay offline with {_OFFLINE}")
+    raise _CaseLimit(reason)
 
 
 def _preflight(doc, depth=0):
@@ -287,10 +297,14 @@ def _preflight(doc, depth=0):
             raise ToolFailure(Code.INVALID, "Use reduced rational strings without scientific notation")
 
 
+ENERGY_LIMITS = (("energy.prefix", "n", 5), ("energy.signed_window", "level", 8))
+RANK_ROW_LIMIT = 128
+
+
 def solver_preflight(goal):
     # Bound arbitrary-precision work before invoking any domain interpreter.
     # The offline checker admits the entire separately metered campaign.
-    for kind, field, limit in (("energy.prefix","n",5), ("energy.signed_window","level",8)):
+    for kind, field, limit in ENERGY_LIMITS:
         if goal.get("kind") == kind:
             value = goal.get(field)
             if type(value) is not int:
@@ -301,8 +315,8 @@ def solver_preflight(goal):
         rank=goal["rank"]
         if not isinstance(rank,dict) or not isinstance(rank.get("rows"),list):
             raise ToolFailure(Code.INVALID, "Missing rank rows")
-        if len(rank["rows"]) > 128:
-            _limit("Rank above 128 requires offline verification")
+        if len(rank["rows"]) > RANK_ROW_LIMIT:
+            _limit(f"Rank above {RANK_ROW_LIMIT} requires offline verification")
 
 
 def _prepare(rc, node):

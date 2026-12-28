@@ -13,6 +13,8 @@ RE2 helps researchers and AI agents find a pattern, check what it proves and reu
 
 ## New in this checkout
 
+**[End-to-end results, 28 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md)** · On 48 generated requests across 24 templates, RE2 certified 22 positive answers, found 18 checked obstructions and left eight questions open. The installed MCP and offline checker agreed on every receipt. The [Rust comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64-rust/RESULTS.md) covers the 19 core and 29 profile calls shared with alpha.9.
+
 The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) lets a Rust application or MCP client ask a question, inspect the proposed methods and carry the answer to an independent reviewer. For example, two equations may each be solvable while requiring different values of the same unknown. RE2 can exhibit the conflicting rows, accept a revised dictionary and recheck it.
 
 Call `engine_status` with `{"guide":"start"}` for the workflows in your session. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). These additions require the development checkout. The published packages above are the earlier release.
@@ -300,6 +302,7 @@ Start with `engine_status` and no arguments to check which backends are availabl
 | --- | --- | --- |
 | Find a workflow | `{"guide":"start"}` | Choose a task in the active profile and inspect its review step. |
 | Check whether the same coefficients solve two blocks | `{"guide":"solver:q_sparse"}` | Keep the returned `arguments`. Send them unchanged to `goal_plan` and `goal_solve`. The example verifies a negative answer. |
+| Try the automatic fallback | `{"guide":"solver:auto_chain_exact"}` | Keep the goal unchanged. One attempt leaves the example open. A second attempt certifies a gap. |
 | Compress filtered cochains | `{"guide":"composition:integral_schur"}` | With `--profile solver-composition`, plan, solve and check the full proof against the retained request. One pair cancels and the order-two obstruction survives. |
 
 The default profile has 156 tools. The [composition profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#compose-several-checked-steps) has ten, including two exclusive to that profile. Start it with `./.mcp-local/venv/bin/encabulator-mcp --profile solver-composition` or append `"--profile", "solver-composition"` to the generated client arguments. A review-only installation can check a computational proof even without the Rust producer. For a Lean certificate, follow the [offline workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay).

@@ -16,6 +16,8 @@ At the outer level `checked` means independent replay succeeded. Read `verificat
 
 ## Why assembly matters
 
+The [generated challenges](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#what-stayed-open) exercise this distinction. A failed scalar search can miss an invertible block. A shear can hide a delayed Smith form. A projected target can establish an obstruction without proving equivalence to the whole complex. Keep `unknown` until the original request has the required evidence.
+
 Write $z$ for the right shift, inserting a zero at the origin. The first example has two different cells in each period and two coefficient matrices. Its differential and reduced differential are
 
 $$

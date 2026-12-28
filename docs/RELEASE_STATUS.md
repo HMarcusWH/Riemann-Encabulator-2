@@ -2,6 +2,8 @@
 
 ## Current source checkout
 
+The [28 December pre-release replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) covers the merged solver and an updated development wheel. The Linux preview checked 5,275 exact cases and 65 staged recipes per mode. It recorded `release_admission=BLOCKED` as expected for a technical preview. No new version, publication approval or release artifacts are implied.
+
 **[Rust 2.0.0-alpha.9 and MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) shipped on 27 December 2026.** [Install a crate](GETTING_STARTED.md#install-from-cratesio), [build from the tag](GETTING_STARTED.md#install-from-a-local-checkout) or [connect an MCP client](../companions/mcp/README.md#install-from-source). The [release manifest](../verification/release-packages-alpha9.json) lists all twelve Rust packages.
 
 The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP 0.7.0 adds three batch tools and supports 154 example calls.

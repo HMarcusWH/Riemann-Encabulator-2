@@ -1,0 +1,147 @@
+{
+  "commit": "218f24fc949f421376c631931d7b3d8cd486a3a7",
+  "tree": "00b21f6deafad6695e68620eb6c627b5b0906875",
+  "host": "linux",
+  "status": "technical-preview",
+  "release_admission": "BLOCKED",
+  "exact_cases": 5275,
+  "modes": {
+    "debug": {
+      "controls": 65,
+      "recipes": 65
+    },
+    "release": {
+      "controls": 65,
+      "recipes": 65
+    }
+  },
+  "contracts": 206,
+  "source_rows": 93,
+  "registry_sha256": "70c14ab70812bbd2dc9818b48f55241208705895b1e8f3aeb668cd69c3641195",
+  "archives": {
+    "riemann-encabulator-2-2.0.0-alpha.9.crate": {
+      "sha256": "b0a5e26d7bb59d4a698ac779c9e1fc02d67a917fe0b69e265a0783fe16828b82",
+      "bytes": 613662,
+      "members": 281
+    },
+    "riemann-encabulator-2-integer-lattice-2.0.0-alpha.9.crate": {
+      "sha256": "b5cf07710b44609840ed858ae18ab00d8005854e83852fdf033457107b31d6a2",
+      "bytes": 122891,
+      "members": 56
+    },
+    "riemann-encabulator-2-arbitrary-precision-2.0.0-alpha.9.crate": {
+      "sha256": "7c7bf470ec74f133d9a6420b673cb14624d394ba3128fae5f6a0d294dce0d745",
+      "bytes": 76327,
+      "members": 30
+    },
+    "riemann-encabulator-2-exact-complex-2.0.0-alpha.9.crate": {
+      "sha256": "7af955c0bb2f3b86a8b996a59ece1d8b230cfeaf5766b4b52c7952831a53b21e",
+      "bytes": 29810,
+      "members": 20
+    },
+    "riemann-encabulator-2-finite-combinatorics-2.0.0-alpha.9.crate": {
+      "sha256": "35cea9251ec7a345468093c868e3dd23fff40555b7f3c9221dda915344ae6ad9",
+      "bytes": 27728,
+      "members": 17
+    },
+    "riemann-encabulator-2-multivariate-2.0.0-alpha.9.crate": {
+      "sha256": "6577d717d5ea61054be00ac1570ffcbab1ca5b683431a177616556cdcaf8a952",
+      "bytes": 26107,
+      "members": 16
+    },
+    "riemann-encabulator-2-validated-real-2.0.0-alpha.9.crate": {
+      "sha256": "179baa3d9be7c24b64a6bb070a26d06b17bfaf9fa21c6848049408f8d23f8e29",
+      "bytes": 33478,
+      "members": 23
+    },
+    "riemann-encabulator-2-proof-verifier-2.0.0-alpha.9.crate": {
+      "sha256": "25c36fd07680bed983bf89230c4b062216058bc4d714cf7fac328d3eb1502a5c",
+      "bytes": 67447,
+      "members": 33
+    },
+    "riemann-encabulator-2-analytic-core-2.0.0-alpha.9.crate": {
+      "sha256": "7fb1d1594528dd22c272bf9d011932ee18c4e87b827700e54566a145d061455f",
+      "bytes": 16917,
+      "members": 11
+    },
+    "riemann-encabulator-2-discovery-2.0.0-alpha.9.crate": {
+      "sha256": "5d05af0803a9736d3fc43c35aaf6b81c485a78efc43ec9c9ca8f178a4807b7c0",
+      "bytes": 12122,
+      "members": 10
+    },
+    "riemann-encabulator-2-theorems-2.0.0-alpha.9.crate": {
+      "sha256": "6e38e8949bd2bb0a7dc86fe0f46b673c072e4018d33d679871b7098f32419e81",
+      "bytes": 17650,
+      "members": 12
+    },
+    "riemann-encabulator-2-accumulation-2.0.0-alpha.9.crate": {
+      "sha256": "97b950a4928f2118489afde4940bcc885184e02df1f0ca9a69b1a335f2236473",
+      "bytes": 13546,
+      "members": 11
+    }
+  },
+  "shards": {
+    "quick": [
+      "BASE",
+      "METER",
+      "OBSTRUCTIONS",
+      "ORACLE",
+      "PREFIX",
+      "PUBLISH",
+      "REPLAY",
+      "RETAIN",
+      "RULES",
+      "SEARCH",
+      "SHARDS"
+    ],
+    "finite": [
+      "BALANCE",
+      "BINS",
+      "BIT",
+      "COMPARE-CYCLE",
+      "COMPARE-FOURIER",
+      "COMPARE-GRAPH",
+      "COMPARE-LP",
+      "COMPARE-MATMUL",
+      "ENERGY",
+      "FLOWER",
+      "KERNEL",
+      "LAW",
+      "LP",
+      "MINOR",
+      "PLACE",
+      "PROTECTED",
+      "RADICAL",
+      "ROUND",
+      "SECTOR",
+      "SHARED",
+      "SPLIT",
+      "SUMS",
+      "SWAP",
+      "WORDS"
+    ],
+    "spectral": [
+      "SPECTRAL"
+    ],
+    "delivery": [
+      "CLOSED",
+      "DELIVERY",
+      "HISTORY",
+      "HOST",
+      "WIRE"
+    ]
+  },
+  "panel": {
+    "consumersSha256": "4b30e260ce56759c4c9c3e3d4da3bfd936e2f9359de1b945dffb64bbb60b02a0",
+    "count": 63,
+    "generatorSha256": "a4df5ff890c9dfdea46014fd369f871c6d1aa8ba11dc4dbe61c9dc6ed678f685"
+  },
+  "spectral": {
+    "compact": 1113,
+    "goalsSha256": "93d54e75e4d4f80a201b7b555de435b0133f342f3a858d35583a8b663455558e",
+    "proofsSha256": "b3d5530c97ab4e3f36365f69085fe7dcd85166aff806b897d1604b1722dfd163",
+    "raw": 10,
+    "widthFail": 76,
+    "widthPass": 164
+  }
+}

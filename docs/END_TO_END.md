@@ -34,6 +34,10 @@ The [base client test](../companions/mcp/tests/installed_client.py) replays the 
 
 ## Check a solver connection
 
+For the [complete profile and solver replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#reproduce), test the full and base wheels separately. The base install can check an existing computational proof even if `composition_solve` appears under `unavailable`. Inspect `engine_status` with `{"guide":"composition_solve"}` in the `solver-composition` profile. Use `actions.check` for the installed checker and `request_actions` for the guide's specific example.
+
+For a single-goal retry, request `{"guide":"solver:auto_chain_exact"}`. Send the returned arguments unchanged to `goal_plan` and `goal_solve`. The example uses two attempts. Repeat with `limits.max_attempts=1` to observe the open result. Keep the original goal and objective for independent replay.
+
 Run the [joint-vector example](GETTING_STARTED.md#check-a-composed-answer) first to test the installation independently of client configuration. For stdio append `--profile solver-composition` to the server arguments. For local Streamable HTTP add the same option to the [listener command](../companions/mcp/README.md#streamable-http-on-the-same-machine). Restart the connection and inspect `engine_status` in that session. The active profile determines which tools, resources and examples a client can see.
 
 Read `encabulator://guide` or call `engine_status` with `{"guide":"start"}` for a list of workflows. Clients that only support tools can pass `{"guide":"composition:integral_schur"}` to `engine_status`. Use the returned `arguments` as the template for `composition_plan`. Clients that support prompts can run `compress_integral`. The example uses its own success criterion. Set the objective for a new question before calling a constructor.

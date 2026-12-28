@@ -13,9 +13,10 @@ Both stdio and Streamable HTTP report the active profile at initialization or di
 | Request to `engine_status` | Result |
 | --- | --- |
 | `{}` | Live backends, tool availability, limits and possible fallback routes. |
-| `{"guide":"start"}` | Active workflows, their call order and what to verify. Solver profiles include a method index. The composition profile adds the subject kinds. |
+| `{"guide":"start"}` | Active workflows, their call order and what to verify. `tools_by_group` lists every advertised tool. Solver profiles include a method index and inline input caps. The composition profile adds the subject kinds. |
 | `{"guide":"case_replay"}` | The selected tool's exact example `arguments`, requirement, runtime availability, independent check and offline route where available. Any advertised tool name works. |
 | `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 52 methods across 39 goal kinds. |
+| `{"guide":"solver:auto_chain_exact"}` | A matrix exactness example with no pinned method. Try the two-attempt fallback below. |
 | `{"guide":"composition:integral_schur"}` | A wrapped composition request, applicable rules, separate solve and check availability and the offline commands. Requires `solver-composition`. |
 
 Send the returned `arguments` object to the named `tool`. Keep a separate copy before solving. For a new problem, replace the example data and set your own objective before seeing the output. A plan records possible operations. A checked negative result can meet a decision objective and leave a positive claim open. An exhausted budget leaves the question open.
@@ -33,11 +34,15 @@ Build the matching server and native executable from the same commit. The publis
 3. Pass the same arguments to `goal_solve`. The finite decision succeeds with `member=false`. Add `"member":true` to the objective's `conclusion` and retry. The obstruction still checks and `objective_met` becomes false.
 4. For inline delivery, send the original goal, expected digest, objective and returned evidence to `case_replay`. For offline delivery, reproduce the answer locally with the matching CLI and check its digest before portable replay. Check `objectives.complete` separately from the evidence check. The [solver guide](../../docs/SOLVER.md) includes the offline file workflow, all methods and verification boundaries.
 
+For automatic exactness, send the arguments from `solver:auto_chain_exact` to both `goal_plan` and `goal_solve`. With `limits.max_attempts=1` the minor search is inconclusive. With the example's two attempts the solver can use `gap_witness` under the same work budget. Replay with `adapter="chain_exact"` and the original goal **without** adding a method. The witness establishes a one-dimensional gap. A failed minor search alone gives no such conclusion.
+
 ### Compose several checked steps
 
 Start the matching development server with `--profile solver-composition`. This opt-in profile adds `composition_plan` and `composition_solve` to the eight solver tools. It has separate examples and probes. The analytical `composition` tools in the `analysis` profile retain their original contracts.
 
-Read `encabulator://composition/v1` for the installed subject contracts, permitted rules, examples and the solver method IDs that have a `case_adapters` entry. A rule in this inventory still requires its premises and a successful replay.
+Read `encabulator://composition/v1` for the installed subject contracts, permitted rules, examples and the solver method IDs that have a `case_adapters` entry. A rule in this inventory still requires its premises and a successful replay. The `strategies` field in a `composition:<kind>` guide distinguishes alternatives for a single rule, including the direct and crossing routes for Boardman 8.2.
+
+Compare `actions` (runtime availability) with `request_actions` (MCP actions for the sample's evidence level). The `composition:filtered_family` example requests formal evidence. Use `composition_plan` on MCP, inspect missing premises, and keep `formal=true`. The two offline commands in that guide already include `--lean`. Substitute the pinned compiler path. An installed translator still requires a successful kernel check.
 
 1. Read `encabulator://examples/composition_plan`. Save the nested `request` independently as `REQUEST.json`. This example asks for a single vector satisfying both $u+v=1$ and $v=1$ over the rationals. A valid answer must use $u=0$, $v=1$ in both rows.
 2. Call `composition_plan` with that example. Inspect the permitted operations and missing obligations. The attempt, byte and work estimates guide method selection. The plan makes no mathematical claim.

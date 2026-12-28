@@ -6,7 +6,7 @@
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
-**Current checkout** · [One goal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) · [Composed proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) · [Boardman convergence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md) · [Integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) · [Solver measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_PERFORMANCE.md)
+**Current checkout** · [End-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) · [One goal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) · [Composed proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) · [Boardman convergence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md) · [Integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) · [Solver measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_PERFORMANCE.md)
 
 ## Choose a reader path
 

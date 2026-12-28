@@ -3,7 +3,8 @@ from copy import deepcopy
 import json
 
 from .failures import Code, ToolFailure
-from .registry import advertised, example
+from .limits import REQUEST_LIMIT, RESULT_LIMIT
+from .registry import advertised, example, group_for
 
 # Always keep the call names separate from the descriptions so a focused
 # session can exclude a whole workflow if any of its tools is hidden.
@@ -11,21 +12,39 @@ ROUTES = (
     ("One finite goal or a presented family", ("goal_plan", "goal_solve", "case_replay"),
      "Retain the goal and objective before planning. For inline evidence check objectives.complete."),
     ("Several linked premises or integral compression", ("composition_plan", "composition_solve"),
-     "Retain request. Solve, then use action check with that request and the entire proof."),
+     "Inspect missing obligations. Check the full proof against the retained request. Formal replay is offline."),
+    ("Generate evidence for a research case", ("case_adapters", "case_propose", "case_replay"),
+     "Check generator_access. Reuse the original goal and review assumptions before replay."),
     ("Review supplied evidence", ("case_adapters", "case_replay"),
      "Use the original inputs and expected parents. Distinguish unresolved and conditional nodes."),
     ("A proposed recurrence from samples", ("fit_recurrence",),
      "A sample fit alone gives no law for later terms."),
     ("A recurrence from an exact model", ("discover_recurrence", "check_recurrence"),
      "Keep the original initial state and output map. Report scope and minimality."),
+    ("Observable quotient", ("discover_quotient", "check_quotient"),
+     "Check the proposed quotient against the original operators and observations."),
+    ("Weighted strategy", ("search_strategy", "replay_strategy"),
+     "Retain the problem and any weight_runs. An open search is inconclusive."),
+    ("Finite strategy", ("solve_strategy", "check_strategy"),
+     "Replay the evidence against the original problem."),
+    ("Exact linear solution", ("linear_solve", "linear_check"),
+     "Set detail=true for an inline certificate. Check it against the original matrix and right-hand side."),
     ("Exact linear constraints", ("linear_conflict",),
      "Report the conflicting rows and the exact minimality claim."),
     ("Analytic estimates", ("prove_analysis", "verify_analysis"),
      "Keep the goal and report the bound with all its hypotheses."),
+    ("Analytic dependency graph", ("compose_analysis", "check_analysis_graph"),
+     "Retain the graph. Refinement creates a new graph. Report assumptions and unresolved premises."),
     ("Finite proof construction", ("plan_proof", "verify_proof"),
      "Check the returned proof against the retained goal. Preserve assumptions."),
     ("Lean theorem receipts", ("lean_receipts", "lean_replay"),
      "Record the named statement, source revision and kernel status."),
+    ("Portable Lean consumer", ("verify_proof", "lean_export"),
+     "Export a closed proof with its original goal. Generating source alone gives no kernel verdict."),
+    ("Core regression tests", ("core_contracts", "core_replay"),
+     "Replay a listed contract. Report the scope of the tested fixtures."),
+    ("Domain operations", ("domain_catalog", "domain_call"),
+     "Use the listed operation signature and check its domain assumptions."),
     ("Exact arithmetic", ("exact_arithmetic",),
      "Use reduced rational strings such as -3/5. Keep the original operands."),
 )
@@ -50,7 +69,12 @@ def start(profile):
     names = set(advertised(profile))
     routes = [{"task": title, "tools": list(calls), "review": review}
               for title, calls, review in ROUTES if names.issuperset(calls)]
-    data = {"profile": profile, "instructions": instructions(profile), "workflows": routes,
+    groups = {}
+    for name in sorted(names):
+        groups.setdefault(group_for(name), []).append(name)
+    data = {"profile": profile, "tools_by_group": groups,
+            "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT},
+            "instructions": instructions(profile), "workflows": routes,
             "example": {"guide": START[profile]},
             "lookup": "Pass a listed tool name as guide to engine_status. Use the returned arguments as a template.",
             "on_error": [
@@ -60,10 +84,15 @@ def start(profile):
                 "If no applicable route remains, report the missing premise, backend or budget. Do not weaken the goal.",
             ]}
     if "goal_plan" in names:
+        from .research_math import ENERGY_LIMITS, RANK_ROW_LIMIT
         from .solver import BASE
         routes = json.loads((BASE / "data/catalogue.json").read_bytes())["routes"]
         data["solver"] = {
             "lookup": "Use guide='solver:<method>' for a full example. Replace the sample objective before solving a new goal.",
+            "automatic": {"guide": "solver:auto_chain_exact",
+                          "review": "Omit method for matrix chain.exact in auto mode to try minor_pair then gap_witness."},
+            "inline_maxima": {**{kind: {field: limit} for kind, field, limit in ENERGY_LIMITS},
+                              "relation.member": {"rank.rows count": RANK_ROW_LIMIT}},
             "methods_by_goal": {g: [r["id"] for r in routes if r["goal"] == g]
                                 for g in sorted({r["goal"] for r in routes})}}
     if "composition_plan" in names:
@@ -91,6 +120,9 @@ def lookup(profile, guide):
     if guide.startswith("solver:") and "goal_plan" in names:
         from .solver import BASE, describe
         key = guide.removeprefix("solver:")
+        automatic = key == "auto_chain_exact"
+        if automatic:
+            key = "gap_witness"
         entries = json.loads((BASE / "data/catalogue.json").read_bytes())["routes"]
         row = next((r for r in entries if r["id"] == key), None)
         if row is None:
@@ -100,7 +132,15 @@ def lookup(profile, guide):
         args = dict(goal=fixture["examples"][key], objective=fixture["example_objectives"][key],
                     mode="auto", limits=dict(construct_work=10_000_000, replay_work=100_000,
                                              max_bits=65536, max_attempts=2))
-        detail.update(provider=row, adapter=row["adapter"])
+        detail["adapter"] = row["adapter"]
+        if automatic:
+            del args["goal"]["method"]
+            args["objective"]["conclusion"] = {"exact": False}
+            detail.update(providers=[r for r in entries if r["id"] in ("minor_pair", "gap_witness")],
+                          fallback="The two attempts share a budget. In this example one attempt leaves exactness "
+                                   "open. The second certifies a gap in the original complex.")
+        else:
+            detail["provider"] = row
     elif guide.startswith("composition:") and "composition_plan" in names:
         from .solver_composition import describe
         key = guide.removeprefix("composition:")
@@ -108,8 +148,10 @@ def lookup(profile, guide):
         if key not in book["examples"]:
             raise ToolFailure(Code.INVALID, "Unknown composition kind. See composition.kinds with guide='start'.")
         name, args = "composition_plan", {"request": book["examples"][key]}
+        matches = [r for r in book["rules"] if r["kind"] == key]
         detail.update(contract=book["contracts"][key],
-                      rules=[r["rule"] for r in book["rules"] if r["kind"] == key])
+                      rules=list(dict.fromkeys(r["rule"] for r in matches)),
+                      strategies=[{k: r[k] for k in ("rule", "strategy", "requires")} for r in matches])
         if key in book["integral_families"]:
             detail.update(subject_guide=book["integral_families"][key],
                           interpretation="The verification concerns the original request. Read conclusion.status. "
@@ -130,21 +172,46 @@ def lookup(profile, guide):
             remedy = "Choose a listed tool or a selector from guide='start'."
         raise ToolFailure(Code.INVALID, "Unknown or unadvertised guide. " + remedy)
     caps = capabilities(profile)["tools"]
+    if name == "linear_solve":
+        detail.update(follow_up="Set detail=true to request the certificate. If inline, pass it to linear_check "
+                                "with the original matrix and rhs. If certificate_omitted is present, use encabulator-linear with --out.")
+    if name == "case_propose":
+        detail.update(follow_up="Replay inline evidence with the original goal and authorized assumptions. "
+                                "For checked offline delivery use delivery.route with both returned digests. "
+                                "Without a checked receipt the recovery command cannot generate a new result.")
     if name in {"goal_plan", "goal_solve"}:
         detail.update(
             adapter=detail.get("adapter", "relation_member"),
+            offline_plan=caps["goal_plan"]["offline_route"],
+            offline_solve=caps["goal_solve"]["offline_route"],
+            offline_check=caps["case_replay"]["offline_route"],
             follow_up="Pass identical arguments to goal_plan and goal_solve. An open answer leaves the question unsettled. "
                       "For checked inline evidence call case_replay with one node containing id, adapter, retained goal, "
-                      "retained objective, expected_parents=[], and evidence. Check objectives.complete.",
+                      "retained objective, expected_parents=[], and evidence. Check objectives.complete. "
+                      "For offline delivery regenerate the full answer and compare digests before replay.",
             objective="The example objective belongs to the example inputs. Set your own success criterion in advance.")
     if name in {"composition_plan", "composition_solve"}:
+        from .solver_composition import supports_formal
+        request = args["request"]
+        formal = bool(request["objective"].get("formal"))
+        translated = supports_formal(request)
+        runtime = caps["composition_solve"]
+        lean = " --lean /installed/lean" if formal and translated else ""
+        follow_up = (
+            "Plan first and inspect missing obligations. For inline delivery call composition_solve, then send "
+            "action='check', the retained request and full proof. Check verification.status and objective_met "
+            "independently. For offline delivery regenerate the full proof before checking."
+        )
+        if formal:
+            follow_up = ("Use composition_plan only on MCP. Check for missing formal_instance. Preserve formal=true "
+                         "and use the offline commands with the pinned Lean compiler for solve and check.")
         detail.update(
-            actions=caps["composition_solve"]["actions"],
-            formal=bool(args["request"]["objective"].get("formal")),
-            follow_up="Plan first. For computational replay send request to composition_solve, then send action='check', "
-                      "the retained request and full proof. Check verification.status and objective_met independently.",
-            offline_solve=caps["composition_solve"]["offline_route"],
-            offline_check=caps["composition_solve"]["offline_check"],
-            formal_delivery="Only use formal=true for supported subjects. Check the plan for formal_instance "
-                                "before appending --lean /installed/lean to both offline commands.")
+            actions=runtime["actions"],
+            request_actions={op: enabled and not formal for op, enabled in runtime["actions"].items()},
+            formal=formal, formal_translator=translated, follow_up=follow_up,
+            offline_plan=caps["composition_plan"]["offline_route"],
+            offline_solve=runtime["offline_route"] + lean,
+            offline_check=runtime["offline_check"] + lean,
+            formal_delivery="Check the plan for missing formal_instance. An offline retry cannot supply a missing "
+                            "translator. A computational replay cannot satisfy a formal objective.")
     return {"profile": profile, "tool": name, "arguments": args, "capability": caps[name], **detail}
