@@ -1,6 +1,6 @@
 # Release Rust 2.0.0-alpha.10 and MCP 0.8.0
 
-This checklist covers release preparation. Use the [release record](RELEASE_STATUS.md) to check availability. [Alpha.9](ALPHA9_RELEASE_CHECKLIST.md) has its own approvals and archive hashes.
+The [published prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) uses [`ad6b7a45`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee). See the [release record](RELEASE_STATUS.md#alpha10-release-evidence) for the staging, qualification, integration and publication runs. [Alpha.9](ALPHA9_RELEASE_CHECKLIST.md) has its own approvals and archive hashes.
 
 ## What changes
 

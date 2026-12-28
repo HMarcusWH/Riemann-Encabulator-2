@@ -12,11 +12,13 @@ The full checkout exposes 156 MCP tools. Its [80 case adapters](companions/disco
 
 <a id="alpha9-build"></a>
 
-## Alpha.10 candidate build
+<a id="alpha10-candidate-build"></a>
 
-Start with the [local alpha.10 packages](docs/GETTING_STARTED.md#install-from-a-local-checkout) to use the libraries or either CLI. To reproduce those packages from source, follow the [candidate checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+## Alpha.10 release build
 
-[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Candidate checks](docs/ALPHA10_RELEASE_CHECKLIST.md)
+Start with the [alpha.10 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha10-release-evidence)
 
 | Goal | Start here |
 | --- | --- |
@@ -28,7 +30,7 @@ Start with the [local alpha.10 packages](docs/GETTING_STARTED.md#install-from-a-
 | Check the Python analytical engine and existing discovery tools | [Run the build](#run-the-build) |
 | Reproduce an application to the Zeta-23 spectral study | [Replay the finite calculations](#reproduce-a-research-calculation) |
 
-Start from the [candidate checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed.
+Start from the [release checkout](docs/END_TO_END.md#1-check-out-the-candidate-and-build-the-core). Use Bash at the repository root and Python 3.12 or later. Substitute `python` for `python3` if needed.
 
 ## Reproduce the solver comparison
 
@@ -210,7 +212,7 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 ## What changes in alpha.10
 
-The [candidate manifest](verification/release-packages-alpha10.json) pins twelve Rust packages, including the dependency-free graded core. The [solver](docs/SOLVER.md) stays a private consumer. Pair it with MCP 0.8.0 for 156 default tools or the opt-in ten-tool composition profile. Follow the [candidate checks](docs/ALPHA10_RELEASE_CHECKLIST.md) for staging and review.
+The [release manifest](verification/release-packages-alpha10.json) pins twelve Rust packages, including the dependency-free graded core. The [solver](docs/SOLVER.md) stays a private consumer. Pair it with MCP 0.8.0 for 156 default tools or the opt-in ten-tool composition profile. Follow the [release checklist](docs/ALPHA10_RELEASE_CHECKLIST.md) for staging and review.
 
 ## What changes in alpha.9
 

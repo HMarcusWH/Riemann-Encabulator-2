@@ -2,6 +2,10 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
+## From alpha.9 to alpha.10
+
+Four [bounded graded-complex operations](API.md) joined the Rust core. The private [solver](SOLVER.md) combines those operations with research methods. [Composition](SOLVER_COMPOSITION.md) and [linked investigations](LINKED-WORKFLOWS.md) connect several calculations while retaining the premises and witnesses needed to check the answer.
+
 <a id="after-alpha8"></a>
 
 ## From alpha.8 to alpha.9
@@ -12,6 +16,7 @@ The [sixth-route study](sixth-route-investigation.md) and [Beilinson–Soulé in
 
 | Release | Rust packages | What changed | Reproduce |
 | --- | ---: | --- | --- |
+| [alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) | 12 | Added four bounded-core contracts. MCP 0.8.0 supports 39 solver goals, 52 methods and an opt-in composition profile. | [Replay the workflows](../verification/measurements/workflows/README.md) · [Publication](RELEASE_STATUS.md#alpha10-release-evidence) |
 | [alpha.9](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) | 12 | Added divided powers, checked sparse reductions and `negativeGramCoordinate`. MCP 0.7.0 adds three batch tools. | [Replay the benchmarks](../verification/measurements/alpha9/README.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52132798950/attempts/1) |
 | [alpha.8](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) | 12 | Added block quotients and batch reductions to the arbitrary-precision profile, `classify` to the theorems crate and a sparse linear route to the verifier. | [Archive checks](ALPHA8_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1) |
 | [alpha.7](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.7) | 12 | Added certified linear algebra to the arbitrary-precision profile and proof policy version 2 to the verifier. | [Archive checks](ALPHA7_RELEASE_CHECKLIST.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) |

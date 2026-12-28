@@ -2,9 +2,9 @@
 
 Choose one of six Rust profiles for Riemann Encabulator 2.0.0-alpha.10. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 
-[Use the alpha.10 checkout](#use-one-profile-from-a-checkout) · [Install from crates.io after publication](#install-one-profile-from-cratesio) · [Check the staged packages](#reproduce-the-package-check)
+[Use the alpha.10 checkout](#use-one-profile-from-a-checkout) · [Install from crates.io](#install-one-profile-from-cratesio) · [Check the staged packages](#reproduce-the-package-check)
 
-| Profile guide | Use it for | Example checked by the packaged consumer | After publication |
+| Profile guide | Use it for | Example checked by the packaged consumer | Registry |
 | --- | --- | --- | --- |
 | [Exact complex](../profiles/exact-complex/README.md) | Gaussian rationals and Hermitian forms | Multiply the imaginary unit by itself. | [alpha.10](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.10) |
 | [Finite combinatorics](../profiles/finite-combinatorics/README.md) | Threshold determinants and bounded sphere enumeration | Distinguish strict interlacing from an equal endpoint. | [alpha.10](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10) |
@@ -15,13 +15,13 @@ Choose one of six Rust profiles for Riemann Encabulator 2.0.0-alpha.10. Each has
 
 ## Choose a companion alongside a profile
 
-The other five optional crates run on the host. The [proof verifier](../companions/proof-verifier/README.md) checks portable proofs. [Analytic core](../companions/analytic-core/README.md) handles finite Fourier decisions, minimum rank and conditional scalar bounds. Both provide a library and a CLI. After publication, install the [alpha.10 verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) or [alpha.10 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10).
+The other five optional crates run on the host. The [proof verifier](../companions/proof-verifier/README.md) checks portable proofs. [Analytic core](../companions/analytic-core/README.md) handles finite Fourier decisions, minimum rank and conditional scalar bounds. Both provide a library and a CLI. Install the [alpha.10 verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) or [alpha.10 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10).
 
 For [recurrence discovery, verification and reuse](MATHEMATICAL_COMPANIONS.md), [choose a solver](RECURRENCE_SOLVERS.md) based on the data you have and the statement you want to check. All three recurrence libraries exchange integer coefficients in ascending powers of the shift. They retain checked `i128` arithmetic even when your application also uses arbitrary precision. The multivariate profile operates on finite polynomials and residue rings. General discovery of recurrences indexed by several variables remains open here.
 
 ## Install one profile from crates.io
 
-After publication, Cargo resolves the [alpha.10 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) as a dependency of the [alpha.10 finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10). Run this from your application's directory.
+Cargo resolves the [alpha.10 core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) as a dependency of the [alpha.10 finite-combinatorics crate](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10). Run this from your application's directory.
 
 ```sh
 cargo +1.100.1 add "riemann-encabulator-2-finite-combinatorics@=2.0.0-alpha.10"
@@ -76,7 +76,7 @@ cargo +1.100.1 fetch --manifest-path companions/proof-verifier/Cargo.toml --lock
 python3 -B verification/replay_profile_packages.py --out target/profile-package-evidence
 ```
 
-The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the selected commit. The local check works before publication and does not fetch the alpha.10 archive from crates.io.
+The runner extracts the TOML and Rust examples on this page and runs the application against the finite-combinatorics profile from the selected commit. The local check uses the checkout without fetching the alpha.10 archive from crates.io.
 
 The runner installs the proof verifier from its archive using a separate Cargo directory source to preserve its locked dependencies. It runs `encabulator-proof-verifier policy`, installs the analytical CLI from its archive and checks all four subcommands (`trace-rank`, `psd-budget`, `signed-comb` and `hidden-rank`).
 

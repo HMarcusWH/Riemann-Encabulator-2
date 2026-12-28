@@ -4,9 +4,9 @@ Suppose you know that one component of a signal doubles at each step. Can you us
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
 
-The example uses [all three libraries at alpha.10](RELEASE_STATUS.md#rust-packages). [Run the checkout replay](#run-the-example) with Python or [build a Rust application](#build-your-own-rust-application) with local dependencies. The crates.io links and commands apply after publication.
+The example uses [all three libraries at alpha.10](RELEASE_STATUS.md#rust-packages). [Run the checkout replay](#run-the-example) with Python or [build a Rust application](#build-your-own-rust-application) with crates.io or local dependencies.
 
-| Library | Input | Result | After publication |
+| Library | Input | Result | Registry |
 | --- | --- | --- | --- |
 | [Discovery](../companions/discovery/rust/README.md) | One integer matrix and one output row | A minimal linear representation of that output for every initial state | [alpha.10](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.10) |
 | [Theorems](../companions/theorems/README.md) | Samples or a supplied linear model | A conjecture from a prefix, or an exact check of a law on one orbit | [alpha.10](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.10) |
@@ -33,7 +33,7 @@ cargo +1.100.1 new law-demo --edition 2021 --bin
 cd law-demo
 ```
 
-**After publication**, add the three packages at the same version and fetch them once. Continue with the [Rust program](#run-the-rust-program).
+Add the three packages at the same version and fetch them once. Continue with the [Rust program](#run-the-rust-program).
 
 ```sh
 cargo +1.100.1 add "riemann-encabulator-2-discovery@=2.0.0-alpha.10" "riemann-encabulator-2-theorems@=2.0.0-alpha.10" "riemann-encabulator-2-accumulation@=2.0.0-alpha.10"

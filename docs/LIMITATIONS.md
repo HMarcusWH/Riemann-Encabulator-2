@@ -19,7 +19,7 @@ Keep the original question with the evidence. A mathematical result applies to t
 | Rust `analytic-core` | Decides supported Fourier gaps and ordinary aggregate minimum rank. Evaluates the supplied trace weight and a sufficient positivity budget. Callers must justify the scalar inputs. The executable accepts no analytical proof files. [Operations and refusals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/companions/analytic-core/README.md) |
 | Formal evidence | Source links, kernel-checked instances and general typed-checker results have different scopes. The implementation proof for the native signed-Gram terminal decision assumes normalized rationals. A whole-program proof for the Rust verifier and its parser remains open. [Lean coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) |
 
-To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/RELEASE_STATUS.md) lists the twelve alpha.10 packages and identifies the earlier releases covered by published evidence.
+To use a conclusion about an external model, establish the correspondence, error and domain assumptions for that model. Cryptographic side-channel resistance, hardware certification and worst-case latency fall outside the qualification scope. The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) lists the twelve alpha.10 packages and identifies the earlier releases covered by published evidence.
 
 ## Recurrence proofs and memory
 
@@ -192,7 +192,7 @@ assuming. The evidence record carries that absence explicitly.
 
 ## Qualification and measurement boundary
 
-An archived test run records what its particular revision and inputs exercised. Package reconciliation checks archive identity across hosts. A benchmark on fixed examples describes those examples. Check whether each reported time includes construction, result verification or both. The proposed release also requires separately authenticated scope approval, protected-verifier qualification, independent E6 review and the owner's decision. [Performance protocol](PERFORMANCE.md) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md#hosted-production-qualification-v1)
+An archived test run records what its particular revision and inputs exercised. Package reconciliation checks archive identity across hosts. A benchmark on fixed examples describes those examples. Check whether each reported time includes construction, result verification or both. The [alpha.10 prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence) has separate records for technical scope approval, protected-verifier qualification and publication. Independent E6 review remains pending. A stable release requires that review and the owner’s decision on the proposed tree. [Performance protocol](PERFORMANCE.md) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md#hosted-production-qualification-v1)
 
 ## Operational interpretation
 

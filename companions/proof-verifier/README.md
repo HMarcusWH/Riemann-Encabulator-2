@@ -2,7 +2,7 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10/encabulator_proof_verifier/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10/encabulator_proof_verifier/).
 
 Check a portable proof against a goal you kept independently. The Rust library and offline command replay each step of the `riemann-encabulator/proof-v1` certificate with exact rational arithmetic. The caller chooses which rules and resource limits to accept.
 
@@ -20,7 +20,7 @@ The two filter conclusions require explicit policies. Keep the original problem 
 
 ## Install the verifier
 
-Build the verifier from this checkout in Bash. After publication you can also [install the same version from crates.io](#reproduce-the-published-verifier).
+Build the verifier from this checkout in Bash. You can also [install the same version from crates.io](#reproduce-the-published-verifier).
 
 ```sh
 cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target/verifier
@@ -29,7 +29,7 @@ cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target
 
 ### Reproduce the published verifier
 
-The alpha.10 lockfile pins `serde_json` to `1.0.157`. After publication, install the binary separately to compare policies without replacing another executable on your path.
+The alpha.10 lockfile pins `serde_json` to `1.0.157`. Install the binary separately to compare policies without replacing another executable on your path.
 
 ```sh
 cargo +1.100.1 install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-proof-verifier --root ./target/alpha10
@@ -41,7 +41,7 @@ The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate
 
 The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
-For a sibling application, add `riemann-encabulator-2-proof-verifier = { path = "../Riemann-Encabulator-2/companions/proof-verifier" }` under `[dependencies]`. After publication, use `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.10"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
+For a sibling application, add `riemann-encabulator-2-proof-verifier = { path = "../Riemann-Encabulator-2/companions/proof-verifier" }` under `[dependencies]`. For a registry build, use `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.10"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
 ## Build from source and replay the example
 

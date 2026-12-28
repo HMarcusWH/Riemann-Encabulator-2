@@ -19,11 +19,11 @@ Use the [Rust solver and native CLI](https://github.com/HMarcusWH/Riemann-Encabu
 
 **Added in alpha.9.** The [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.9/profiles/arbitrary-precision/src/divided_power.rs) includes `divided_power::primitive` and `check_primitive` for $P'-kP=F$ over rational coefficients in ascending divided powers. An empty input or zero rate gives `Ok(None)` from the solver. Replay rejects those inputs. Arithmetic limits return an error. See the [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) for the derivation and tests.
 
-Use the [alpha.10 source checkout](GETTING_STARTED.md#install-from-a-local-checkout) to try these packages before publication. The [registry instructions](GETTING_STARTED.md#install-from-cratesio) and the crates.io and docs.rs links below apply after publication. Put the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use`. A dependency alias changes the import. Each manifest builds independently.
+Use the [alpha.10 source checkout](GETTING_STARTED.md#install-from-a-local-checkout) or follow the [registry instructions](GETTING_STARTED.md#install-from-cratesio). Put the **Cargo package** name in `[dependencies]` and the **Rust library** name in `use`. A dependency alias changes the import. Each manifest builds independently.
 
 The core and five profiles support `no_std`. Arbitrary precision and all five companions use the host standard library. Each example links to the corresponding package guide.
 
-[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha10.json) · [Native research APIs](#native-research-apis-in-alpha8) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha10.json) · [Native research APIs](#native-research-apis-in-alpha8) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 | Cargo package | Rust library | Runtime | Where to start | Reference |
 | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ The proof verifier and analytical checker provide the [`encabulator-proof-verifi
 
 [Isolated Rust timings](PERFORMANCE.md#what-the-four-new-apis-establish) cover all four APIs in two alpha.9 passes. At height 4,096, signed-cell fill took 1,122.42 and 1,199.26 ms. Replay of an independently supplied filter packet took 297.85 and 353.78 ms. The benchmark times these operations separately.
 
-Use the [local source](GETTING_STARTED.md#install-from-a-local-checkout) or, after publication, install the relevant package at `=2.0.0-alpha.10`. Each operation runs directly in Rust without Python or Node. The core stays allocation-free and dependency-free.
+Use the [local source](GETTING_STARTED.md#install-from-a-local-checkout) or install the relevant package at `=2.0.0-alpha.10`. Each operation runs directly in Rust without Python or Node. The core stays allocation-free and dependency-free.
 
 | Given | Rust entry point | Result and limit |
 | --- | --- | --- |

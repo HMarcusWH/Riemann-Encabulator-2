@@ -2,13 +2,13 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.10/riemann_encabulator_multivariate/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.10/riemann_encabulator_multivariate/).
 
 Use `sparse` for exact polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer. This `no_std` profile uses the core's `Rational128` and the integer-lattice unit test. The operations check finite polynomial identities. General discovery of recurrences indexed by several variables is outside this profile.
 
 ## Multiply modulo eight
 
-For a sibling application, put `riemann-encabulator-2-multivariate = { path = "../Riemann-Encabulator-2/profiles/multivariate" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_multivariate`.
+For a sibling application, put `riemann-encabulator-2-multivariate = { path = "../Riemann-Encabulator-2/profiles/multivariate" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_multivariate`.
 
 ```toml
 riemann-encabulator-2-multivariate = "=2.0.0-alpha.10"

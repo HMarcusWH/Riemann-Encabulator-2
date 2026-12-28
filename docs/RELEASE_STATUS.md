@@ -2,23 +2,43 @@
 
 ## Current source checkout
 
-The [expanded alpha.10 and MCP 0.8.0 test record](../verification/measurements/workflows/README.md) covers the completion-first planner, [integral conditions](CONDITION-DISCOVERY.md), 71 guides and [eight linked investigations](LINKED-WORKFLOWS.md). It distinguishes historical proof identity, fresh results, live client pilots and outstanding release checks.
+**[Rust 2.0.0-alpha.10 and MCP 0.8.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** · [Release evidence and downloads](#alpha10-release-evidence) · [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Build the tagged source](END_TO_END.md#select-the-twelve-package-revision)
 
-**Rust 2.0.0-alpha.10 and MCP 0.8.0 are unpublished candidates.** Use [the source workflow](END_TO_END.md#select-the-twelve-package-revision) until the [planned release page](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) and the registry archives are available. Follow the [candidate checklist](ALPHA10_RELEASE_CHECKLIST.md). The published installation remains [alpha.9 with MCP 0.7.0](#alpha9-release-evidence).
+The [alpha.10 test record](../verification/measurements/workflows/README.md) covers the completion-first planner, [integral conditions](CONDITION-DISCOVERY.md), 71 guides and [eight linked investigations](LINKED-WORKFLOWS.md). Each study identifies its measured revision and separates historical proof identity, fresh results and live client pilots.
 
-The [subsequent solver run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) checked all 48 original requests on [`694bffb8`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49). Use the matching development wheel and native producer, or replay the stored proofs with Python alone. This is a source improvement since alpha.9.
+The [pre-release solver run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) checked all 48 original requests on [`694bffb8`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49). Use the matching development wheel and native producer, or replay the stored proofs with Python alone. This is a source improvement since alpha.9.
 
-The [28 December pre-release replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) covers the merged solver and an updated development wheel. The Linux preview checked 5,275 exact cases and 65 staged recipes per mode. It recorded `release_admission=BLOCKED` as expected for a technical preview. No new version, publication approval or release artifacts are implied.
+The [28 December pre-release replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) covers the merged solver and an updated development wheel. The Linux preview checked 5,275 exact cases and 65 staged recipes per mode. It recorded `release_admission=BLOCKED` as expected for a technical preview. The separate [release evidence](#alpha10-release-evidence) records the checks on the tagged commit.
 
 For the previous version, use the [alpha.9 install guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d6bd63f748196c6728807f4a00d954a2ed86b5ff/docs/GETTING_STARTED.md), [MCP 0.7.0 downloads](#alpha9-release-evidence) and [original manifest](../verification/release-packages-alpha9.json).
 
-The current checkout adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 80 adapters including 39 solver goals with 52 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. These checkout additions are outside the tagged alpha.9 release.
+MCP 0.8.0 adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 80 adapters including 39 solver goals with 52 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. Alpha.9 covered 202 contracts.
 
 The [composition planner](SOLVER_COMPOSITION.md) supports 13 subject kinds and 19 rule and strategy entries, including [independent integral blocks](INTEGRAL-COMPRESSION.md), [causal interactions](CAUSAL-COMPRESSION.md), maps between presented abelian groups and cyclic towers. Use a matching local wheel and native executable for the ten-tool `solver-composition` profile. Its two composition calls require that profile. Use the [connection check](END_TO_END.md#check-a-solver-connection) to identify available actions and the [formal guide](LEAN_CHECKS.md#filtered-complexes-and-convergence) for offline Lean replay. The published alpha.9 crates and MCP 0.7.0 downloads predate these changes.
 
-The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the candidate scope. The four additional contracts have an additive production proposal. Historical qualification and published benchmark records below retain their original scope.
+The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the scope of the four additional bounded-core contracts. Historical qualification and published benchmark records below retain their original scope.
 
-Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.10 checklist](ALPHA10_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [alpha.9 comparison](../verification/measurements/alpha9/README.md) links each new measurement to the original replay instructions. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
+Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.10 checklist](ALPHA10_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [alpha.9 comparison](../verification/measurements/alpha9/README.md) links each historical measurement to its original replay instructions. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
+
+## Alpha.10 release evidence
+
+Published on 28 December 2026. The [public download check](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52365736825/attempts/1) fetched all 12 crates and four MCP files without credentials. Each SHA-256 digest matched its reviewed archive. The [download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e49f1d47b0b610bb4ca2331b361956672ba505bd/release-control/published-downloads.json) lists file sizes, checksums and public links.
+
+The [alpha.10 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10) identifies commit [`ad6b7a45`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee), tree `be9af6146a78922eb96568423131875a162bf10e`. The [release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee/verification/release-packages-alpha10.json) pins all [twelve published Rust packages](#rust-packages). Compare the registry and MCP downloads with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files). Pair the private solver and native worker with MCP 0.8.0 from this same commit.
+
+| Check | Evidence |
+| --- | --- |
+| Package staging | [Compare archives and lockfiles on Linux, Windows and Intel macOS](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52353815553) |
+| Production qualification | [Review the bounded core on three hosts](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52355276915) · [Selected scope](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee/verification/epochs/production-selection.json) |
+| Research integration | [Review integration against the staged packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52356550633) |
+| Rust publication | [Compare the published archives with staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52365185722) |
+| MCP distribution | [Linux build and downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52353815371/job/161927994537) · [macOS installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52353815371/job/161949561547) · [Release assets](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) · [SHA-256 values](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json) |
+
+Production qualification covers 206 bounded-core contracts, 5,275 reference cases and 65 recipes. The other packages and research workflows have separate checks. [Independent E6 review](END_TO_END.md#4-determine-what-qualifies-for-release) remains pending. The [release checklist](ALPHA10_RELEASE_CHECKLIST.md) distinguishes technical qualification from publication approval.
+
+Download the [full Linux x86-64 bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-full-linux-x86_64-0.8.0.zip) for all 156 default tools, or the [wheel and installer](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-mcp-0.8.0.zip) for the Python base. Verify the ZIP’s SHA-256 against the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it. Follow the [MCP guide](../companions/mcp/README.md) to check which tools run in your environment.
+
+[Build alpha.10 from source](GETTING_STARTED.md#install-from-a-local-checkout) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
 
 ## Alpha.9 release evidence
 
@@ -51,8 +71,6 @@ The other eight packages change only their version. Each Cargo manifest selects 
 Use the [alpha.8 checklist](ALPHA8_RELEASE_CHECKLIST.md) and [release manifest](../verification/release-packages-alpha8.json) to reproduce this release. The [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.8) lists all twelve SHA-256 values. Independent E6 review remains pending.
 
 [Package staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52010524272/attempts/1) · [Production qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52014630131/attempts/1) · [Research integration](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52013983987/attempts/1) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52016555629/attempts/1)
-
-[Build the alpha.10 candidate](GETTING_STARTED.md#install-from-a-local-checkout) · [Package names](#rust-packages) · [Upgrade](#upgrading-a-rust-application) · [Run the checkout](END_TO_END.md) · [Earlier releases](HISTORY.md)
 
 <a id="alpha7-release-checks"></a>
 
@@ -97,7 +115,7 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 ## Moving to alpha.10
 
-These registry steps apply after publication. Use a matching local checkout for candidate tests.
+Use a separate consumer application to test [the registry packages](#rust-packages) before updating your production lockfile.
 
 | Your application uses | What to keep or change |
 | --- | --- |
@@ -110,7 +128,7 @@ These registry steps apply after publication. Use a matching local checkout for 
 
 ### Upgrading a Rust application
 
-After publication, set every direct Encabulator requirement to `=2.0.0-alpha.10` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
+Set every direct Encabulator requirement to `=2.0.0-alpha.10` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
 The [four native research APIs](API.md#native-research-apis-in-alpha8) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core remains dependency-free. The proposed scope adds four graded-complex contracts to the 202 from alpha.9. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
 
@@ -120,7 +138,7 @@ When upgrading the verifier or WASI launcher, compare the new source identities 
 
 ## Rust packages
 
-The [alpha.10 manifest](../verification/release-packages-alpha10.json) uses the same package names and imports as [alpha.9](../verification/release-packages-alpha9.json). The registry links below target alpha.10 for use after publication.
+The [alpha.10 manifest](../verification/release-packages-alpha10.json) uses the same package names and imports as [alpha.9](../verification/release-packages-alpha9.json). Each registry link below selects the exact alpha.10 version.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
@@ -146,9 +164,13 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
 | Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
-| Is the release on crates.io? | After publication, check [all twelve registry pages](#rust-packages) and verify each download against the staged archive for this exact revision. Earlier checksums apply only to their own release. |
+| Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and verify each download against the staged archive for this exact revision. Earlier checksums apply only to their own release. |
 
 ## What has been tested
+
+### Alpha.10 measurements and checks
+
+Use the [workflow panels](../verification/measurements/workflows/README.md) to replay solver, planner, delivery and client experiments. The [performance guide](PERFORMANCE.md) distinguishes these tests from the [release checks](#alpha10-release-evidence) and the historical timings below.
 
 ### Alpha.9 measurements and checks
 

@@ -46,7 +46,7 @@ Expect `rejected`. The checker reads the original problem independently of the p
 
 The [export command](#first-result-in-three-commands) saves the portable proof in `tie.portable.json`. The Rust verifier reads this packet. Keep `tie.proof.json` for the Python strategy checker. The exporter refuses to overwrite an existing file.
 
-In Bash, [install the verifier from this checkout](../companions/proof-verifier/README.md#install-the-verifier) and run `export PATH="$PWD/target/verifier/bin:$PATH"` from the repository root. After publication, you can [install the same version from crates.io](GETTING_STARTED.md#install-a-command). Save the following as `check_tie.py` in the repository root and run `python3 -IB check_tie.py`. It uses the SDK from this checkout. The matrix and allowed signs come from the [original problem](../qa/integration/filter/tie.json). Only the claimed optimum changes between checks.
+In Bash, [install the verifier from this checkout](../companions/proof-verifier/README.md#install-the-verifier) and run `export PATH="$PWD/target/verifier/bin:$PATH"` from the repository root. You can also [install the same version from crates.io](GETTING_STARTED.md#install-a-command). Save the following as `check_tie.py` in the repository root and run `python3 -IB check_tie.py`. It uses the SDK from this checkout. The matrix and allowed signs come from the [original problem](../qa/integration/filter/tie.json). Only the claimed optimum changes between checks.
 
 ```python
 from pathlib import Path
