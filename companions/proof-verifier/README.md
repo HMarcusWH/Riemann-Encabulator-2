@@ -1,6 +1,6 @@
 # Encabulator Rust proof verifier
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10/encabulator_proof_verifier/).
 

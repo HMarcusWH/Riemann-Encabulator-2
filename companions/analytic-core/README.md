@@ -1,6 +1,6 @@
 # Analytic core
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.10/analytic_core/).
 
@@ -47,7 +47,7 @@ The first two calls decide feasibility within the finite signed-comb problem. Th
 
 ## Run
 
-To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
+To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
 
 ~~~sh
 cargo +1.100.1 test --locked --offline
@@ -55,7 +55,7 @@ cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 16
 cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 17
 ~~~
 
-The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
+The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
 
 The examples below use the executable directly. With default Cargo settings, replace `analytic-core` by `./target/release/analytic-core` on Unix or `.\target\release\analytic-core.exe` on Windows.
 

@@ -1,12 +1,12 @@
 # Riemann Encabulator 2.0 · Observable discovery
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/MATHEMATICAL_COMPANIONS.md)
 
 After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.10/riemann_encabulator_discovery/).
 
 Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-**Which starting states matter?** For a single starting state, [verify the observed trajectory](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/companions/theorems/README.md). For all possible starts, keep the matrix and output row. One trajectory can hide an entire part of the state space.
+**Which starting states matter?** For a single starting state, [verify the observed trajectory](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/companions/theorems/README.md). For all possible starts, keep the matrix and output row. One trajectory can hide an entire part of the state space.
 
 ## Add the library
 
@@ -16,7 +16,7 @@ For a sibling application, put `riemann-encabulator-2-discovery = { path = "../R
 riemann-encabulator-2-discovery = "=2.0.0-alpha.10"
 ```
 
-The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Recover the Fibonacci recurrence
 
@@ -63,7 +63,7 @@ To check taps from another process, call `replay` with the original matrix and o
 
 - Supply a square matrix of dimension 1–128 with matching vectors. Each call accepts a sample count of 0–4,096. Check for `Error::Shape` and `Error::Limit` when validating a request.
 - `Error::InvalidCertificate` means the supplied relation failed its form, identity or minimality check. `Error::Overflow` leaves the question open. The direct and reduced paths can encounter different intermediate values in checked `i128` arithmetic.
-- A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
+- A single initial state can have a shorter recurrence. For a proof about that specific trajectory, or to carry a law to another problem, see the [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/MATHEMATICAL_COMPANIONS.md). The shared workflow handles positive orders through 64.
 
 From this package directory, run `cargo +1.100.1 test --locked --offline` to check the example and the regression suite. The [research implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/autonomous/README.md) also explores multiple operators and arbitrary precision.
 

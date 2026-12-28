@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 · Exact arithmetic
 
-[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.10/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.10/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/PERFORMANCE.md#rust-benchmarks)
 
 Compute with reduced fractions, matrices, polynomials and finite trees. Check a witness against the original inputs using exact arithmetic. The dependency-free core uses caller-owned storage, forbids unsafe code and reports capacity or domain errors explicitly.
 
@@ -33,4 +33,4 @@ fn main() -> Result<(), Error> {
 
 The program prints `5/6`. The host supplies `println!`. The arithmetic also runs in a `no_std` library.
 
-Use the [cookbook](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/COOKBOOK.md) for matrix certificates, finite sums and more complete programs. The [package guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) covers the optional profiles, recurrence libraries and verification tools.
+Use the [cookbook](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/COOKBOOK.md) for matrix certificates, finite sums and more complete programs. The [package guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/63b9709487ee0e83f20e4d29868cf027d1259820/docs/API.md#rust-packages-and-entry-points) covers the optional profiles, recurrence libraries and verification tools.
