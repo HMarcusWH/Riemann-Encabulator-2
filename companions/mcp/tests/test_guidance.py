@@ -68,7 +68,7 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(item["arguments"]["goal"]["kind"], goal)
                     self.assertEqual(item["provider"]["id"], method)
                     model("goal_plan").model_validate(item["arguments"], strict=True)
-            self.assertEqual(len(guide["composition"]["kinds"]), 13)
+            self.assertEqual(len(guide["composition"]["kinds"]), 17)
             for kind in guide["composition"]["kinds"]:
                 item = guidance.lookup("solver-composition", "composition:" + kind)
                 model("composition_plan").model_validate(item["arguments"], strict=True)

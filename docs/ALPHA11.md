@@ -39,7 +39,7 @@ The archived independent J06 and J07 v1 controls remain separate questions. J05 
 
 | Entry | Checked result | Boundary |
 |---|---|---|
-| W64 | Degreewise finite cohomology, colimit and filtered transfer | The source and reduction must be derived together |
+| W64 | Degreewise finite cohomology, colimit and filtered transfer. The inverse-limit target is zero and succeeds exactly for acyclic finite sources | The source and reduction must be derived together |
 | W65 | Causal products, completions and direct sums in the registered models | Finite support is a separate condition. Product inversion alone cannot justify cancellation on a sum |
 | W66 | One integral or rational tensor satisfying every signed panel | Factors, if supplied, fix a pure representative. No general factor search |
 | W67 | Finite head and coefficientwise polynomial section on a cyclic tower | Failure of this ansatz leaves general product-difference surjectivity undecided |
@@ -49,6 +49,10 @@ The archived independent J06 and J07 v1 controls remain separate questions. J05 
 
 The [tower lemmas](../companions/boardman/lean/TowerSections.lean) prove the product-difference recursion with varying coordinate groups and the alternating obstruction for multiplication by two. The linear instance translator checks the explicit integer equations after both compilers agree. Rational solutions use a positive common denominator. The generic tower implication is separate from the instance decision.
 
+The indexed compression route also accepts an exceptional head and two polynomial tails. The central weights describe the origin. Head matrices alternate between positive and negative indices of increasing absolute value. Each tail uses the distance from its first point, starting at zero. Coefficientwise nonnegative gaps are a sufficient filtration test. A failed test leaves the general polynomial inequality undecided.
+
+[VariableLag](../companions/boardman/lean/VariableLag.lean) handles group-valued streams by strict predecessor recursion. [StableSweep](../companions/boardman/lean/StableSweep.lean) constructs the contraction from a sequence on complete separated groups when each quotient stabilizes for projection, inclusion and homotopy. The [examples](../companions/boardman/lean/SweepExamples.lean) include a halving recurrence, a false continuation at index 64 and a drifting homotopy. These generic theorems alone do not authorize an arbitrary model in the solver.
+
 ## Reproduce the gates
 
 [The installed runner](../companions/solver/tests/alpha11/stdio_gate.py) requires two fresh installations of the same wheel. It starts subprocesses outside the checkout, with a producer-free reviewer. `--out` retains the statements, receipts, budgets, candidate and original request. The expected fixed-rule split is nine positive, one negative and two open. The additional IF2-P control refutes convergence by a separate projected cokernel rule. It has the same source as IF2 and a different objective.
@@ -57,6 +61,8 @@ The [tower lemmas](../companions/boardman/lean/TowerSections.lean) prove the pro
 python -IBS companions/solver/tests/alpha11/stdio_gate.py \
   --producer "$PRODUCER_PYTHON" --reviewer "$REVIEWER_PYTHON" \
   --native "$NATIVE" --lean "$LEAN" --out alpha11-evidence
+python -IBS companions/solver/tests/alpha11/test_lean.py "$LEAN"
+python -IBS companions/solver/tests/alpha11/test_sources.py "$cli" "$LEAN"
 python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$LEAN"
 python -IBS companions/solver/tests/test_ic_causal.py "$cli"
 python -IB companions/solver/tests/test_linked_workflow.py "$cli"

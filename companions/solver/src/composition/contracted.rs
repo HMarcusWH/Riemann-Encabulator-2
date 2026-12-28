@@ -6,7 +6,9 @@ use crate::{ic, schur, Meter};
 pub(super) fn validate(s: &V) -> Res<()> {
     exact(s, &["kind", "target", "grading", "source"])?;
     need(
-        s["target"] == "colimit" && s["grading"] == "cohomological",
+        (s["target"] == "colimit"
+            || (s["target"] == "limit" && s["source"]["kind"] == "integral_schur"))
+            && s["grading"] == "cohomological",
         "source target or grading",
     )?;
     let x = &s["source"];
@@ -86,7 +88,25 @@ pub(super) fn derive(
         let a = schur::sections(s, sections("source"), meter)?;
         let b = schur::sections(d, sections("reduced"), meter)?;
         facts.push(json!({"source":a,"reduced":b,"connecting_degree":1,"page_origin":0}));
-        let mut root = verdict(req, true);
+        let inverse = req.subject["target"] == "limit";
+        let mut acyclic = true;
+        if inverse {
+            let forms = &a[0]["A"]["smith"];
+            let rank = |j: usize| forms[j]["rank"].as_u64().unwrap_or(0) as usize;
+            for (j, ws) in array(&s["weights"])?.iter().enumerate() {
+                acyclic &= rank(j) + j.checked_sub(1).map_or(0, rank) == array(ws)?.len();
+                if let Some(values) = forms[j]["diagonal"].as_array() {
+                    acyclic &= values.iter().all(|v| v == "1");
+                }
+            }
+        }
+        let mut root = verdict(req, acyclic);
+        if inverse {
+            root["acyclic"] = json!(acyclic);
+            if !acyclic {
+                root["reason"] = json!("nonzero_cohomology");
+            }
+        }
         let torsion = array(&r["smith_diagonal"])?
             .iter()
             .filter(|x| *x != "1")
@@ -102,8 +122,8 @@ pub(super) fn derive(
                 root["first_differential"] = d["differentials"][0][0][0].clone();
             }
         }
-        facts.push(json!({"model":"cycles_mod_boundaries","torsion":torsion,"degree":root["torsion_degree"]}));
-        facts.push(json!({"criterion":"exiting","low":w.first(),"high":w.last().map(|x|x+1)}));
+        facts.push(json!({"model":if inverse{"zero_inverse_limit"}else{"cycles_mod_boundaries"},"torsion":torsion,"degree":root["torsion_degree"]}));
+        facts.push(json!({"criterion":if inverse{"acyclicity"}else{"exiting"},"low":w.first(),"high":w.last().map(|x|x+1)}));
         facts.push(root);
     } else {
         let c = &cert["conclusion"];

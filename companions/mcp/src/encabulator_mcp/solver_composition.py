@@ -244,7 +244,7 @@ def describe():
                 "matrix_layout": "target rows, source columns, signed decimal strings",
                 "degree": "zero-based cochain source degree",
                 "pivot": "null for all rows and columns, or ordered square pools",
-                "weights": "base + linear*n + absolute*abs(n) on both integer rays",
+                "weights": "base + linear*n + absolute*abs(n), or head (+1,-1,...), positive and negative polynomial coefficient tables",
                 "assembly": ["direct_sum", "product", "completion"],
                 "finite": "set index to null",
                 "response": "image_member concerns rhs in the original differential",

@@ -134,8 +134,14 @@ async def execute(name, arguments, *, profile="full"):
         name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check")
     if name in {"composition_solve","linked_review"}:
         env.update(LEAN_NUM_THREADS="1", MALLOC_ARENA_MAX="2")
-    if reviewer and name in {"linked_review","composition_solve"} and "ENCABULATOR_LEAN" in os.environ:
-        env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
+    if reviewer and "ENCABULATOR_LEAN" in os.environ and isinstance(arguments,dict):
+        question = arguments.get("request")
+        objective = question.get("objective") if isinstance(question,dict) else None
+        proof = arguments.get("proof")
+        if ((name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
+                or (name=="linked_review" and isinstance(proof,dict)
+                    and proof.get("format")=="encabulator/composition-proof-v1")):
+            env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if not reviewer:
         env.update({k: os.environ[k] for k in KEYS if k in os.environ})
     try:

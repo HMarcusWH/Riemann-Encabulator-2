@@ -105,10 +105,10 @@ class Matrix:
         need(self.m == len(dst) and self.n == len(src), "graded dimensions")
         # At zero and on both infinite rays the output weight dominates
         # the input iff base, positive slope, and negative slope do.
-        for i, (a, c, b) in enumerate(dst):
-            for j, (d, f, e) in enumerate(src):
+        for i, (a, c, b, *out) in enumerate(dst):
+            for j, (d, f, e, *inp) in enumerate(src):
                 if self.rows[i][j]:
-                    need(a >= d and c - f >= abs(b - e), "unfiltered map at an integer level")
+                    need(a >= d and c - f >= abs(b - e) and all(t>=s for s,t in zip(inp,out,strict=True)), "unfiltered map at an integer level")
 
 
 def levels(s):
@@ -121,7 +121,16 @@ def levels(s):
         "unsupported cochain size",
     )
     keys = [w]
-    if idx is not None:
+    if type(idx) is dict and "head" in idx:
+        fields(idx, "assembly head positive negative")
+        need(idx["assembly"] in ("completion","direct_sum","product"),"unsupported assembly")
+        keys += [[[0]*len(row) for row in w]]*2
+        for key in ("head","positive","negative"):
+            xs=idx[key]
+            need(type(xs) is list and (len(xs) in range(0,9,2) if key=="head" else 1<=len(xs)<=4),
+                 "piecewise extent")
+            keys.extend(xs)
+    elif idx is not None:
         fields(idx, "assembly linear absolute")
         need(idx["assembly"] in ("completion", "direct_sum", "product"), "unsupported assembly")
         keys += [idx["absolute"], idx["linear"]]
@@ -316,11 +325,16 @@ def check(s, proofs, bits, work, *, arithmetic=None):
     def weights(z):
         return [[key[z] for key in row] for row in reduced]
 
-    idx = (
-        None
-        if s["index"] is None
-        else dict(assembly=s["index"]["assembly"], linear=weights(2), absolute=weights(1))
-    )
+    idx=s["index"]
+    if idx is not None and "head" in idx:
+        src=idx
+        idx=dict(assembly=src["assembly"])
+        t=3
+        for key in ("head","positive","negative"):
+            idx[key]=[weights(i) for i in range(t,t+len(src[key]))]
+            t+=len(src[key])
+    elif idx is not None:
+        idx=dict(assembly=idx["assembly"],linear=weights(2),absolute=weights(1))
     result = dict(
         type="filtered_integral_equivalence",
         cancelled=c["cancelled"],

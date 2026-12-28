@@ -425,7 +425,7 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
   | --- | ---: | ---: | --- |
   | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `resume_investigation`, `review_solver` |
   | `solver` | 8 | 6 | `first_calculation`, `resume_investigation`, `review_solver` |
-  | `solver-composition` | 10 | 6 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
+  | `solver-composition` | 11 | 7 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
   | `linear` | 27 | 13 | `first_calculation`, `resume_investigation` |
   | `laws` | 30 | 15 | `discover_law`, `first_calculation`, `resume_investigation` |
   | `analysis` | 27 | 27 | `first_calculation`, `resume_investigation` |

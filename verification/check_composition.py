@@ -123,7 +123,7 @@ def validate(req, *, _derive=None):
     elif kind=="contracted_convergence":
         fields(s,"kind source target grading")
         src=s["source"]
-        need(p["version"]==2 and s["target"]=="colimit" and s["grading"]=="cohomological"
+        need(p["version"]==2 and (s["target"]=="colimit" or (s["target"]=="limit" and type(src)==dict and src.get("kind")=="integral_schur")) and s["grading"]=="cohomological"
              and type(src)==dict,"source target or grading")
         if src.get("kind")=="integral_schur":
             load("check_integral_schur").validate(src)

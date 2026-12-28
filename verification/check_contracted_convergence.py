@@ -15,6 +15,8 @@ def sections(api, x, submitted, a):
     d=[a.matrix(f,dims[j+1],dims[j]) for j,f in enumerate(x["differentials"])]
     levels=sorted({t for ws in w for t in ws})
     api.size(submitted,len(levels))
+    if not levels:
+        return [[] for _ in dims]
     total=[]
     for level,record in zip(levels,submitted,strict=True):
         api.fields(record,"level A E")
@@ -74,10 +76,20 @@ def check(req,s,choice,proofs,load,digest,raw,structural=0):
         w=reduced["weights"]
         if len(w)==2 and len(w[0])==len(w[1])==1 and w[0][0]+1==w[1][0]:
             root["first_differential"]=reduced["differentials"][0][0][0]
-        need(raw(proofs["target"])==raw(dict(model="cycles_mod_boundaries",degree=degree,torsion=torsion)),
+        inverse=s["target"]=="limit"
+        need(raw(proofs["target"])==raw(dict(model="zero_inverse_limit" if inverse else "cycles_mod_boundaries",degree=degree,torsion=torsion)),
              "changed cohomology presentation")
-        expected=dict(criterion="exiting",low=min(weights),high=max(weights)+1)
+        expected=dict(criterion="acyclicity" if inverse else "exiting",low=min(weights,default=None),high=max(weights)+1 if weights else None)
         strong=True
+        if inverse:
+            forms=coupled["source"][0]["A"]["smith"] if weights else [None]*len(source["differentials"])
+            ranks=[0]+[f["rank"] if f else 0 for f in forms]+[0]
+            strong=all(len(ws)==ranks[i]+ranks[i+1] for i,ws in enumerate(source["weights"])) and all(
+                k=="1" for f in forms if f for k in f["diagonal"])
+            root.update(acyclic=strong)
+            if not strong:
+                root.update(reason="nonzero_cohomology")
+            context.update(forms=forms,acyclic=strong)
     else:
         if bits<4096 or work<32768+len(proofs):
             raise OverflowError("causal replay budget")

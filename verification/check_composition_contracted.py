@@ -10,7 +10,7 @@ causal = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(causal)
 sc = causal.sc
 formal = sc.formal
-PINS = dict(causal.PINS,CausalAssembly="eb97907484af9a7564990c913fbe49c039d4d6d07c6e65c06c189aa831c8e1dd",FiniteFilteredTarget="006a33036b37690c85b8f47b5578b0c35c9c336a598f1db7ee5226d1ae861922",CausalTarget="c0f749f56e4fa69bbbc7865a6e8ba6a365e8c8a4f0473e456c086f831b06e565",CausalSupport="56e08b97742c162ccd9430c7bfd2903ea73ef7a0f853ef7a09ac131d2dcdff2d")
+PINS = dict(causal.PINS,FiniteLimit="b6979a3838bc33b905fbadb0b9941427625ed1f0c7d509c31651c3c03bf22787",CausalAssembly="eb97907484af9a7564990c913fbe49c039d4d6d07c6e65c06c189aa831c8e1dd",FiniteFilteredTarget="006a33036b37690c85b8f47b5578b0c35c9c336a598f1db7ee5226d1ae861922",CausalTarget="c0f749f56e4fa69bbbc7865a6e8ba6a365e8c8a4f0473e456c086f831b06e565",CausalSupport="56e08b97742c162ccd9430c7bfd2903ea73ef7a0f853ef7a09ac131d2dcdff2d")
 
 
 def finite(x,cert,ctx):
@@ -63,14 +63,80 @@ theorem sourceStrong : {goal} :=
 theorem checkedStatement : {goal} := sourceStrong
 end {ns}
 """
+    if not n:
+        text=text.replace("FiniteTarget.direct PX","FiniteTarget.direct (u:=1) PX").replace(
+            "graded (topX 0)","graded (u:=1) (topX 0)")
+    if not sc.flatten(cert["root"]["reduced"],"weights"):
+        text=text.replace("FiniteTarget.direct PY","FiniteTarget.direct (u:=1) PY").replace(
+            "FiniteTarget.transfer PX","FiniteTarget.transfer (t:=1) PX")
     return text,ns+".sourceStrong",goal,sc.MODULES+("FiniteFilteredTarget",)
+
+
+
+def inverse_proof(x,cert,ctx):
+    text,_,_,names=finite(x,cert,ctx)
+    ns="RE2.Compression.Submitted"
+    text="import FiniteLimit\n"+text.split("end "+ns)[0]
+    dims=list(map(len,x["weights"]))
+    n=sum(dims)
+    total="(CX 0).couple.Strong (inverseTarget.F (CX 0).couple)"
+    text+="\ndef inverseTarget := FiniteTarget.inverse (C:=CX 0) "+("(u:=1) " if not n else "")+"(topX 0)\n"
+    lemma="FiniteTarget.limit_iff (C:=CX 0) "+("(u:=1) " if not n else "")+"(topX 0) PX bottomX"
+    forms=ctx["forms"]
+    if ctx["acyclic"]:
+        h=[[0]*n for _ in range(n)]
+        pos=0
+        for j,f in enumerate(forms):
+            if f:
+                for i,row in enumerate(f["v"]):
+                    for k in range(dims[j+1]):
+                        h[pos+i][pos+dims[j]+k]=sum(int(row[l])*int(f["u"][l][k]) for l in range(f["rank"]))
+            pos+=dims[j]
+        text+=sc.values("fill",h,"X","X",n)
+        goal=total
+        text+=f"""
+theorem inverseDecision : {goal} := by
+  apply ({lemma}).mpr
+  intro x hx
+  refine ⟨fill x, ?_⟩
+  simp only [CX,dX,X,fill,pairEq,a_zero,b_zero] at hx ⊢ <;>
+    (repeat' apply And.intro) <;> (first | rfl | trivial | omega)
+"""
+    else:
+        z=None
+        for i,width in enumerate(dims):
+            prev=forms[i-1] if i else None
+            nxt=forms[i] if i<len(forms) else None
+            for j in range((nxt or {}).get("rank",0),width):
+                col=[int(r[j]) for r in nxt["v"]] if nxt else [int(k==j) for k in range(width)]
+                image=[sum(int(a)*b for a,b in zip(row,col)) for row in prev["u"]] if prev else col
+                diag=list(map(int,prev["diagonal"])) if prev else []
+                if any(t%diag[k] if k<len(diag) else t for k,t in enumerate(image)):
+                    z=[0]*sum(dims[:i])+col+[0]*sum(dims[i+1:])
+                    break
+            if z is not None:
+                break
+        if z is None:
+            raise ValueError("no nonboundary cycle")
+        goal="¬ "+total
+        text+=f"""
+def detected : X := {sc.pair(list(map(sc.num,z)))}
+theorem inverseDecision : {goal} := by
+  intro h
+  obtain ⟨y,e⟩ := ({lemma}).mp h detected (by rfl)
+  simp only [CX,dX,X,detected,pairEq] at e
+  omega
+"""
+    text+=f"theorem inverseType : {goal} := inverseDecision\nend {ns}\n"
+    return text,ns+".inverseDecision",goal,names+("FiniteLimit",)
+
 
 
 def render(req,candidate,ctx):
     x=req["objects"][req["subject"]]["source"]
     cert=candidate["nodes"][0]["evidence"]
     if x["kind"]=="integral_schur":
-        return finite(x,cert,ctx)
+        return inverse_proof(x,cert,ctx) if "acyclic" in ctx else finite(x,cert,ctx)
     return causal_source(x,cert)
 
 
@@ -155,22 +221,22 @@ open RE2.Compression.FiniteTarget
         base="intro x n hn" if head else "intro x n"
         if head and k==0:
             return base+"\n    omega"
-        index="n" if head else f"(n+{k})"
+        index="n" if head or k==0 else f"(n+{k})"
         equation=f"""have e : (word (pivot.a :: tailA)).f y {index} = (word inputs).f x {index} :=
       congrFun ((invert pivot tailA).right ((word inputs).f x)) {index}"""
         result="0" if head else f"{sc.num(val)} * x n"
-        tactic=f"simp only [{simp}] at e ⊢ <;> (first | rfl | omega)"
+        tactic=f"simp only [{simp}] at e ⊢ <;> (first | rfl | omega | simp only [Nat.add_assoc,Nat.reduceAdd,Nat.zero_add,Nat.add_zero] at e ⊢ <;> omega)"
         base+=f"""
     let y := (invert pivot tailA).u.f ((word inputs).f x)
     {equation}
     change (word direct).f x {index} - (word outputs).f y {index} = {result}
     """
-        if head:
-            return base+'cases n with\n    | zero => '+tactic+'\n    | succ n => '+(
-                "omega" if k==1 else ("cases n with\n      | zero => "+tactic+"\n      | succ n => omega" if k==2 else "omega"))
-        return base+tactic
-    if k>2 or k<len(bands)-1:
-        raise NotImplementedError("long delay")
+        def split(count,indent):
+            if count==0:
+                return "omega" if head else tactic
+            return ("cases n with\n"+indent+"| zero => "+tactic+"\n"+indent+
+                    "| succ n => "+split(count-1,indent+"  "))
+        return base+split(k if head else len(bands)-1-k,"    ")
     text+=f"""
 def source := Blocks.source (invert pivot tailA) (word inputs) (word outputs) (word direct)
 def residual := Blocks.schur (invert pivot tailA) (word inputs) (word outputs) (word direct)
