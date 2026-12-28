@@ -63,6 +63,9 @@ def case_propose(adapter: Adapter, goal: dict[str, Any], seeds: list[dict[str, A
             answer["delivery"] = {"status": "offline", "replay_bytes": size, "request_sha256": digest,
                                   "route": command}
         return answer
+    except research_math._CaseLimit as exc:
+        raise ToolFailure(Code.LIMIT, f"{exc.reason}. No checked proposal was delivered. "
+                          "Offline recovery requires the request and evidence digests of a checked proposal.") from exc
     except ToolFailure:
         raise
     except (rc.Unavailable, ImportError, OSError) as exc:

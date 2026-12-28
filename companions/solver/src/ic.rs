@@ -83,15 +83,15 @@ fn classify_tower(s: &V) -> Res<V> {
     )
 }
 
-// An all-zero pivot count requests a search for a single coordinate
-// unit. Moving that row and column in every lag is a filtered isomorphism.
+// An all-zero pivot count requests a search for an invertible coordinate
+// block. The same permutations at every lag give filtered isomorphisms.
 fn automatic(s: &V) -> Res<bool> {
     let cells = array(&s["cells"])?;
     check((1..=8).contains(&cells.len()), "cell count")?;
     Ok(cells.iter().all(|c| c[0] == 0))
 }
 
-fn select(s: &V) -> Res<(V, Option<(usize, usize)>)> {
+fn auto_shape(s: &V) -> Res<(V, usize, usize)> {
     let mut x = 0;
     let mut y = 0;
     for c in array(&s["cells"])? {
@@ -112,13 +112,45 @@ fn select(s: &V) -> Res<(V, Option<(usize, usize)>)> {
         "auto widths outside 1..7",
     )?;
     let mut q = s.clone();
+    // Validate the entire input using a provisional split of the same
+    // dimensions. Planning need not run the minor search.
     q["cells"] = json!([[1, x - 1, y - 1]]);
     ic_causal::validate(&q)?;
+    Ok((q, x, y))
+}
+
+fn combinations(n: usize, p: usize) -> Vec<Vec<usize>> {
+    let mut sets: Vec<Vec<usize>> = (1usize..1 << n)
+        .filter(|mask| mask.count_ones() as usize == p)
+        .map(|mask| (0..n).filter(|i| mask & (1 << i) != 0).collect())
+        .collect();
+    // Numeric mask order would test [1, 2] before [0, 3].
+    sets.sort_unstable();
+    sets
+}
+
+fn pivot_first(selected: &[usize], n: usize) -> Vec<usize> {
+    let mut order = selected.to_vec();
+    order.extend((0..n).filter(|i| !selected.contains(i)));
+    order
+}
+
+fn permuted_bands(bands: &[V], rows: &[usize], cols: &[usize]) -> V {
+    let row = |r: &V| V::Array(cols.iter().map(|&j| r[j].clone()).collect());
+    let band = |b: &V| V::Array(rows.iter().map(|&i| row(&b[i])).collect());
+    V::Array(bands.iter().map(band).collect())
+}
+
+fn select(s: &V) -> Res<Option<(V, V)>> {
+    let (mut q, x, y) = auto_shape(s)?;
     let bands = array(&s["bands"])?;
+    let finite = s["assembly"] == "direct_sum";
+    // Retain the original scalar order and swaps, including the order of
+    // all residual coordinates in previously issued certificates.
     for i in 0..y {
         for j in 0..x {
             if matches!(bands[0][i][j].as_str(), Some("-1" | "1"))
-                && (s["assembly"] != "direct_sum" || bands[1..].iter().all(|b| b[i][j] == "0"))
+                && (!finite || bands[1..].iter().all(|b| b[i][j] == "0"))
             {
                 for b in q["bands"].as_array_mut().ok_or("bands")? {
                     let rows = b.as_array_mut().ok_or("band")?;
@@ -127,16 +159,33 @@ fn select(s: &V) -> Res<(V, Option<(usize, usize)>)> {
                         row.as_array_mut().ok_or("row")?.swap(0, j);
                     }
                 }
-                return Ok((q, Some((i, j))));
+                return Ok(Some((q, json!([i, j]))));
             }
         }
     }
-    Ok((q, None))
+    // At most 3381 blocks for two widths of seven. Test the constant
+    // minor first, then the full polynomial on finite support only.
+    for p in 2..=x.min(y).min(6) {
+        let columns = combinations(x, p);
+        for rows in combinations(y, p) {
+            for cols in &columns {
+                if !ic_causal::unit_minor(&bands[..1], &rows, cols)?
+                    || (finite && bands.len() > 1 && !ic_causal::unit_minor(bands, &rows, cols)?)
+                {
+                    continue;
+                }
+                q["cells"] = json!([[p, x - p, y - p]]);
+                q["bands"] = permuted_bands(bands, &pivot_first(&rows, y), &pivot_first(cols, x));
+                return Ok(Some((q, json!({"rows":rows, "columns":cols}))));
+            }
+        }
+    }
+    Ok(None)
 }
 
 pub fn validate(s: &V) -> Res<()> {
     match s["kind"].as_str() {
-        Some("causal_complex") if automatic(s)? => select(s).map(|_| ()),
+        Some("causal_complex") if automatic(s)? => auto_shape(s).map(|_| ()),
         Some("causal_complex") => ic_causal::validate(s),
         Some("presented_map") => ic_presented::validate(s),
         Some("integral_tower") => tower(s).map(|_| ()),
@@ -147,16 +196,15 @@ pub fn validate(s: &V) -> Res<()> {
 pub fn solve(s: &V) -> Res<V> {
     match s["kind"].as_str() {
         Some("causal_complex") if automatic(s)? => {
-            let (q, selected) = select(s)?;
-            let Some((i, j)) = selected else {
+            let Some((q, selected)) = select(s)? else {
                 return Ok(
                     json!({"witness":{"selected":null},"conclusion":{"status":"unknown","compression":false,
                         "obstruction":null,"convergence":null,"selected":null}}),
                 );
             };
             let mut answer = ic_causal::solve(&q)?;
-            answer["witness"]["selected"] = json!([i, j]);
-            answer["conclusion"]["selected"] = json!([i, j]);
+            answer["witness"]["selected"] = selected.clone();
+            answer["conclusion"]["selected"] = selected;
             Ok(answer)
         }
         Some("causal_complex") => ic_causal::solve(s),
@@ -172,10 +220,9 @@ pub fn truncation(s: &V, levels: usize) -> Res<V> {
         "only causal complexes have prefixes",
     )?;
     if automatic(s)? {
-        let (q, selected) = select(s)?;
-        let (i, j) = selected.ok_or("no admissible coordinate pivot")?;
+        let (q, selected) = select(s)?.ok_or("no admissible coordinate pivot")?;
         let mut a = ic_causal::truncation(&q, levels)?;
-        a["selected"] = json!([i, j]);
+        a["selected"] = selected;
         Ok(a)
     } else {
         ic_causal::truncation(s, levels)

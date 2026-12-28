@@ -118,7 +118,12 @@ def run():
             goal=read(BASE/"examples"/entry["family"]/(name+".json"))
             obj=dict(scope=entry["scope"],conclusion=want[name],allowed_assumptions=[])
             limits=dict(construct_work=10_000_000,replay_work=100_000,max_bits=65536,max_attempts=2)
-            request=dict(goal=goal,objective=obj,mode="auto",limits=limits)
+            # Start where an MCP client starts. Compare against the separate
+            # repository fixture before forwarding the server's own arguments.
+            guide=full.call("engine_status",{"guide":"solver:"+name})
+            assert guide["tool"] == "goal_plan" and guide["adapter"] == entry["adapter"], name
+            request=guide["arguments"]
+            assert raw(request)==raw(dict(goal=goal,objective=obj,mode="auto",limits=limits)),name
             path=tmp/(name+".json")
             path.write_bytes(raw(request))
             case=tmp/name

@@ -110,13 +110,17 @@ def determinant(m):
     return sign*a[-1][-1]
 
 
+def minor(m, rows, cols):
+    return determinant([[m[i][j] for j in cols] for i in rows])
+
+
 def factors(m, h, w):
     out, previous = [], 1
     for k in range(1, min(h, w)+1):
         d = 0
         for rows in combinations(range(h), k):
             for cols in combinations(range(w), k):
-                d = gcd(d, determinant([[m[i][j] for j in cols] for i in rows]))
+                d = gcd(d, minor(m, rows, cols))
         if d == 0:
             break
         out.append(d//previous)
@@ -135,6 +139,44 @@ def nonzero(m):
     return any(any(row) for row in m)
 
 
+def automatic_pivot(bands, x, y, finite):
+    """Reconstruct the first eligible pivot without trusting a supplied selection."""
+    for i in range(y):
+        for j in range(x):
+            if abs(bands[0][i][j]) == 1 and (not finite or all(b[i][j] == 0 for b in bands[1:])):
+                return [i, j]
+
+    # A size-k minor has degree at most k*r. Cache the nonzero evaluation
+    # points for the direct-sum constancy test across all row/column choices.
+    r = len(bands)-1
+    bound = min(6, x, y)
+    samples = [evaluate(bands, z) for z in range(1, bound*r+1)] if finite else []
+    for k in range(2, bound+1):
+        for rows in combinations(range(y), k):
+            for cols in combinations(range(x), k):
+                d = minor(bands[0], rows, cols)
+                if abs(d) == 1 and all(minor(m, rows, cols) == d for m in samples[:k*r]):
+                    return dict(rows=list(rows), columns=list(cols))
+    return None
+
+
+def pivot_order(selected, size):
+    # Legacy scalar selection used a swap. Block selection preserves the
+    # relative order of all coordinates outside the selected minor.
+    if type(selected) is int:
+        order = list(range(size))
+        order[0], order[selected] = selected, 0
+        return order
+    return selected + [i for i in range(size) if i not in selected]
+
+
+def matrix_series(value, height, width, degree):
+    need(type(value) is list and 1 <= len(value) <= degree+1, "matrix degree")
+    ms = [matrix(b, height, width, 512) for b in value]
+    need(len(ms) == 1 or nonzero(ms[-1]), "matrix tail")
+    return ms
+
+
 def verify_polynomials(w, p, x, y, bands):
     fields(w, "det adj numerator")
     r = len(bands)-1
@@ -142,15 +184,8 @@ def verify_polynomials(w, p, x, y, bands):
     d = [integer(v, 512) for v in w["det"]]
     need(len(d) == 1 or d[-1], "determinant tail")
 
-    def read(name, height, width, degree):
-        value = w[name]
-        need(type(value) is list and 1 <= len(value) <= degree+1, "matrix degree")
-        ms = [matrix(b, height, width, 512) for b in value]
-        need(len(ms) == 1 or nonzero(ms[-1]), "matrix tail")
-        return ms
-
-    h = read("adj", p, p, (p-1)*r)
-    n = read("numerator", y, x, (p+1)*r)
+    h = matrix_series(w["adj"], p, p, (p-1)*r)
+    n = matrix_series(w["numerator"], y, x, (p+1)*r)
     # The input minor bounds are p*r and (p-1)*r. N=dF-CHB has
     # degree at most (p+1)*r. Verify at that many + 1 distinct points.
     for z in range((p+1)*r+1):
@@ -187,32 +222,99 @@ def target(d, n, x, y, finite):
                 complete=complete, re_zero=True, w_zero=True, strong=complete)
 
 
+def apply_shears(steps, n, x, y):
+    """Replay elementary polynomial additions on the decoded numerator."""
+    need(type(steps) is list and 1 <= len(steps) <= 16, "shear count")
+    for step in steps:
+        need(type(step) is list and len(step) == 5, "invalid shear")
+        axis, dst, src, lag, token = step
+        need(axis in ("row", "column"), "shear axis")
+        size = y if axis == "row" else x
+        need(type(dst) is int and type(src) is int and 0 <= dst < size and 0 <= src < size
+             and dst != src, "shear indices")
+        need(type(lag) is int and 1 <= lag <= 42, "shear lag")
+        scale = integer(token)
+        need(scale, "zero shear factor")
+
+        # A distinct source is unchanged by the operation. Read only the
+        # original lags, extending the target as far as the full product.
+        changed = False
+        for t in range(len(n)):
+            values = n[t][src] if axis == "row" else [row[src] for row in n[t]]
+            if not any(values):
+                continue
+            changed = True
+            need(t+lag <= 42, "shear degree")
+            while len(n) <= t+lag:
+                n.append([[0]*x for _ in range(y)])
+            for k, value in enumerate(values):
+                i, j = (dst, k) if axis == "row" else (k, dst)
+                n[t+lag][i][j] += scale*value
+                need(n[t+lag][i][j].bit_length() <= 512, "shear coefficient")
+        need(changed, "unused shear")
+        while len(n) > 1 and not nonzero(n[-1]):
+            n.pop()
+    return n
+
+
+def projected_target(projection, p, x, y, bands):
+    fields(projection, "correction residual")
+    r = len(bands)-1
+    h = matrix_series(projection["correction"], y, p, p*r)
+    s = matrix_series(projection["residual"], y, x, (p+1)*r)
+    # [H I]D = [0 S]. Both sides have degree at most (p+1)*r,
+    # including the product of the last correction and input bands.
+    for z in range((p+1)*r+1):
+        m = evaluate(bands, z)
+        for i, (row, residual) in enumerate(zip(evaluate(h, z), evaluate(s, z))):
+            image = [m[p+i][j] + sum(row[k]*m[k][j] for k in range(p)) for j in range(p+x)]
+            need(image == [0]*p + residual, "polynomial projection identity")
+    # Lower-coordinate lifts of successive partial sums obstruct completeness
+    # only via a repeated cokernel class. A kernel class need not lift.
+    claim = target([1], s, x, y, True)
+    need(claim is not None and (claim["cokernel_free"] or claim["torsion"]),
+         "no projected cokernel obstruction")
+    return claim
+
+
 def causal(s, witness):
     p, x, y, bands = read_causal(s)
     finite = s["assembly"] == "direct_sum"
     extra = {}
     need(type(witness) is dict, "malformed causal witness")
     if p == 0:
-        pick = next(([i,j] for i in range(y) for j in range(x)
-                     if abs(bands[0][i][j]) == 1 and
-                     (not finite or all(b[i][j] == 0 for b in bands[1:]))), None)
+        pick = automatic_pivot(bands, x, y, finite)
         if pick is None:
             same(witness, {"selected": None}, "unexpected automatic witness")
             return dict(status="unknown", compression=False, convergence=None, obstruction=None, selected=None)
         witness = dict(witness)
         same(witness.pop("selected", None), pick, "automatic pivot")
         extra = {"selected": pick}
-        i, j = pick
-        for b in bands:
-            b[i], b[0] = b[0], b[i]
-            for row in b:
-                row[j], row[0] = row[0], row[j]
-        p, x, y = 1, x-1, y-1
-    d, n = verify_polynomials(witness, p, x, y, bands)
+        if type(pick) is list:
+            i, j = pick
+            p = 1
+        else:
+            i, j = pick["rows"], pick["columns"]
+            p = len(i)
+        rows, cols = pivot_order(i, y), pivot_order(j, x)
+        bands = [[[b[i][j] for j in cols] for i in rows] for b in bands]
+        x, y = x-p, y-p
+    core = {k: v for k, v in witness.items() if k not in ("shears", "projection")}
+    d, n = verify_polynomials(core, p, x, y, bands)
     obstruction = ("pivot_at_zero" if abs(d[0]) != 1 else
                    "infinite_inverse" if finite and len(d) > 1 else None)
+    if "projection" in witness:
+        need(obstruction == "infinite_inverse" and s["objective"] == "strong"
+             and "shears" not in witness, "unexpected projection")
+        return dict(status="obstructed", compression=False, obstruction="incomplete_target",
+                    pivot_obstruction=obstruction, convergence=None,
+                    projected_target=projected_target(witness["projection"], p, x, y, bands), **extra)
     compressed = obstruction is None
     convergence = target(d, n, x, y, finite) if compressed else None
+    if "shears" in witness:
+        need(compressed and convergence is None, "unexpected shears")
+        convergence = target(d, apply_shears(witness["shears"], n, x, y), x, y, finite)
+        need(convergence is not None, "shears did not yield a single delay")
     status = "certified" if compressed else "obstructed"
     if not compressed and s["objective"] == "strong":
         status = "unknown"

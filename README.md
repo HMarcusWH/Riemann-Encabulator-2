@@ -13,6 +13,8 @@ RE2 helps researchers and AI agents find a pattern, check what it proves and reu
 
 ## New in this checkout
 
+**[End-to-end results, 28 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md)** · RE2 decided **48 of 48** generated requests across 24 templates. The 26 positive certificates and 22 checked obstructions matched their independent calculations. Both installed MCP and offline review reproduced every receipt. [Replay the proofs with Python alone](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs). The [Rust comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64-rust/RESULTS.md) covers the 19 core and 29 profile calls shared with alpha.9.
+
 The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) lets a Rust application or MCP client ask a question, inspect the proposed methods and carry the answer to an independent reviewer. For example, two equations may each be solvable while requiring different values of the same unknown. RE2 can exhibit the conflicting rows, accept a revised dictionary and recheck it.
 
 Call `engine_status` with `{"guide":"start"}` for the workflows in your session. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). These additions require the development checkout. The published packages above are the earlier release.
@@ -21,7 +23,7 @@ For a question with several premises, use the [automatic composition planner](ht
 
 The [integral compression workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) finds cancellable pairs in filtered integer cochains and retains torsion. For a finite complex or an indexed family, the offline verifier can rebuild the submitted maps in Lean and check the induced isomorphisms on spectral pages and both Boardman obstruction groups.
 
-For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), try `engine_status` with `{"guide":"composition:causal_complex"}`. The example reduces an infinite differential to twice the right shift. Its inverse step works on a completed product but sends a single impulse outside the direct sum. The solver distinguishes a failed pivot, an incomplete target and an undecided convergence question. It can also [check maps of presented groups](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/presented_map.json) and [compute periodic tower obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/integral_tower.json).
+For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), try `engine_status` with `{"guide":"composition:causal_complex"}`. The example reduces an infinite differential to twice the right shift. Its inverse step works on a completed product but sends a single impulse outside the direct sum. On the direct sum, a separate projection proves the target incomplete. The solver can also discover a block pivot, undo polynomial shears, [check maps of presented groups](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/presented_map.json) and [compute periodic tower obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/integral_tower.json).
 
 ## Why build the Encabulator?
 
@@ -252,7 +254,20 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 
-The [alpha.9 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) runs the earlier workloads against Rust `2.0.0-alpha.9` and MCP `0.7.0`. The [tables](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) give the timings, denominators and controls. The [replay guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran) pairs each original study with the current run. All times come from a shared Linux host.
+### Current solver
+
+| Question | Measured result |
+| --- | --- |
+| [Did the solver decide the original questions?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) | **48/48** across 24 templates. The 26 positive certificates and 22 obstructions matched the independent answers. The earlier run decided 40. |
+| [Did the methods work with different parameters?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#additional-parameter-checks) | **327/327** additional distinct inputs, including 192 interacting complexes. These use the same templates and are counted separately. |
+| [Could a second MCP client check the answers?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) | **48/48** receipts matched without native workers. The reviewer rejected all 48 modified proofs and all 48 substitutions onto other requests. |
+| [What did a solve cost?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks) | On the primary panel the median was 12.28 ms offline and 244.93 ms over MCP. Independent review took 2.26 ms offline and 241.59 ms over MCP. |
+
+From the repository root, run `python -IBS verification/measurements/pr64/closure.py` to check the original requests and their stored proofs with the Python standard library. The results are computational certificates. The [Lean workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md) covers a narrower set of objectives.
+
+### Published alpha.9 benchmarks
+
+The [alpha.9 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) runs the earlier workloads against Rust `2.0.0-alpha.9` and MCP `0.7.0`. The [tables](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) give the timings, denominators and controls. The [replay guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran) pairs each original study with its alpha.9 replay. All times come from a shared Linux host.
 
 | Question | Alpha.9 result | Comparison |
 | --- | --- | --- |
@@ -300,6 +315,7 @@ Start with `engine_status` and no arguments to check which backends are availabl
 | --- | --- | --- |
 | Find a workflow | `{"guide":"start"}` | Choose a task in the active profile and inspect its review step. |
 | Check whether the same coefficients solve two blocks | `{"guide":"solver:q_sparse"}` | Keep the returned `arguments`. Send them unchanged to `goal_plan` and `goal_solve`. The example verifies a negative answer. |
+| Try the automatic fallback | `{"guide":"solver:auto_chain_exact"}` | Keep the goal unchanged. One attempt leaves the example open. A second attempt certifies a gap. |
 | Compress filtered cochains | `{"guide":"composition:integral_schur"}` | With `--profile solver-composition`, plan, solve and check the full proof against the retained request. One pair cancels and the order-two obstruction survives. |
 
 The default profile has 156 tools. The [composition profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#compose-several-checked-steps) has ten, including two exclusive to that profile. Start it with `./.mcp-local/venv/bin/encabulator-mcp --profile solver-composition` or append `"--profile", "solver-composition"` to the generated client arguments. A review-only installation can check a computational proof even without the Rust producer. For a Lean certificate, follow the [offline workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay).

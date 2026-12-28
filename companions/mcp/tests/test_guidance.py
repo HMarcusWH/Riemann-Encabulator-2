@@ -1,9 +1,10 @@
 """MCP clients can bootstrap the same workflow with or without resources."""
 import json
+import os
 import unittest
 from unittest.mock import patch
 
-from encabulator_mcp import guidance
+from encabulator_mcp import case_proposals, guidance, research_math, solver
 from encabulator_mcp.backends import configure
 from encabulator_mcp.failures import Code, ToolFailure
 from encabulator_mcp.protocol import MODERN, PREFIX, Protocol
@@ -37,6 +38,8 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["structuredContent"], guide)
             self.assertEqual(guide["profile"], profile)
             self.assertIn(guide["example"]["guide"], service.names)
+            self.assertCountEqual([n for group in guide["tools_by_group"].values() for n in group], service.names)
+            self.assertEqual(guide["limits"]["request_bytes"], capabilities(profile)["limits"]["request_bytes"])
             self.assertEqual("solver" in guide, "goal_plan" in service.names)
             self.assertEqual("composition" in guide, "composition_plan" in service.names)
             for path in guide["workflows"]:
@@ -51,6 +54,10 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(item["arguments"], example(name))
                     self.assertEqual(item["capability"], caps["tools"][name])
                     model(name).model_validate(item["arguments"], strict=True)
+                    if name == "linear_solve":
+                        self.assertIn("detail=true", item["follow_up"])
+                    if name == "case_propose":
+                        self.assertIn("both returned digests", item["follow_up"])
         guide = guidance.start("solver-composition")
         methods = guide["solver"]["methods_by_goal"]
         self.assertEqual((len(methods), sum(map(len, methods.values()))), (39, 52))
@@ -70,6 +77,84 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(item["contract"]["predicate"], q["objective"]["predicate"])
                 self.assertTrue(item["rules"])
                 self.assertEqual(item["formal"], q["objective"].get("formal", False))
+                self.assertEqual(set(item["rules"]), {r["rule"] for r in item["strategies"]})
+                if kind == "causal_complex":
+                    subject = item["subject_guide"]
+                    self.assertIn("unit minors", subject["auto"])
+                    self.assertIn("action=check", subject["workflow"])
+                    self.assertIn("reversible", subject["shears"])
+                    self.assertIn("projected_target", subject["projection"])
+                if kind == "filtered_family":
+                    self.assertTrue(item["formal"] and item["formal_translator"])
+                    self.assertEqual(item["request_actions"], {"solve": False, "check": False})
+                    self.assertIn("--lean", item["offline_solve"])
+                    self.assertIn("--lean", item["offline_check"])
+                    self.assertEqual(item["rules"], ["boardman_8_2_v1"])
+                    self.assertEqual({r["strategy"] for r in item["strategies"]}, {"crossing", "direct"})
+                elif not item["formal"]:
+                    self.assertEqual(item["request_actions"], item["actions"])
+
+    def test_solver_guides_replay_without_native_construction(self):
+        caps = capabilities("solver")
+        if not caps["tools"]["goal_solve"]["available"]:
+            self.skipTest("requires native solver for initial construction")
+        with patch("encabulator_mcp.service.capabilities", return_value=caps):
+            for providers in guidance.start("solver")["solver"]["methods_by_goal"].values():
+                for method in providers:
+                    with self.subTest(method=method):
+                        item = guidance.lookup("solver", "solver:" + method)
+                        args = item["arguments"]
+                        plan = solver.goal_plan(**args)
+                        self.assertEqual(plan["status"], "planned")
+                        answer = solver.goal_solve(**args)
+                        self.assertEqual(answer["route"], method)
+                        self.assertTrue(answer["objective_met"])
+                        node = dict(id="original", adapter=item["adapter"], goal=args["goal"],
+                                    objective=args["objective"], expected_parents=[], evidence=answer["evidence"])
+                        with patch.dict(os.environ, {"ENCABULATOR_NATIVE": ""}):
+                            replay = research_math.case_replay([node])
+                        self.assertTrue(replay["objectives"]["complete"])
+
+    async def test_unpinned_exactness_fallback(self):
+        service = Service("solver")
+
+        async def call(name, **kwargs):
+            result = await service.dispatch("tools/call", {"name": name, "arguments": kwargs})
+            self.assertFalse(result["isError"], str(result)[:500])
+            return result["structuredContent"]
+
+        start = await call("engine_status", guide="start")
+        item = await call("engine_status", guide=start["solver"]["automatic"]["guide"])
+        args = item["arguments"]
+        self.assertNotIn("method", args["goal"])
+        self.assertEqual([r["id"] for r in item["providers"]], ["minor_pair", "gap_witness"])
+        model("goal_plan").model_validate(args, strict=True)
+        if not item["capability"]["available"]:
+            return
+        short = dict(args, limits=dict(args["limits"], max_attempts=1))
+        first = await call("goal_solve", **short)
+        self.assertEqual(first["status"], "open")
+        self.assertEqual(first["missing"], ["gap_witness"])
+        plan = await call("goal_plan", **args)
+        self.assertEqual([r["route"] for r in plan["routes"]], ["minor_pair", "gap_witness"])
+        answer = await call("goal_solve", **args)
+        self.assertEqual(answer["route"], "gap_witness")
+        self.assertTrue(answer["objective_met"])
+        self.assertEqual(answer["conclusion"]["gap"], 1)
+        node = dict(id="original", adapter=item["adapter"], goal=args["goal"],
+                    objective=args["objective"], expected_parents=[], evidence=answer["evidence"])
+        report = await call("case_replay", nodes=[node])
+        self.assertTrue(report["objectives"]["complete"])
+
+    def test_proposal_limit_has_no_checked_delivery_to_recover(self):
+        args = dict(example("case_propose"), goal={"dimension": 40001})
+        with self.assertRaises(ToolFailure) as failure:
+            case_proposals.case_propose(**args)
+        self.assertEqual(failure.exception.code, Code.LIMIT)
+        packet = failure.exception.result("case_propose", args)["structuredContent"]
+        self.assertNotIn("research_case", packet["message"])
+        self.assertNotIn("offline_route", packet["recovery"])
+        self.assertIn("digests", packet["recovery"]["instruction"])
 
     def test_no_hidden_or_path_lookups(self):
         for profile, key in [("full", "composition:integral_schur"), ("formal", "solver:q_sparse"),

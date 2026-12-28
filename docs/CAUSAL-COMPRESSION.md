@@ -16,6 +16,8 @@ At the outer level `checked` means independent replay succeeded. Read `verificat
 
 ## Why assembly matters
 
+The [48 checked requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) exercise this distinction. RE2 can now find a block when there is no scalar unit, undo reversible polynomial shears and use a one-way projection to certify incompleteness. The [implementation plan](CAUSAL-CLOSURE.md) explains how the original requests are scored.
+
 Write $z$ for the right shift, inserting a zero at the origin. The first example has two different cells in each period and two coefficient matrices. Its differential and reduced differential are
 
 $$
@@ -31,7 +33,8 @@ Change the nested subject and plan each question again. A proof for one assembly
 | --- | --- | --- |
 | Use `product` | `strong` | `certified` with the same target as the completion |
 | Use `direct_sum` | `compression` | `obstructed` because the selected pivot needs an infinite inverse |
-| Use `direct_sum` | `strong` | `unknown` because this pivot failure leaves convergence undecided |
+| Use `direct_sum` | `strong` | `obstructed` because the projection $[-1\ \ 1]$ detects the repeated order-two classes of $2z$ |
+| Use `direct_sum` and set $C=1$ | `strong` | `unknown` because the pivot fails and the correction $-1/(1-z)$ needs infinite support |
 | Use `direct_sum` and replace both occurrences of $1-z$ by $1$ | `strong` | `obstructed` because the surviving order-two classes admit compatible prefixes with no finite-support lift |
 | Use `product` and $A=1-z$, $B=C=1$, $F=0$ | `strong` | `unknown` with confirmed compression because $-1/(1-z)$ lies outside the supported target calculation |
 
@@ -39,7 +42,9 @@ Change the nested subject and plan each question again. A proof for one assembly
 
 A `causal_complex` is a two-term complex over the nonnegative periods. The filtration at $s$ consists of sequences whose first $\max(s,0)$ periods vanish. Each of 1–8 nonempty `cells` lists three ranks `[pivot, remaining source, remaining target]` between 0 and 6. Sum these ranks to get $p,x,y$. Put all pivot coordinates first, then the remaining coordinates, preserving phase order within each group. Each of the 1–7 `bands` has $p+y$ rows and $p+x$ columns. Entry values are canonical decimal strings with at most 64 magnitude bits. Band $j$ takes input from $j$ periods earlier. Negative indices contribute zero. A period can contain arbitrary internal mixing. All its phases share one filtration level.
 
-With an explicit pivot, $1\le p\le6$ and $0\le x,y\le6$. With every pivot count zero, the initial source and target widths must each be 1–7. The planner selects the first signed unit in row-major order in the constant band. On a direct sum it also checks that the same entry in every later band is zero. It swaps that row and column into the first positions at every lag. Failure to find such an entry leaves the question open. A larger unimodular block can still work.
+With an explicit pivot, $1\le p\le6$ and $0\le x,y\le6$. With every pivot count zero, the initial source and target widths must each be 1–7. The solver selects the first signed unit in row-major order in the constant band. On a direct sum it also checks that the same entry in every later band is zero. It swaps that row and column into the first positions at every lag. The `selected` field in the proof, conclusion and prefix gives the zero-based scalar pair `[row,column]`.
+
+If there is no eligible scalar, the solver tries square minors of sizes 2 through $\min(6,x,y)$ in increasing size, then lexicographic row order, then lexicographic column order. The first eligible block gives `selected={"rows":[...],"columns":[...]}`. Its listed coordinates move to the front of each band. The other coordinates retain their relative order. The checker recomputes the selection. A null selection means this search found no pivot and the objective remains open. To request a specific pivot, put it first in every band and supply its rank explicitly.
 
 Write $D=\left(\begin{smallmatrix}A&B\\C&F\end{smallmatrix}\right)$, $d=\det A$, $H=\operatorname{adj}A$ and $N=dF-CHB$. On products and completions $d(0)=\pm1$ suffices for the inverse $H/d$. The direct sum additionally requires $d$ constant. The Schur operator is $N/d$. The correction in the source inclusion is $-A^{-1}B$, the correction in the target projection is $-CA^{-1}$ and the contracting homotopy uses $A^{-1}$ on the eliminated coordinates. The recurrences use only earlier coefficients, so every smaller prefix agrees with the corresponding restriction.
 
@@ -47,9 +52,27 @@ The [independent checker](../verification/check_ic.py) bounds the degrees of $d,
 
 ### Target and obstructions
 
-When $N=d z^k M$ for a constant integral matrix $M$, independently compute the Smith factors of $M$. The zero operator uses $k=0$. In degree zero the cohomology is a sequence of kernel elements. In degree one it has $k$ initial copies of the entire target followed by a sequence of cokernel classes. Thus `head_free` counts $ky$ free coordinates **once**. The kernel rank, cokernel rank and torsion factors apply **per period**. No uniform bound on the number of input periods is assumed.
+A successful pivot can leave a reduced operator with more than one lag. The residual proof node may supply `shears`. Each step `[axis,target,source,lag,factor]` adds the indicated multiple of $z^{\text{lag}}$ times a distinct source row or column to the target. Use `"row"` or `"column"`, zero-based indices, lag 1–42 and a nonzero signed decimal string with at most 64 magnitude bits. The inverse negates the factor. Both maps preserve filtration and finite support, so the transformed target has the same filtered cohomology. For example subtracting $z$ times the second row from the first undoes $I+zE_{12}$.
+
+Rust tries to cancel the first discrepant coefficient, with at most 128 trials and 16 steps in a witness. Each intermediate numerator must have degree at most 42 and coefficients of at most 512 magnitude bits. The checker replays every operation on the full numerator. `integral-prefix` still returns the Schur operator in the selected coordinates before these changes. An unsuccessful normalization leaves a `strong` objective open.
+
+When the original or transformed numerator equals $d z^k M$ for a constant integral matrix $M$, the checker independently computes the Smith factors of $M$. The zero operator uses $k=0$. In degree zero the cohomology is a sequence of kernel elements. In degree one it has $k$ initial copies of the entire target followed by a sequence of cokernel classes. Thus `head_free` counts $ky$ free coordinates **once**. The kernel rank, cokernel rank and torsion factors apply **per period**. No uniform bound on the number of input periods is assumed.
 
 For this residual the cycle tower stabilizes and the double filtration eventually vanishes, giving `re_zero` and `w_zero`. The target still has to be complete. In the product the kernel admits a retraction by keeping the zero Smith columns in domain coordinates. The resulting target filtration is exhaustive, separated and complete. On the direct sum it is complete exactly when the repeated kernel and cokernel vanish. The finite head causes no problem. The solver reports strong convergence for the filtration on ordinary cohomology. It does not derive vanishing from transport alone.
+
+### One-way obstruction on a direct sum
+
+If $d(0)=\pm1$ but $d$ is nonconstant, the selected pivot fails on finite support. For `strong` only, the solver tests whether $P=-CH/d$ is an integral polynomial by exact division and multiplication back. The residual node can then carry `projection.correction` and `projection.residual` for $P$ and $S=F+PB$. The checker verifies
+
+$$
+[P\quad I]D=[0\quad S]
+$$
+
+as a polynomial identity through degree $(p+1)r$. The correction has degree at most $pr$. Both series use lag-first matrices with canonical decimal coefficients of at most 512 magnitude bits.
+
+Suppose $S=z^k M$ and $\operatorname{coker} M$ contains a nonzero class. Put that class in each successive tail period and lift the partial sums through the lower output coordinates. The lifts give compatible prefixes in the original cohomology. A finite-support limit would map under $[P\quad I]$ to a finite-support limit in the projected cokernel, which is impossible. A finite head or a repeated kernel alone gives no such witness.
+
+The answer has `compression=false`, `pivot_obstruction="infinite_inverse"`, `obstruction="incomplete_target"` and `convergence=null`. All Smith, RE and W data under `projected_target` describe the quotient alone. No inverse or prefix contraction is available. If this projection cannot prove incompleteness, the failed pivot by itself leaves `strong` unknown. The `compression` objective still reports the failed pivot.
 
 ## Presented groups and towers
 
@@ -92,6 +115,7 @@ For an individual Lean proof of **compression**, choose an explicit product or c
 | --- | --- |
 | [Presented maps](../companions/solver/tests/test_ic_presented.py) | 91 cases, 16 witness mutations, eight invalid inputs and an alternate valid lift |
 | [Causal operators](../companions/solver/tests/test_ic_causal.py) | 94 solves, 12 compatible prefixes through lag 63, 11 altered certificates and ten invalid requests |
+| [Pivot tests](../companions/solver/tests/ic_automatic.rs) and [independent review](../verification/test_causal_replay.py) | Nonleading blocks, ordering, exact tails, shear budgets and projection controls |
 | [Composition](../companions/solver/tests/test_ic_composition.py) | Policy, budgets, towers, assembly changes and generated Lean proofs |
 | [Lean qualification](../companions/boardman/tests/test_schur_lean.py) | [Contraction](../companions/boardman/lean/CausalSchur.lean), [product target and benchmark](../companions/boardman/lean/CausalTarget.lean) and [finite support](../companions/boardman/lean/CausalSupport.lean) |
 | [Installed MCP](../companions/mcp/tests/test_ic_mcp.py) | Guided requests, native-free checking, altered evidence and recovery advice |

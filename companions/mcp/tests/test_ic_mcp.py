@@ -70,7 +70,18 @@ class InteractingBlocks(unittest.TestCase):
         s = subject(q)
         s["assembly"] = "direct_sum"
         self.call(self.reviewer, "composition_solve", args, Code.REJECTED)
+        projected, proof = self.checked(q, "obstructed")
+        self.assertFalse(projected["compression"])
+        self.assertIsNone(projected["convergence"])
+        self.assertEqual(projected["pivot_obstruction"], "infinite_inverse")
+        self.assertEqual(projected["obstruction"], "incomplete_target")
+        self.assertEqual(projected["projected_target"]["torsion"], ["2"])
+        proof["proof"]["candidate"]["nodes"][1]["evidence"]["projection"]["correction"][0][0][0] = "1"
+        reseal(proof["proof"])
+        self.call(self.reviewer, "composition_solve", proof, Code.REJECTED)
+        s["bands"][1][1][0] = "0"
         self.assertEqual(self.checked(q, "unknown")[0]["obstruction"], "infinite_inverse")
+        s["bands"][1][1][0] = "-1"
         s["objective"] = "compression"
         self.assertFalse(self.checked(q, "obstructed")[0]["compression"])
         # Remove the lag from both A and C. The residual is still z·2.
@@ -80,6 +91,24 @@ class InteractingBlocks(unittest.TestCase):
         unknown = self.checked(q, "unknown")[0]
         self.assertTrue(unknown["compression"])
         self.assertIsNone(unknown["convergence"])
+
+    def test_automatic_block_and_shear_in_one_proof(self):
+        q = self.request("causal_complex")
+        # A has determinant -1 but no scalar unit. The residual is
+        # z(I + 3z E12), so its two free head coordinates are finite.
+        subject(q).update(assembly="direct_sum", cells=[[0, 4, 4]], bands=[
+            [[str(v) for v in row] for row in band] for band in (
+                [[2, 3, 0, 0], [3, 4, 0, 0], [0]*4, [0]*4],
+                [[0]*4, [0]*4, [0, 0, 1, 0], [0, 0, 0, 1]],
+                [[0]*4, [0]*4, [0, 0, 0, 3], [0]*4])])
+        claim, args = self.checked(q, "certified")
+        self.assertEqual(claim["selected"], dict(rows=[0, 1], columns=[0, 1]))
+        self.assertEqual(claim["convergence"]["head_free"], 2)
+        for node, field in ((0, "selected"), (1, "shears")):
+            bad = deepcopy(args)
+            del bad["proof"]["candidate"]["nodes"][node]["evidence"][field]
+            reseal(bad["proof"])
+            self.call(self.reviewer, "composition_solve", bad, Code.REJECTED)
 
     def test_integral_tower(self):
         q = self.request("integral_tower")

@@ -15,6 +15,9 @@ use num_bigint::BigInt as Z;
 use num_traits::{One, Signed, Zero};
 use serde_json::{json, Value};
 
+mod projection;
+mod shear;
+
 type Result<T> = std::result::Result<T, String>;
 
 fn require(ok: bool, why: &str) -> Result<()> {
@@ -296,6 +299,23 @@ impl Matrix {
     }
 }
 
+// The automatic search passes validated bands and equally sized, nonempty
+// index sets of size at most six. For a test at zero it passes one band.
+pub(super) fn unit_minor(bands: &[Value], rows: &[usize], cols: &[usize]) -> Result<bool> {
+    let p = rows.len();
+    let mut a = Matrix::zero(p, p);
+    for (lag, band) in bands.iter().enumerate() {
+        for (i, &r) in rows.iter().enumerate() {
+            for (j, &c) in cols.iter().enumerate() {
+                a.rows[i][j].set(lag, integer(&band[r][c])?);
+            }
+        }
+    }
+    let full = (1 << p) - 1;
+    let d = a.minor(full, full);
+    Ok(d.0.len() == 1 && d.0[0].abs().is_one())
+}
+
 struct Problem {
     a: Matrix,
     b: Matrix,
@@ -457,9 +477,13 @@ pub fn solve(subject: &Value) -> Result<Value> {
     } else {
         "obstructed"
     };
+    let mut witness = reduction.witness();
     let mut target = Value::Null;
     if compressed {
-        if let Some((delay, m)) = reduction.numerator.monomial_quotient(&reduction.det) {
+        if let Some((delay, m, ops)) = shear::normalize(&reduction.numerator, &reduction.det) {
+            if ops.as_array().is_some_and(|ops| !ops.is_empty()) {
+                witness["shears"] = ops;
+            }
             let (claim, strong) = convergence(delay, &m, problem.finite_support);
             target = claim;
             if problem.require_strong && !strong {
@@ -469,10 +493,20 @@ pub fn solve(subject: &Value) -> Result<Value> {
         } else if problem.require_strong {
             status = "unknown";
         }
+    } else if problem.require_strong && obstruction == Some("infinite_inverse") {
+        if let Some((projected, proof)) = projection::detect(&problem, &reduction) {
+            witness["projection"] = proof;
+            return Ok(json!({
+                "conclusion":{"status":"obstructed","compression":false,"convergence":null,
+                    "obstruction":"incomplete_target","pivot_obstruction":obstruction,
+                    "projected_target":projected},
+                "witness":witness
+            }));
+        }
     }
     Ok(json!({
         "conclusion":{"status":status,"compression":compressed,"obstruction":obstruction,"convergence":target},
-        "witness":reduction.witness()
+        "witness":witness
     }))
 }
 

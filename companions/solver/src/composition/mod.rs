@@ -43,9 +43,11 @@ pub fn run(op: &str, args: &V) -> Res<V> {
     match op {
         "capabilities" => {
             exact(args, &[])?;
-            Ok(
-                json!({"format":"encabulator/composition-capabilities-v1","version":1,"registry_sha256":digest(registry())}),
-            )
+            Ok(json!({
+                "format":"encabulator/composition-capabilities-v1","version":1,
+                "registry_sha256":digest(registry()),
+                "causal_evidence":["block_pivot","shears","projection"]
+            }))
         }
         "plan" => Composer::plan(args),
         "solve" => Composer::solve(args),

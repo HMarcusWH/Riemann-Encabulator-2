@@ -79,11 +79,12 @@ def prompts(profile, names):
     if "composition_plan" in names and "composition_solve" in names:
         active["compare_assemblies"] = (
             "Test one interacting complex on a completion and on a direct sum.",
-            "Use engine_status to find the causal complex in the integral composition guide. "
+            "Call engine_status with the start guide, then request the causal complex guide under composition. "
             "Save the supplied strong convergence question. Use composition_plan then composition_solve "
             "and replay with its check action. Compare with a separately retained direct sum request. "
-            "Distinguish a pivot obstruction from a convergence obstruction. If no applicable proof exists "
-            "leave that objective open.")
+            "Attribute projected Smith data only to the quotient. Compare with objective='compression' on the "
+            "direct sum. Distinguish the failed pivot from the proof of incompleteness. "
+            "If no applicable proof exists leave that objective open.")
         active["compress_integral"] = (
             "Cancel integral pairs and check for torsion.",
             "Read the integral Schur example in encabulator://composition/v1. Wrap it in the request field. "
@@ -161,13 +162,13 @@ def capabilities(profile="full"):
     from .case_proposals import OFFLINE
     from .linear_export import OFFLINE_TOOLS
     from .research_math import _OFFLINE
+    from .solver import OFFLINE_ROUTES
     offline = dict.fromkeys(OFFLINE_TOOLS,
                             "python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR")
     offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
     offline.update(
         case_propose=OFFLINE,
-        goal_plan="encabulator-solver plan --request REQUEST.json",
-        goal_solve="encabulator-solver solve --request REQUEST.json --out NEW",
+        **OFFLINE_ROUTES,
         linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",

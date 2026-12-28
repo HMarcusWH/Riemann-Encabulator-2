@@ -30,4 +30,4 @@ The [worked examples, evidence and replay commands](CAUSAL-COMPRESSION.md) cover
 | IC12 | Bind the Rust planner, MCP examples and independent checker to the same inputs. | Replay checked successes, obstructions and unknowns with the producer disabled. |
 | IC13 | Qualify the Lean theorems and exercise adversarial regressions. | Audit axioms, alter proofs, mutate objectives and verify resource stops. |
 
-The supported classes deliberately admit an unknown outcome. It is an error to report strong convergence just because many truncations agree or a proof of transport exists.
+The [causal follow-up](CAUSAL-CLOSURE.md) extends IC07 and IC11–IC13 with block discovery, reversible polynomial operations and one-way projections. The supported classes deliberately admit an unknown outcome. It is an error to report strong convergence just because many truncations agree or a proof of transport exists.

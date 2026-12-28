@@ -6,6 +6,12 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
+**[28 December 2026 · renewed measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md)** · [Rust calls and controls](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64-rust/RESULTS.md) · [Generated solver questions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) · [MCP and CLI clocks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks)
+
+The held-out discovery run verified 28,857/41,472 attempts with 12,615 open at a budget limit. Of 400 fresh recurrence models, screening alone verified 262 and the full fallback recovered 138. Across 48 generated integral requests, 26 positive and 22 negative decisions agreed with the independent calculations. Block selection, reversible shears and one-way projections resolved the eight earlier unknowns on the original inputs. The four original composition examples all gave the expected verdicts under each strategy.
+
+## Published alpha.9 measurements
+
 **Rust 2.0.0-alpha.9 and MCP 0.7.0** · [Results and controls](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the original and current runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Machine-readable samples](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples)
 
 The release replay uses the same inputs and budgets as the earlier studies. The measured checkout is [`d759423`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d759423e5f203a8b166a502aa424c5d31929ac73). Its package versions, installed tool catalog and integration groups are recorded with the measurements. The paired comparisons use different baselines, identified in each table. Other suites ran on the same host, so compare times within each experiment.

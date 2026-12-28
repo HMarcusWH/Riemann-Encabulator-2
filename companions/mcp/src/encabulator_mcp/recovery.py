@@ -212,14 +212,14 @@ def procedure(name, code, arguments=None):
               "automatic_retry": False,
               "requires": backend_for(name), "example": "encabulator://examples/" + name}
     if name in {"goal_plan", "goal_solve"}:
-        result["offline_route"] = ("encabulator-solver plan --request REQUEST.json" if name == "goal_plan"
-                                   else "encabulator-solver solve --request REQUEST.json --out NEW")
+        from .solver import OFFLINE_ROUTES
+        result["offline_route"] = OFFLINE_ROUTES[name]
     if name == "case_replay":
         from .research_math import _OFFLINE
         result["offline_route"] = _OFFLINE
     if name == "case_propose":
-        from .case_proposals import OFFLINE
-        result["offline_route"] = OFFLINE
+        result["instruction"] += (" The offline command only recovers a checked proposal with both request "
+                                  "and evidence digests. A failed call produces no such receipt.")
     if name in ("composition_plan", "composition_solve"):
         from .solver_composition import OFFLINE_PLAN, OFFLINE_CHECK, OFFLINE_SOLVE, supports_formal
         check = name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check"
