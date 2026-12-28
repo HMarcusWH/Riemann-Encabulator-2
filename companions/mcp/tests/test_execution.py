@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from unittest.mock import patch
@@ -18,6 +19,28 @@ from encabulator_mcp.failures import Code, ToolFailure
 
 
 class LazyWorkers(unittest.TestCase):
+    def test_sibling_failure_during_startup_allows_loop_shutdown(self):
+        # An outer process timeout bounds a regression even if the inner loop
+        # wedges in asyncio.run's own cancellation and cleanup.
+        script = """
+import asyncio, sys
+sys.path.insert(0, sys.argv[1])
+from encabulator_mcp import worker
+async def fail():
+    raise RuntimeError("sibling failed")
+async def main():
+    await asyncio.gather(worker.execute("rule90_intersection", {"times": [15, 23]}), fail())
+try:
+    asyncio.run(main())
+except RuntimeError as exc:
+    if str(exc) != "sibling failed":
+        raise
+else:
+    raise AssertionError("lost sibling failure")
+"""
+        subprocess.run([sys.executable, "-IB", "-c", script, str(Path(worker.__file__).resolve().parents[1])],
+                       check=True, timeout=15)
+
     def child(self, group, name):
         # Exercise the isolated bootstrap and report imported tool groups on stderr.
         inspect = ("; import json, encabulator_mcp.registry as r; "
@@ -47,19 +70,67 @@ class LazyWorkers(unittest.TestCase):
 
 
 class Execution(unittest.IsolatedAsyncioTestCase):
+    async def test_cancel_while_draining_a_large_reply(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ready = Path(folder) / "ready"
+            script = ("import pathlib, sys, time; sys.stdout.buffer.write(b'x' * 300000); "
+                      f"sys.stdout.flush(); pathlib.Path({str(ready)!r}).touch(); time.sleep(20)")
+            with patch.object(worker, "_BOOT", script), patch.object(worker, "stop", wraps=worker.stop) as stop:
+                async with asyncio.timeout(10):
+                    task = asyncio.create_task(worker.execute("rule90_intersection", {"times": [15]}))
+                    try:
+                        while not ready.exists():
+                            await asyncio.sleep(.01)
+                    finally:
+                        task.cancel()
+                    with self.assertRaises(asyncio.CancelledError):
+                        await task
+                stop.assert_called_once()
+                self.assertIsNotNone(stop.call_args.args[0].returncode)
+
+    async def test_cancel_during_spawn_reaps_before_cleanup(self):
+        loop = asyncio.get_running_loop()
+        started, release = asyncio.Event(), threading.Event()
+        spawn = subprocess.Popen
+        children = []
+
+        def delayed(*args, **kwargs):
+            child = spawn(*args, **kwargs)
+            children.append((child, Path(kwargs["cwd"])))
+            loop.call_soon_threadsafe(started.set)
+            release.wait(5)
+            return child
+
+        with patch("subprocess.Popen", delayed), patch.object(worker, "_BOOT", "import time; time.sleep(20)"):
+            async with asyncio.timeout(10):
+                task = asyncio.create_task(worker.execute("rule90_intersection", {"times": [15]}))
+                try:
+                    await started.wait()
+                    for _ in range(2):
+                        task.cancel()
+                        await asyncio.sleep(0)
+                    self.assertFalse(task.done())
+                finally:
+                    release.set()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+        (child, sandbox), = children
+        self.assertIsNotNone(child.returncode)
+        self.assertFalse(sandbox.exists())
+
     async def test_pure_checkers_do_not_inherit_configured_producers(self):
-        async def inspect(*args, env, **kwargs):
+        def inspect(*args, env, **kwargs):
             self.assertFalse(set(KEYS).intersection(env))
             raise OSError("isolated")
 
         with patch.dict(os.environ, {k: "operator-configured" for k in KEYS}), \
-                patch("asyncio.create_subprocess_exec", inspect):
+                patch("subprocess.Popen", inspect):
             for name in ("verify_proof", "case_replay", "verify_sparse_linear", "composition_solve"):
                 with self.subTest(name=name), self.assertRaisesRegex(OSError, "isolated"):
                     await worker.execute(name, {"action": "check"} if name == "composition_solve" else {})
 
     async def test_worker_malformed_output_is_terminal(self):
-        with patch("asyncio.create_subprocess_exec") as spawn:
+        with patch("subprocess.Popen") as spawn:
             proc = spawn.return_value
             proc.returncode = 0
             for raw in (b'{"ok":{},"error":"capacity"}', b'{"ok":null}', b'{"ok":{},"ok":{}}',
@@ -76,8 +147,14 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         report = {"profile": {"advertised": len(names), "name": profile}, "ready": True,
                   "available_tools": names, "unavailable": {}}
         calls = []
+        reviews = []
+        real_execute = worker.execute
 
-        async def execute(name, _, *, profile="full"):
+        async def execute(name, args, *, profile="full"):
+            if name == "composition_solve" and args.get("action") == "check":
+                self.assertEqual(profile, "solver-composition")
+                reviews.append(name)
+                return await real_execute(name, args, profile=profile)
             calls.append(name)
             if name in {"case_adapters", "engine_status"}:
                 self.assertEqual(profile, "solver-composition")
@@ -97,7 +174,10 @@ class Execution(unittest.IsolatedAsyncioTestCase):
                 self.assertLessEqual(set(calls), set(names))
                 if full:
                     self.assertCountEqual(calls, names)
+                    self.assertEqual(reviews, ["composition_solve"])
+                    self.assertEqual(result["reviewed_actions"], ["composition_solve.check.rational_panels"])
                 else:
+                    self.assertFalse(reviews)
                     self.assertEqual(len(calls), 4)
                     self.assertTrue(all(registry.backend_for(tool) == "base" for tool in calls))
 
@@ -113,7 +193,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         self.assertCountEqual(seen, registry.catalogue().keys())
 
     async def test_invalid_requests_spawn_nothing(self):
-        with patch("asyncio.create_subprocess_exec") as spawn:
+        with patch("subprocess.Popen") as spawn:
             with self.assertRaisesRegex(ValueError, "Unknown tool"):
                 await worker.execute("exact.exact_arithmetic", {})
             with self.assertRaisesRegex(ValueError, "256 KiB"):

@@ -288,15 +288,25 @@ fn parse<'a>(s: &'a V, work: &mut Budget) -> R<Problem<'a>> {
     })
 }
 
+pub(super) struct Prepared<'a>(Problem<'a>, Budget);
+
+pub(super) fn prepare(s: &V) -> R<Prepared<'_>> {
+    let mut work = Budget::new(WORK);
+    Ok(Prepared(parse(s, &mut work)?, work))
+}
+
 /// Validate the presentation, including descent, before constructing a result.
 pub fn validate(s: &V) -> R<()> {
-    parse(s, &mut Budget::new(WORK)).map(|_| ())
+    prepare(s).map(|_| ())
 }
 
 /// Produce an integral response together with evidence for descent, actual
 /// kernel, image, cokernel, quotient pivots and splitting.
 pub fn solve(s: &V) -> R<V> {
-    let mut work = Budget::new(WORK);
+    solve_prepared(prepare(s)?)
+}
+
+pub(super) fn solve_prepared(Prepared(problem, mut work): Prepared<'_>) -> R<V> {
     let Problem {
         p,
         q,
@@ -306,7 +316,7 @@ pub fn solve(s: &V) -> R<V> {
         target,
         lifts,
         mut relations,
-    } = parse(s, &mut work)?;
+    } = problem;
     let (n, m, k, h) = (p.len(), q.len(), p[0].len(), q[0].len());
     let source = smith(&p, k, &mut work)?;
     let a = joined(&f, &q, &(0..n).collect::<Vec<_>>());

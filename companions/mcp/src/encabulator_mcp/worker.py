@@ -1,9 +1,11 @@
 """One-shot execution. Nothing here is shared between tool calls."""
 from contextlib import redirect_stdout
+from functools import partial
 import json
 import os
 from pathlib import Path
 import signal
+import subprocess
 import sys
 import tempfile
 
@@ -104,6 +106,17 @@ def stop(proc):
         pass
 
 
+async def _finish(future):
+    """Keep the cleanup owner alive through repeated cancellation requests."""
+    import asyncio
+    while not future.done():
+        try:
+            await asyncio.shield(future)
+        except asyncio.CancelledError:
+            continue
+    return future.result()
+
+
 async def execute(name, arguments, *, profile="full"):
     """Apply the same allowlist, environment and deadline on both transports."""
     import asyncio
@@ -137,20 +150,28 @@ async def execute(name, arguments, *, profile="full"):
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     with tempfile.TemporaryDirectory(prefix="encabulator-") as cwd:
         env.update(TEMP=cwd, TMP=cwd, TMPDIR=cwd)
-        proc = await asyncio.create_subprocess_exec(
-            sys.executable, "-IB", "-X", "utf8", "-c", _BOOT,
-            str(Path(__file__).resolve().parents[1]), group_for(name),
+        # asyncio.run cancels every pending task on shutdown, including asyncio's
+        # private subprocess pipe connector. Cancelling that before it starts can
+        # strand a child forever. Executor futures survive until cleanup awaits them.
+        loop = asyncio.get_running_loop()
+        spawn = loop.run_in_executor(None, partial(
+            subprocess.Popen, [sys.executable, "-IB", "-X", "utf8", "-c", _BOOT,
+                               str(Path(__file__).resolve().parents[1]), group_for(name)],
             env=env, cwd=cwd, start_new_session=os.name == "posix",
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
-        )
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        ))
+        drain = None
         try:
-            stdout, _ = await asyncio.wait_for(proc.communicate(raw), timeout=deadline(name))
+            proc = await asyncio.shield(spawn)
+            drain = loop.run_in_executor(None, proc.communicate, raw)
+            stdout, _ = await asyncio.wait_for(asyncio.shield(drain), timeout=deadline(name))
         except (TimeoutError, asyncio.CancelledError) as exc:
+            proc = await _finish(spawn)
             stop(proc)
-            # A cancelled communicate() may have left a full pipe. Drain it
-            # after killing the process group so the child can be reaped.
-            await proc.communicate()
+            # Keep a single pipe reader and reap before removing the sandbox.
+            if drain is None:
+                drain = loop.run_in_executor(None, proc.communicate)
+            await _finish(drain)
             if isinstance(exc, asyncio.CancelledError):
                 raise
             raise ToolFailure(Code.TIMEOUT, f"Computation exceeded {deadline(name)} seconds") from None

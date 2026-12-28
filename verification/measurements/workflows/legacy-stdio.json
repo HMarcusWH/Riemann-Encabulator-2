@@ -1,0 +1,157 @@
+{
+  "profiles": {
+    "full": {
+      "listed": 156,
+      "instructions_bytes": 571,
+      "definitions_bytes": 255715,
+      "start_bytes": 9609,
+      "status_bytes": 44872,
+      "prompts": 5
+    },
+    "linear": {
+      "listed": 27,
+      "instructions_bytes": 572,
+      "definitions_bytes": 74694,
+      "start_bytes": 2680,
+      "status_bytes": 9308,
+      "prompts": 1
+    },
+    "analysis": {
+      "listed": 27,
+      "instructions_bytes": 573,
+      "definitions_bytes": 39608,
+      "start_bytes": 3003,
+      "status_bytes": 9059,
+      "prompts": 1
+    },
+    "formal": {
+      "listed": 18,
+      "instructions_bytes": 569,
+      "definitions_bytes": 27248,
+      "start_bytes": 2662,
+      "status_bytes": 7755,
+      "prompts": 2
+    },
+    "solver": {
+      "listed": 8,
+      "instructions_bytes": 566,
+      "definitions_bytes": 22869,
+      "start_bytes": 4364,
+      "status_bytes": 5001,
+      "prompts": 2
+    },
+    "laws": {
+      "listed": 30,
+      "instructions_bytes": 574,
+      "definitions_bytes": 60494,
+      "start_bytes": 2939,
+      "status_bytes": 11950,
+      "prompts": 2
+    },
+    "solver-composition": {
+      "listed": 10,
+      "instructions_bytes": 585,
+      "definitions_bytes": 38077,
+      "start_bytes": 5234,
+      "status_bytes": 5726,
+      "prompts": 4
+    }
+  },
+  "relation": {
+    "rows": [
+      {
+        "objective": null,
+        "member": false,
+        "replayed": true,
+        "complete": false
+      },
+      {
+        "objective": {
+          "decided": true
+        },
+        "member": false,
+        "replayed": true,
+        "complete": true
+      },
+      {
+        "objective": {
+          "member": true
+        },
+        "member": false,
+        "replayed": true,
+        "complete": false
+      },
+      {
+        "objective": {
+          "member": false
+        },
+        "member": false,
+        "replayed": true,
+        "complete": true
+      }
+    ],
+    "modified_goal": "unresolved"
+  },
+  "fit_recurrence": {
+    "status": "proposed",
+    "scope": "sample_only"
+  },
+  "discover_recurrence": {
+    "status": "verified",
+    "scope": "given_initial_state"
+  },
+  "check_recurrence": {
+    "status": "verified",
+    "scope": "given_initial_state"
+  },
+  "signed_comb": {
+    "status": "established",
+    "results": [
+      {
+        "kind": "signed-comb",
+        "status": "established",
+        "scope": "finite Fourier gap obstruction",
+        "period_steps": 64,
+        "spacing": "1/8",
+        "gap_radius": "17/8",
+        "feasible": false,
+        "obstruction": "degree/1",
+        "degree_bound": 30,
+        "required_roots": 33
+      }
+    ]
+  },
+  "psd_budget": {
+    "status": "conditional",
+    "sufficient": true
+  },
+  "observed_readiness": {
+    "available_tool": false,
+    "actions": {
+      "solve": false,
+      "check": true
+    }
+  },
+  "composition": {
+    "counts": {
+      "certified": 26,
+      "rejected_mismatches": 48,
+      "obstructed": 22
+    },
+    "by_kind": {
+      "causal_complex": {
+        "certified": 12,
+        "obstructed": 12
+      },
+      "presented_map": {
+        "certified": 8,
+        "obstructed": 8
+      },
+      "integral_tower": {
+        "certified": 6,
+        "obstructed": 2
+      }
+    },
+    "explicit_strong": 10
+  }
+}

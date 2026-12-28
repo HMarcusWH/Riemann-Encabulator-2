@@ -1,6 +1,8 @@
 # Encabulator Rust proof verifier
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9/encabulator_proof_verifier/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
+
+After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10/encabulator_proof_verifier/).
 
 Check a portable proof against a goal you kept independently. The Rust library and offline command replay each step of the `riemann-encabulator/proof-v1` certificate with exact rational arithmetic. The caller chooses which rules and resource limits to accept.
 
@@ -8,9 +10,9 @@ Check a portable proof against a goal you kept independently. The Rust library a
 | --- | --- |
 | A closed proof against an exact goal | [Construct and replay the example](#build-from-source-and-replay-the-example) |
 | A result that depends on stated assumptions | [Supply a sequent and check the assumptions used](CONDITIONAL.md) |
-| A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) in alpha.9 |
-| Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) in alpha.9 |
-| A closed linear certificate with more than 24 variables | [Authorize policy version 2](RULES.md#linear-policy-version-2), up to 1,024 variables, in alpha.9 |
+| A finite positive-real filter optimum | [Authorize the optimum rule](RULES.md#positive-real-filter-optimum) |
+| Lower and upper bounds on a filter optimum | [Use the separate interval rule](RULES.md#positive-real-filter-bounds) |
+| A closed linear certificate with more than 24 variables | [Authorize policy version 2](RULES.md#linear-policy-version-2), up to 1,024 variables |
 | An opt-in sparse linear proof | [Replay the source-build pilot](SPARSE.md) |
 | The same proof in a WASI runtime | [Replay through WebAssembly](#replay-through-webassembly) |
 
@@ -18,7 +20,7 @@ The two filter conclusions require explicit policies. Keep the original problem 
 
 ## Install the verifier
 
-For the published command use [crates.io](#reproduce-the-published-verifier). To test a local change, build the matching source from the repository root in Bash.
+Build the verifier from this checkout in Bash. After publication you can also [install the same version from crates.io](#reproduce-the-published-verifier).
 
 ```sh
 cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target/verifier
@@ -27,19 +29,19 @@ cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target
 
 ### Reproduce the published verifier
 
-The alpha.9 binary uses `serde_json` version `1.0.157`. Install it separately to compare policies without replacing another executable on your path.
+The alpha.10 lockfile pins `serde_json` to `1.0.157`. After publication, install the binary separately to compare policies without replacing another executable on your path.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-proof-verifier --root ./target/alpha9
-./target/alpha9/bin/encabulator-proof-verifier policy
-./target/alpha9/bin/encabulator-proof-verifier optimum-policy
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-proof-verifier --root ./target/alpha10
+./target/alpha10/bin/encabulator-proof-verifier policy
+./target/alpha10/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The alpha.8 binary lists 28 default rules. Alpha.9 adds `negativeGramCoordinate` for 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
+The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.10 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
 
 The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
-For library use, add `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.9"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
+For a sibling application, add `riemann-encabulator-2-proof-verifier = { path = "../Riemann-Encabulator-2/companions/proof-verifier" }` under `[dependencies]`. After publication, use `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.10"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
 ## Build from source and replay the example
 
@@ -103,12 +105,12 @@ proof, exact goal, policy, rule table and verifier sources with their lockfile.
 Use an explicit policy with `wholeComplementBudgetShift` in `allowedRules` to replay the sharper whole-complement certificate. The rule checks both orthogonal bases, both rank claims and the two sufficient matrix inequalities against the original matrix and lower bound.
 
 The [positive-real optimum](RULES.md#positive-real-filter-optimum) requires explicit
-authorization. In alpha.9 use `optimum_policy()` in Rust or save the output of
+authorization. Use `optimum_policy()` in Rust or save the output of
 `encabulator-proof-verifier optimum-policy` with the native or WASI CLI. This sets `allowedRules` to
 `["positiveRealFilterOptimum", "positiveRealFilterProblem"]`. Retain the exact
 problem bytes before search and independently form the goal from their SHA-256
 and the value to check. Use the existing `verify` command with this policy,
-a closed proof and that separate goal. Both filter policies require explicit selection in alpha.9 and in this checkout.
+a closed proof and that separate goal. Both filter policies require explicit selection.
 
 For a [certified interval](RULES.md#positive-real-filter-bounds), run
 `encabulator-proof-verifier bounds-policy` and save its output as the policy

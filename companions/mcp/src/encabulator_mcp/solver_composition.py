@@ -9,7 +9,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from .bridge import native
 from .failures import Code, ToolFailure
-from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, encode, offline, result_bytes
+from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, encode, offline, replay_budget, result_bytes
 from .registry import ROOT, tool
 from .research_math import _CaseLimit, _preflight, solver_preflight
 
@@ -53,7 +53,7 @@ class Objective(TypedDict):
 
 @with_config(_STRICT)
 class Policy(TypedDict):
-    version: Annotated[int, Field(ge=1, le=1)]
+    version: Annotated[int, Field(ge=1, le=2)]
     allowed_operations: list[str]
     allow_experimental: Annotated[bool, Field(json_schema_extra={"const": False})]
     preferred_strategies: NotRequired[list[str]]
@@ -152,7 +152,7 @@ def _supports_native():
         return False
 
 
-def readiness(status):
+def readiness(status, subject=None, action=None):
     """Report default actions separately from producer-free verification."""
     def installed(path, operations):
         try:
@@ -160,17 +160,17 @@ def readiness(status):
             if path == CHECKER:
                 # The checker imports per-contract dependencies lazily. Probe
                 # those too, without invoking a producer or accepting evidence.
-                for kind in api.REGISTRY["contracts"]:
+                for kind in ([subject] if subject else api.REGISTRY["contracts"]):
                     api.checker_identity(kind)
             return all(callable(getattr(api, op, None)) for op in operations)
         except (ImportError, OSError, ValueError, RuntimeError, SyntaxError, AttributeError, KeyError, TypeError):
             return False
 
     registered = REGISTRY.is_file()
-    check = registered and installed(CHECKER, ("check",))
-    plan = registered and status["native"] and _supports_native() and installed(COORDINATOR, ("plan", "solve"))
+    check = action != "plan" and registered and installed(CHECKER, ("check",))
+    plan = action != "check" and registered and status.get("native", False) and _supports_native() and installed(COORDINATOR, ("plan", "solve"))
     return {"composition checker": check, "composition planner": plan,
-            "composition producer": plan and check and status["native solver"]}
+            "composition producer": plan and check and status.get("native solver", False)}
 
 
 def _digest(obj):
@@ -262,6 +262,9 @@ def supports_formal(request):
         return False
     if subject.get("kind") in ("integral_schur", "filtered_family"):
         return True
+    if subject.get("kind") == "parametric":
+        law = subject.get("law")
+        return isinstance(law, dict) and law.get("type") in ("shift", "shear")
     cells = subject.get("cells")
     return (subject.get("kind") == "causal_complex" and subject.get("objective") == "compression" and
             subject.get("assembly") in ("product", "completion") and isinstance(cells, list) and
@@ -294,8 +297,9 @@ def _precheck(args, action):
         raise ToolFailure(Code.UNAVAILABLE, "Formal replay requires the offline CLI. " + route + " --lean /installed/lean")
     # Older producers share the same requests, rules and registry digest.
     # Check direct calls too, without making review depend on a worker.
-    if action != "check" and indexed.get("kind") == "causal_complex" and not _supports_native():
-        raise ToolFailure(Code.UNAVAILABLE, "Rebuild the matching native worker for block pivots, shears and projections.")
+    if (action != "check" and (indexed.get("kind") in ("causal_complex", "parametric")
+                               or request["policy"]["version"] == 2) and not _supports_native()):
+        raise ToolFailure(Code.UNAVAILABLE, "Rebuild the matching native worker for this policy, condition discovery or block pivots, shears and projections.")
     return request
 
 
@@ -329,24 +333,26 @@ def _bound(value, request_digest, proof_digest, objective):
         raise ToolFailure(Code.REJECTED, "Composition changed the required rule")
 
 
-def _deliver(request, result):
+def _deliver(request, result, *, include_transport=False):
     """Offer inline evidence only if the next verifier can consume it intact."""
     limits = request["limits"]
     full = dict(result, delivery={"status": "inline"})
-    n = result_bytes(full)
-    reason, size, limit = "result_limit", n, limits["max_result_bytes"]
+    blocked = sizes = None
     if result["proof"] is not None:
         replay = {"request": request, "action": "check", "proof": result["proof"]}
-        used = call_bytes("composition_solve", replay)
-        if used > limits["max_request_bytes"]:
-            reason, size, limit = "request_limit", used, limits["max_request_bytes"]
-        else:
+        sizes, blocked = replay_budget("composition_solve", replay, limits["max_request_bytes"])
+        if blocked is None:
             try:
                 _preflight(replay)
             except ToolFailure:
                 raise ToolFailure(Code.LIMIT, "The complete proof requires offline replay. " + OFFLINE_SOLVE) from None
-    if size <= limit:
+        if include_transport:
+            sizes.update(route=OFFLINE_SOLVE, replay_sha256=_digest(replay))
+            full["delivery"]["transport"] = sizes
+    n = result_bytes(full)
+    if blocked is None and n <= limits["max_result_bytes"]:
         return full
+    reason, size, limit = blocked or ("result_limit", n, limits["max_result_bytes"])
     if len(encode(result)) + 1 > limits["max_result_bytes"]:
         raise ToolFailure(Code.LIMIT, "A complete result exceeds max_result_bytes. Repeat with a larger offline limit.")
     summary = {k: result[k] for k in ("status", "request_sha256", "objective_met")}
@@ -354,15 +360,27 @@ def _deliver(request, result):
                    delivery=offline(reason, size, limit, route=OFFLINE_SOLVE))
     if result["verification"] is not None:
         summary["proof_sha256"] = result["verification"]["proof_sha256"]
+    if sizes is not None:
+        if not include_transport:
+            sizes.update(route=OFFLINE_SOLVE, replay_sha256=_digest(replay))
+        summary["delivery"]["transport"] = sizes
+        if result_bytes(summary) > limits["max_result_bytes"]:
+            del summary["delivery"]["transport"]
+    if result_bytes(summary) > limits["max_result_bytes"]:
+        raise ToolFailure(Code.LIMIT, "The receipt exceeds max_result_bytes. Use " + OFFLINE_SOLVE)
     return summary
 
 
-def _execute(action, request, proof=None):
+def _execute(action, request, proof=None, *, include_transport=False):
     if (action == "check") != (proof is not None) or action not in ("plan", "solve", "check"):
         raise ToolFailure(Code.INVALID, "Provide proof only for action check, which requires it")
     args = {"request": request}
     if action != "plan":
         args["action"] = action
+    if include_transport:
+        if action != "solve":
+            raise ToolFailure(Code.INVALID, "include_transport applies to solve only")
+        args["include_transport"] = True
     if proof is not None:
         if not isinstance(proof, dict):
             raise ToolFailure(Code.INVALID, "Expected a full proof object")
@@ -386,7 +404,11 @@ def _execute(action, request, proof=None):
                 # The coordinator reserves and performs independent replay before returning.
                 if not CHECKER.is_file():
                     raise ToolFailure(Code.UNAVAILABLE, "Independent composition checker unavailable")
-                result = _validate(Result, coordinator.solve(request, _leaf), Code.REJECTED)
+                try:
+                    proposal = coordinator.solve(request, _leaf)
+                except coordinator.InvalidEvidence as exc:
+                    raise ToolFailure(Code.REJECTED, str(exc)) from exc
+                result = _validate(Result, proposal, Code.REJECTED)
                 if result["status"] == "checked":
                     verified = result["verification"]
                     if not verified or result["proof"] is None or verified["objective_met"] is not result["objective_met"]:
@@ -394,7 +416,7 @@ def _execute(action, request, proof=None):
                     _bound(verified, pin, _digest(result["proof"]), request["objective"])
                 elif result["proof"] is not None or result["verification"] is not None or result["objective_met"]:
                     raise ToolFailure(Code.REJECTED, "An open search cannot assert a checked result")
-                value = _deliver(request, result)
+                value = _deliver(request, result, include_transport=include_transport)
         if value["request_sha256"] != pin:
             raise ToolFailure(Code.REJECTED, "Composition response changed the request")
         if result_bytes(value) > request["limits"]["max_result_bytes"]:
@@ -425,13 +447,18 @@ def composition_plan(request: Request) -> dict:
 
 
 @tool
-def composition_solve(request: Request, action: Literal["solve", "check"] = "solve", proof: Object | None = None) -> dict:
+def composition_solve(request: Request, action: Literal["solve", "check"] = "solve",
+                      proof: Object | None = None, include_transport: bool = False) -> dict:
     """Compose and replay a bounded proof or independently check it against the retained request.
 
     Use action check with proof for Python-only verification, even when the solve backend is unavailable.
-    Inspect objective_met separately. For integral families read verification.conclusion.status:
-    certified meets the objective, obstructed includes a scoped witness, unknown leaves it open.
+    For a stored computational example call engine_status with guide='review:<kind>', e.g. 'review:parametric'.
+    Inspect objective_met separately. Read verification.conclusion for a checked solve and
+    conclusion for a check. On causal, presented-map and cyclic-tower questions inspect its
+    status. For integral Schur inspect cancelled and image_member, and for rational panels
+    member. A verified decision can be negative. Conditions require a separate assignment.
     For causal complexes distinguish convergence from projected_target. A projection only
     proves the stated obstruction. A delivery receipt requires the full proof for replay.
+    Set include_transport=true on solve for next-call bytes, headroom and the offline route.
     """
-    return _execute(action, request, proof)
+    return _execute(action, request, proof, include_transport=include_transport)

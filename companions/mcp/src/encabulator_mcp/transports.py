@@ -6,17 +6,17 @@ import sys
 
 from .protocol import Protocol, failure, parse
 from .service import RPCError, Service
-from .worker import REQUEST_LIMIT, encode
+from .limits import MESSAGE_LIMIT, encode
 
 
 def read_line(stream):
     # Discard excess bytes through the delimiter, never interpret a suffix as a new call.
-    line = stream.readline(REQUEST_LIMIT + 2)
+    line = stream.readline(MESSAGE_LIMIT + 2)
     if not line:
         return None
     if line.endswith(b"\n"):
         return line[:-1].removesuffix(b"\r")
-    if len(line) > REQUEST_LIMIT:
+    if len(line) > MESSAGE_LIMIT:
         chunk = line
         while chunk and not chunk.endswith(b"\n"):
             chunk = stream.readline(65536)
@@ -45,7 +45,7 @@ async def stdio(profile="full"):
             raw = await asyncio.to_thread(read_line, sys.stdin.buffer)
             if raw is None:
                 break
-            if len(raw) <= REQUEST_LIMIT and not raw.strip():
+            if len(raw) <= MESSAGE_LIMIT and not raw.strip():
                 continue
             try:
                 msg = parse(raw)
@@ -134,7 +134,7 @@ def http_app(port, token=None, profile="full"):
         try:
             async with asyncio.timeout(10):
                 async for chunk in request.stream():
-                    if len(raw) + len(chunk) > REQUEST_LIMIT:
+                    if len(raw) + len(chunk) > MESSAGE_LIMIT:
                         return Response(status_code=413)
                     raw.extend(chunk)
             msg = parse(bytes(raw))

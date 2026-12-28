@@ -42,7 +42,7 @@ pub(super) fn select<'a>(candidate: &V, choices: &'a [Choice]) -> Res<&'a Choice
 /// Validate exactly one submitted derivation, in topological order. No
 /// solver is invoked to find a replacement for a missing or invalid proof.
 pub(super) fn check(input: &V, candidate: &V) -> Res<V> {
-    let req = CompositionRequest::parse(input)?;
+    let mut req = CompositionRequest::parse(input)?;
     let choices = req.choices()?;
     let choice = select(candidate, &choices)?;
     let nodes = array(&candidate["nodes"])?;
@@ -51,11 +51,30 @@ pub(super) fn check(input: &V, candidate: &V) -> Res<V> {
         "candidate extent",
     )?;
     let mut meter = Meter::new(req.replay, req.bits);
+    if req.kind == "parametric" {
+        // Native replay checks the canonical search. The portable verifier
+        // proves the identities directly, including integer generator lifts.
+        let (answer, work, _) = crate::conditions::measured(
+            req.subject,
+            req.replay.min(req.construct),
+            req.bits,
+            req.attempts,
+        )?;
+        need(
+            !answer["formula"].is_null()
+                && condition_node(&req, choice, answer.clone())? == *candidate,
+            "changed family, assignment, or condition certificate",
+        )?;
+        return Ok(json!({"status":"checked","request_sha256":digest(input),
+            "candidate_sha256":digest(candidate),"conclusion":answer,"rule":choice.rule,
+            "strategy":choice.strategy,"replay_work":work,"formal":false,
+            "requires_lean":input["objective"]["formal"]==true}));
+    }
     if req.kind == "integral_schur" || crate::ic::KINDS.contains(&req.kind) {
         let root = if req.kind == "integral_schur" {
             integral::verify(&req, choice, candidate, &mut meter)?
         } else {
-            indexed::verify(&req, choice, candidate, &mut meter)?
+            indexed::verify(&mut req, choice, candidate, &mut meter)?
         };
         return Ok(
             json!({"status":"checked","request_sha256":digest(input),"candidate_sha256":digest(candidate),

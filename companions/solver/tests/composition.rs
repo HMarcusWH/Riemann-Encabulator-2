@@ -41,6 +41,12 @@ fn exhaustive_two_by_two_oracle() {
         let mut direct = q.clone();
         direct["policy"]["preferred_strategies"] = json!(["direct"]);
         assert_eq!(solve(&direct), claim);
+        let mut completion = q.clone();
+        completion["policy"]["version"] = json!(2);
+        for attempts in [2, 5] {
+            completion["limits"]["max_attempts"] = json!(attempts);
+            assert_eq!(solve(&completion), claim);
+        }
         let mut required = q.clone();
         required["objective"]["required_rule"] = json!("same_coefficients_v1");
         let answer = Composer::solve(&required).unwrap();
@@ -55,9 +61,94 @@ fn exhaustive_two_by_two_oracle() {
         }
     }
     println!(
-        "729 systems, {positive} consistent, {} inconsistent across three policies",
+        "729 systems, {positive} consistent, {} inconsistent across v1, direct, required joint and v2 at two budgets",
         729 - positive
     );
+}
+
+#[test]
+fn completion_first_preserves_authority_and_checkpoint_semantics() {
+    for member in [false, true] {
+        let mut q = request();
+        q["policy"]["version"] = json!(2);
+        if !member {
+            q["objects"]["panels"]["rows"][1]["coefficients"] = json!(["1", "1"]);
+            q["objects"]["panels"]["rows"][1]["rhs"] = json!("2");
+        }
+        for rule in [
+            Value::Null,
+            json!("q_sparse"),
+            json!("same_coefficients_v1"),
+        ] {
+            q["objective"]["required_rule"] = rule.clone();
+            q["policy"]["preferred_strategies"] = json!(["joint"]);
+            for cap in 1..=5 {
+                q["limits"]["max_attempts"] = json!(cap);
+                let result = Composer::solve(&q).unwrap();
+                assert!(result["work"]["attempts"].as_u64().unwrap() <= cap);
+                if rule == "same_coefficients_v1" && (!member || cap < 4) {
+                    assert_eq!(result["status"], "open");
+                    assert!(result["candidate"].is_null());
+                    if cap == 2 {
+                        assert_eq!(result["checkpoint"]["leaves"].as_object().unwrap().len(), 2);
+                        let mut larger = q.clone();
+                        larger["limits"]["max_attempts"] = json!(4);
+                        let resumed = run(
+                            "continue",
+                            &json!({"request":larger,"checkpoint":result["checkpoint"]}),
+                        )
+                        .unwrap();
+                        let fresh = Composer::solve(&larger).unwrap();
+                        assert_eq!(resumed["candidate"], fresh["candidate"]);
+                        assert_eq!(resumed["work"]["attempts"], fresh["work"]["attempts"]);
+                    }
+                    continue;
+                }
+                assert_eq!(result["status"], "constructed");
+                let c = &result["candidate"];
+                let check = Composer::check(&q, c).unwrap();
+                assert_eq!(check["conclusion"]["member"], member);
+                if !rule.is_null() {
+                    assert_eq!(c["rule"], rule);
+                } else if cap < 5 || !member {
+                    assert_eq!(c["strategy"], "direct");
+                } else {
+                    assert_eq!(c["strategy"], "joint");
+                    assert_eq!(result["work"]["attempts"], 4);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn completion_first_budgets_replay_result_and_construction() {
+    let mut q = request();
+    q["policy"]["version"] = json!(2);
+    q["policy"]["preferred_strategies"] = json!(["direct"]);
+    let direct = Composer::solve(&q).unwrap();
+    let work = &direct["work"];
+    assert_eq!(direct["candidate"]["strategy"], "direct");
+    q["policy"]["preferred_strategies"] = json!(["joint"]);
+    for (resource, limit) in [
+        ("construct_work", work["construct"].clone()),
+        ("replay_work", json!(60)),
+        ("max_result_bytes", json!(2600)),
+        ("max_result_bytes", json!(3500)),
+    ] {
+        let mut tight = q.clone();
+        tight["limits"][resource] = limit;
+        let result = Composer::solve(&tight).unwrap();
+        assert_eq!(
+            result["candidate"], direct["candidate"],
+            "{resource} {result}"
+        );
+        assert_eq!(solve(&tight)["member"], true);
+    }
+    q["policy"]["allowed_operations"] = json!(["same_coefficients_v1"]);
+    assert_eq!(Composer::solve(&q).unwrap()["status"], "open");
+    q["policy"]["version"] = json!(3);
+    assert!(Composer::plan(&q).is_err());
 }
 
 #[test]

@@ -38,7 +38,7 @@ pub(super) fn reserve() -> usize {
     UNITS
 }
 
-pub(super) fn build(req: &CompositionRequest, choice: &Choice, meter: &mut Meter) -> Res<V> {
+pub(super) fn build(req: &mut CompositionRequest, choice: &Choice, meter: &mut Meter) -> Res<V> {
     let bits = if req.kind == "presented_map" {
         65536
     } else {
@@ -46,7 +46,12 @@ pub(super) fn build(req: &CompositionRequest, choice: &Choice, meter: &mut Meter
     };
     need(meter.max_bits >= bits, "budget")?;
     meter.charge(UNITS)?;
-    let cert = ic::solve(req.subject)?;
+    // Validation normalizes the source once. Consume that input and its
+    // remaining arithmetic budget. A second phase prepares its own copy.
+    let cert = match req.integral.take() {
+        Some(prepared) => prepared.solve()?,
+        None => ic::solve(req.subject)?,
+    };
     package(req, choice, &cert)
 }
 
@@ -54,7 +59,7 @@ pub(super) fn build(req: &CompositionRequest, choice: &Choice, meter: &mut Meter
 // source and parent identifiers. The independent Python checker instead
 // verifies identities and allows alternative valid presentation witnesses.
 pub(super) fn verify(
-    req: &CompositionRequest,
+    req: &mut CompositionRequest,
     choice: &Choice,
     candidate: &V,
     meter: &mut Meter,

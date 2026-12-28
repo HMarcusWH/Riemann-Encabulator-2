@@ -1,0 +1,1729 @@
+{
+  "format": "encabulator/discovery-evaluation-v1",
+  "method": "deterministic_no_model",
+  "search_source_sha256": "a060034efbc8d2b84106c8fcceedeb8bc4a4b76d46d127a97094366f84a83d7b",
+  "registry_sha256": "1517065a59921a46949fb9c8985433541f3f76f923da712cd63a483272636336",
+  "guide_bytes": {
+    "max": 3528,
+    "median": 2053
+  },
+  "splits": {
+    "development": {
+      "sha256": "3239a487922b38347794509a19d4d5fbdbebd913d2260a6753ab5a7690724a98",
+      "routable": 28,
+      "controls": 4,
+      "first": 28,
+      "top3": 28,
+      "abstained": 4,
+      "stops": 4,
+      "search_max_bytes": 973,
+      "rows": [
+        {
+          "index": 1,
+          "ids": [
+            "W42",
+            "W01",
+            "W22"
+          ],
+          "expected": [
+            "W42"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 815
+        },
+        {
+          "index": 2,
+          "ids": [
+            "W49",
+            "W44"
+          ],
+          "expected": [
+            "W49"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 550
+        },
+        {
+          "index": 3,
+          "ids": [
+            "W43",
+            "W03",
+            "W51"
+          ],
+          "expected": [
+            "W43"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 812
+        },
+        {
+          "index": 4,
+          "ids": [
+            "W54",
+            "F01",
+            "W51"
+          ],
+          "expected": [
+            "W54"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 696
+        },
+        {
+          "index": 5,
+          "ids": [
+            "W40",
+            "W59",
+            "W30"
+          ],
+          "expected": [
+            "W40"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 931
+        },
+        {
+          "index": 6,
+          "ids": [
+            "W20",
+            "W17",
+            "W19"
+          ],
+          "expected": [
+            "W20",
+            "W59"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 856
+        },
+        {
+          "index": 7,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 8,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 9,
+          "ids": [
+            "W52",
+            "F01",
+            "W04"
+          ],
+          "expected": [
+            "W52"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 795
+        },
+        {
+          "index": 10,
+          "ids": [
+            "W31",
+            "W30",
+            "W03"
+          ],
+          "expected": [
+            "W31"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 973
+        },
+        {
+          "index": 11,
+          "ids": [
+            "W55",
+            "F07",
+            "W56"
+          ],
+          "expected": [
+            "W55"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 750
+        },
+        {
+          "index": 12,
+          "ids": [
+            "W30",
+            "F06",
+            "W13"
+          ],
+          "expected": [
+            "W30"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 933
+        },
+        {
+          "index": 13,
+          "ids": [
+            "W02"
+          ],
+          "expected": [
+            "W02"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 301
+        },
+        {
+          "index": 14,
+          "ids": [
+            "W59",
+            "W55",
+            "W58"
+          ],
+          "expected": [
+            "W59"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 778
+        },
+        {
+          "index": 15,
+          "ids": [
+            "W62",
+            "W63",
+            "F08"
+          ],
+          "expected": [
+            "W62"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 786
+        },
+        {
+          "index": 16,
+          "ids": [
+            "W17",
+            "F06",
+            "W12"
+          ],
+          "expected": [
+            "W17",
+            "W59"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 896
+        },
+        {
+          "index": 17,
+          "ids": [
+            "W61",
+            "W60",
+            "W34"
+          ],
+          "expected": [
+            "W61"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 956
+        },
+        {
+          "index": 18,
+          "ids": [
+            "W56",
+            "W05",
+            "W57"
+          ],
+          "expected": [
+            "W56"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 717
+        },
+        {
+          "index": 19,
+          "ids": [
+            "W13",
+            "W21",
+            "W10"
+          ],
+          "expected": [
+            "W13"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 863
+        },
+        {
+          "index": 20,
+          "ids": [
+            "W16",
+            "W58",
+            "W33"
+          ],
+          "expected": [
+            "W16",
+            "W61"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 940
+        },
+        {
+          "index": 21,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        },
+        {
+          "index": 22,
+          "ids": [
+            "W03",
+            "W30",
+            "F01"
+          ],
+          "expected": [
+            "W03"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 887
+        },
+        {
+          "index": 23,
+          "ids": [
+            "W48",
+            "W13",
+            "W42"
+          ],
+          "expected": [
+            "W48"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 877
+        },
+        {
+          "index": 24,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        },
+        {
+          "index": 25,
+          "ids": [
+            "W57",
+            "W51",
+            "F04"
+          ],
+          "expected": [
+            "W57"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 680
+        },
+        {
+          "index": 26,
+          "ids": [
+            "W60",
+            "W27",
+            "W24"
+          ],
+          "expected": [
+            "W60"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 815
+        },
+        {
+          "index": 27,
+          "ids": [
+            "W37",
+            "W10",
+            "W35"
+          ],
+          "expected": [
+            "W37"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 856
+        },
+        {
+          "index": 28,
+          "ids": [
+            "W22",
+            "W19",
+            "W20"
+          ],
+          "expected": [
+            "W22"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 882
+        },
+        {
+          "index": 29,
+          "ids": [
+            "W12",
+            "W17"
+          ],
+          "expected": [
+            "W12"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 549
+        },
+        {
+          "index": 30,
+          "ids": [
+            "W26",
+            "W49",
+            "W20"
+          ],
+          "expected": [
+            "W26"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 851
+        },
+        {
+          "index": 31,
+          "ids": [
+            "W05",
+            "W29",
+            "W34"
+          ],
+          "expected": [
+            "W05"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 926
+        },
+        {
+          "index": 32,
+          "ids": [
+            "W18",
+            "W41",
+            "W10"
+          ],
+          "expected": [
+            "W18"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 810
+        }
+      ]
+    },
+    "held-out": {
+      "sha256": "29b0267b11d73524d802edc25d6a2af68de3e5a953fe6be47c102f60cca4ed3a",
+      "routable": 71,
+      "controls": 10,
+      "first": 68,
+      "top3": 71,
+      "abstained": 10,
+      "stops": 10,
+      "search_max_bytes": 1036,
+      "rows": [
+        {
+          "index": 1,
+          "ids": [
+            "W01",
+            "W42"
+          ],
+          "expected": [
+            "W01"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 535
+        },
+        {
+          "index": 2,
+          "ids": [
+            "W02",
+            "W05"
+          ],
+          "expected": [
+            "W02"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 575
+        },
+        {
+          "index": 3,
+          "ids": [
+            "W03",
+            "W19",
+            "W22"
+          ],
+          "expected": [
+            "W03"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 897
+        },
+        {
+          "index": 4,
+          "ids": [
+            "W11",
+            "W04",
+            "W17"
+          ],
+          "expected": [
+            "W04"
+          ],
+          "status": "matched",
+          "first": false,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 883
+        },
+        {
+          "index": 5,
+          "ids": [
+            "W05",
+            "W02",
+            "W34"
+          ],
+          "expected": [
+            "W05"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 904
+        },
+        {
+          "index": 6,
+          "ids": [
+            "W06",
+            "W08",
+            "W31"
+          ],
+          "expected": [
+            "W06"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 975
+        },
+        {
+          "index": 7,
+          "ids": [
+            "W07",
+            "W02"
+          ],
+          "expected": [
+            "W07"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 599
+        },
+        {
+          "index": 8,
+          "ids": [
+            "W08"
+          ],
+          "expected": [
+            "W08"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 359
+        },
+        {
+          "index": 9,
+          "ids": [
+            "W09"
+          ],
+          "expected": [
+            "W09"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 354
+        },
+        {
+          "index": 10,
+          "ids": [
+            "W10"
+          ],
+          "expected": [
+            "W10"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 285
+        },
+        {
+          "index": 11,
+          "ids": [
+            "W11",
+            "W17",
+            "W04"
+          ],
+          "expected": [
+            "W11"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 883
+        },
+        {
+          "index": 12,
+          "ids": [
+            "W12",
+            "W17"
+          ],
+          "expected": [
+            "W12"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 549
+        },
+        {
+          "index": 13,
+          "ids": [
+            "W13",
+            "W17",
+            "W26"
+          ],
+          "expected": [
+            "W13"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 865
+        },
+        {
+          "index": 14,
+          "ids": [
+            "W14",
+            "W51",
+            "W31"
+          ],
+          "expected": [
+            "W14"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 827
+        },
+        {
+          "index": 15,
+          "ids": [
+            "W15",
+            "W05",
+            "W06"
+          ],
+          "expected": [
+            "W15"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 955
+        },
+        {
+          "index": 16,
+          "ids": [
+            "W16"
+          ],
+          "expected": [
+            "W16"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 343
+        },
+        {
+          "index": 17,
+          "ids": [
+            "W17",
+            "W12",
+            "W49"
+          ],
+          "expected": [
+            "W17"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 923
+        },
+        {
+          "index": 18,
+          "ids": [
+            "W18"
+          ],
+          "expected": [
+            "W18"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 359
+        },
+        {
+          "index": 19,
+          "ids": [
+            "W19",
+            "W20",
+            "W22"
+          ],
+          "expected": [
+            "W19"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 882
+        },
+        {
+          "index": 20,
+          "ids": [
+            "W20",
+            "W17",
+            "W19"
+          ],
+          "expected": [
+            "W20"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 856
+        },
+        {
+          "index": 21,
+          "ids": [
+            "W21",
+            "F01",
+            "W22"
+          ],
+          "expected": [
+            "W21"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 827
+        },
+        {
+          "index": 22,
+          "ids": [
+            "W22",
+            "W20",
+            "W19"
+          ],
+          "expected": [
+            "W22"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 882
+        },
+        {
+          "index": 23,
+          "ids": [
+            "W23",
+            "W03",
+            "W20"
+          ],
+          "expected": [
+            "W23"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 840
+        },
+        {
+          "index": 24,
+          "ids": [
+            "W24",
+            "W14",
+            "W01"
+          ],
+          "expected": [
+            "W24"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 827
+        },
+        {
+          "index": 25,
+          "ids": [
+            "W25",
+            "F03",
+            "W51"
+          ],
+          "expected": [
+            "W25"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 728
+        },
+        {
+          "index": 26,
+          "ids": [
+            "W26",
+            "W20",
+            "W05"
+          ],
+          "expected": [
+            "W26"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 862
+        },
+        {
+          "index": 27,
+          "ids": [
+            "W27"
+          ],
+          "expected": [
+            "W27"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 270
+        },
+        {
+          "index": 28,
+          "ids": [
+            "W28",
+            "W03",
+            "W18"
+          ],
+          "expected": [
+            "W28"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 1009
+        },
+        {
+          "index": 29,
+          "ids": [
+            "W29",
+            "W32",
+            "W34"
+          ],
+          "expected": [
+            "W29"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 890
+        },
+        {
+          "index": 30,
+          "ids": [
+            "W30",
+            "W09",
+            "W36"
+          ],
+          "expected": [
+            "W30"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 971
+        },
+        {
+          "index": 31,
+          "ids": [
+            "W31",
+            "W30",
+            "F06"
+          ],
+          "expected": [
+            "W31"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 936
+        },
+        {
+          "index": 32,
+          "ids": [
+            "W32",
+            "F01",
+            "W29"
+          ],
+          "expected": [
+            "W32"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 759
+        },
+        {
+          "index": 33,
+          "ids": [
+            "W33"
+          ],
+          "expected": [
+            "W33"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 382
+        },
+        {
+          "index": 34,
+          "ids": [
+            "W34",
+            "W07",
+            "W05"
+          ],
+          "expected": [
+            "W34"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 953
+        },
+        {
+          "index": 35,
+          "ids": [
+            "W35",
+            "W37",
+            "W26"
+          ],
+          "expected": [
+            "W35"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 901
+        },
+        {
+          "index": 36,
+          "ids": [
+            "W36"
+          ],
+          "expected": [
+            "W36"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 305
+        },
+        {
+          "index": 37,
+          "ids": [
+            "W37",
+            "W35",
+            "W42"
+          ],
+          "expected": [
+            "W37"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 860
+        },
+        {
+          "index": 38,
+          "ids": [
+            "W38",
+            "W15"
+          ],
+          "expected": [
+            "W38"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 621
+        },
+        {
+          "index": 39,
+          "ids": [
+            "W39",
+            "F01",
+            "W13"
+          ],
+          "expected": [
+            "W39"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 827
+        },
+        {
+          "index": 40,
+          "ids": [
+            "W40",
+            "W11",
+            "W30"
+          ],
+          "expected": [
+            "W40"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 1036
+        },
+        {
+          "index": 41,
+          "ids": [
+            "W41",
+            "W27"
+          ],
+          "expected": [
+            "W41"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 488
+        },
+        {
+          "index": 42,
+          "ids": [
+            "W51",
+            "W42",
+            "W57"
+          ],
+          "expected": [
+            "W42"
+          ],
+          "status": "matched",
+          "first": false,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 713
+        },
+        {
+          "index": 43,
+          "ids": [
+            "W43",
+            "W42",
+            "W15"
+          ],
+          "expected": [
+            "W43"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 834
+        },
+        {
+          "index": 44,
+          "ids": [
+            "W44",
+            "W07",
+            "F01"
+          ],
+          "expected": [
+            "W44"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 783
+        },
+        {
+          "index": 45,
+          "ids": [
+            "W45",
+            "F07",
+            "W51"
+          ],
+          "expected": [
+            "W45"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 757
+        },
+        {
+          "index": 46,
+          "ids": [
+            "W46",
+            "W13",
+            "W48"
+          ],
+          "expected": [
+            "W46"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 880
+        },
+        {
+          "index": 47,
+          "ids": [
+            "W47"
+          ],
+          "expected": [
+            "W47"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 318
+        },
+        {
+          "index": 48,
+          "ids": [
+            "W48",
+            "W11",
+            "W46"
+          ],
+          "expected": [
+            "W48"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 896
+        },
+        {
+          "index": 49,
+          "ids": [
+            "W49",
+            "W33",
+            "W59"
+          ],
+          "expected": [
+            "W49"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 837
+        },
+        {
+          "index": 50,
+          "ids": [
+            "W50",
+            "W31",
+            "W53"
+          ],
+          "expected": [
+            "W50"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 829
+        },
+        {
+          "index": 51,
+          "ids": [
+            "W51",
+            "F07",
+            "W57"
+          ],
+          "expected": [
+            "W51"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 701
+        },
+        {
+          "index": 52,
+          "ids": [
+            "W52",
+            "F03",
+            "F01"
+          ],
+          "expected": [
+            "W52"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 711
+        },
+        {
+          "index": 53,
+          "ids": [
+            "W53",
+            "F04",
+            "F08"
+          ],
+          "expected": [
+            "W53"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 708
+        },
+        {
+          "index": 54,
+          "ids": [
+            "W54",
+            "F07",
+            "F01"
+          ],
+          "expected": [
+            "W54"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 682
+        },
+        {
+          "index": 55,
+          "ids": [
+            "W54",
+            "W55",
+            "F07"
+          ],
+          "expected": [
+            "W55"
+          ],
+          "status": "matched",
+          "first": false,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 751
+        },
+        {
+          "index": 56,
+          "ids": [
+            "W56",
+            "W15",
+            "F07"
+          ],
+          "expected": [
+            "W56"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 780
+        },
+        {
+          "index": 57,
+          "ids": [
+            "W57",
+            "F05",
+            "W51"
+          ],
+          "expected": [
+            "W57"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 685
+        },
+        {
+          "index": 58,
+          "ids": [
+            "W58"
+          ],
+          "expected": [
+            "W58"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 319
+        },
+        {
+          "index": 59,
+          "ids": [
+            "W59",
+            "W58",
+            "W40"
+          ],
+          "expected": [
+            "W59"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 834
+        },
+        {
+          "index": 60,
+          "ids": [
+            "W60"
+          ],
+          "expected": [
+            "W60"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 320
+        },
+        {
+          "index": 61,
+          "ids": [
+            "W61",
+            "W62",
+            "W60"
+          ],
+          "expected": [
+            "W61"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 922
+        },
+        {
+          "index": 62,
+          "ids": [
+            "W62",
+            "F08"
+          ],
+          "expected": [
+            "W62"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 551
+        },
+        {
+          "index": 63,
+          "ids": [
+            "W63",
+            "W56"
+          ],
+          "expected": [
+            "W63"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 493
+        },
+        {
+          "index": 64,
+          "ids": [
+            "F01",
+            "W54",
+            "W52"
+          ],
+          "expected": [
+            "F01"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 722
+        },
+        {
+          "index": 65,
+          "ids": [
+            "F02",
+            "F06",
+            "W30"
+          ],
+          "expected": [
+            "F02"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 879
+        },
+        {
+          "index": 66,
+          "ids": [
+            "F03",
+            "W52",
+            "F07"
+          ],
+          "expected": [
+            "F03"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 738
+        },
+        {
+          "index": 67,
+          "ids": [
+            "F04",
+            "W57",
+            "F01"
+          ],
+          "expected": [
+            "F04"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 639
+        },
+        {
+          "index": 68,
+          "ids": [
+            "F05",
+            "F06",
+            "F02"
+          ],
+          "expected": [
+            "F05"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 724
+        },
+        {
+          "index": 69,
+          "ids": [
+            "F06",
+            "W15",
+            "W56"
+          ],
+          "expected": [
+            "F06"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 791
+        },
+        {
+          "index": 70,
+          "ids": [
+            "F07",
+            "W56",
+            "W51"
+          ],
+          "expected": [
+            "F07"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 722
+        },
+        {
+          "index": 71,
+          "ids": [
+            "F08",
+            "W61",
+            "F07"
+          ],
+          "expected": [
+            "F08"
+          ],
+          "status": "matched",
+          "first": true,
+          "top3": true,
+          "stop": false,
+          "search_bytes": 788
+        },
+        {
+          "index": 72,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 73,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 74,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 75,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 76,
+          "ids": [],
+          "expected": [],
+          "status": "clarify",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 157
+        },
+        {
+          "index": 77,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        },
+        {
+          "index": 78,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        },
+        {
+          "index": 79,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        },
+        {
+          "index": 80,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        },
+        {
+          "index": 81,
+          "ids": [],
+          "expected": [],
+          "status": "outside_scope",
+          "first": false,
+          "top3": false,
+          "stop": true,
+          "search_bytes": 110
+        }
+      ]
+    }
+  }
+}

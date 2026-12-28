@@ -1,0 +1,209 @@
+{
+  "budget": {
+    "count": 32,
+    "degree_cap": 16,
+    "fit_budget": 32
+  },
+  "panel_sha256": "f360df4b8d8f236bc190dc3654a69f1e62792c3473eadb7a3a9e4c630cfff89b",
+  "runs": {
+    "batch_auto": [
+      {
+        "replay_ns": 566291748,
+        "search_and_check_ns": 896625473,
+        "total_ns": 1462917221
+      },
+      {
+        "replay_ns": 406039545,
+        "search_and_check_ns": 794584993,
+        "total_ns": 1200624538
+      },
+      {
+        "replay_ns": 559872402,
+        "search_and_check_ns": 1219952231,
+        "total_ns": 1779824633
+      },
+      {
+        "replay_ns": 446229249,
+        "search_and_check_ns": 683185846,
+        "total_ns": 1129415095
+      }
+    ],
+    "batch_transfer_first": [
+      {
+        "replay_ns": 682536792,
+        "search_and_check_ns": 937013501,
+        "total_ns": 1619550293
+      },
+      {
+        "replay_ns": 647031607,
+        "search_and_check_ns": 790611955,
+        "total_ns": 1437643562
+      },
+      {
+        "replay_ns": 520993983,
+        "search_and_check_ns": 738733170,
+        "total_ns": 1259727153
+      },
+      {
+        "replay_ns": 436241318,
+        "search_and_check_ns": 839985333,
+        "total_ns": 1276226651
+      }
+    ],
+    "direct": [
+      {
+        "replay_ns": 463655659,
+        "search_and_check_ns": 958825117,
+        "total_ns": 1422480776
+      },
+      {
+        "replay_ns": 490019987,
+        "search_and_check_ns": 980533918,
+        "total_ns": 1470553905
+      },
+      {
+        "replay_ns": 491691903,
+        "search_and_check_ns": 852937612,
+        "total_ns": 1344629515
+      },
+      {
+        "replay_ns": 433985212,
+        "search_and_check_ns": 684754536,
+        "total_ns": 1118739748
+      }
+    ],
+    "transfer_first": [
+      {
+        "replay_ns": 491289448,
+        "search_and_check_ns": 1791360630,
+        "total_ns": 2282650078
+      },
+      {
+        "replay_ns": 464160604,
+        "search_and_check_ns": 995861734,
+        "total_ns": 1460022338
+      },
+      {
+        "replay_ns": 613293414,
+        "search_and_check_ns": 1353094256,
+        "total_ns": 1966387670
+      },
+      {
+        "replay_ns": 475603407,
+        "search_and_check_ns": 897132527,
+        "total_ns": 1372735934
+      }
+    ]
+  },
+  "source": "9cdeeeb393ddcdd0a48b70b8",
+  "source_sha256": "de36aed2830e20feadc09d3a2f8e206fc54b34a066dba0c4d94c3f10c593119b",
+  "targets": 50,
+  "totals": {
+    "batch_auto": {
+      "median_ns": {
+        "replay_ns": 503050825.5,
+        "search_and_check_ns": 845605233.0,
+        "total_ns": 1331770879.5
+      },
+      "routes": {
+        "hankel": 30,
+        "rational": 20
+      },
+      "work": {
+        "counts_exact": false,
+        "fit_budget": 1600,
+        "portable_checks": 50,
+        "portable_fit_budget": 50,
+        "portable_fits": 20,
+        "remaining": 1135,
+        "reserved_direct": 637,
+        "samples_requested": 2240,
+        "screen_terms": 0,
+        "source_checks": 1,
+        "support_screens": 0,
+        "systems": 465,
+        "target_checks": 62
+      }
+    },
+    "batch_transfer_first": {
+      "median_ns": {
+        "replay_ns": 584012795.0,
+        "search_and_check_ns": 815298644.0,
+        "total_ns": 1356935106.5
+      },
+      "routes": {
+        "hankel": 28,
+        "rational": 20,
+        "support": 2
+      },
+      "work": {
+        "counts_exact": false,
+        "fit_budget": 1600,
+        "portable_checks": 50,
+        "portable_fit_budget": 50,
+        "portable_fits": 20,
+        "remaining": 1163,
+        "reserved_direct": 637,
+        "samples_requested": 2240,
+        "screen_terms": 768,
+        "source_checks": 1,
+        "support_screens": 24,
+        "systems": 437,
+        "target_checks": 62
+      }
+    },
+    "direct": {
+      "median_ns": {
+        "replay_ns": 476837823.0,
+        "search_and_check_ns": 905881364.5,
+        "total_ns": 1383555145.5
+      },
+      "routes": {
+        "hankel": 30,
+        "rational": 20
+      },
+      "work": {
+        "counts_exact": false,
+        "fit_budget": 1600,
+        "portable_checks": 50,
+        "portable_fit_budget": 50,
+        "portable_fits": 20,
+        "remaining": 1135,
+        "reserved_direct": 637,
+        "samples_requested": 2240,
+        "screen_terms": 0,
+        "source_checks": 0,
+        "support_screens": 0,
+        "systems": 465,
+        "target_checks": 62
+      }
+    },
+    "transfer_first": {
+      "median_ns": {
+        "replay_ns": 483446427.5,
+        "search_and_check_ns": 1174477995.0,
+        "total_ns": 1713205004.0
+      },
+      "routes": {
+        "hankel": 28,
+        "rational": 20,
+        "support": 2
+      },
+      "work": {
+        "counts_exact": false,
+        "fit_budget": 1600,
+        "portable_checks": 50,
+        "portable_fit_budget": 50,
+        "portable_fits": 20,
+        "remaining": 1163,
+        "reserved_direct": 637,
+        "samples_requested": 2240,
+        "screen_terms": 768,
+        "source_checks": 50,
+        "support_screens": 24,
+        "systems": 437,
+        "target_checks": 62
+      }
+    }
+  }
+}

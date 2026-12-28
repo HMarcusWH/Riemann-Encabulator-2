@@ -56,14 +56,14 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 tools = (await client.list_tools()).tools
                 self.assertEqual(len(tools), report["tools"])
                 resources = (await client.list_resources()).resources
-                self.assertEqual(len(resources), 9)
+                self.assertEqual(len(resources), 10)
                 self.assertIn("encabulator://guide", {str(r.uri) for r in resources})
                 self.assertIn("encabulator://capabilities", {str(r.uri) for r in resources})
                 doc = await client.read_resource("encabulator://capabilities")
                 advertised = json.loads(doc.contents[0].text)["tools"]
                 self.assertEqual(set(advertised), {tool.name for tool in tools})
                 self.assertIn("linear_affine_support", advertised)
-                self.assertEqual(len((await client.list_prompts()).prompts), 5)
+                self.assertEqual(len((await client.list_prompts()).prompts), 6)
                 self.assertTrue((await client.get_prompt("review_solver")).messages)
                 self.assertTrue((await client.get_prompt("first_calculation")).messages)
 

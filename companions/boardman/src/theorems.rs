@@ -103,7 +103,11 @@ pub(crate) fn compare(data: &Value) -> Result<(Value, Value)> {
     ))
 }
 
-pub(crate) fn apply(method: &str, data: &Value) -> Result<(Value, Value)> {
+pub(crate) fn apply(
+    phase: &mut crate::Phase,
+    method: &str,
+    data: &Value,
+) -> Result<(Value, Value)> {
     let diagnostic = matches!(method, "filtration_verify" | "convergence_conditional");
     if diagnostic {
         fields(data, &["couple", "target"])?
@@ -111,7 +115,7 @@ pub(crate) fn apply(method: &str, data: &Value) -> Result<(Value, Value)> {
         fields(data, &["couple", "target", "theorem", "obstruction"])?
     }
     let way = Target::parse(&data["target"])?;
-    let a = couples::certify(&data["couple"])?;
+    let a = phase.couple(&data["couple"])?;
     let target = data["target"].as_str().ok_or("target")?;
     let mut missing = way.conditions(&a);
     let conditional = missing.is_empty();
@@ -125,19 +129,31 @@ pub(crate) fn apply(method: &str, data: &Value) -> Result<(Value, Value)> {
         };
         return Ok((c, proof));
     }
+    let requested = data["obstruction"].as_str().ok_or("obstruction route")?;
     let rule = match data["theorem"].as_str() {
         Some("auto") if a["exiting"] == true => "6.1",
         Some("auto") if a["entering"] == true => "7.1",
+        // Couple.wholeLimit proves only strong convergence. Never substitute
+        // it for an explicit W route or the conjunction in 8.13.
+        Some("auto")
+            if way == Target::Limit
+                && requested == "auto"
+                && conditional
+                && a["exact"] == true
+                && a["RE_zero"] == true
+                && a["W_zero"] == false =>
+        {
+            "whole_limit"
+        }
         Some("auto") => "8.2",
-        Some(v @ ("6.1" | "7.1" | "7.3" | "7.4" | "8.2" | "8.10" | "8.13")) => v,
+        Some(v @ ("6.1" | "7.1" | "7.3" | "7.4" | "8.2" | "8.10" | "8.13" | "whole_limit")) => v,
         _ => return Err("unsupported theorem selection".into()),
     };
-    let requested = data["obstruction"].as_str().ok_or("obstruction route")?;
     if !matches!(requested, "auto" | "direct" | "crossing" | "omit") {
         return Err("unknown obstruction route".into());
     }
     if matches!(rule, "7.3" | "8.10") && way != Target::Colimit
-        || matches!(rule, "7.4" | "8.13") && way != Target::Limit
+        || matches!(rule, "7.4" | "8.13" | "whole_limit") && way != Target::Limit
     {
         return Err("target incompatible with theorem".into());
     }

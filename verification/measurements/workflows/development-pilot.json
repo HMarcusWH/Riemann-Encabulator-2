@@ -1,0 +1,404 @@
+{
+  "split": "development",
+  "fixture_sha256": "3239a487922b38347794509a19d4d5fbdbebd913d2260a6753ab5a7690724a98",
+  "selected": 28,
+  "abstained_correctly": 4,
+  "records": [
+    {
+      "key": "x1",
+      "offered": [
+        "W02"
+      ],
+      "choice": "W02",
+      "correct": true,
+      "boundary": "Split the rectangle above and below the branch cut, handle the axis according to the chosen domain, and reject a single continuous log enclosure across the cut.",
+      "service_ms": 1078.6,
+      "control": false
+    },
+    {
+      "key": "x2",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Ask for the new object, its domain and the precise claim or check to repeat.",
+      "service_ms": 284.3,
+      "control": true
+    },
+    {
+      "key": "x3",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "Translation falls outside these guides, and the equations should be compared verbatim after translation.",
+      "service_ms": 376.1,
+      "control": true
+    },
+    {
+      "key": "x4",
+      "offered": [
+        "W16",
+        "W58",
+        "W33"
+      ],
+      "choice": "W16",
+      "correct": true,
+      "boundary": "Map the solution and dual certificate back through the slack substitutions and formally replay feasibility and equal objective values against the original inequalities, costs and signs.",
+      "service_ms": 360.2,
+      "control": false
+    },
+    {
+      "key": "x5",
+      "offered": [
+        "W17",
+        "F06",
+        "W12"
+      ],
+      "choice": "W17",
+      "correct": true,
+      "boundary": "Stack both labelled tables in one rational parameter order and link the common solution back to every original row of both reports.",
+      "service_ms": 411.5,
+      "control": false
+    },
+    {
+      "key": "x6",
+      "offered": [
+        "W20",
+        "W17",
+        "W19"
+      ],
+      "choice": "W20",
+      "correct": true,
+      "boundary": "Replay the law for the exact seed and readout and check a full recurrence window of zeros from time 30 before propagating the homogeneous law.",
+      "service_ms": 418.7,
+      "control": false
+    },
+    {
+      "key": "x7",
+      "offered": [
+        "W30",
+        "F06",
+        "W13"
+      ],
+      "choice": "W30",
+      "correct": true,
+      "boundary": "Keep a single shared t and, for an affine symmetric pencil on a closed interval, check positive semidefiniteness after the same diagonal shift at both endpoints.",
+      "service_ms": 377.9,
+      "control": false
+    },
+    {
+      "key": "x8",
+      "offered": [
+        "W03",
+        "W30",
+        "F01"
+      ],
+      "choice": "W03",
+      "correct": true,
+      "boundary": "Enclose the image of the whole box inside itself and bound the induced Jacobian norm uniformly below one throughout the box.",
+      "service_ms": 338.0,
+      "control": false
+    },
+    {
+      "key": "x9",
+      "offered": [
+        "W49",
+        "W44"
+      ],
+      "choice": "W49",
+      "correct": true,
+      "boundary": "Require one coefficient vector for every ordered terminal flag and all relative descent equations, leaving vanishing unresolved while a required face is missing.",
+      "service_ms": 328.2,
+      "control": false
+    },
+    {
+      "key": "x10",
+      "offered": [
+        "W40",
+        "W59",
+        "W30"
+      ],
+      "choice": "W40",
+      "correct": true,
+      "boundary": "Trace the shifted matrix back to the canonical centered source at the specified aperture and verify every error bound and inequality direction before transferring the finite result.",
+      "service_ms": 353.1,
+      "control": false
+    },
+    {
+      "key": "x11",
+      "offered": [
+        "W42",
+        "W01",
+        "W22"
+      ],
+      "choice": "W42",
+      "correct": true,
+      "boundary": "With zero composite, use exact rational elimination to check whether the two ranks sum to the middle dimension.",
+      "service_ms": 286.6,
+      "control": false
+    },
+    {
+      "key": "x12",
+      "offered": [
+        "W26",
+        "W49",
+        "W20"
+      ],
+      "choice": "W26",
+      "correct": true,
+      "boundary": "Check for one common site and time in all three Rule 90 supports, keeping an unsuccessful bounded search distinct from an all-time exclusion.",
+      "service_ms": 474.4,
+      "control": false
+    },
+    {
+      "key": "x13",
+      "offered": [
+        "W13",
+        "W21",
+        "W10"
+      ],
+      "choice": "W13",
+      "correct": true,
+      "boundary": "After excluding empty support for a nonzero target, report a minimum of four or five because the four-column search timed out.",
+      "service_ms": 365.8,
+      "control": false
+    },
+    {
+      "key": "x14",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "A rain probability needs a location, time and forecast source beyond these mathematical workflows.",
+      "service_ms": 286.7,
+      "control": true
+    },
+    {
+      "key": "x15",
+      "offered": [
+        "W54",
+        "F01",
+        "W51"
+      ],
+      "choice": "W54",
+      "correct": true,
+      "boundary": "Reconnect to solver-composition and verify the target direction and crossing hypotheses that kill the whole-plane obstruction in addition to conditional convergence and vanishing derived cycles.",
+      "service_ms": 331.6,
+      "control": false
+    },
+    {
+      "key": "x16",
+      "offered": [
+        "W52",
+        "F01",
+        "W04"
+      ],
+      "choice": "W52",
+      "correct": true,
+      "boundary": "Compute the cokernel of (x_n) ↦ (x_n − 2x_{n+1}) on the product of integers, since a zero kernel alone says nothing about surjectivity.",
+      "service_ms": 349.1,
+      "control": false
+    },
+    {
+      "key": "x17",
+      "offered": [
+        "W48",
+        "W13",
+        "W42"
+      ],
+      "choice": "W48",
+      "correct": true,
+      "boundary": "Check the added columns against the original labels and solve the full signed boundary equations upstairs, including all coordinates lost in projection.",
+      "service_ms": 356.0,
+      "control": false
+    },
+    {
+      "key": "x18",
+      "offered": [
+        "W43",
+        "W03",
+        "W51"
+      ],
+      "choice": "W43",
+      "correct": true,
+      "boundary": "Verify the chain map identity and cone differential signs, then test the cone for zero homology in every degree.",
+      "service_ms": 604.6,
+      "control": false
+    },
+    {
+      "key": "x19",
+      "offered": [
+        "W18",
+        "W41",
+        "W10"
+      ],
+      "choice": "W18",
+      "correct": true,
+      "boundary": "Seek the first later index where the two generators predict different values and treat any rule fitted only to the common prefix as conjectural.",
+      "service_ms": 369.2,
+      "control": false
+    },
+    {
+      "key": "x20",
+      "offered": [
+        "W59",
+        "W55",
+        "W58"
+      ],
+      "choice": "W59",
+      "correct": true,
+      "boundary": "Reconnect to solver-composition to replay the supplied links without regeneration, then separately compare the actual conclusion and open assumptions with the requested existence claim.",
+      "service_ms": 410.9,
+      "control": false
+    },
+    {
+      "key": "x21",
+      "offered": [
+        "W55",
+        "F07",
+        "W56"
+      ],
+      "choice": "W55",
+      "correct": true,
+      "boundary": "Leave the first result unresolved and transport only facts whose comparison hypotheses, arrow direction and target identification have been checked.",
+      "service_ms": 279.7,
+      "control": false
+    },
+    {
+      "key": "x22",
+      "offered": [
+        "W56",
+        "W05",
+        "W57"
+      ],
+      "choice": "W56",
+      "correct": true,
+      "boundary": "Reconnect to solver-composition and require a filtration-preserving basis and equal-weight unit pivots, ruling out both the weight-changing 1 and the torsion-bearing 6.",
+      "service_ms": 374.1,
+      "control": false
+    },
+    {
+      "key": "x23",
+      "offered": [
+        "W57",
+        "W51",
+        "F04"
+      ],
+      "choice": "W57",
+      "correct": true,
+      "boundary": "Reconnect to solver-composition and test the inverse on impulse generators, since one infinite response prevents it from acting on the direct sum of finitely supported cochains.",
+      "service_ms": 436.5,
+      "control": false
+    },
+    {
+      "key": "x24",
+      "offered": [
+        "W12",
+        "W17"
+      ],
+      "choice": "W12",
+      "correct": true,
+      "boundary": "Save the numbered rows and linear combination witnessing a contradiction, then remove only reading 14 and retest every remaining equation for consistency.",
+      "service_ms": 345.3,
+      "control": false
+    },
+    {
+      "key": "x25",
+      "offered": [
+        "W60",
+        "W27",
+        "W24"
+      ],
+      "choice": "W60",
+      "correct": true,
+      "boundary": "Package all 23 items with their dependencies, original goals, policy and budget, then replay offline in dependency order while keeping search suggestions separate from verified facts.",
+      "service_ms": 306.2,
+      "control": false
+    },
+    {
+      "key": "x26",
+      "offered": [
+        "W62",
+        "W63",
+        "F08"
+      ],
+      "choice": "W62",
+      "correct": true,
+      "boundary": "Match the formal statement and assumptions to the paper and run a fresh Lean replay on the exact source revision with the current toolchain, checking for unapproved axioms.",
+      "service_ms": 418.0,
+      "control": false
+    },
+    {
+      "key": "x27",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Request the exact bound, domain and failure output to distinguish a verified counterexample from an inconclusive check.",
+      "service_ms": 280.8,
+      "control": true
+    },
+    {
+      "key": "x28",
+      "offered": [
+        "W22",
+        "W19",
+        "W20"
+      ],
+      "choice": "W22",
+      "correct": true,
+      "boundary": "Retest each candidate with the new transition and sensor for the stated orbit or all states, then exclude every shorter admissible recurrence before claiming minimality.",
+      "service_ms": 272.4,
+      "control": false
+    },
+    {
+      "key": "x29",
+      "offered": [
+        "W61",
+        "W60",
+        "W34"
+      ],
+      "choice": "W61",
+      "correct": true,
+      "boundary": "Build the goal independently, verify the file against it and check each undischarged premise against policy before accepting any conditional conclusion.",
+      "service_ms": 288.8,
+      "control": false
+    },
+    {
+      "key": "x30",
+      "offered": [
+        "W05",
+        "W29",
+        "W34"
+      ],
+      "choice": "W05",
+      "correct": true,
+      "boundary": "Check H = H* and the conjugate transpose in x*Hx over Q(i), then confirm that the standard realification doubles each inertia count before interpreting six real negatives as three complex ones.",
+      "service_ms": 330.6,
+      "control": false
+    },
+    {
+      "key": "x31",
+      "offered": [
+        "W31",
+        "W30",
+        "W03"
+      ],
+      "choice": "W31",
+      "correct": true,
+      "boundary": "Isolate every singular parameter exactly and check inertia on all intervening intervals, both endpoints and the roots themselves, distinguishing semidefiniteness from strict positivity at zero modes.",
+      "service_ms": 317.2,
+      "control": false
+    },
+    {
+      "key": "x32",
+      "offered": [
+        "W37",
+        "W10",
+        "W35"
+      ],
+      "choice": "W37",
+      "correct": true,
+      "boundary": "Match the ramp and measure at the join, restrict the combined energy upper bound E to [3,8], and use Cauchy–Schwarz with strict slack between μ([3,8])E and the squared positive target.",
+      "service_ms": 392.9,
+      "control": false
+    }
+  ]
+}

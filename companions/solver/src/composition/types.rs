@@ -17,6 +17,7 @@ pub struct CompositionRequest<'a> {
     pub(super) replay: usize,
     pub(super) attempts: usize,
     pub(super) bytes: usize,
+    pub(super) integral: Option<crate::ic::Prepared<'a>>,
 }
 
 fn number(x: &V, cap: u64) -> Res<usize> {
@@ -233,7 +234,7 @@ impl<'a> CompositionRequest<'a> {
         }
         exact(p, &keys)?;
         need(
-            p["version"] == 1 && p["allow_experimental"] == false,
+            (p["version"] == 1 || p["version"] == 2) && p["allow_experimental"] == false,
             "unsupported rule policy",
         )?;
         for name in unique(&p["allowed_operations"])? {
@@ -246,7 +247,7 @@ impl<'a> CompositionRequest<'a> {
                 "unknown operation",
             )?;
         }
-        let q = Self {
+        let mut q = Self {
             input,
             subject: s,
             kind: k,
@@ -255,6 +256,7 @@ impl<'a> CompositionRequest<'a> {
             replay: number(&l["replay_work"], 1_000_000_000)?,
             attempts: number(&l["max_attempts"], 256)?,
             bytes: number(&l["max_result_bytes"], 64 << 20)?,
+            integral: None,
         };
         match k {
             "rational_panels" => {
@@ -290,7 +292,8 @@ impl<'a> CompositionRequest<'a> {
             "integral_schur" => {
                 integral::normalize(s)?;
             }
-            k if crate::ic::KINDS.contains(&k) => crate::ic::validate(s)?,
+            "parametric" => crate::conditions::validate(s)?,
+            k if crate::ic::KINDS.contains(&k) => q.integral = Some(crate::ic::prepare(s)?),
             _ => pilot_shape(k, s)?,
         }
         Ok(q)
@@ -310,7 +313,9 @@ impl<'a> CompositionRequest<'a> {
     }
 
     pub(super) fn goal(&self, a: &Choice, slot: &Slot) -> Res<V> {
-        if self.kind == "integral_schur" || crate::ic::KINDS.contains(&self.kind) {
+        if matches!(self.kind, "integral_schur" | "parametric")
+            || crate::ic::KINDS.contains(&self.kind)
+        {
             return Ok(json!({"method":slot.method,"source":self.subject,"rule":a.rule}));
         }
         if self.kind == "rational_panels" {
@@ -333,7 +338,18 @@ impl<'a> CompositionRequest<'a> {
         let target = &self.subject["target"];
         let data = match slot.id.as_str() {
             "root" => {
-                json!({"couple":couple,"target":target,"theorem":match a.strategy.as_str(){"entering"=>"7.1","exiting"=>"6.1",_=>"8.2"},"obstruction":if a.rule=="boardman_8_2_v1"{a.strategy.as_str()}else{"auto"}})
+                let theorem = match a.strategy.as_str() {
+                    "entering" => "7.1",
+                    "exiting" => "6.1",
+                    "whole_limit" => "whole_limit",
+                    _ => "8.2",
+                };
+                let obstruction = if theorem == "8.2" {
+                    a.strategy.as_str()
+                } else {
+                    "auto"
+                };
+                json!({"couple":couple,"target":target,"theorem":theorem,"obstruction":obstruction})
             }
             "target" => json!({"couple":couple,"target":target}),
             _ => couple.clone(),
@@ -345,6 +361,10 @@ impl<'a> CompositionRequest<'a> {
     }
 
     pub(super) fn choices(&self) -> Res<Vec<Choice>> {
+        self.choices_from(None)
+    }
+
+    pub(super) fn choices_from(&self, prior: Option<&V>) -> Res<Vec<Choice>> {
         let mut result = vec![];
         let p = &self.input["policy"];
         let l = &self.input["limits"];
@@ -358,6 +378,9 @@ impl<'a> CompositionRequest<'a> {
             let mut slots: Vec<Slot> = vec![];
 
             let mut missing = Vec::new();
+            if r["strategy"] == "whole_limit" && self.subject["target"] != "limit" {
+                missing.push("limit_target".to_owned());
+            }
             let rule = label(&r["rule"])?.to_owned();
             let strategy = label(&r["strategy"])?.to_owned();
             if !o["required_rule"].is_null() && o["required_rule"] != rule {
@@ -372,7 +395,13 @@ impl<'a> CompositionRequest<'a> {
                 && self.subject["assembly"] != "direct_sum"
                 && self.subject["objective"] == "compression"
                 && array(&self.subject["cells"])?.iter().any(|c| c[0] != 0);
+            let translated = self.kind == "parametric"
+                && matches!(
+                    self.subject["law"]["type"].as_str(),
+                    Some("shift" | "shear")
+                );
             if o["formal"] == true
+                && !translated
                 && !causal
                 && !matches!(self.kind, "filtered_family" | "integral_schur")
             {
@@ -446,7 +475,10 @@ impl<'a> CompositionRequest<'a> {
                     let goal = self.goal(&choice, slot)?;
                     bytes += size(&goal)?;
                     if !crate::ic::KINDS.contains(&self.kind)
-                        && !matches!(self.kind, "rational_panels" | "integral_schur")
+                        && !matches!(
+                            self.kind,
+                            "rational_panels" | "integral_schur" | "parametric"
+                        )
                     {
                         reserve += 4095 + 4 * (size(&goal["data"])? - 1);
                     }
@@ -472,6 +504,9 @@ impl<'a> CompositionRequest<'a> {
                 r.rule.clone(),
             )
         });
+        if p["version"] == 2 && result.len() > 1 {
+            budget::prioritize(self, &mut result, prior)?;
+        }
         Ok(result)
     }
 }

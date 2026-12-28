@@ -72,6 +72,18 @@ jobs:
           python -IB "$tests/test_composition_grids.py" "$cli"
           python -IB "$tests/test_composition_pilots.py" "$cli"
           python -IB "$tests/test_composition.py" "$cli" "$lean"
+          python -IB companions/boardman/tests/test_conditions_lean.py "$lean"
+          python -IB companions/boardman/tests/test_weighted_lean.py "$lean"
+          python -IB "$tests/test_conditions.py" "$cli" "$lean"
+          python -IB "$tests/test_composition_handoff.py" "$cli" "$lean"
+          python -IB "$tests/test_linked_workflow.py" "$cli"
+          python -IBS verification/measurements/workflows/facts.py
+          python -IB verification/measurements/workflows/tasks.py
+          python -IBS verification/measurements/workflows/qualify.py --self-test
+          python -IBS verification/measurements/workflows/RE2_budget_probe.py .
+          python -IB companions/mcp/build_review_examples.py "$cli" --check
+          python -IB "$tests/test_ic_replay.py" "$cli"
+          python -IB "$tests/completion_campaign.py" "$cli" > "$RUNNER_TEMP/completion.json"
           python -IB "$tests/composition_campaign.py" "$cli" > "$RUNNER_TEMP/composition-campaign.json"
       - name: Exercise all routes and replay the proof sources offline
         run: |

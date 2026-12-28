@@ -1,0 +1,298 @@
+"""Offline linked research traces. No solver path, search, or user-supplied code.
+
+The original question fixes the journey, goals and limits. Evidence is an
+ordered prefix of that journey. Only the installed component checkers can
+establish an implication. A schedule or a hint is never an inference.
+"""
+import argparse
+from hashlib import sha256
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+MAX_BYTES = 64 << 20
+
+
+def module(path):
+    spec = spec_from_file_location("_linked_"+path.stem, path)
+    result = module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+
+v = module(HERE/"check_composition.py")
+case = module(ROOT/"companions/discovery/research_case.py")
+PATHS = {
+    "J01": ("original", "repair"),
+    "J02": ("orbit",),
+    "J03": ("weil",),
+    "J04": ("moment",),
+    "J05": ("projection", "lift", "coverage", "flags"),
+    "J06": ("tower", "compression", "causal", "couple"),
+    "J07": ("lp", "export", "support"),
+    "J08": ("family", "instance"),
+}
+COMPOSITIONS = dict(original="rational_panels", repair="rational_panels",
+                    orbit="model_orbit", weil="weil_export", tower="integral_tower",
+                    compression="integral_schur", causal="causal_complex", couple="indexed_couple",
+                    family="parametric")
+ADAPTERS = dict(projection="generator_enlargement", lift="signed_full_lift",
+                coverage="relative_image_coverage", lp="linear_program",
+                export="linear_program_portable")
+FILES = dict(projection="candidates.json projected/matrix.json projected/solve.json projected/target.json",
+             lift="chain.json matrix.json solve.json target.json", coverage="A.json A_out.json W.json")
+# Administrative links do not convey mathematical conclusions. Inference
+# edges require a checked parent and the domain-specific predicate below.
+LINKS = dict(repair=("original", "hint", None), lift=("projection", "inference", "signed_lift"),
+             coverage=("lift", "schedule", None), flags=("coverage", "schedule", None),
+             export=("lp", "inference", "lp_export"), support=("export", "schedule", None),
+             instance=("family", "inference", "specialize_condition"))
+UNSUPPORTED = {"J06":"contraction_to_couple", "J07":"lp_to_support"}
+
+
+def manifest(question):
+    v.strict(question)
+    v.fields(question, "format journey goals max_evidence_bytes", ["requested_link"])
+    journey = question["journey"]
+    v.need(question["format"] == "encabulator/linked-question-v1" and
+           type(journey) is str and journey in PATHS, "unsupported journey")
+    if "requested_link" in question:
+        v.need(journey in UNSUPPORTED and question["requested_link"] == UNSUPPORTED[journey],
+               "unknown requested link")
+    limit = question["max_evidence_bytes"]
+    v.need(type(limit) is int and 0 < limit <= MAX_BYTES and len(v.raw(question)) <= MAX_BYTES,
+           "invalid journey limits")
+    goals = question["goals"]
+    slots = PATHS[journey]
+    v.need(type(goals) is dict and goals and set(goals) <= set(slots), "foreign goal")
+    # These are independent diagnoses. No cross-object transport is installed.
+    if journey == "J06":
+        slots = tuple(s for s in slots if s in goals)
+    v.need(set(slots) == goals.keys(), "missing journey goal")
+    subjects = {}
+    for slot in slots:
+        if slot in COMPOSITIONS:
+            subject = v.validate(goals[slot])
+            v.need(subject["kind"] == COMPOSITIONS[slot], "wrong composition subject")
+            subjects[slot] = subject
+    if journey == "J01":
+        a, b = [subjects[k] for k in slots]
+        v.need(a["variables"] == b["variables"] and
+               [r["id"] for r in a["rows"]] == [r["id"] for r in b["rows"]]
+               and a["rows"] != b["rows"], "a repair must preserve the labelled basis")
+        v.need(goals["repair"]["objective"]["required_rule"] == "same_coefficients_v1",
+               "request the joint repair explicitly")
+    return slots
+
+
+def composition(slot, q, proof, lean):
+    receipt = v.check(q, proof, lean=lean)
+    claim, rule = receipt["conclusion"], receipt["rule"]
+    if slot == "original":
+        v.need(rule == "q_sparse" and claim["member"] is False, "no original contradiction")
+    elif slot == "repair":
+        v.need(rule == "same_coefficients_v1" and claim["member"] is True, "repair needs a shared witness")
+    elif slot == "orbit":
+        v.need(rule == "orbit_tail_v1" and claim["scope"] == "given_initial_state"
+               and claim["type"] == "zero_tail", "no specialized orbit tail")
+    elif slot == "weil":
+        v.need(claim["type"] == "finite_positivity" and claim["bridge"] == "weil_export",
+               "unbound finite matrix")
+    return dict(rule=rule, strategy=proof["candidate"]["strategy"], claim=claim,
+                scope=receipt["scope"], assumptions=receipt["assumptions"],
+                formal=receipt["formal"], checker_sha256=proof["checker_sha256"],
+                verification_sha256=v.digest(receipt))
+
+
+def checked_adapter(slot, goal, proof, checked):
+    name = ADAPTERS[slot]
+    adapter = case.ADAPTERS[name]
+    if slot in FILES:
+        v.fields(proof, "files")
+        v.fields(proof["files"], FILES[slot])
+        proof = dict(files={k:v.raw(doc) for k, doc in proof["files"].items()})
+    if slot == "coverage":
+        v.need(type(goal["n"]) is int and 1 <= goal["n"] <= 6, "unsupported coverage window")
+    if slot == "lp":
+        linear_extent(goal["constraints"])
+    parents = {}
+    if slot in ("lift", "export"):
+        key, _, rule = LINKS[slot]
+        parents[key] = checked[key]
+    result, assumptions, _ = adapter.check(goal, proof, parents, {}, {})
+    if parents:
+        edges = [dict(id=key, role="inference", rule=rule)]
+        v.load("check_case_contract").bridges(dict(adapter=name, parents=edges),
+            dict(parents=edges), parents, goal, result, proof)
+    checked[slot] = dict(goal=goal, evidence=proof, conclusion=result)
+    return dict(rule=name, claim=result, assumptions=assumptions,
+                checker_sha256=case.fingerprint(adapter.checkers))
+
+
+def linear_extent(matrix):
+    for field in ("rows", "columns"):
+        v.need(type(matrix[field]) is int and 0 < matrix[field] <= 4096, "matrix dimension")
+    v.need(matrix["rows"]*matrix["columns"] <= 1_000_000, "matrix extent")
+
+
+def support(goal, proof):
+    linear = v.load("check_linear")
+    v.fields(goal, "matrix target labels max_visits")
+    v.fields(proof, "witness exclusion")
+    linear_extent(goal["matrix"])
+    matrix = linear.Matrix(goal["matrix"])
+    labels, visits = goal["labels"], goal["max_visits"]
+    v.need(type(labels) is list and all(type(x) is str and x for x in labels)
+           and len(labels) == len(set(labels)) == matrix.columns, "changed support labels")
+    v.need(type(visits) is int and 0 < visits <= linear.EXCLUSION_VISITS, "support allocation")
+    witness = linear.sparse(proof["witness"], matrix.columns)
+    z = linear.vector(goal["target"], matrix.columns)
+    v.need(not any(matrix.apply(witness)) and linear.dot(witness, z) != 0, "infeasible witness")
+    chosen = [k for k, x in zip(labels, witness, strict=True) if x]
+    exc = proof["exclusion"]
+    v.need(type(exc["through_size"]) is int and 0 <= exc["through_size"] < len(chosen),
+           "invalid exclusion range")
+    try:
+        lower = linear.check_exclusion(matrix, z, exc, max_visits=visits)
+    except linear.Refused:
+        # A checked feasible point survives independent exhaustion of the
+        # smaller-support allocation. No exclusion level has been checked.
+        lower = None
+    minimum = lower is not None and len(chosen) == lower["excluded_through"] + 1
+    return dict(rule="support_exclusion", claim=dict(feasible=True, labels=chosen,
+                minimum_proved=minimum, exclusion=lower), assumptions=[],
+                checker_sha256=case.fingerprint(["verification/check_linear.py"]))
+
+
+def replay(slot, goal, proof, checked, lean):
+    if slot in COMPOSITIONS:
+        return composition(slot, goal, proof, lean)
+    if slot in ADAPTERS:
+        return checked_adapter(slot, goal, proof, checked)
+    if slot == "moment":
+        graph = case._analysis()
+        v.need(Path(graph.__file__).resolve() == ROOT/"companions/discovery/analysis/proof_graph.py",
+               "wrong graph checker")
+        v.need([node.get("rule", node.get("goal", {}).get("kind")) for node in goal["nodes"]] ==
+               ["literal-ramp-energy", "literal-ramp-energy", "join-literal-energy",
+                "energy-to-literal-moment"] and goal["target"] == goal["nodes"][-1]["id"]
+               and goal["nodes"][2]["parents"] == [node["id"] for node in goal["nodes"][:2]]
+               and goal["nodes"][3]["parents"] == [goal["nodes"][2]["id"]], "wrong moment graph")
+        report = graph.audit_scope(goal, proof)
+        return dict(rule=report["result"]["rule"], claim=report["result"], graph=report["nodes"],
+                    assumptions=report["result"]["unresolved"], checker_sha256=v.digest(report["rules"]))
+    if slot == "flags":
+        claim = v.load("check_flag_descent").check(goal, proof)
+        return dict(rule="flag_descent", claim=claim, assumptions=claim["conditional_on"],
+                    checker_sha256=case.fingerprint(["verification/check_flag_descent.py",
+                                                     "verification/check_linear.py"]))
+    if slot == "support":
+        return support(goal, proof)
+    v.need(slot == "instance", "unknown transition")
+    family = checked["family"]
+    source = v.validate(family["goal"])
+    limits = family["goal"]["limits"]
+    claim = v.load("check_composition_conditions").specialize(source, family["conclusion"], goal,
+                                                            limits["max_bits"], limits["replay_work"])
+    v.need(v.raw(proof) == v.raw(claim), "changed assignment or application")
+    return dict(rule="specialize_condition", claim=claim, assumptions=claim["obligations"],
+                checker_sha256=case.fingerprint(["verification/check_composition_conditions.py"]))
+
+
+def review(question, evidence, *, lean=None, prefix=None):
+    """Replay all supplied steps. Omitted suffixes stay named obligations."""
+    slots = manifest(question)
+    v.strict(evidence)
+    v.need(type(evidence) is dict and set(evidence) == set(slots[:len(evidence)])
+           and len(v.raw(evidence)) <= question["max_evidence_bytes"], "not a bounded prefix")
+    checked, records, obligations = {}, [], []
+
+    def receipt():
+        pending = list(slots[len(records):])
+        payload = {k:evidence[k] for k in slots[:len(records)]}
+        outstanding = list(obligations)
+        if "requested_link" in question:
+            outstanding.append(question["requested_link"])
+        return dict(format="encabulator/linked-review-v1", journey=question["journey"],
+            request_sha256=v.digest(question), evidence_sha256=v.digest(payload),
+            checker_sha256=case.fingerprint(["verification/check_linked_workflow.py",
+                "verification/check_composition.py", "verification/check_case_contract.py",
+                "companions/discovery/research_case.py"]),
+            status="stopped" if pending or outstanding else "conditional" if any(r["assumptions"] for r in records)
+                   else "replayed", records=records, pending=pending, obligations=outstanding)
+
+    if prefix is not None:
+        v.need(type(prefix) is dict and type(prefix.get("records")) is list
+               and len(prefix["records"]) <= len(evidence), "invalid resume length")
+    for slot in slots:
+        if prefix is not None and len(prefix["records"]) == len(records):
+            v.need(v.raw(receipt()) == v.raw(prefix), "stale or changed prefix")
+            prefix = None
+        if slot not in evidence:
+            break
+        goal, proof = question["goals"][slot], evidence[slot]
+        row = replay(slot, goal, proof, checked, lean)
+        claim = row["claim"]
+        checked.setdefault(slot, dict(goal=goal, conclusion=claim))
+        row.update(id=slot, goal_sha256=v.digest(goal), proof_sha256=v.digest(proof), parents=[])
+        row.setdefault("formal", False)
+        if slot in LINKS:
+            parent, role, rule = LINKS[slot]
+            row["parents"].append(dict(id=parent, role=role, rule=rule,
+                receipt_sha256=v.digest(next(r for r in records if r["id"] == parent))))
+        records.append(row)
+        if slot == "support" and not claim["minimum_proved"]:
+            obligations.append("remaining_support_exclusions")
+            if claim["exclusion"] is None:
+                obligations.append("support_visit_budget")
+        if slot == "flags":
+            obligations.extend(["quotient_comparison", "overlap", "global_vanishing"])
+        if slot == "coverage" and claim["missing"]:
+            obligations.append("relative_coverage")
+        if slot == "instance" and claim["status"] == "open":
+            obligations.append("instance_implication")
+        if claim.get("status") == "unknown":
+            obligations.append(slot+"_unresolved")
+        for item in claim.get("obligations", []):
+            if item not in obligations:
+                obligations.append(item)
+    result = receipt()
+    if prefix is not None:
+        v.need(v.raw(result) == v.raw(prefix), "stale or changed receipt")
+    return result
+
+
+def resume(question, evidence, receipt, *, lean=None):
+    """Re-establish a previous prefix before allowing an append-only continuation."""
+    v.need(type(receipt) is dict, "missing prefix receipt")
+    return review(question, evidence, lean=lean, prefix=receipt)
+
+
+def read(path):
+    with path.open("rb") as f:
+        data = f.read(MAX_BYTES+1)
+    v.need(len(data) <= MAX_BYTES, "oversize document")
+    return case.strict_json(data, str(path))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--question", type=Path, required=True)
+    parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--resume", type=Path, help="independently retained prefix receipt")
+    parser.add_argument("--lean", help="trusted offline Lean executable")
+    args = parser.parse_args()
+    q, e = read(args.question), read(args.evidence)
+    if args.resume:
+        return resume(q, e, read(args.resume), lean=args.lean)
+    return review(q, e, lean=args.lean)
+
+
+if __name__ == "__main__":
+    try:
+        sys.stdout.buffer.write(v.raw(main()))
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError,
+            ArithmeticError, RuntimeError, OSError) as exc:
+        sys.exit(str(exc))

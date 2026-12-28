@@ -55,7 +55,7 @@ START = {"full": "exact_arithmetic", "solver": "goal_plan", "solver-composition"
 
 def instructions(profile):
     return (
-        f"Active profile {profile}. Call engine_status with guide='start' for workflows, "
+        f"Active profile {profile}. Call engine_status with guide='start' for starters, guide='workflows' for the task index, "
         f"or guide='{START[profile]}' for an exact example. Use engine_status without arguments "
         "for live backends and limits. Read encabulator://guide or encabulator://examples/{name}. "
         "Use reduced rational strings such as -3/5. Preserve the original goal, domain and assumptions. "
@@ -76,6 +76,8 @@ def start(profile):
             "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT},
             "instructions": instructions(profile), "workflows": routes,
             "example": {"guide": START[profile]},
+            "catalogue": {"guide": "workflows", "lookup": "workflow:W01 or journey:J01",
+                          "condition_example": "condition:parametric (solver-composition)"},
             "lookup": "Pass a listed tool name as guide to engine_status. Use the returned arguments as a template.",
             "on_error": [
                 "Check available_tools and unavailable. A missing producer can still leave a checker usable.",
@@ -83,6 +85,11 @@ def start(profile):
                 "For offline delivery retain the original input, regenerate the full evidence and compare the digests.",
                 "If no applicable route remains, report the missing premise, backend or budget. Do not weaken the goal.",
             ]}
+    data["discover"] = {"intent": "find:one coefficient vector for every block",
+                        "long_task": {"guide":"find", "query":"Describe the object and claim."},
+                        "interpret": "read:<advertised tool>", "journey": "journey:J01"}
+    if profile == "laws":
+        data["quotient"] = "Reconnect with --profile analysis or full for observable quotients. Keep the operators and original observation."
     if "goal_plan" in names:
         from .research_math import ENERGY_LIMITS, RANK_ROW_LIMIT
         from .solver import BASE
@@ -99,6 +106,7 @@ def start(profile):
         from .solver_composition import REGISTRY
         data["composition"] = {
             "lookup": "Use guide='composition:<kind>', for example composition:integral_schur.",
+            "checker_only": "Use review:<kind> for a separate computational check with a complete original request and proof.",
             "kinds": sorted(json.loads(REGISTRY.read_bytes())["contracts"]),
             "integral": {"integral_schur": "Independent weighted cochain blocks",
                          "causal_complex": "Interacting periods with finite lag",
@@ -113,10 +121,29 @@ def start(profile):
 def lookup(profile, guide):
     """Only indexed names select data. Never treat a caller's string as a path or URI."""
     from .service import capabilities
+    if guide.startswith("find:"):
+        from .workflow_search import search
+        return search(profile, guide.removeprefix("find:"))
+    if guide.startswith("read:"):
+        from .readings import guide as field_map
+        return field_map(profile, guide.removeprefix("read:"))
+    if guide == "workflows" or guide.startswith(("workflow:", "journey:", "sequence:")):
+        from .workflows import lookup as route
+        return route(profile, guide)
     if guide == "start":
         return start(profile)
     names = advertised(profile)
     detail = {}
+    if guide.startswith("review:") and "composition_solve" in names:
+        from .workflows import review
+        key = guide.removeprefix("review:")
+        fixture = review(key)
+        caps = capabilities(profile, ["composition_solve"], subject=key, action="check")["tools"]
+        return dict(profile=profile, tool="composition_solve", arguments=fixture["arguments"],
+                    capability=caps["composition_solve"], expected_sha256=fixture["expected_sha256"],
+                    scope="Computational review example only. Keep the original question and proof together. "
+                          "A check result has top-level conclusion and objective_met. Never use this example "
+                          "to discharge a formal request.")
     if guide.startswith("solver:") and "goal_plan" in names:
         from .solver import BASE, describe
         key = guide.removeprefix("solver:")
@@ -141,6 +168,32 @@ def lookup(profile, guide):
                                    "open. The second certifies a gap in the original complex.")
         else:
             detail["provider"] = row
+    elif guide.startswith(("analysis:", "graph:")):
+        from .analysis_guides import select
+        name, args, detail = select(guide, names)
+    elif guide.startswith("adapter:") and "case_adapters" in names:
+        from .research_math import _engine
+        adapter = guide.removeprefix("adapter:")
+        if adapter not in _engine().ADAPTERS:
+            raise ToolFailure(Code.INVALID, "Unknown adapter. See case_adapters.")
+        name, args = "case_adapters", {"adapter":adapter}
+        detail.update(review="Inspect generator access and missing dependencies. Preserve the original "
+                             "objective, labels and expected parents before independent case replay.")
+    elif guide.startswith("domain:") and "domain_call" in names:
+        from .domains import domain_catalog
+        domain = guide.removeprefix("domain:")
+        name, args = "domain_call", domain_catalog(domain)["example"]
+        detail.update(operands=domain_catalog(domain)["domains"][domain][args["operation"]])
+    elif guide.startswith("condition:") and "composition_plan" in names:
+        from .workflows import condition
+        key = guide.removeprefix("condition:")
+        name, args = "composition_plan", {"request": condition(key)}
+        request = args["request"]
+        kind = request["objects"][request["subject"]]["kind"]
+        detail.update(subject_kind=kind, condition=key,
+                      review="Record the formula, equivalence, witnesses and obligations. Apply the checked implication "
+                             "separately. Empty means no assignment works, and open is not a disproof."
+                             if kind == "parametric" else "Check the actual limit structure. No W vanishing follows.")
     elif guide.startswith("composition:") and "composition_plan" in names:
         from .solver_composition import describe
         key = guide.removeprefix("composition:")
@@ -157,6 +210,11 @@ def lookup(profile, guide):
                           interpretation="The verification concerns the original request. Read conclusion.status. "
                                          "Only certified establishes the positive objective. Preserve the obstruction "
                                          "scope, and leave an unknown result open.")
+        if key == "parametric":
+            from .workflows import CONDITIONS
+            detail.update(examples=["condition:"+k for k in CONDITIONS if k != "whole_limit"],
+                          interpretation="Read equivalence before using the converse. Check each assignment separately "
+                                         "with composition.py specialize. Shift and shear have offline Lean translators.")
         if key == "integral_schur":
             detail.update(integral_schur=book[key],
                           interpretation="Read verification.conclusion. Cancellation and original image membership "
@@ -164,14 +222,26 @@ def lookup(profile, guide):
     elif guide in names:
         name, args = guide, deepcopy(example(guide))
     else:
-        if guide.startswith("composition:") or guide in {"composition_plan", "composition_solve"}:
+        if guide.startswith(("composition:", "review:", "condition:")) or guide in {"composition_plan", "composition_solve"}:
             remedy = "Reconnect with --profile solver-composition."
         elif guide.startswith("solver:") or guide in advertised("full"):
             remedy = "Reconnect with --profile full."
         else:
             remedy = "Choose a listed tool or a selector from guide='start'."
         raise ToolFailure(Code.INVALID, "Unknown or unadvertised guide. " + remedy)
-    caps = capabilities(profile)["tools"]
+    selected = {name}
+    subject_kind = None
+    if name in ("goal_plan", "goal_solve"):
+        selected.update(("goal_plan", "goal_solve", "case_replay"))
+    if name in ("composition_plan", "composition_solve"):
+        selected.update(("composition_plan", "composition_solve"))
+        q = args["request"]
+        subject_kind = q["objects"][q["subject"]]["kind"]
+        detail["stored_example"] = dict(
+            guide="review:" + subject_kind, action="check",
+            scope="Separate computational example with its own request and proof. "
+                  "Never substitute it for another question or a formal obligation.")
+    caps = capabilities(profile, selected, subject=subject_kind)["tools"]
     if name == "linear_solve":
         detail.update(follow_up="Set detail=true to request the certificate. If inline, pass it to linear_check "
                                 "with the original matrix and rhs. If certificate_omitted is present, use encabulator-linear with --out.")

@@ -11,6 +11,20 @@ import replay_documentation_examples as docs
 
 
 class DocumentationExamples(unittest.TestCase):
+    def test_first_rank_example_and_controls(self):
+        front = docs.ROOT / "README.md"
+        command = docs.blocks(front, "sh", "## Try a result in one command")
+        arguments = shlex.split(command)
+        self.assertEqual(arguments, ["python3", "-IBS", "research/kits/spectral/replay.py"])
+        lines = subprocess.check_output(
+            [sys.executable, *arguments[1:]], cwd=docs.ROOT, text=True,
+        ).splitlines()
+        guide = front.read_text(encoding="utf-8")
+        for marker in ("original_billion 999900", "leak_billion 980001", "Mutations rejected 28"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, lines)
+                self.assertIn(f"`{marker}`", guide)
+
     def test_core_acquisition_and_archive_are_separate(self):
         source = docs.GUIDE.read_text(encoding="utf-8")
         build = docs.core_build(docs.GUIDE)

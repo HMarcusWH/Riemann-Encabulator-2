@@ -1,6 +1,6 @@
 //! Small exact based complexes. Matrices on this wire are lists of columns.
 //! Rational entries use canonical reduced strings. Every basis is ordered.
-use crate::Meter;
+use crate::{Construction, Meter};
 use enc_arbitrary::linear::{self as lin, Budget, SparseMatrix};
 use enc_core::{
     chain_map, graded, signed_action,
@@ -544,12 +544,12 @@ fn long_exact(g: &V, b: &mut Meter) -> R<V> {
         json!({"left":pack(&a),"middle":pack(&t),"right":pack(&z),"lifts":pack(&lifts),"preimages":pack(&preimages),"inclusion":pack(&u),"projection":pack(&v),"delta":pack(&delta)}),
     ))
 }
-fn exactness(g: &V, b: &mut Meter) -> R<V> {
+fn exactness(g: &V, b: &mut Meter) -> R<Construction> {
     if g["method"] == "parity_sequence" {
-        return parity(g, b);
+        return parity(g, b).map(Construction::Witness);
     }
     if g["method"] == "minor_pair" && g.get("left").is_some() {
-        return long_exact(g, b);
+        return long_exact(g, b).map(Construction::Witness);
     }
     goal(g, "chain.exact", "Q", "shape incoming outgoing")?;
     let s = arr(&g["shape"])?;
@@ -560,35 +560,43 @@ fn exactness(g: &V, b: &mut Meter) -> R<V> {
     let p = sparse(&mat(&g["outgoing"], m, n, b)?, m)?;
     if g["method"] == "minor_pair" {
         use lin::exactness::*;
-        let c = exact(b, |w| certify_exactness(&p, &i, w))?
-            .ok_or("inconclusive minor search, try gap_witness")?;
+        let Some(c) = exact(b, |w| certify_exactness(&p, &i, w))? else {
+            // An absent sufficient minor is not evidence that the complex has a gap.
+            return Ok(Construction::MissingMinor {
+                minimum: 2 + n * (a + m),
+            });
+        };
         exact(b, |w| check_exactness(&p, &i, &c, w))?;
         let minor = |x: Minor| json!({"rows":x.rows,"columns":x.columns,"prime":x.prime});
-        return Ok(answer(
+        return Ok(Construction::Witness(answer(
             g,
             "finite_complex",
             json!({"exact":true}),
             json!({"incoming":minor(c.s),"outgoing":minor(c.m)}),
-        ));
+        )));
     }
     let c = exact(b, |w| lin::certify_gap(&p, &i, None, w))?;
     let (gap, _) = exact(b, |w| lin::check_gap(&p, &i, None, &c, w))?;
-    Ok(answer(
+    Ok(Construction::Witness(answer(
         g,
         "finite_complex",
         json!({"exact":gap==0,"gap":gap}),
         json!({"representatives":pack(&c.total.representatives),"dual":pack(&c.total.functionals)}),
-    ))
+    )))
 }
 
 /// Construct one precise finite statement or refuse before promotion.
 pub fn solve(g: &V, b: &mut Meter) -> R<V> {
+    propose(g, b)?.require()
+}
+
+pub(crate) fn propose(g: &V, b: &mut Meter) -> R<Construction> {
     b.charge(1)?;
     match text(&g["method"])? {
         "based_homology" | "cone_comparison" | "koszul_tensor" | "homotopy_equations" => {
             chains(g, b)
         }
-        "minor_pair" | "gap_witness" | "parity_sequence" => exactness(g, b),
+        "minor_pair" | "gap_witness" | "parity_sequence" => return exactness(g, b),
         "field_classes" | "grothendieck_smith" | "symbol_derivation" | "higher_interface" => {
             algebra::solve(g, b)
         }
@@ -597,6 +605,7 @@ pub fn solve(g: &V, b: &mut Meter) -> R<V> {
         "bounded_barratt_eccles" => operad::solve(g, b),
         _ => Err("unknown homological route".into()),
     }
+    .map(Construction::Witness)
 }
 
 /// Canonical Rust reconstruction from the caller's original question. The

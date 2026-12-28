@@ -1,0 +1,686 @@
+{
+  "row": {
+    "profile": "solver",
+    "budget": 10,
+    "input_tokens": null,
+    "output_tokens": null,
+    "trace": [
+      {
+        "tool": "tools/list",
+        "elapsed_ms": 997
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 787,
+        "guide": "find",
+        "query": "Two panels constrain the same coefficient x=1 and x=2. Decide whether one common rational vector exists, negative decision useful. Certificate and independent replay."
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 636,
+        "guide": "workflow:W17",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 920,
+        "guide": "solver:q_sparse",
+        "query": null
+      },
+      {
+        "tool": "goal_plan",
+        "elapsed_ms": 727
+      },
+      {
+        "tool": "goal_solve",
+        "elapsed_ms": 650,
+        "arguments": {
+          "goal": {
+            "format": "encabulator/solver-goal-v1",
+            "kind": "relation.member",
+            "ring": "Q",
+            "variables": [
+              "x"
+            ],
+            "blocks": [
+              {
+                "id": "panel1",
+                "columns": [
+                  [
+                    [
+                      "row",
+                      "1"
+                    ]
+                  ]
+                ],
+                "target": [
+                  [
+                    "row",
+                    "1"
+                  ]
+                ]
+              },
+              {
+                "id": "panel2",
+                "columns": [
+                  [
+                    [
+                      "row",
+                      "1"
+                    ]
+                  ]
+                ],
+                "target": [
+                  [
+                    "row",
+                    "2"
+                  ]
+                ]
+              }
+            ]
+          },
+          "objective": {
+            "scope": "finite_dictionary",
+            "conclusion": {
+              "decided": true
+            },
+            "allowed_assumptions": []
+          },
+          "mode": "auto",
+          "limits": {
+            "construct_work": 10000000,
+            "replay_work": 100000,
+            "max_bits": 65536,
+            "max_attempts": 2
+          }
+        },
+        "checked": {
+          "conclusion": {
+            "decided": true,
+            "member": false,
+            "type": "relation_member"
+          },
+          "objective_met": true,
+          "scope": "finite_dictionary",
+          "status": "checked"
+        }
+      },
+      {
+        "tool": "case_replay",
+        "elapsed_ms": 794,
+        "arguments": {
+          "nodes": [
+            {
+              "id": "panels",
+              "adapter": "relation_member",
+              "goal": {
+                "format": "encabulator/solver-goal-v1",
+                "kind": "relation.member",
+                "ring": "Q",
+                "variables": [
+                  "x"
+                ],
+                "blocks": [
+                  {
+                    "id": "panel1",
+                    "columns": [
+                      [
+                        [
+                          "row",
+                          "1"
+                        ]
+                      ]
+                    ],
+                    "target": [
+                      [
+                        "row",
+                        "1"
+                      ]
+                    ]
+                  },
+                  {
+                    "id": "panel2",
+                    "columns": [
+                      [
+                        [
+                          "row",
+                          "1"
+                        ]
+                      ]
+                    ],
+                    "target": [
+                      [
+                        "row",
+                        "2"
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "objective": {
+                "scope": "finite_dictionary",
+                "conclusion": {
+                  "decided": true
+                },
+                "allowed_assumptions": []
+              },
+              "expected_parents": [],
+              "evidence": {
+                "format": "encabulator/relation-member-v1",
+                "goal_sha256": "66816a75df7b680d039be698009147001eb946252f24ff1ae5879d443551f812",
+                "leaf": {
+                  "certificate": {
+                    "solution": null,
+                    "witness": [
+                      [
+                        0,
+                        "-1"
+                      ],
+                      [
+                        1,
+                        "1"
+                      ]
+                    ]
+                  },
+                  "format": "encabulator/linear-certificate-v1",
+                  "kind": "solve",
+                  "matrix_sha256": "477a55e60f7991bfb7619aee014fdc9094c8afc374242ac267a7188b009fe3e3",
+                  "rhs_sha256": "d5d7f060a553e26fb35b6cab7b91efbfb401aa99b34df6b228cd097a014dde12"
+                },
+                "row_keys_sha256": "6dfe15f037756fc747a396fd5fb181aac9349e2e5f321d91251ed9542de33d1a"
+              },
+              "expected_goal_sha256": "66816a75df7b680d039be698009147001eb946252f24ff1ae5879d443551f812",
+              "expected_conclusion": {
+                "decided": true,
+                "member": false,
+                "type": "relation_member"
+              },
+              "allowed_assumptions": [],
+              "scope": "finite_dictionary"
+            }
+          ]
+        },
+        "checked": {
+          "objectives": {
+            "met": [
+              "panels"
+            ],
+            "unmet": [],
+            "unspecified": [],
+            "complete": true
+          },
+          "replayed": true
+        }
+      }
+    ]
+  },
+  "check": {
+    "profile": "solver-composition",
+    "budget": 10,
+    "input_tokens": null,
+    "output_tokens": null,
+    "trace": [
+      {
+        "tool": "tools/list",
+        "elapsed_ms": 449
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 1165,
+        "guide": "find",
+        "query": "Review an existing certificate for the built-in parametric example about two integral weights. No new solve. Find stored proof for independent replay."
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 900,
+        "guide": "find:review existing certificate parametric two integral weights",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 767,
+        "guide": "workflow:W59",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 701,
+        "guide": "composition:parametric",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 564,
+        "guide": "condition:parametric",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 813,
+        "guide": "composition_solve",
+        "query": null
+      },
+      {
+        "tool": "tools/list",
+        "elapsed_ms": 348
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 565,
+        "guide": "read:composition_solve",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 678,
+        "guide": "check:parametric",
+        "query": null
+      }
+    ]
+  },
+  "repeat": {
+    "profile": "solver-composition",
+    "budget": 10,
+    "input_tokens": null,
+    "output_tokens": null,
+    "trace": [
+      {
+        "tool": "tools/list",
+        "elapsed_ms": 374
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 699,
+        "guide": "find",
+        "query": "Review stored proof for the built-in parametric example about two integral weights. No new solve."
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 811,
+        "guide": "find",
+        "query": "Review stored proof for the built-in parametric example about two integral weights. No new solve."
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 593,
+        "guide": "review:parametric",
+        "query": null
+      },
+      {
+        "tool": "composition_solve",
+        "elapsed_ms": 471,
+        "arguments": {
+          "action": "check",
+          "proof": {
+            "candidate": {
+              "nodes": [
+                {
+                  "evidence": {
+                    "conditions": {
+                      "certificate": {
+                        "cycles": [
+                          [
+                            0,
+                            1
+                          ]
+                        ],
+                        "pivot_formula": [
+                          {
+                            "terms": [
+                              [
+                                1,
+                                [
+                                  "a",
+                                  "b"
+                                ]
+                              ]
+                            ],
+                            "test": "zero"
+                          }
+                        ],
+                        "residual": null
+                      },
+                      "equivalence": true,
+                      "formula": [
+                        {
+                          "terms": [
+                            [
+                              1,
+                              [
+                                "a",
+                                "b"
+                              ]
+                            ]
+                          ],
+                          "test": "zero"
+                        }
+                      ],
+                      "obligations": [],
+                      "refuting": {
+                        "a": 1,
+                        "b": 1
+                      },
+                      "satisfying": {
+                        "a": 0,
+                        "b": 0
+                      }
+                    },
+                    "family_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9"
+                  },
+                  "goal_sha256": "8848cad4115cbd987c64e556c79a9353835865f27438114829e2cbbc157beefb",
+                  "id": "root",
+                  "method": "derive_conditions_v1",
+                  "parents": []
+                }
+              ],
+              "rule": "derive_conditions_v1",
+              "strategy": "symbolic"
+            },
+            "checker_sha256": "fd7fb09f76fed5d784d15362198abcd65876be4647e2ed125aff5c610dc4fcc7",
+            "formal_receipt": null,
+            "format": "encabulator/composition-proof-v1",
+            "plan_sha256": "f0ea3b7c7bb011fa31f740830d1324368aa68352435d09d6f65066ad7089f5e0",
+            "registry_sha256": "de64b97b0e144cb4c976ba79e97e76d0425a0b670bdaf4788bb54f8273a0c2d9",
+            "request_sha256": "71f90d3d38e9ec39a6ecca41240f1d3083e42121c652299d14457e846ed82d76",
+            "subject_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9"
+          },
+          "request": {
+            "format": "encabulator/composition-request-v1",
+            "limits": {
+              "construct_work": 10000000,
+              "max_attempts": 32,
+              "max_bits": 65536,
+              "max_depth": 8,
+              "max_nodes": 16,
+              "max_request_bytes": 262144,
+              "max_result_bytes": 524288,
+              "replay_work": 100000
+            },
+            "objective": {
+              "allowed_assumptions": [],
+              "formal": false,
+              "predicate": "discover_conditions",
+              "quantifiers": [
+                "for_all_parameters",
+                "for_all_levels"
+              ],
+              "required_rule": null,
+              "scope": "specified_integral_family"
+            },
+            "objects": {
+              "family": {
+                "assembly": "sum",
+                "filtration": "tail",
+                "grading": "cochain",
+                "index": "N",
+                "kind": "parametric",
+                "law": {
+                  "block": "pivot",
+                  "d": [
+                    1,
+                    1
+                  ],
+                  "q": [
+                    2,
+                    2
+                  ],
+                  "successor": [
+                    1,
+                    0
+                  ],
+                  "type": "shift",
+                  "weights": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "ring": "Z",
+                "target": "ordinary_cohomology",
+                "variables": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            "policy": {
+              "allow_experimental": false,
+              "allowed_operations": [
+                "derive_conditions_v1"
+              ],
+              "version": 1
+            },
+            "subject": "family"
+          }
+        },
+        "checked": {
+          "status": "verified",
+          "request_sha256": "71f90d3d38e9ec39a6ecca41240f1d3083e42121c652299d14457e846ed82d76",
+          "proof_sha256": "b0771a27d4785e088eb650471cf5017f4ad67309bc6dc952cb2693c60411a529",
+          "objective_met": true,
+          "conclusion": {
+            "status": "certified",
+            "target": "ordinary_cohomology",
+            "variables": [
+              "a",
+              "b"
+            ],
+            "family_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9",
+            "law": "shift",
+            "certificate": {
+              "cycles": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "pivot_formula": [
+                {
+                  "terms": [
+                    [
+                      1,
+                      [
+                        "a",
+                        "b"
+                      ]
+                    ]
+                  ],
+                  "test": "zero"
+                }
+              ],
+              "residual": null
+            },
+            "equivalence": true,
+            "formula": [
+              {
+                "terms": [
+                  [
+                    1,
+                    [
+                      "a",
+                      "b"
+                    ]
+                  ]
+                ],
+                "test": "zero"
+              }
+            ],
+            "obligations": [],
+            "refuting": {
+              "a": 1,
+              "b": 1
+            },
+            "satisfying": {
+              "a": 0,
+              "b": 0
+            }
+          },
+          "scope": "specified_integral_family",
+          "formal": false
+        }
+      },
+      {
+        "tool": "composition_solve",
+        "elapsed_ms": 449,
+        "arguments": {
+          "action": "check",
+          "proof": {
+            "candidate": {
+              "nodes": [
+                {
+                  "evidence": {
+                    "conditions": {
+                      "certificate": {
+                        "cycles": [
+                          [
+                            0,
+                            1
+                          ]
+                        ],
+                        "pivot_formula": [
+                          {
+                            "terms": [
+                              [
+                                1,
+                                [
+                                  "a",
+                                  "b"
+                                ]
+                              ]
+                            ],
+                            "test": "zero"
+                          }
+                        ],
+                        "residual": null
+                      },
+                      "equivalence": true,
+                      "formula": [
+                        {
+                          "terms": [
+                            [
+                              1,
+                              [
+                                "a",
+                                "b"
+                              ]
+                            ]
+                          ],
+                          "test": "zero"
+                        }
+                      ],
+                      "obligations": [],
+                      "refuting": {
+                        "a": 1,
+                        "b": 1
+                      },
+                      "satisfying": {
+                        "a": 0,
+                        "b": 0
+                      }
+                    },
+                    "family_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9"
+                  },
+                  "goal_sha256": "8848cad4115cbd987c64e556c79a9353835865f27438114829e2cbbc157beefb",
+                  "id": "root",
+                  "method": "derive_conditions_v1",
+                  "parents": []
+                }
+              ],
+              "rule": "derive_conditions_v1",
+              "strategy": "symbolic"
+            },
+            "checker_sha256": "fd7fb09f76fed5d784d15362198abcd65876be4647e2ed125aff5c610dc4fcc7",
+            "formal_receipt": null,
+            "format": "encabulator/composition-proof-v1",
+            "plan_sha256": "f0ea3b7c7bb011fa31f740830d1324368aa68352435d09d6f65066ad7089f5e0",
+            "registry_sha256": "de64b97b0e144cb4c976ba79e97e76d0425a0b670bdaf4788bb54f8273a0c2d9",
+            "request_sha256": "71f90d3d38e9ec39a6ecca41240f1d3083e42121c652299d14457e846ed82d76",
+            "subject_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9"
+          },
+          "request": {
+            "format": "encabulator/composition-request-v1",
+            "limits": {
+              "construct_work": 10000000,
+              "max_attempts": 32,
+              "max_bits": 65536,
+              "max_depth": 8,
+              "max_nodes": 16,
+              "max_request_bytes": 262144,
+              "max_result_bytes": 524288,
+              "replay_work": 100000
+            },
+            "objective": {
+              "allowed_assumptions": [],
+              "formal": false,
+              "predicate": "discover_conditions",
+              "quantifiers": [
+                "for_all_parameters",
+                "for_all_levels"
+              ],
+              "required_rule": null,
+              "scope": "specified_integral_family"
+            },
+            "objects": {
+              "family": {
+                "assembly": "sum",
+                "filtration": "tail",
+                "grading": "cochain",
+                "index": "N",
+                "kind": "parametric",
+                "law": {
+                  "block": "pivot",
+                  "d": [
+                    1,
+                    1
+                  ],
+                  "q": [
+                    3,
+                    2
+                  ],
+                  "successor": [
+                    1,
+                    0
+                  ],
+                  "type": "shift",
+                  "weights": [
+                    "a",
+                    "b"
+                  ]
+                },
+                "ring": "Z",
+                "target": "ordinary_cohomology",
+                "variables": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            "policy": {
+              "allow_experimental": false,
+              "allowed_operations": [
+                "derive_conditions_v1"
+              ],
+              "version": 1
+            },
+            "subject": "family"
+          }
+        },
+        "checked": {
+          "code": "CERTIFICATE_REJECTED",
+          "mathematical_status": "undetermined"
+        }
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 673,
+        "guide": "composition:parametric",
+        "query": null
+      },
+      {
+        "tool": "engine_status",
+        "elapsed_ms": 666,
+        "guide": "condition:parametric",
+        "query": null
+      }
+    ]
+  }
+}

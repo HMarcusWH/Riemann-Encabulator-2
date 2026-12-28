@@ -1,0 +1,991 @@
+{
+  "split": "held-out",
+  "fixture_sha256": "29b0267b11d73524d802edc25d6a2af68de3e5a953fe6be47c102f60cca4ed3a",
+  "selected": 71,
+  "abstained_correctly": 10,
+  "records": [
+    {
+      "key": "x1",
+      "offered": [
+        "W36"
+      ],
+      "choice": "W36",
+      "correct": true,
+      "boundary": "Bound both the two-step delay error and propagated noise in the original weighted norm, including the initial two steps.",
+      "service_ms": 702.5,
+      "control": false
+    },
+    {
+      "key": "x2",
+      "offered": [
+        "W11",
+        "W17",
+        "W04"
+      ],
+      "choice": "W11",
+      "correct": true,
+      "boundary": "Check Ax=b over the rationals or exhibit y with yᵀA=0 and yᵀb≠0.",
+      "service_ms": 430.0,
+      "control": false
+    },
+    {
+      "key": "x3",
+      "offered": [
+        "W37",
+        "W35",
+        "W42"
+      ],
+      "choice": "W37",
+      "correct": true,
+      "boundary": "Match the source, measure and endpoints, subtract lower bounds for discarded energy, then check that the moment estimate retains strict slack.",
+      "service_ms": 336.7,
+      "control": false
+    },
+    {
+      "key": "x4",
+      "offered": [
+        "F02",
+        "F06",
+        "W30"
+      ],
+      "choice": "F02",
+      "correct": true,
+      "boundary": "After reconnecting, check the proposed sufficient condition implies the target for every allowed parameter tuple before testing membership of this tuple.",
+      "service_ms": 414.7,
+      "control": false
+    },
+    {
+      "key": "x5",
+      "offered": [
+        "W27"
+      ],
+      "choice": "W27",
+      "correct": true,
+      "boundary": "Check flow conservation, integer capacity bounds and equality of the flow value to the capacity of a separating directed cut.",
+      "service_ms": 297.2,
+      "control": false
+    },
+    {
+      "key": "x6",
+      "offered": [
+        "W49",
+        "W33",
+        "W59"
+      ],
+      "choice": "W49",
+      "correct": true,
+      "boundary": "Test both ordered flag equations with one coefficient vector and keep any unverified descent premises explicit.",
+      "service_ms": 267.9,
+      "control": false
+    },
+    {
+      "key": "x7",
+      "offered": [
+        "W07",
+        "W02"
+      ],
+      "choice": "W07",
+      "correct": true,
+      "boundary": "Combine both Laurent expansions in the same variable through degree three and check every negative-power coefficient before reporting the cubic term.",
+      "service_ms": 276.6,
+      "control": false
+    },
+    {
+      "key": "x8",
+      "offered": [
+        "W59",
+        "W58",
+        "W40"
+      ],
+      "choice": "W59",
+      "correct": true,
+      "boundary": "After reconnecting, replay every lemma from its declared dependencies under the allowed rules and match the final conclusion to the original request.",
+      "service_ms": 305.1,
+      "control": false
+    },
+    {
+      "key": "x9",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "A welcome speech has no mathematical claim to check.",
+      "service_ms": 397.4,
+      "control": true
+    },
+    {
+      "key": "x10",
+      "offered": [
+        "W29",
+        "W32",
+        "W34"
+      ],
+      "choice": "W29",
+      "correct": true,
+      "boundary": "Verify the pivot block is invertible before adding its inertia to that of the exact Schur complement, including the zero count.",
+      "service_ms": 349.3,
+      "control": false
+    },
+    {
+      "key": "x11",
+      "offered": [
+        "F05",
+        "F06",
+        "F02"
+      ],
+      "choice": "F05",
+      "correct": true,
+      "boundary": "After reconnecting, require the determinant polynomial on each parity class to be identically +1 or −1 for integral tail invertibility.",
+      "service_ms": 291.4,
+      "control": false
+    },
+    {
+      "key": "x12",
+      "offered": [
+        "W18"
+      ],
+      "choice": "W18",
+      "correct": true,
+      "boundary": "Compare the two specified output laws from the common prefix onward and verify agreement at every earlier index before naming a first difference.",
+      "service_ms": 279.3,
+      "control": false
+    },
+    {
+      "key": "x13",
+      "offered": [
+        "W15",
+        "W05",
+        "W06"
+      ],
+      "choice": "W15",
+      "correct": true,
+      "boundary": "Compute integral Smith factors, check for free directions and use the transformed coordinates to determine each element’s order.",
+      "service_ms": 249.6,
+      "control": false
+    },
+    {
+      "key": "x14",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "Diagnosing a duplex printer jam is outside the mathematical workflows.",
+      "service_ms": 289.2,
+      "control": true
+    },
+    {
+      "key": "x15",
+      "offered": [
+        "W06",
+        "W08",
+        "W31"
+      ],
+      "choice": "W06",
+      "correct": true,
+      "boundary": "Check resultant candidates by specializing both polynomials and recomputing common roots at every degree drop, including zero polynomials.",
+      "service_ms": 329.1,
+      "control": false
+    },
+    {
+      "key": "x16",
+      "offered": [
+        "W57",
+        "F05",
+        "W51"
+      ],
+      "choice": "W57",
+      "correct": true,
+      "boundary": "After reconnecting, check both inverse identities with all lag bands and whether each finitely supported basis input has a terminating response.",
+      "service_ms": 301.2,
+      "control": false
+    },
+    {
+      "key": "x17",
+      "offered": [
+        "W52",
+        "F03",
+        "F01"
+      ],
+      "choice": "W52",
+      "correct": true,
+      "boundary": "Require eventual stabilization of integral images at every fixed stage under the full transition law before using Mittag-Leffler to infer vanishing of the first derived limit.",
+      "service_ms": 355.4,
+      "control": false
+    },
+    {
+      "key": "x18",
+      "offered": [
+        "W28",
+        "W03",
+        "W18"
+      ],
+      "choice": "W28",
+      "correct": true,
+      "boundary": "Replay the archived revision and inputs with the original drift metric and compare the resulting bound strictly against the saved tolerance.",
+      "service_ms": 421.9,
+      "control": false
+    },
+    {
+      "key": "x19",
+      "offered": [
+        "W51",
+        "F07",
+        "W57"
+      ],
+      "choice": "W51",
+      "correct": true,
+      "boundary": "Compute E₃ as the kernel of d₂ modulo its incoming image and check that the comparison commutes with d₂ and descends to these quotients.",
+      "service_ms": 457.3,
+      "control": false
+    },
+    {
+      "key": "x20",
+      "offered": [
+        "W44",
+        "W07",
+        "F01"
+      ],
+      "choice": "W44",
+      "correct": true,
+      "boundary": "Express the class as an integral combination of presentation rows or exhibit a nonzero quotient coordinate, including torsion residues.",
+      "service_ms": 285.6,
+      "control": false
+    },
+    {
+      "key": "x21",
+      "offered": [
+        "W54",
+        "W55",
+        "F07"
+      ],
+      "choice": "W55",
+      "correct": true,
+      "boundary": "Check the target filtration, derived cycles and W separately and transfer only the conclusions justified by the actual comparison maps.",
+      "service_ms": 338.5,
+      "control": false
+    },
+    {
+      "key": "x22",
+      "offered": [
+        "W16"
+      ],
+      "choice": "W16",
+      "correct": true,
+      "boundary": "For cost c, check Ax=b, x≥0, Aᵀy≤c and equality cᵀx=bᵀy.",
+      "service_ms": 287.6,
+      "control": false
+    },
+    {
+      "key": "x23",
+      "offered": [
+        "W12",
+        "W17"
+      ],
+      "choice": "W12",
+      "correct": true,
+      "boundary": "Identify the conflicting labels through a row combination giving a contradiction, then retest the entire system with only sensor C edited.",
+      "service_ms": 396.1,
+      "control": false
+    },
+    {
+      "key": "x24",
+      "offered": [
+        "W11",
+        "W04",
+        "W17"
+      ],
+      "choice": "W04",
+      "correct": true,
+      "boundary": "Multiply Av exactly and verify both a lower and an upper bound for the claimed rank.",
+      "service_ms": 314.1,
+      "control": false
+    },
+    {
+      "key": "x25",
+      "offered": [
+        "F07",
+        "W56",
+        "W51"
+      ],
+      "choice": "F07",
+      "correct": true,
+      "boundary": "This guide is offline, so leave the premise open pending a filtered contraction check and signed commutativity of the connecting maps in adjacent degrees.",
+      "service_ms": 287.5,
+      "control": false
+    },
+    {
+      "key": "x26",
+      "offered": [
+        "W50",
+        "W31",
+        "W53"
+      ],
+      "choice": "W50",
+      "correct": true,
+      "boundary": "Verify rank translations, graph periods and support windows against the original maps and flag any unproved induction step.",
+      "service_ms": 290.2,
+      "control": false
+    },
+    {
+      "key": "x27",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Ask for the sequence law, ambient space and intended notion of convergence.",
+      "service_ms": 252.0,
+      "control": true
+    },
+    {
+      "key": "x28",
+      "offered": [
+        "W35",
+        "W37",
+        "W26"
+      ],
+      "choice": "W35",
+      "correct": true,
+      "boundary": "Evaluate the signed moments in order using the specified jet normalization, then include all diagonal and cross terms in the kernel energy.",
+      "service_ms": 287.5,
+      "control": false
+    },
+    {
+      "key": "x29",
+      "offered": [
+        "W63",
+        "W56"
+      ],
+      "choice": "W63",
+      "correct": true,
+      "boundary": "Match the release build and fixture ID, rerun the finite contract and list only the assertions actually executed.",
+      "service_ms": 346.5,
+      "control": false
+    },
+    {
+      "key": "x30",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "A current train departure needs timetable data outside these mathematical guides.",
+      "service_ms": 368.3,
+      "control": true
+    },
+    {
+      "key": "x31",
+      "offered": [
+        "W03",
+        "W19",
+        "W22"
+      ],
+      "choice": "W03",
+      "correct": true,
+      "boundary": "Enclose every coordinate of the image over all allowed matrices and points and require positive clearance from both faces of each interval.",
+      "service_ms": 311.4,
+      "control": false
+    },
+    {
+      "key": "x32",
+      "offered": [
+        "W26",
+        "W20",
+        "W05"
+      ],
+      "choice": "W26",
+      "correct": true,
+      "boundary": "Evolve the given seed by the Rule 90 XOR update and intersect all three shifted supports at the specified time.",
+      "service_ms": 326.2,
+      "control": false
+    },
+    {
+      "key": "x33",
+      "offered": [
+        "W23",
+        "W03",
+        "W20"
+      ],
+      "choice": "W23",
+      "correct": true,
+      "boundary": "Check that the discarded subspace lies in the readout kernel and is invariant under each generator so every ordered word preserves the observations.",
+      "service_ms": 331.0,
+      "control": false
+    },
+    {
+      "key": "x34",
+      "offered": [
+        "W51",
+        "W42",
+        "W57"
+      ],
+      "choice": "W42",
+      "correct": true,
+      "boundary": "Check the composite is zero and compare the middle kernel with the incoming image, giving a cycle outside that image if exactness fails.",
+      "service_ms": 301.2,
+      "control": false
+    },
+    {
+      "key": "x35",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Ask for the archived result identifier, original inputs and exact claim to replay.",
+      "service_ms": 243.1,
+      "control": true
+    },
+    {
+      "key": "x36",
+      "offered": [
+        "W05",
+        "W02",
+        "W34"
+      ],
+      "choice": "W05",
+      "correct": true,
+      "boundary": "Check squareness and multiply the conjugate transpose by the matrix using exact rational pairs to test equality with the identity.",
+      "service_ms": 306.2,
+      "control": false
+    },
+    {
+      "key": "x37",
+      "offered": [
+        "W19",
+        "W20",
+        "W22"
+      ],
+      "choice": "W19",
+      "correct": true,
+      "boundary": "Verify the recurrence residual vanishes under the readout on the seed’s full cyclic subspace, then use the exact initial terms and indexing for term 1000.",
+      "service_ms": 337.2,
+      "control": false
+    },
+    {
+      "key": "x38",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Ask what quantity to minimize, over which feasible set and under what ordering.",
+      "service_ms": 241.2,
+      "control": true
+    },
+    {
+      "key": "x39",
+      "offered": [
+        "W20",
+        "W17",
+        "W19"
+      ],
+      "choice": "W20",
+      "correct": true,
+      "boundary": "Verify the output recurrence can propagate forward from time 12 and check one full recurrence order of consecutive zeros there for this seed.",
+      "service_ms": 479.1,
+      "control": false
+    },
+    {
+      "key": "x40",
+      "offered": [
+        "W31",
+        "W30",
+        "F06"
+      ],
+      "choice": "W31",
+      "correct": true,
+      "boundary": "Cover each interval between crossings and check the inertia at the singular crossings and both endpoints for negative directions.",
+      "service_ms": 336.9,
+      "control": false
+    },
+    {
+      "key": "x41",
+      "offered": [
+        "W39",
+        "F01",
+        "W13"
+      ],
+      "choice": "W39",
+      "correct": true,
+      "boundary": "Check the signed exponential sum at every nonzero frequency in the stated finite gap or give a frequency with a certified nonzero value.",
+      "service_ms": 271.7,
+      "control": false
+    },
+    {
+      "key": "x42",
+      "offered": [
+        "W21",
+        "F01",
+        "W22"
+      ],
+      "choice": "W21",
+      "correct": true,
+      "boundary": "Track each model’s search budget separately and assert tap minimality only once all smaller supports in its allowed order range are excluded.",
+      "service_ms": 337.6,
+      "control": false
+    },
+    {
+      "key": "x43",
+      "offered": [
+        "W43",
+        "W42",
+        "W15"
+      ],
+      "choice": "W43",
+      "correct": true,
+      "boundary": "Solve for a homotopy H of the required degree and verify f−g=dH+Hd with the specified grading signs in every degree.",
+      "service_ms": 338.8,
+      "control": false
+    },
+    {
+      "key": "x44",
+      "offered": [
+        "W48",
+        "W11",
+        "W46"
+      ],
+      "choice": "W48",
+      "correct": true,
+      "boundary": "Lift the repaired projected solution through the full signed boundary equations and check every original label, including those lost in projection.",
+      "service_ms": 321.4,
+      "control": false
+    },
+    {
+      "key": "x45",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "Menu translation has no mathematical target in this service.",
+      "service_ms": 279.5,
+      "control": true
+    },
+    {
+      "key": "x46",
+      "offered": [
+        "W61",
+        "W62",
+        "W60"
+      ],
+      "choice": "W61",
+      "correct": true,
+      "boundary": "Independently match the proof’s conclusion to the requested statement and replay every step against the rule list with no undeclared axioms.",
+      "service_ms": 780.5,
+      "control": false
+    },
+    {
+      "key": "x47",
+      "offered": [
+        "W45",
+        "F07",
+        "W51"
+      ],
+      "choice": "W45",
+      "correct": true,
+      "boundary": "Through the degree cap, check that changing E₂ representatives changes the signed operation only by page boundaries and that its class equals the specified product.",
+      "service_ms": 422.7,
+      "control": false
+    },
+    {
+      "key": "x48",
+      "offered": [
+        "W14",
+        "W51",
+        "W31"
+      ],
+      "choice": "W14",
+      "correct": true,
+      "boundary": "Check that admissible moves preserve cycles, then retain a labelled column only when it increases rank beyond S and the previously retained columns.",
+      "service_ms": 317.9,
+      "control": false
+    },
+    {
+      "key": "x49",
+      "offered": [
+        "W62",
+        "F08"
+      ],
+      "choice": "W62",
+      "correct": true,
+      "boundary": "Require a successful clean compiler run on the exact Lean source and version before describing the exported theorem as compiler-checked.",
+      "service_ms": 434.4,
+      "control": false
+    },
+    {
+      "key": "x50",
+      "offered": [
+        "W01",
+        "W42"
+      ],
+      "choice": "W01",
+      "correct": true,
+      "boundary": "Rebuild each product from the original fractions, including 17/29, using arbitrary-precision integers and exact reduction throughout.",
+      "service_ms": 402.5,
+      "control": false
+    },
+    {
+      "key": "x51",
+      "offered": [],
+      "choice": "outside_scope",
+      "correct": true,
+      "boundary": "Paint selection is outside the mathematical workflows.",
+      "service_ms": 602.2,
+      "control": true
+    },
+    {
+      "key": "x52",
+      "offered": [
+        "F08",
+        "W61",
+        "F07"
+      ],
+      "choice": "F08",
+      "correct": true,
+      "boundary": "The guide is offline, so require a checked all-index Lean presentation and an independent comparison to the intended target before admitting this filtration.",
+      "service_ms": 320.9,
+      "control": false
+    },
+    {
+      "key": "x53",
+      "offered": [
+        "F06",
+        "W15",
+        "W56"
+      ],
+      "choice": "F06",
+      "correct": true,
+      "boundary": "After reconnecting, check the composite is zero and give integral preimages of a complete kernel generating set for every shared integer satisfying the condition.",
+      "service_ms": 388.4,
+      "control": false
+    },
+    {
+      "key": "x54",
+      "offered": [
+        "W25",
+        "F03",
+        "W51"
+      ],
+      "choice": "W25",
+      "correct": true,
+      "boundary": "Use the same lifts in every scenario and verify strict gain over the entire progression conditional on the supplied cap.",
+      "service_ms": 343.8,
+      "control": false
+    },
+    {
+      "key": "x55",
+      "offered": [
+        "W54",
+        "F07",
+        "F01"
+      ],
+      "choice": "W54",
+      "correct": true,
+      "boundary": "After reconnecting, select the colimit version for the indexed grading and check its exactness, limit and obstruction hypotheses in every required degree.",
+      "service_ms": 276.5,
+      "control": false
+    },
+    {
+      "key": "x56",
+      "offered": [
+        "W08"
+      ],
+      "choice": "W08",
+      "correct": true,
+      "boundary": "Evaluate the expanded polynomial and both formal partial derivatives at (2,1) modulo 27 without dividing by nonunits.",
+      "service_ms": 286.8,
+      "control": false
+    },
+    {
+      "key": "x57",
+      "offered": [
+        "W34",
+        "W07",
+        "W05"
+      ],
+      "choice": "W34",
+      "correct": true,
+      "boundary": "Form the positive-real Pick matrix for the stated domain, check positive semidefiniteness and verify the candidate filter’s interpolation and pole restrictions separately.",
+      "service_ms": 352.0,
+      "control": false
+    },
+    {
+      "key": "x58",
+      "offered": [
+        "W02",
+        "W05"
+      ],
+      "choice": "W02",
+      "correct": true,
+      "boundary": "Enclose exp(2) times sin(1/7) with rational endpoints and rigorous remainder bounds until zero is excluded.",
+      "service_ms": 623.9,
+      "control": false
+    },
+    {
+      "key": "x59",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Ask for the model equations, observation uncertainties and precise success criterion to be checked.",
+      "service_ms": 306.4,
+      "control": true
+    },
+    {
+      "key": "x60",
+      "offered": [
+        "W41",
+        "W27"
+      ],
+      "choice": "W41",
+      "correct": true,
+      "boundary": "Traverse every unstopped branch to depth nine and report a root-to-leaf path avoiding all proposed stops if coverage fails.",
+      "service_ms": 325.0,
+      "control": false
+    },
+    {
+      "key": "x61",
+      "offered": [
+        "W30",
+        "W09",
+        "W36"
+      ],
+      "choice": "W30",
+      "correct": true,
+      "boundary": "Check the metric B is positive definite and use the inertia of A−qB at each rational endpoint to bracket index three with multiplicities and ties.",
+      "service_ms": 346.3,
+      "control": false
+    },
+    {
+      "key": "x62",
+      "offered": [
+        "W46",
+        "W13",
+        "W48"
+      ],
+      "choice": "W46",
+      "correct": true,
+      "boundary": "Generate the columns with the marked supports and orientation signs, then test all shared face and boundary relations simultaneously.",
+      "service_ms": 333.8,
+      "control": false
+    },
+    {
+      "key": "x63",
+      "offered": [
+        "F03",
+        "W52",
+        "F07"
+      ],
+      "choice": "F03",
+      "correct": true,
+      "boundary": "After reconnecting, show for every fixed stage that a later square reset forces the composite image to stay unchanged under all further transitions.",
+      "service_ms": 337.6,
+      "control": false
+    },
+    {
+      "key": "x64",
+      "offered": [
+        "W53",
+        "F04",
+        "F08"
+      ],
+      "choice": "W53",
+      "correct": true,
+      "boundary": "Verify the translated bounds degree by degree, including adjacent differentials, and check exhaustiveness and separation for the intended target.",
+      "service_ms": 612.4,
+      "control": false
+    },
+    {
+      "key": "x65",
+      "offered": [
+        "W22",
+        "W20",
+        "W19"
+      ],
+      "choice": "W22",
+      "correct": true,
+      "boundary": "Test the original recurrence on the new transition and readout over the claimed state space, including any newly observable direction.",
+      "service_ms": 364.7,
+      "control": false
+    },
+    {
+      "key": "x66",
+      "offered": [
+        "W47"
+      ],
+      "choice": "W47",
+      "correct": true,
+      "boundary": "Check the projection and specialization are defined at the proposed place and recompute the symbol relation there, including any exceptional terms.",
+      "service_ms": 517.0,
+      "control": false
+    },
+    {
+      "key": "x67",
+      "offered": [
+        "W09"
+      ],
+      "choice": "W09",
+      "correct": true,
+      "boundary": "Compute both strict and inclusive counts on the same digit box and check their difference equals the count at equality.",
+      "service_ms": 372.4,
+      "control": false
+    },
+    {
+      "key": "x68",
+      "offered": [
+        "W17",
+        "W12",
+        "W49"
+      ],
+      "choice": "W17",
+      "correct": true,
+      "boundary": "Stack both labelled systems in the same variable order and substitute a single candidate coefficient vector into every original row.",
+      "service_ms": 339.8,
+      "control": false
+    },
+    {
+      "key": "x69",
+      "offered": [
+        "F04",
+        "W57",
+        "F01"
+      ],
+      "choice": "F04",
+      "correct": true,
+      "boundary": "After reconnecting, check whether the successive weight products along n↦3n+2 eventually kill every finitely supported basis input.",
+      "service_ms": 335.3,
+      "control": false
+    },
+    {
+      "key": "x70",
+      "offered": [
+        "W60"
+      ],
+      "choice": "W60",
+      "correct": true,
+      "boundary": "Reopen the saved case against the original goals and check that each dependency points to replayable evidence or an explicitly outstanding premise.",
+      "service_ms": 578.6,
+      "control": false
+    },
+    {
+      "key": "x71",
+      "offered": [
+        "W24",
+        "W14",
+        "W01"
+      ],
+      "choice": "W24",
+      "correct": true,
+      "boundary": "Verify every opponent response under the proposed strategy reaches the target with cumulative cost within the allowance, ruling out nonterminating plays.",
+      "service_ms": 301.8,
+      "control": false
+    },
+    {
+      "key": "x72",
+      "offered": [
+        "F01",
+        "W54",
+        "W52"
+      ],
+      "choice": "F01",
+      "correct": true,
+      "boundary": "After reconnecting, verify the inverse-limit target, zero colimit and vanishing derived cycles in every required degree while leaving W unresolved.",
+      "service_ms": 343.9,
+      "control": false
+    },
+    {
+      "key": "x73",
+      "offered": [
+        "W13",
+        "W17",
+        "W26"
+      ],
+      "choice": "W13",
+      "correct": true,
+      "boundary": "For each allowed support of size at most four, rule out a vector in the restricted kernel pairing nontrivially with z before claiming five is minimal.",
+      "service_ms": 314.5,
+      "control": false
+    },
+    {
+      "key": "x74",
+      "offered": [],
+      "choice": "clarify",
+      "correct": true,
+      "boundary": "Ask for the matrix, coefficient domain and property or proposed witness to check.",
+      "service_ms": 308.3,
+      "control": true
+    },
+    {
+      "key": "x75",
+      "offered": [
+        "W33"
+      ],
+      "choice": "W33",
+      "correct": true,
+      "boundary": "Check a feasible signal at the candidate rank and exclude every smaller rank under the same one-sided inequalities and leakage budget.",
+      "service_ms": 414.3,
+      "control": false
+    },
+    {
+      "key": "x76",
+      "offered": [
+        "W38",
+        "W15"
+      ],
+      "choice": "W38",
+      "correct": true,
+      "boundary": "Enclose the signed Gaussian-weighted integrals on each knot interval and propagate the sensor bias with its stated sign and dependence across channels.",
+      "service_ms": 397.8,
+      "control": false
+    },
+    {
+      "key": "x77",
+      "offered": [
+        "W58"
+      ],
+      "choice": "W58",
+      "correct": true,
+      "boundary": "Check the proposed route’s input requirements, installed actions and resource bounds and stop at a plan without running a computation.",
+      "service_ms": 382.8,
+      "control": false
+    },
+    {
+      "key": "x78",
+      "offered": [
+        "W32",
+        "F01",
+        "W29"
+      ],
+      "choice": "W32",
+      "correct": true,
+      "boundary": "Justify the singular reduction and bound the higher-order remainder for small positive t, continuing on the kernel if the leading form is degenerate.",
+      "service_ms": 387.9,
+      "control": false
+    },
+    {
+      "key": "x79",
+      "offered": [
+        "W56",
+        "W15",
+        "F07"
+      ],
+      "choice": "W56",
+      "correct": true,
+      "boundary": "After reconnecting, cancel only filtration-compatible unit pivots, check the integral contraction identities and compare the remaining torsion factors.",
+      "service_ms": 288.0,
+      "control": false
+    },
+    {
+      "key": "x80",
+      "offered": [
+        "W40",
+        "W11",
+        "W30"
+      ],
+      "choice": "W40",
+      "correct": true,
+      "boundary": "Track the same aperture and source through every bracket inequality, then replay the finite certificate against the exact shift and rational matrix.",
+      "service_ms": 360.4,
+      "control": false
+    },
+    {
+      "key": "x81",
+      "offered": [
+        "W10"
+      ],
+      "choice": "W10",
+      "correct": true,
+      "boundary": "Compare the direct sum with both hyperbola strips at floor(√200)=14, subtracting the weighted overlap with both indices at most 14 exactly once.",
+      "service_ms": 282.9,
+      "control": false
+    }
+  ]
+}

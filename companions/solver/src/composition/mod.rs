@@ -1,5 +1,6 @@
 //! Closed, versioned composition. A plan authorizes no conclusion. The
 //! verifier re-instantiates the selected recipe from the original question.
+mod budget;
 mod check;
 mod indexed;
 mod integral;
@@ -11,6 +12,14 @@ use std::collections::{BTreeMap, BTreeSet};
 pub use types::{registry, CompositionRequest};
 
 pub struct Composer;
+
+fn condition_node(req: &CompositionRequest, choice: &Choice, answer: V) -> Res<V> {
+    let slot = &choice.slots[0];
+    let goal = req.goal(choice, slot)?;
+    let evidence = json!({"family_sha256":digest(req.subject),"conditions":answer});
+    let record = node(slot, &goal, evidence, &BTreeMap::new())?;
+    Ok(json!({"rule":choice.rule,"strategy":choice.strategy,"nodes":[record]}))
+}
 
 impl Composer {
     pub fn plan(input: &V) -> Res<V> {

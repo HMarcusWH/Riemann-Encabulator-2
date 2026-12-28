@@ -88,9 +88,11 @@ python -IB companions/discovery/composition.py check --request REQUEST.json --pr
 
 Add `--expect EXPECTATION.json` to compare a separately retained plan expectation and `--lean /installed/lean` for the formal route. The [opt-in MCP profile](../mcp/README.md#compose-several-checked-steps) accepts `composition_solve` with `action="check"`, `request` and `proof` for nonformal proofs. A verified refutation can leave the positive objective unmet.
 
-For `q_sparse`, `same_coefficients_v1` and `boardman_8_2_v1`, the coordinator also exports `case-request.json` and `case-expected.json`. These support case replay, inspection and handoff of the underlying goals. Check the original composition request separately to verify the selected strategy, subject construction and any required formal result. The producer's copy of an expectation cannot establish the reviewer's intent.
+Add `--handoff NEW_DIR/handoff.json` to check the [evidence contract and associated receipts](../../docs/COMPOSITION-HANDOFF.md). Successful positive applications of `q_sparse`, `same_coefficients_v1` and `boardman_8_2_v1` also export `case-request.json` and `case-expected.json`. These support case replay, inspection and handoff of the underlying goals. Check the original composition request separately to verify the selected strategy, subject construction and any required formal result. The producer's copy of an expectation cannot establish the reviewer's intent.
 
 ### Hand off a case and the next experiment
+
+When an inline request sets `max_work`, pin the same positive integer in the independently prepared expectation. A missing or changed allocation stops handoff before packaging. The original solver and composition limits call this field `replay_work`. Legacy requests with no explicit allocation still accept the reviewer's chosen budget. For ordinary `check`, add `--require-objectives` when an affirmative goal must be met. A valid refutation can succeed in ordinary replay and fail that stronger completion requirement.
 
 Save either the verified planner reply or the arguments to `case_replay` as `request.json`. Use the separate expected statement above for the planner example. For a general case supply matching node ids and independently written expectations. In an installed wheel replace the script path below with `-m encabulator_mcp._engine.companions.discovery.research_case`.
 

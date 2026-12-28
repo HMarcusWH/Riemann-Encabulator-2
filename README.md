@@ -2,28 +2,29 @@
 
 **An open-source engine for cumulative, AI-assisted mathematical discovery.**
 
-**Rust 2.0.0-alpha.9 · MCP 0.7.0.** [Install from crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [Get MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Verification records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md)
+RE2 helps researchers and AI agents find a pattern, construct a proof or counterexample and reuse the method on a new problem. Keep the original question. Another researcher can check the answer against it and see which assumptions remain open.
 
-RE2 helps researchers and AI agents find a pattern, check what it proves and reuse the method on a new problem. You keep the question, the evidence and any assumptions the next researcher will need.
+[Try a case](docs/GETTING_STARTED.md#replay-a-case-from-current-source) · [Connect an AI agent](#run-as-an-mcp-server) · [Use Rust](#quick-start) · [What’s new](#new-in-this-checkout) · [Benchmarks](#which-benchmark-answers-your-question) · [All guides](docs/README.md)
 
-- **From source** · [Run a research case with Python](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#replay-a-case-from-current-source) or [connect an agent](#run-as-an-mcp-server). The current checkout includes the finite solver, composition planner and resumable research cases.
-- **Rust packages** · [Start with Rust](#quick-start) or [choose among twelve alpha.9 packages](#what-the-rust-crates-do). The research server and case tools run separately.
+## Try a result in one command
 
-[Why](#why-build-the-encabulator) · [How](#how-discovery-accumulates) · [What it can do](#what-the-encabulator-can-do) · [Examples](#mathematics-in-action) · [Research results](#research-applications) · [Benchmark guide](#which-benchmark-answers-your-question) · [AI agents](#run-as-an-mcp-server) · [Rust](#quick-start) · [Documentation](#documentation)
+How much of a hidden signal can you recover from a few measurements? An inequality from the [Riemann Hypothesis research](docs/PROVENANCE.md) gives a sharp lower bound on the signal’s rank. In a billion dimensions, the minimum is **999,900**. Allow one extra unit of positive spectral mass outside the disturbance’s 100 largest eigenvalues and the minimum drops to **980,001**.
 
-## New in this checkout
+From the [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2), run this with Python 3.12 and its standard library.
 
-**[End-to-end results, 28 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md)** · RE2 decided **48 of 48** generated requests across 24 templates. The 26 positive certificates and 22 checked obstructions matched their independent calculations. Both installed MCP and offline review reproduced every receipt. [Replay the proofs with Python alone](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs). The [Rust comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64-rust/RESULTS.md) covers the 19 core and 29 profile calls shared with alpha.9.
+```sh
+python3 -IBS research/kits/spectral/replay.py
+```
 
-The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) lets a Rust application or MCP client ask a question, inspect the proposed methods and carry the answer to an independent reviewer. For example, two equations may each be solvable while requiring different values of the same unknown. RE2 can exhibit the conflicting rows, accept a revised dictionary and recheck it.
+Look for `original_billion 999900`, `leak_billion 980001` and `Mutations rejected 28`. The [worked example](#minimum-rank-in-a-billion-dimensions) explains why both bounds are attainable. The [research case study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SPECTRAL_LINEAGE_CASE_STUDY.md) follows the argument into a reusable solver and an independent checker. The calculation establishes the rank bounds under the stated assumptions. The Riemann Hypothesis has a [separate research record](#research-applications).
 
-Call `engine_status` with `{"guide":"start"}` for the workflows in your session. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). These additions require the development checkout. The published packages above are the earlier release.
+**Rust 2.0.0-alpha.10 · MCP 0.8.0** · [Build from source](docs/GETTING_STARTED.md#install-from-a-local-checkout) · [Twelve Rust packages](#what-the-rust-crates-do) · [Verification records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). Until the [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) is available, use this checkout for the new features. The [alpha.9 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) include MCP 0.7.0 and predate the solver.
 
-For a question with several premises, use the [automatic composition planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md). It checks that the pieces use the same mathematical objects and witnesses. The optional `solver-composition` MCP profile adds `composition_plan` and `composition_solve`. An [offline Lean example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/COMPOSITION-LEAN.md) starts from a filtered complex with no uniform last page and verifies strong convergence degree by degree.
+### Try a negative decision, then a linked proof
 
-The [integral compression workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) finds cancellable pairs in filtered integer cochains and retains torsion. For a finite complex or an indexed family, the offline verifier can rebuild the submitted maps in Lean and check the induced isomorphisms on spectral pages and both Boardman obstruction groups.
+Two panels require the same rational coefficient to equal 1 and 2. Subtract the first row from the second. The left side is zero and the right side is one. That contradiction **completes a decision** about existence. A request to exhibit a common coefficient remains unmet. [Read the four possible objectives](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/READING-RESULTS.md).
 
-For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), try `engine_status` with `{"guide":"composition:causal_complex"}`. The example reduces an infinite differential to twice the right shift. Its inverse step works on a completed product but sends a single impulse outside the direct sum. On the direct sum, a separate projection proves the target incomplete. The solver can also discover a block pivot, undo polynomial shears, [check maps of presented groups](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/presented_map.json) and [compute periodic tower obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/integral_tower.json).
+With the candidate MCP wheel installed, run `python -IB verification/measurements/workflows/tasks.py` from the repository root. It also checks an all-level result for a two-state weighted shift, then changes one coefficient to confirm that the original proof no longer applies. For a linked derivation, [follow J01](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LINKED-WORKFLOWS.md) and require the same vector on both panels. [Browse the 71 guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#get-guidance-inside-a-client) or ask `engine_status` for `find:one vector for all panels`.
 
 ## Why build the Encabulator?
 
@@ -31,7 +32,7 @@ For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blo
 
 A proof can tell you which variables matter, which assumptions you can weaken or which cases you never need to enumerate. To use that insight elsewhere, you need to know why it worked and which parts of the argument survive a change of problem.
 
-The Encabulator grew out of [research on the Riemann Hypothesis](docs/PROVENANCE.md). A rank inequality from that work became a [tool for finding the smallest possible rank of a hidden signal](#minimum-rank-in-a-billion-dimensions). Give it a few bounds on a billion-dimensional system and it can return an exact answer without building the matrix.
+The Encabulator grew out of [research on the Riemann Hypothesis](docs/PROVENANCE.md). The same workflow now applies to [recurrences, graph counts and other problems](#mathematics-in-action). The [research results](#research-applications) link each claim to its source and review status.
 
 [Interactive mathematics](https://allfatherbi.com/research/riemann-encabulator/mathematics.html) · [From research papers to code](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_EXTRACTION_MAP.md) · [Results and proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md)
 
@@ -77,6 +78,29 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 | Repeat the changed problem | The saved history tells the planner to try the direct fit first. The new answer still has to pass verification. |
 
 [Run the demonstration](#continue-a-research-campaign) to move the case to a reviewer, recover the method and repeat the experiment. The three observations alone cannot establish the infinite law.
+
+## New in this checkout
+
+**One question can constrain several calculations.** In [this example](docs/GETTING_STARTED.md#check-a-composed-answer), solving $u+v=1$ gives one possible answer, $(1,0)$. Add $v=1$ and only $(0,1)$ works for both. The planner finds a common witness and the checker tests it against both equations.
+
+**[End-to-end results, 28 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md)** · RE2 decided **48 of 48** generated requests across 24 templates. The 26 positive certificates and 22 checked obstructions matched their independent calculations. Both installed MCP and offline review reproduced every receipt. These two parameter sets exercise the same families. The result measures regression coverage within those families. [Replay the proofs with Python alone](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs). The [Rust comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64-rust/RESULTS.md) covers the 19 core and 29 profile calls shared with alpha.9.
+
+The [single-goal solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can also show that a shared solution is impossible. A checked obstruction answers a decision question. A request for a positive witness remains unmet.
+
+Call `engine_status` with `{"guide":"start"}` for the workflows in your session. Use `{"guide":"workflows"}` to browse 71 task guides and eight linked sequences. For example, `{"guide":"workflow:W12"}` walks through finding a conflict and checking a repair against the original labels. For one goal, use `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods for 39 goal kinds include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md). Use MCP 0.8.0 from this checkout for these workflows.
+
+For a question with several premises, use the [automatic composition planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md). It checks that the pieces use the same mathematical objects and witnesses. The optional `solver-composition` MCP profile adds `composition_plan` and `composition_solve`. An [offline Lean example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/COMPOSITION-LEAN.md) starts from a filtered complex with no uniform last page and verifies strong convergence degree by degree.
+
+<details>
+<summary>Filtered complexes, torsion and infinite families</summary>
+
+For which weights does a shift on a direct sum have a filtered inverse? The [condition discovery example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CONDITION-DISCOVERY.md) derives $ab=0$ on a two-state cycle. It also checks why changing the support to a product changes the answer. Use `{"guide":"condition:parametric"}` in the composition profile to try it.
+
+The [integral compression workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) finds cancellable pairs in filtered integer cochains and retains torsion. For a finite complex or an indexed family, the offline verifier can rebuild the submitted maps in Lean and check the induced isomorphisms on spectral pages and both Boardman obstruction groups.
+
+For [interacting periods](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), try `engine_status` with `{"guide":"composition:causal_complex"}`. The example reduces an infinite differential to twice the right shift. Its inverse step works on a completed product but sends a single impulse outside the direct sum. On the direct sum, a separate projection proves the target incomplete. The solver can also discover a block pivot, undo polynomial shears, [check maps of presented groups](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/presented_map.json) and [compute periodic tower obstructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/examples/composition/integral_tower.json).
+
+</details>
 
 ## What the Encabulator can do
 
@@ -164,10 +188,10 @@ Allow the positive eigenvalues of $B$ beyond the largest 100 to sum to at most o
 <details>
 <summary>Run the Rust calculation and check the Python certificate</summary>
 
-With [Rust 1.100.1](docs/GETTING_STARTED.md#prerequisites) installed, reproduce the original case. The command prints `999900`.
+Run the [local example](docs/GETTING_STARTED.md#install-a-command) now. After publication, use the commands below with [Rust 1.100.1](docs/GETTING_STARTED.md#prerequisites). Both routes print `999900`.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -255,6 +279,8 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 
 ### Current solver
+
+The [expanded candidate benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/workflows/README.md) keep the original 48 questions separate from 21 budget and scope challenges. The opt-in completion-first planner decided **16 of 21** compared with 11 under the original policy. Two searches stayed open, two lacked required evidence and one input was invalid.
 
 | Question | Measured result |
 | --- | --- |
@@ -382,23 +408,23 @@ Look for `planner_only`, a complete replay of the moved case, `nonminimal` on th
 
 The [architecture](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ARCHITECTURE.md) separates search from verification. Python and Rust workers search for reductions and laws. The [Node.js planner](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-runtime/planner.mjs) constructs proofs for 11 supported families. Callers can check portable proofs against a separately supplied goal using [Python](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/python-sdk/README.md) or [Rust and WebAssembly](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/README.md). [Lean checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) cover specific propositions.
 
-The [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) includes datasets, study runners and six research kits. The [twelve published crates](#what-the-rust-crates-do) are versioned separately from MCP. A [build at the repository root](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#1-check-out-the-release-and-build-the-core) compiles the Rust core alone.
+The [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) includes datasets, study runners and six research kits. The [twelve Rust crates](#what-the-rust-crates-do) are versioned separately from MCP. A [build at the repository root](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#1-check-out-the-release-and-build-the-core) compiles the Rust core alone.
 
 **Replay the research.** From the root of a current checkout with Python 3.12, run `python3 -IB research/kits/replay.py --stdlib` for four studies. The [full replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) adds both stability studies on Linux with NumPy and SciPy. [Browse all six kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) and their [proofs and limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/THEOREMS.md#research-kits).
 
 <details>
-<summary>Check a filter optimum in the alpha.9 checkout</summary>
+<summary>Check a filter optimum in the alpha.10 checkout</summary>
 
-Use Git and Python 3.12 in a fresh directory.
+Before publication, use the candidate checkout and skip the clone and directory change. After publication, use Git and Python 3.12 in a fresh directory.
 
 ```sh
-git clone --branch v2.0.0-alpha.9 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git clone --branch v2.0.0-alpha.10 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
 python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
 ```
 
-Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
+Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it. In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](docs/PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
 
 </details>
 
@@ -414,7 +440,7 @@ Other [open questions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/m
 
 ## Quick start
 
-This example uses the [Rust core](CRATE.md). To run a research campaign, start with the [MCP installer](#run-as-an-mcp-server) or [research kits](#what-the-repository-adds).
+For the alpha.10 candidate, start with the [local build](docs/GETTING_STARTED.md#install-from-a-local-checkout). The commands below use the [Rust core](CRATE.md) from crates.io after publication. To run a research campaign, start with the [MCP installer](#run-as-an-mcp-server) or [research kits](#what-the-repository-adds).
 
 With rustup and a host linker installed, create a small application.
 
@@ -424,10 +450,10 @@ cargo +1.100.1 new encabulator-demo --edition 2021 --bin
 cd encabulator-demo
 ```
 
-Add this line to the existing `[dependencies]` table in `Cargo.toml`. In Rust, import the library as `riemann_encabulator`.
+After publication, add this line to the existing `[dependencies]` table in `Cargo.toml`. For a local candidate, follow the [path dependency example](docs/GETTING_STARTED.md#install-from-a-local-checkout). In Rust, import the library as `riemann_encabulator`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.9"
+riemann-encabulator-2 = "=2.0.0-alpha.10"
 ```
 
 ### Your first exact calculation
@@ -510,19 +536,21 @@ Download the HTML files from GitHub to use them offline.
 <details>
 <summary>Release procedures, source audits and archives</summary>
 
-- **Current qualification** · [Alpha.9 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA9_RELEASE_CHECKLIST.md) · [Production checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md) · [Expansion status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md)
+- **Current qualification** · [Alpha.10 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA10_RELEASE_CHECKLIST.md) · [Production checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md) · [Expansion status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md)
 - **Historical evidence** · [Development archive](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [P18a Lean source audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/p18a/source.md) · [1.x review template](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INDEPENDENT_REVIEW.md) · [1.0 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_CHECKLIST.md)
 
 </details>
 
 ### What the Rust crates do
 
+The alpha.10 registry links below are for use after publication. The solver is a private Rust dependency distributed with the matching MCP native worker and standalone solver executable.
+
 | Install | Use it for |
 | --- | --- |
-| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) | The [core library](CRATE.md) handles exact fractions, matrices, polynomials, finite trees and certificates. It supports `no_std`, uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
-| [Six arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/OPTIONAL_PROFILE_PACKAGES.md) | [Integer lattices](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md), [Gaussian rationals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/exact-complex/README.md), [combinatorics](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/finite-combinatorics/README.md), [multivariate polynomials](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/multivariate/README.md) and [validated real intervals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/validated-real/README.md) support `no_std`. [Arbitrary precision](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/README.md) uses heap storage and explicit budgets, and certifies rank, kernels and solutions of large sparse rational matrices. |
+| [Core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) | The [core library](CRATE.md) handles exact fractions, matrices, polynomials, finite trees and certificates. It supports `no_std`, uses caller-owned buffers, has no external dependencies and forbids unsafe code. |
+| [Six arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/OPTIONAL_PROFILE_PACKAGES.md) | [Integer lattices](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/integer-lattice/README.md), [Gaussian rationals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/exact-complex/README.md), [combinatorics](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/finite-combinatorics/README.md), [multivariate polynomials](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/multivariate/README.md) and [validated real intervals](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/validated-real/README.md) support `no_std`. [Arbitrary precision](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/README.md) uses heap storage and explicit budgets, and certifies rank, kernels and solutions of large sparse rational matrices. |
 | [Two libraries with commands](docs/GETTING_STARTED.md#install-a-command) | [`analytic-core`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/analytic-core/README.md) checks Fourier and rank constraints. [`encabulator-proof-verifier`](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/README.md) checks a supplied proof against your goal and policy. |
-| [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md) | [Discover a law](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md) from a model, [verify minimality](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md), then [save and reuse it](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/accumulation/README.md) on another model. |
+| [Three recurrence libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/MATHEMATICAL_COMPANIONS.md) | [Discover a law](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md) from a model, [verify minimality](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/theorems/README.md), then [save and reuse it](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/accumulation/README.md) on another model. |
 
 [Four native APIs in alpha.8](docs/API.md#native-research-apis-in-alpha8) bring signed Möbius sums, polynomial-ratio forecasts, stored-law screening and an opt-in filter policy to existing crates. All four run directly in Rust.
 
@@ -533,7 +561,7 @@ Download the HTML files from GitHub to use them offline.
 
 ### Release status and evidence
 
-[Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Published alpha.9 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Release checks and upgrades](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/RELEASE_STATUS.md) · [Build and test](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/INTEGRATED-BUILD.md) · [Contribute](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 Cite the [exact revision and result](CITATION.cff). [Provenance and the six Zeta-23 routes](docs/PROVENANCE.md#current-research-reading-list) · [Apache-2.0](LICENSE) · [Notice](NOTICE)
 

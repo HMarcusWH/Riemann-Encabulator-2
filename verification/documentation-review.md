@@ -1,4 +1,24 @@
-# Documentation review · 27 December 2026
+# Documentation review · 28 December 2026
+
+## Alpha.10 and MCP 0.8.0
+
+At [the PR 65 head](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/eaa193359bc9c1a074fdca3700f18573d169d606), the [navigation check](check_markdown_links.py) reached all 447 Markdown documents. The inventory covered eight root pages, 178 documentation pages, 104 companion pages, 81 research pages, 51 verification pages, 13 QA pages and twelve profile pages. The [release checklist](../docs/ALPHA10_RELEASE_CHECKLIST.md) adds one page.
+
+The scan flagged 78 pages containing alpha.9 or MCP 0.7.0. Those matches include legitimate provenance. Check active installation, selection and solver instructions against the matching manifests and executable examples. Keep earlier measurements, immutable mathematical sources, published receipts and historical checklists at their original revisions.
+
+| Reader | Problem found | Check in the updated guide |
+| --- | --- | --- |
+| New researcher | Seventeen links preceded the first section and the first shell example began at line 130. | [Run the first command](../README.md#try-a-result-in-one-command). Check both sharp bounds and the rejected mutations before following the research lineage. |
+| Returning researcher | The release changes appeared before the example of method reuse. | [Change the starting state](../README.md#what-changes-when-you-reuse-a-method). A valid old law can lose minimality. Follow the [solver example](../docs/SOLVER.md#start-with-one-shared-unknown) to distinguish a decision from a required witness. |
+| MCP user | Instructions used a profile and an executable before explaining installation. A previous installer omitted the new solver. | [Select full or base](../companions/mcp/README.md), connect the client and inspect `engine_status`. Confirm the profile before trying a composed goal. |
+| Rust consumer | Registry readers receive twelve separate pages. A working link could still install an earlier verifier. | [Check all twelve pages](test_docs.py) against the manifests and the pinned guide tree, including exact-version commands and imports. Check archive contents separately. |
+| Reviewer | A historical predecessor and an older audit format appeared in release instructions. | Use the [selected epoch](epochs/production-selection.json) for scope and [archive guide](../docs/RUST_CRATE_PREPARATION.md) for package evidence. Distinguish the [48 requests](measurements/pr64/README.md#replay-the-48-proofs) from the [48 Rust calls](measurements/pr64-rust/RESULTS.md). |
+
+The review covers local navigation, release-guide snapshots, package boundaries and selected worked examples. It does not establish independent mathematical review or availability of every external page.
+
+<a id="documentation-review--27-december-2026"></a>
+
+## Review of 27 December 2026
 
 **Can someone else tell what was asked, what was proved, how to check it and what to try next?** A useful starting point is the [signed reconstruction](../docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question). A second is the [recurrence handoff](../docs/END_TO_END.md#move-and-replay-a-recurrence-case). They illustrate two ways a correct calculation can leave work to do. The reviewer may have asked for a different kind of witness, or a saved law may cease to be minimal on a new model.
 

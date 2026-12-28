@@ -12,6 +12,10 @@ HERE = Path(__file__).resolve().parent
 VERIFY = HERE.parents[1] / "verification"
 
 
+class MissingPremise(ValueError):
+    """The constructor lacks a required positive premise."""
+
+
 def _module(path):
     spec = importlib.util.spec_from_file_location("_pilot_producer_" + path.stem, path)
     module = importlib.util.module_from_spec(spec)
@@ -25,7 +29,7 @@ def _model(questions):
     for key in ("law", "orbit"):
         result = route.propose(questions[key], limits={"work": 10000}, strategy="transfer")
         if not result["checked"]:
-            raise ValueError(f"{key} does not verify the specified monic law")
+            raise MissingPremise(f"{key} does not verify the specified monic law")
         evidence[key] = result["evidence"]
     # Multiplication on columns advances the actual state. The independent
     # reviewer instead pulls the observable back along the transition.
@@ -43,7 +47,7 @@ def _model(questions):
             terms.append(str(dot(output)))
         state = [dot(row) for row in matrix]
     if any(v != "0" for v in terms):
-        raise ValueError("the specified zero window contains a nonzero term")
+        raise MissingPremise("the specified zero window contains a nonzero term")
     wire = json.dumps(q, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode() + b"\n"
     evidence["window"] = dict(goal_sha256=sha256(wire).hexdigest(), values=terms)
     return evidence
@@ -61,7 +65,7 @@ def _weil(subject, questions):
             proof = adapter.propose(goal, parents, {})
             conclusion, assumptions, _ = adapter.check(goal, proof, parents, {}, {})
             if assumptions or conclusion["status"] != "established":
-                raise ValueError("unapproved analytical premises")
+                raise MissingPremise("unapproved analytical premises")
             parents = {slot: dict(goal=goal, evidence=proof, parents=parents, conclusion=conclusion)}
             evidence[slot] = proof
         claim, certificate = api.WeilPortable()._export(parents, dict(slack=subject["slack"]))

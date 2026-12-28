@@ -1,0 +1,81 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "family": {
+      "kind": "parametric",
+      "ring": "Z",
+      "index": "N",
+      "grading": "cochain",
+      "assembly": "product",
+      "filtration": "tail",
+      "target": "exactness",
+      "variables": [
+        "u"
+      ],
+      "law": {
+        "type": "affine",
+        "incoming": [
+          [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        "outgoing": [
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "subject": "family",
+  "objective": {
+    "predicate": "discover_conditions",
+    "scope": "specified_integral_family",
+    "quantifiers": [
+      "for_all_parameters",
+      "for_all_levels"
+    ],
+    "required_rule": null,
+    "allowed_assumptions": [],
+    "formal": false
+  },
+  "policy": {
+    "version": 1,
+    "allowed_operations": [
+      "derive_conditions_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 8,
+    "max_attempts": 32,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_bits": 65536,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

@@ -98,6 +98,28 @@ def run(cli_producer):
     # Direct independent solver questions and the hand-wired adjacent pair.
     s = subject("filtered_pages")
     ev, result = make(s, "page_target")
+    # Invalid evidence from an otherwise available provider is a failed
+    # check, never a recoverable missing premise.
+    def corrupt(provider, action, arg):
+        answer = backend(provider, action, arg)
+        if provider == "solver":
+            answer["evidence"]["goal_sha256"] = "0"*64
+        return answer
+
+    try:
+        api.solve(records[-1][0], corrupt)
+    except api.InvalidEvidence:
+        pass
+    else:
+        raise AssertionError("corrupt provider did not fail verification")
+    # Future mixed-provider choices cannot be executed on separate full budgets.
+    planned = api.plan(records[-1][0], backend)
+    planned["alternatives"].append(dict(planned["alternatives"][0], engine="rust"))
+    for alternatives in (planned["alternatives"], list(reversed(planned["alternatives"]))):
+        with patch.object(api, "plan", return_value=dict(planned, alternatives=alternatives)):
+            blocked = api.solve(records[-1][0], None)
+        assert blocked["status"] == "open" and blocked["missing"] == ["shared_provider_reservation"]
+        assert blocked["work"]["attempts"] == 0
     examples = ROOT / "companions/solver/examples/homological"
     first = json.loads((examples / "filtered_lifts.json").read_bytes())
     target = json.loads((examples / "bounded_filtration.json").read_bytes())
@@ -166,6 +188,7 @@ def run(cli_producer):
     exempt["objects"]["subject"] = early
     failed = api.solve(exempt, backend)
     assert failed["status"] == "open" and failed["proof"] is None and not failed["objective_met"]
+    assert failed["trace"][-1]["reason"] == "missing_premise"
     for values in (["0", "0"], ["1", "0"]):
         spoof = dict(goal_sha256=digest(dict(window, start=1)), values=values)
         reject(review.check, early, dict(ev, window=spoof))

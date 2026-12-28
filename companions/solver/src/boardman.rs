@@ -23,7 +23,7 @@ fn input<'a>(g: &'a Value, m: &mut Meter) -> Res<(&'a str, &'a Value)> {
 
 pub(crate) fn solve(g: &Value, m: &mut Meter) -> Res<Value> {
     let (method, data) = input(g, m)?;
-    let answer = enc_boardman::certify(method, data)?;
+    let answer = enc_boardman::certify_in(&mut m.boardman, method, data)?;
     m.charge(
         serde_json::to_vec(&answer)
             .map_err(|e| e.to_string())?
@@ -36,7 +36,7 @@ pub(crate) fn solve(g: &Value, m: &mut Meter) -> Res<Value> {
 pub(crate) fn check(g: &Value, r: &Value, m: &mut Meter) -> Res<()> {
     let (method, data) = input(g, m)?;
     m.charge(serde_json::to_vec(r).map_err(|e| e.to_string())?.len())?;
-    enc_boardman::check(method, data, r)?;
+    enc_boardman::check_in(&mut m.boardman, method, data, r)?;
     finite_homology(data, r, m)
 }
 

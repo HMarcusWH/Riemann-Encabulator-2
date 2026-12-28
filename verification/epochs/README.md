@@ -1,10 +1,15 @@
 # Qualification epochs
 
-The [2.0 production selection](production-selection.json) combines the imported
-1.x baseline and named additive fragments. For the current candidate, start
-with the [P24 rehearsal](#bounded-core-p24-rehearsal) and the [production
-qualification procedure](#hosted-production-qualification-v1). The P16a.1
-and P16a.2 records below document the earlier transition to 2.0.
+The [production-2 selection](production-selection.json) proposes 206 bounded
+core contracts. It retains 202 contracts from production-1 and adds four for
+[graded coordinates, signed actions, filtered maps and chain maps](../scope_fragments/solver-bounded-core.json).
+The [contract rationale](../../docs/adr/solver-bounded-core.md) gives their
+assumptions and limits. The private solver and MCP have separate tests.
+
+[Reconstruct the proposal](#additive-production-epochs), compare the
+[P24 rehearsal](#bounded-core-p24-rehearsal) and follow the
+[protected qualification procedure](#hosted-production-qualification-v1).
+The P16a.1 and P16a.2 records document the earlier transition to 2.0.
 
 ## Historical baseline
 
@@ -46,7 +51,7 @@ The workflow tests the Rust companions in separate jobs. The arbitrary
 precision profile fetches its locked dependencies before its offline tests.
 The proof runtime runs independently with Node 22. A separate [staged
 package workflow](../../.github/workflows/profile-packages.yml) builds the
-six profiles and the core for an external Cargo consumer on all three hosts.
+twelve release crates and tests the packaged code on all three hosts.
 
 Preview results carry their technical evidence and candidate identities.
 Production qualification follows the protected workflow and external review
@@ -188,14 +193,18 @@ contracts on that owner's row. Schema 1 admits additive records. Changes to
 an existing proposition or arithmetic range require a distinct contract ID.
 
 To reproduce the committed proposal, run the following Bash commands in a
-full checkout of the candidate. The assembler uses all authored additive
-fragments, reconstructs the selection and registries in a temporary Git
-index, and verifies that the resulting tree equals the committed one. Set
-`base` from the independently identified predecessor for the epoch.
-For the first bounded-core production proposal it is the pin below.
+full checkout of the candidate. The assembler applies the fragments added
+since the predecessor, reconstructs the selection and registries in a
+temporary Git index and compares the resulting tree with the committed tree.
+
+For production-2, use the pre-solver snapshot below for the draft, proposal,
+review and hosted qualification. Check its commit, tree and inherited scope
+digest against the reviewed predecessor and the [selection](production-selection.json).
+Production-1 used `f9c3d7afac9c94215509c7768f016b300a28c037`. The historical
+replay above still uses that commit.
 
 ```sh
-base=f9c3d7afac9c94215509c7768f016b300a28c037
+base=d8aec001050055fcd77eca3ce668f6d3580a2c91
 candidate=$(git rev-parse HEAD)
 tree=$(git rev-parse "$candidate^{tree}")
 generated=$(mktemp -d)
@@ -261,6 +270,12 @@ python3 -B -I "$review" inspect --repo "$repo" --candidate-commit "$candidate" \
   --source-repo "HMarcusWH/zeta-23-lean=$research_checkout"
 ```
 
+For production-2 the 236 source references comprise 90 local justifications
+and 146 references to two Zeta-23 revisions. The research checkout must
+contain both `24895bed922d8a24ed8937c1cac56547260d4ddf` and
+`d649f57310bb05a306d3d488ba019e4ab45b0b20` with the referenced blobs.
+Inspect `source_blobs` for unresolved `SOURCE_CLONE_REQUIRED` rows.
+
 The review input contains the proposed `expected` object and trusted scope
 validator digests. The reviewer supplies the approval and communicates its
 authenticated SHA-256 through the independent review channel after review.
@@ -313,6 +328,14 @@ on the independently reviewed protected ref. The ref must point at
 approval repository must be readable by the workflow and contain `approval.json`
 at its root at `approval_commit`. Supply full 40-character lowercase Git
 commit IDs and the externally authenticated 64-character lowercase SHA-256.
+
+For a crate release, dispatch on protected `main`. Set `base` to the
+[production-2 predecessor](#additive-production-epochs) and `candidate` to
+the final main commit used for package staging. The owner or reviewer can keep
+the approval in a separate release-control branch. Pin the commit containing
+it and link `review_ref` to the exact review decision. Keep this evidence
+outside the candidate tree. If the candidate changes, regenerate the evidence
+for that revision.
 
 ```sh
 export GITHUB_REPOSITORY=HMarcusWH/Riemann-Encabulator-2

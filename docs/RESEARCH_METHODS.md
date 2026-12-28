@@ -1,14 +1,16 @@
-# Research methods in alpha.9
+# Research methods in alpha.10
 
-Use the [Rust packages](API.md#native-research-apis-in-alpha8) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [release checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
+<a id="research-methods-in-alpha9"></a>
 
-For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use the alpha.9 checkout. For an example with a specific review criterion, [check the signed reconstruction](#does-the-evidence-answer-the-question). The table below covers the release checkout.
+Use the [Rust packages](API.md#native-research-apis-in-alpha8) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [source checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
+
+For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use the alpha.10 checkout. For an example with a specific review criterion, [check the signed reconstruction](#does-the-evidence-answer-the-question).
 
 | Task | Required setup | Expected evidence |
 | --- | --- | --- |
 | [Extend an older experiment](../research/kits/README.md) | Alpha.7 or later, Python 3.12, Linux with NumPy and SciPy for all six | [Witnesses and a replay receipt](END_TO_END.md#replay-the-research-kits) |
 | [Solve a filter problem](#first-result-in-three-commands) | Python 3.12 | An optimum of 1, an independent acceptance and a rejected change |
-| [Check the portable proof](#use-the-published-verifier) | Python 3.12 and the installed alpha.9 verifier | The proof establishes 1 and fails for a target of 2 |
+| [Check the portable proof](#use-the-rust-verifier) | Python 3.12 and the matching alpha.10 verifier | The proof establishes 1 and fails for a target of 2 |
 | [Use the Rust API](#generate-and-check-a-filter-in-rust) | Rust 1.100.1, the goal and a rule policy | An exact value or a separately certified interval |
 | [Run a model through search](#run-a-checked-model) | Python 3.12, SymPy and Rust | A proposed law and a check against the supplied model |
 | [Replay an ordered product](#replay-a-million-ordered-words) | Python and the specified weight representation | An exact vector, work counts and a digest |
@@ -38,11 +40,13 @@ python3 -B companions/discovery/strategy_check.py qa/integration/filter/positive
 
 Expect `rejected`. The checker reads the original problem independently of the proof. A successful replay for the first matrix gives no guarantee for the second.
 
-### Use the published verifier
+<a id="use-the-published-verifier"></a>
+
+### Use the Rust verifier
 
 The [export command](#first-result-in-three-commands) saves the portable proof in `tie.portable.json`. The Rust verifier reads this packet. Keep `tie.proof.json` for the Python strategy checker. The exporter refuses to overwrite an existing file.
 
-[Install the alpha.9 verifier](GETTING_STARTED.md#install-a-command) and put Cargo's binary directory on your path. Save the following as `check_tie.py` in the repository root and run `python3 -IB check_tie.py`. It uses the SDK from this checkout. The matrix and allowed signs come from the [original problem](../qa/integration/filter/tie.json). Only the claimed optimum changes between checks.
+In Bash, [install the verifier from this checkout](../companions/proof-verifier/README.md#install-the-verifier) and run `export PATH="$PWD/target/verifier/bin:$PATH"` from the repository root. After publication, you can [install the same version from crates.io](GETTING_STARTED.md#install-a-command). Save the following as `check_tie.py` in the repository root and run `python3 -IB check_tie.py`. It uses the SDK from this checkout. The matrix and allowed signs come from the [original problem](../qa/integration/filter/tie.json). Only the claimed optimum changes between checks.
 
 ```python
 from pathlib import Path
@@ -54,7 +58,7 @@ from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
 binary = shutil.which("encabulator-proof-verifier")
 if binary is None:
-    raise SystemExit("Install the alpha.9 verifier and add it to PATH")
+    raise SystemExit("Install the alpha.10 verifier and add it to PATH")
 verifier = ProofVerifier(Path(binary).resolve(), timeout_seconds=30)
 policy = verifier.filter_policy()
 problem = canonical_bytes({
@@ -228,7 +232,7 @@ Both examples use 1,048,576 ordered products of noncommuting operators. The four
 
 ## Screened recurrence search
 
-For a **Rust application**, use [`screened_conjecture`](../companions/theorems/README.md#screen-stored-laws-in-alpha9) with stored integer laws and two order limits. This API rechecks the supplied taps and extends an ordinary Hankel search on a miss. It uses checked `i128` and accepts up to 4,096 samples. Pass the candidate to `verify_minimal` on your model. The [three-crate example](MATHEMATICAL_COMPANIONS.md) compares fallback with an independently reconstructed law.
+For a **Rust application**, use [`screened_conjecture`](../companions/theorems/README.md#screen-stored-laws-in-alpha10) with stored integer laws and two order limits. This API rechecks the supplied taps and extends an ordinary Hankel search on a miss. It uses checked `i128` and accepts up to 4,096 samples. Pass the candidate to `verify_minimal` on your model. The [three-crate example](MATHEMATICAL_COMPANIONS.md) compares fallback with an independently reconstructed law.
 
 For a new observable integer orbit, run the source checkout's [screened worker](../research/accumulation/screened.py). It asks for the least positive degree of a monic integer recurrence. It supports 32 observations of one scalar output from a model of dimension 1 through 16. The published Rust memory API still accepts laws according to its caller's verifier. The original accumulation study and its snapshots remain frozen.
 
@@ -270,7 +274,7 @@ The [larger comparison](PERFORMANCE.md#reusing-verified-laws) also used a separa
 
 ## Try a factorial prefix
 
-To fit just the ratio in Rust, the [alpha.9 precision profile](../profiles/arbitrary-precision/README.md#find-a-changing-ratio-in-alpha8) uses `Q(n) a[n+1] = P(n) a[n]`. The zero-sum worker below represents those coefficients as `[-P, Q]`. Only the worker experiment checks against a separate generating rule. [Native forecast results](PERFORMANCE.md#native-ratio-replay)
+To fit just the ratio in Rust, the [arbitrary-precision profile](../profiles/arbitrary-precision/README.md#find-a-changing-ratio-in-alpha8) uses `Q(n) a[n+1] = P(n) a[n]`. The zero-sum worker below represents those coefficients as `[-P, Q]`. Only the worker experiment checks against a separate generating rule. [Native forecast results](PERFORMANCE.md#native-ratio-replay)
 
 The screened worker targets fixed coefficients. To try coefficients that depend on the index, call the [research worker](../research/accumulation/engine/src/main.rs) directly. Run this from the repository root in Bash with Python 3.12 and Rust 1.100.1. The input uses decimal strings so even $31!$ reaches the worker exactly.
 
@@ -318,6 +322,6 @@ For the original 88 LPs, the canonical goal and proof digests remain fixed. The 
 
 The finite and delivery jobs each install Rust 1.100.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
 
-The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA9_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
+The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA10_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
 
 [Documentation](README.md) · [Study protocols](../research/PROTOCOLS.md) · [Benchmark results](PERFORMANCE.md#research-benchmarks) · [Verification guide](../verification/README.md)

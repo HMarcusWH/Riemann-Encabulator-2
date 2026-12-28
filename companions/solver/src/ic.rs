@@ -50,8 +50,7 @@ fn tower(s: &V) -> Res<(BigInt, BigInt)> {
     Ok((modulus, step))
 }
 
-fn classify_tower(s: &V) -> Res<V> {
-    let (m, p) = tower(s)?;
+fn classify_tower((m, p): (BigInt, BigInt)) -> Res<V> {
     let free = m.is_zero();
     let ml = !free || p.abs() <= BigInt::one();
     let mut chain = vec!["1".to_string()];
@@ -83,135 +82,41 @@ fn classify_tower(s: &V) -> Res<V> {
     )
 }
 
-// An all-zero pivot count requests a search for an invertible coordinate
-// block. The same permutations at every lag give filtered isomorphisms.
-fn automatic(s: &V) -> Res<bool> {
-    let cells = array(&s["cells"])?;
-    check((1..=8).contains(&cells.len()), "cell count")?;
-    Ok(cells.iter().all(|c| c[0] == 0))
+// A normalized subject belongs to one phase. Consuming it prevents a
+// verifier from sharing construction-time arithmetic or pivot choices.
+pub(crate) enum Prepared<'a> {
+    Causal(ic_causal::Input),
+    Presented(Box<ic_presented::Prepared<'a>>),
+    Tower((BigInt, BigInt)),
 }
 
-fn auto_shape(s: &V) -> Res<(V, usize, usize)> {
-    let mut x = 0;
-    let mut y = 0;
-    for c in array(&s["cells"])? {
-        let width = |v: &V| {
-            v.as_u64()
-                .filter(|n| *n <= 6)
-                .map(|n| n as usize)
-                .ok_or("invalid auto width")
-        };
-        check(array(c)?.len() == 3 && c[0] == 0, "automatic shape")?;
-        let (a, b) = (width(&c[1])?, width(&c[2])?);
-        check(a + b > 0, "empty cell")?;
-        x += a;
-        y += b;
+pub(crate) fn prepare(s: &V) -> Res<Prepared<'_>> {
+    #[cfg(test)]
+    measurements::NORMALIZATIONS.set(measurements::NORMALIZATIONS.get() + 1);
+    match s["kind"].as_str() {
+        Some("causal_complex") => Ok(Prepared::Causal(ic_causal::Input::parse(s, true)?)),
+        Some("presented_map") => Ok(Prepared::Presented(Box::new(ic_presented::prepare(s)?))),
+        Some("integral_tower") => Ok(Prepared::Tower(tower(s)?)),
+        _ => Err("unknown integral subject".into()),
     }
-    check(
-        (1..=7).contains(&x) && (1..=7).contains(&y),
-        "auto widths outside 1..7",
-    )?;
-    let mut q = s.clone();
-    // Validate the entire input using a provisional split of the same
-    // dimensions. Planning need not run the minor search.
-    q["cells"] = json!([[1, x - 1, y - 1]]);
-    ic_causal::validate(&q)?;
-    Ok((q, x, y))
 }
 
-fn combinations(n: usize, p: usize) -> Vec<Vec<usize>> {
-    let mut sets: Vec<Vec<usize>> = (1usize..1 << n)
-        .filter(|mask| mask.count_ones() as usize == p)
-        .map(|mask| (0..n).filter(|i| mask & (1 << i) != 0).collect())
-        .collect();
-    // Numeric mask order would test [1, 2] before [0, 3].
-    sets.sort_unstable();
-    sets
-}
-
-fn pivot_first(selected: &[usize], n: usize) -> Vec<usize> {
-    let mut order = selected.to_vec();
-    order.extend((0..n).filter(|i| !selected.contains(i)));
-    order
-}
-
-fn permuted_bands(bands: &[V], rows: &[usize], cols: &[usize]) -> V {
-    let row = |r: &V| V::Array(cols.iter().map(|&j| r[j].clone()).collect());
-    let band = |b: &V| V::Array(rows.iter().map(|&i| row(&b[i])).collect());
-    V::Array(bands.iter().map(band).collect())
-}
-
-fn select(s: &V) -> Res<Option<(V, V)>> {
-    let (mut q, x, y) = auto_shape(s)?;
-    let bands = array(&s["bands"])?;
-    let finite = s["assembly"] == "direct_sum";
-    // Retain the original scalar order and swaps, including the order of
-    // all residual coordinates in previously issued certificates.
-    for i in 0..y {
-        for j in 0..x {
-            if matches!(bands[0][i][j].as_str(), Some("-1" | "1"))
-                && (!finite || bands[1..].iter().all(|b| b[i][j] == "0"))
-            {
-                for b in q["bands"].as_array_mut().ok_or("bands")? {
-                    let rows = b.as_array_mut().ok_or("band")?;
-                    rows.swap(0, i);
-                    for row in rows {
-                        row.as_array_mut().ok_or("row")?.swap(0, j);
-                    }
-                }
-                return Ok(Some((q, json!([i, j]))));
-            }
+impl Prepared<'_> {
+    pub(crate) fn solve(self) -> Res<V> {
+        match self {
+            Self::Causal(input) => input.solve(),
+            Self::Presented(p) => ic_presented::solve_prepared(*p),
+            Self::Tower(t) => classify_tower(t),
         }
     }
-    // At most 3381 blocks for two widths of seven. Test the constant
-    // minor first, then the full polynomial on finite support only.
-    for p in 2..=x.min(y).min(6) {
-        let columns = combinations(x, p);
-        for rows in combinations(y, p) {
-            for cols in &columns {
-                if !ic_causal::unit_minor(&bands[..1], &rows, cols)?
-                    || (finite && bands.len() > 1 && !ic_causal::unit_minor(bands, &rows, cols)?)
-                {
-                    continue;
-                }
-                q["cells"] = json!([[p, x - p, y - p]]);
-                q["bands"] = permuted_bands(bands, &pivot_first(&rows, y), &pivot_first(cols, x));
-                return Ok(Some((q, json!({"rows":rows, "columns":cols}))));
-            }
-        }
-    }
-    Ok(None)
 }
 
 pub fn validate(s: &V) -> Res<()> {
-    match s["kind"].as_str() {
-        Some("causal_complex") if automatic(s)? => auto_shape(s).map(|_| ()),
-        Some("causal_complex") => ic_causal::validate(s),
-        Some("presented_map") => ic_presented::validate(s),
-        Some("integral_tower") => tower(s).map(|_| ()),
-        _ => Err("unknown integral subject".into()),
-    }
+    prepare(s).map(|_| ())
 }
 
 pub fn solve(s: &V) -> Res<V> {
-    match s["kind"].as_str() {
-        Some("causal_complex") if automatic(s)? => {
-            let Some((q, selected)) = select(s)? else {
-                return Ok(
-                    json!({"witness":{"selected":null},"conclusion":{"status":"unknown","compression":false,
-                        "obstruction":null,"convergence":null,"selected":null}}),
-                );
-            };
-            let mut answer = ic_causal::solve(&q)?;
-            answer["witness"]["selected"] = selected.clone();
-            answer["conclusion"]["selected"] = selected;
-            Ok(answer)
-        }
-        Some("causal_complex") => ic_causal::solve(s),
-        Some("presented_map") => ic_presented::solve(s),
-        Some("integral_tower") => classify_tower(s),
-        _ => Err("unknown integral subject".into()),
-    }
+    prepare(s)?.solve()
 }
 
 pub fn truncation(s: &V, levels: usize) -> Res<V> {
@@ -219,12 +124,57 @@ pub fn truncation(s: &V, levels: usize) -> Res<V> {
         s["kind"] == "causal_complex",
         "only causal complexes have prefixes",
     )?;
-    if automatic(s)? {
-        let (q, selected) = select(s)?.ok_or("no admissible coordinate pivot")?;
-        let mut a = ic_causal::truncation(&q, levels)?;
-        a["selected"] = selected;
-        Ok(a)
-    } else {
-        ic_causal::truncation(s, levels)
+    ic_causal::Input::parse(s, true)?.truncation(levels)
+}
+
+#[cfg(test)]
+pub(crate) mod measurements {
+    use super::*;
+    use crate::{composition::run, Composer};
+    use std::cell::Cell;
+
+    thread_local! {
+        pub(crate) static NORMALIZATIONS: Cell<usize> = const { Cell::new(0) };
+        pub(crate) static SEARCHES: Cell<usize> = const { Cell::new(0) };
+    }
+
+    fn counts() -> (usize, usize) {
+        (NORMALIZATIONS.replace(0), SEARCHES.replace(0))
+    }
+
+    #[test]
+    fn one_normalization_per_integral_phase() {
+        for raw in [
+            include_str!("../examples/composition/causal_complex.json"),
+            include_str!("../examples/composition/presented_map.json"),
+            include_str!("../examples/composition/integral_tower.json"),
+        ] {
+            let mut q: V = serde_json::from_str(raw).unwrap();
+            let automatic = q["objects"]["subject"]["kind"] == "causal_complex";
+            if automatic {
+                q["objects"]["subject"]["cells"] = json!([[0, 2, 2]]);
+            }
+            let pivots = usize::from(automatic);
+            counts();
+            Composer::plan(&q).unwrap();
+            assert_eq!(counts(), (1, 0));
+            let fresh = Composer::solve(&q).unwrap();
+            // Separate construction and canonical replay.
+            assert_eq!(counts(), (2, 2 * pivots));
+            Composer::check(&q, &fresh["candidate"]).unwrap();
+            assert_eq!(counts(), (1, pivots));
+            let mut tight = q.clone();
+            tight["limits"]["max_attempts"] = json!(2);
+            let saved = Composer::solve(&tight).unwrap();
+            assert_eq!(counts(), (1, 0));
+            let resumed = run(
+                "continue",
+                &json!({"request":q,"checkpoint":saved["checkpoint"]}),
+            )
+            .unwrap();
+            assert_eq!(resumed["candidate"], fresh["candidate"]);
+            assert_eq!(resumed["work"], fresh["work"]);
+            assert_eq!(counts(), (2, 2 * pivots));
+        }
     }
 }

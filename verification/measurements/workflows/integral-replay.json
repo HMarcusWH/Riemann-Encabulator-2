@@ -1,0 +1,1 @@
+{"independent_pivot_searches": {"v1": 1, "v2_direct": 0}, "median_ms": {"compose": 3.519, "native_solve": 3.201, "replay": 3.23, "resume": 2.827, "v1_independent": 4.408, "v2_direct": 0.876}, "native_replay": 32768, "native_work": {"attempts": 3, "construct": 32771, "replay": 32768}, "peak_kib": {"child": 27888, "driver": 27888}}

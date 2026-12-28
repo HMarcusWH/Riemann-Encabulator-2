@@ -34,6 +34,7 @@ without unresolved ancestors by blocked requested outputs, then id. It
 recommends; it approves nothing.
 """
 import argparse
+from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
 from collections import Counter
@@ -172,6 +173,27 @@ def _analysis():
 # Never retain a verified answer from a previous request. Only the canonical
 # source and untrusted proposal work may be shared inside this case operation.
 _GRAPH_SCOPE = ContextVar("research_case_graph_scope", default=None)
+
+
+@contextmanager
+def _batch_item(imports):
+    """Reuse only installed checker code in a single inline batch.
+
+    Every item gets a new graph session, budget, derived facts and adapter
+    state. The cache belongs to the worker and never comes from the wire.
+    """
+    if imports is None:
+        yield
+        return
+    allowed = (("_case_contract", ROOT / "verification/check_case_contract.py"),
+               ("_solver_checker", ROOT / "verification/check_solver.py"))
+    state = {key: imports[key] for key in allowed if key in imports}
+    token = _GRAPH_SCOPE.set(state)
+    try:
+        yield
+        imports.update((key, state[key]) for key in allowed if key in state)
+    finally:
+        _GRAPH_SCOPE.reset(token)
 
 
 def _with_graph_session(run):
@@ -1599,10 +1621,16 @@ def handoff(request_path, expected_path, out, revision):
     if isinstance(req, dict) and "node" in req:
         # The planner's status and search history have no authority over replay.
         method = req.get("handoff")
-        req = {"nodes": [req["node"]]}
+        req = {"nodes": [req["node"]], **{k: req[k] for k in ("requested", "max_work") if k in req}}
     exact(req, ("nodes",), ("requested", "max_work"), what="inline request")
     need(isinstance(req["nodes"], list) and 1 <= len(req["nodes"]) <= MAX_NODES, "expected 1 to 256 nodes")
     expected = read_expected(expected_path)
+    if "max_work" in req:
+        # A supplied producer budget may never silently replace the
+        # independent allocation or turn a bounded replay into an unlimited one.
+        need(type(req["max_work"]) is int and req["max_work"] > 0, "max_work is a positive integer")
+        need("max_work" in expected, "explicit max_work requires a matching independent expectation")
+        need(req["max_work"] == expected["max_work"], "handoff max_work differs from independent expectation")
     nodes = []
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)

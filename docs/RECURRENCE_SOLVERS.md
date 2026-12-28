@@ -1,6 +1,6 @@
 # Which recurrence solver should I use?
 
-[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the current and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
+[Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the alpha.9 and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
 
 For a clean sequence with a constant-coefficient recurrence, start with **Hankel or Berlekamp–Massey (BM)**. The Encabulator includes both. Use the other methods below when you have additional structure or need a stronger conclusion.
 
@@ -15,7 +15,7 @@ For a clean sequence with a constant-coefficient recurrence, start with **Hankel
 
 **Which benchmark applies?** The [Rust measurements](PERFORMANCE.md#rust-benchmarks) time the native routes. The [research comparisons](PERFORMANCE.md#research-benchmarks) include other implementations and, in some cases, communication with a worker. For a complete application, [save and recheck a law](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application).
 
-**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The alpha.9 [native APIs](API.md#native-research-apis-in-alpha8) include `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The current MCP companion also offers a planner that tries a supplied method with a direct fallback.
+**Using a crate?** The Rust [theorem](../companions/theorems/README.md), [discovery](../companions/discovery/rust/README.md) and [accumulation](../companions/accumulation/README.md) companions expose separate operations. The [native APIs](API.md#native-research-apis-in-alpha8) include `screened_conjecture` and `ratio::discover_ratio`. The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) and comparison scripts run separately in the checkout. The current MCP companion also offers a planner that tries a supplied method with a direct fallback.
 
 [Measured results and timings](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) · [Reproduce the experiments](../research/recurrence-benchmarks/README.md)
 

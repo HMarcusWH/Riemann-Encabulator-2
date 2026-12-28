@@ -28,7 +28,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
-RELEASE = ROOT / "verification/release-packages-alpha9.json"
+RELEASE = ROOT / "verification/release-packages-alpha10.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -222,14 +222,17 @@ def offline_source(work, manifest):
 
 def check_consumer_pins(version, root=ROOT):
     """Keep local consumers on the staged API while preserving their own package versions."""
+    mcp_components = (*PROFILES, "analytic-core", *COMPANIONS.values())
     for path, names in [
         ("companions/discovery/native/Cargo.lock", [FAMILY, FAMILY + "-finite-combinatorics"]),
+        ("companions/solver/Cargo.lock", [FAMILY, FAMILY + "-arbitrary-precision"]),
+        ("companions/mcp/native/Cargo.lock", [FAMILY] + [FAMILY + "-" + slug for slug in mcp_components]),
         ("verification/native_analytic_reference/Cargo.lock", [FAMILY, FAMILY + "-validated-real"]),
     ]:
         rows = toml(root / path)["package"]
         pins = sorted((item["name"], item["version"]) for item in rows
                       if item["name"] in names and "source" not in item)
-        require(pins == [(name, version) for name in names], f"stale consumer release pin in {path}")
+        require(pins == [(name, version) for name in sorted(names)], f"stale consumer release pin in {path}")
     for path in ["verification/epochs/production-selection.json", "verification/release_scope.json"]:
         require(json.loads((root / path).read_bytes())["candidate_version"] == version,
                 f"stale production candidate in {path}")

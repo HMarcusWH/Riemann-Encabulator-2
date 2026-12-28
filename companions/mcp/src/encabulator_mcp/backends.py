@@ -67,32 +67,53 @@ def solver_available():
         return False
 
 
-def available():
-    from . import formal, studies  # noqa: F811
-    from .proofs import _node
-    try:
-        major = _node("--version").split(b".")[0]
-        node = major.startswith(b"v") and int(major[1:]) >= 22
-    except ValueError:
-        node = False
+def available(required=None):
+    """Probe only the selected backends. None is the installation diagnostic."""
+    def node():
+        from .proofs import _node
+        try:
+            major = _node("--version").split(b".")[0]
+            return major.startswith(b"v") and int(major[1:]) >= 22
+        except ValueError:
+            return False
 
     def binary(key):
         p = Path(os.environ.get("ENCABULATOR_" + key, ""))
         return p.is_absolute() and p.is_file() and os.access(p, os.X_OK)
 
     path = Path(os.environ.get("ENCABULATOR_SOURCE", ""))
-    source = path.is_absolute()
-    receipts = source and all((path / "verification" / name).is_file()
-                              for name in (*formal.RECEIPTS, "formal/registry.json"))
-    research = source and all((path / name).is_file() for name in studies.required_sources())
-    stability = all(
-        find_spec(m) is not None for m in ("numpy", "scipy"))
-    solver = binary("NATIVE") and solver_available()
-    return {"base": True, "native solver": solver, "native": binary("NATIVE"), "reference": binary("REFERENCE"),
-            "Node.js 22+": node, "ENCABULATOR_VERIFIER": binary("VERIFIER"),
-            "NumPy and SciPy": stability, "source": receipts,
-            "SymPy or python-flint": polynomial_provider()[0] is not None,
-            "study tables": any(studies.readable_collections().values()),
-            "lean": source and binary("LEAN") and formal.ready(),
-            "research": sys.platform.startswith("linux") and research and stability and node and binary("ACCUMULATE")
-                        and binary("SPARSE") and find_spec("sympy") is not None}
+
+    def source():
+        from . import formal
+        return path.is_absolute() and all((path / "verification" / name).is_file()
+                         for name in (*formal.RECEIPTS, "formal/registry.json"))
+
+    def lean():
+        from . import formal
+        return path.is_absolute() and binary("LEAN") and formal.ready()
+
+    def research():
+        from . import studies
+        return (sys.platform.startswith("linux") and path.is_absolute()
+                and all((path / name).is_file() for name in studies.required_sources())
+                and check("NumPy and SciPy") and check("Node.js 22+")
+                and binary("ACCUMULATE") and binary("SPARSE") and find_spec("sympy") is not None)
+
+    def tables():
+        from . import studies
+        return any(studies.readable_collections().values())
+
+    probes = {"base": lambda: True, "native solver": lambda: check("native") and solver_available(),
+              "native": lambda: binary("NATIVE"), "reference": lambda: binary("REFERENCE"),
+              "Node.js 22+": node, "ENCABULATOR_VERIFIER": lambda: binary("VERIFIER"),
+              "NumPy and SciPy": lambda: all(find_spec(m) is not None for m in ("numpy", "scipy")),
+              "source": source, "SymPy or python-flint": lambda: polynomial_provider()[0] is not None,
+              "study tables": tables, "lean": lean, "research": research}
+    checked = {}
+
+    def check(key):
+        if key not in checked:
+            checked[key] = probes[key]()
+        return checked[key]
+
+    return {key: check(key) for key in probes if required is None or key in required}

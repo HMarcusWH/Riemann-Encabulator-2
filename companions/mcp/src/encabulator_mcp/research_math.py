@@ -8,6 +8,7 @@ from typing import Annotated, Any, Literal, get_args
 from pydantic import ConfigDict, Field, TypeAdapter, ValidationError, with_config
 from typing_extensions import NotRequired, TypedDict
 
+from .batches import batched, checker_imports, shared_import
 from .failures import Code, ToolFailure
 from .limits import REQUEST_LIMIT, RESULT_LIMIT, call_bytes, result_bytes
 from .registry import ROOT, tool
@@ -126,6 +127,7 @@ _PROPOSERS = {
 }
 
 
+@shared_import
 def _engine():
     path = ROOT / "companions/discovery/research_case.py"
     spec = importlib.util.spec_from_file_location("_inline_case", path)
@@ -384,7 +386,8 @@ def _replay(rc, nodes, requested, max_work):
     roots = list(loaded) if requested is None else requested
     rc.need(roots and len(set(roots)) == len(roots) and set(roots) <= set(loaded), "invalid requested node IDs")
     want = rc.read_expected({"format": rc.EXPECTED, "nodes": expected, "requested": roots, "max_work": max_work})
-    report = rc._check_loaded({"source_revision": "inline"}, order, loaded, want)
+    with rc._batch_item(checker_imports()):
+        report = rc._check_loaded({"source_revision": "inline"}, order, loaded, want)
     for result in report["nodes"]:
         result.pop("seconds")
         result["delivery"]["location"] = "inline"
@@ -395,6 +398,7 @@ def _replay(rc, nodes, requested, max_work):
 
 
 @tool
+@batched
 def case_replay(nodes: Nodes, requested: list[str] | None = None, max_work: Work = 100_000) -> dict:
     """Independently replay up to 16 inline research nodes. List names and bundle keys with case_adapters.
 
@@ -404,6 +408,9 @@ def case_replay(nodes: Nodes, requested: list[str] | None = None, max_work: Work
     For inference parents specify role, rule and separately supply expected_parents.
     The report separates unconditional, conditional and unresolved outputs. Replay validates the
     reported status, including negative findings. It never authorizes a stronger conclusion.
+
+    Or pass only batch, a list of 1–8 complete requests. Inspect each ordered item for result or
+    failure. Limits apply separately within one worker and each item gets an equal response share.
     """
     try:
         args = {"nodes": nodes, "requested": requested, "max_work": max_work}

@@ -1,0 +1,55 @@
+{
+  "files": {
+    "added": [],
+    "changed": [
+      "companions/boardman/data/boardman-claims.json",
+      "companions/solver/data/composition.json",
+      "verification/check_composition.py"
+    ],
+    "removed": []
+  },
+  "prompts": {
+    "added": [],
+    "changed": [
+      "analysis",
+      "formal",
+      "full",
+      "laws",
+      "linear",
+      "solver",
+      "solver-composition"
+    ],
+    "removed": []
+  },
+  "strategies": {
+    "added": [
+      "indexed_couple/boardman_whole_limit_v1/whole_limit",
+      "parametric/derive_conditions_v1/symbolic"
+    ],
+    "changed": [],
+    "removed": []
+  },
+  "subjects": {
+    "added": [
+      "parametric"
+    ],
+    "changed": [],
+    "removed": []
+  },
+  "tools": {
+    "added": [],
+    "changed": [
+      "case_replay",
+      "composition_plan",
+      "composition_solve",
+      "engine_status",
+      "goal_solve",
+      "linear_exactness",
+      "linear_exclude",
+      "linear_program",
+      "linear_program_batch",
+      "linear_support"
+    ],
+    "removed": []
+  }
+}

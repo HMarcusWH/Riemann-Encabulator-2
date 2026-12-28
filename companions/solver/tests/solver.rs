@@ -156,3 +156,49 @@ fn homogeneous_components_and_isolated_targets() {
         assert_eq!(a["conclusion"], reply["conclusion"]);
     }
 }
+
+#[test]
+fn fallback_preserves_goal_budget_and_validation_boundaries() {
+    let mut raw = pilot();
+    raw["mode"] = json!("auto");
+    raw["goal"] =
+        serde_json::from_str(include_str!("../examples/homological/gap_witness.json")).unwrap();
+    raw["objective"] =
+        json!({"scope":"finite_complex","conclusion":{"exact":true},"allowed_assumptions":[]});
+    raw["limits"]["max_attempts"] = json!(2);
+    let solve = |v: &Value| Solver::solve_checked(&Request::parse(v.clone()).unwrap()).unwrap();
+
+    // An explicitly selected method never silently changes.
+    let forced = solve(&raw);
+    assert_eq!(forced["route"], "gap_witness");
+    assert!(forced.get("trace").is_none());
+    raw["goal"]["method"] = json!("minor_pair");
+    let miss = solve(&raw);
+    assert_eq!(miss["status"], "open");
+    assert_eq!(miss["trace"][0]["reason"], "inconclusive");
+    assert!(miss.get("conclusion").is_none());
+
+    raw["goal"].as_object_mut().unwrap().remove("method");
+    let req = Request::parse(raw.clone()).unwrap();
+    let mut decision = solve(&raw);
+    assert_eq!(decision["trace"], miss["trace"]);
+    assert_eq!(decision["conclusion"]["gap"], 1);
+    assert_eq!(decision["objective_met"], false);
+    assert_eq!(decision["goal_sha256"], digest(&raw["goal"]));
+    assert_eq!(decision["objective_sha256"], digest(&raw["objective"]));
+    let without_history = Checker::replay(&req, &decision["evidence"]).unwrap();
+    assert!(without_history.get("trace").is_none());
+    Checker::check(&req, &without_history).unwrap();
+    let mut false_trace = decision.clone();
+    false_trace["trace"][0]["reason"] = json!("verified");
+    assert!(Checker::check(&req, &false_trace).is_err());
+    decision["evidence"]["result"]["proof"]["dual"] = json!([]);
+    assert!(Checker::check(&req, &decision).is_err());
+    raw["limits"]["replay_work"] = json!(1);
+    let exhausted = solve(&raw);
+    assert_eq!(exhausted["trace"], miss["trace"]);
+    assert_eq!(exhausted["missing"], json!(["check_leaf"]));
+    assert_eq!(exhausted["reason"], "budget");
+    raw["objective"]["allowed_assumptions"] = json!(["exact"]);
+    assert!(Request::parse(raw).is_err());
+}

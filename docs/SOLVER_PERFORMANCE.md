@@ -34,6 +34,33 @@ For $2I_{64}$ and the first twelve unit vectors, all twelve answers were positiv
 
 These are measurements of one fixture on a shared host. Separate calls repeat assembly. The observed ratio is not a general factorization speedup.
 
+## Independent MCP batches
+
+The [batch driver](../companions/mcp/tests/benchmark_goal_batches.py) alternates a fresh worker and the local Python callable on identical questions at concurrency one. Each valid item must match its complete individually checked receipt. The negative control replaces the second of four inputs with an invalid argument and checks every other receipt. See the [decisions, CPU and wall times](../verification/measurements/goal-batches.json).
+
+The following measurements cover five pairs on a shared Linux x86-64 host with Python 3.12.16 and a debug native binary on 28 December 2026. Times are milliseconds per complete call. The nearest-rank p95 is the slowest of the five observations. Host load varied considerably, so use these data to inspect overhead and receipt equality. They do not predict production speedups. The worker times cover process startup and reply delivery through the pipe. HTTP, stdio JSON-RPC and model latency are excluded.
+
+| Tool | Inputs | Worker median | Worker p95 | Local median | Local p95 | Worker CPU median |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `goal_solve` | Single call | 387.8 | 558.0 | 77.8 | 146.5 | 378.4 |
+| `goal_solve` | Batch of one | 462.9 | 1206.6 | 119.1 | 224.4 | 452.2 |
+| `goal_solve` | Four identical | 283.2 | 431.6 | 64.2 | 83.3 | 276.4 |
+| `goal_solve` | Four distinct | 329.3 | 487.6 | 93.8 | 114.2 | 319.2 |
+| `goal_solve` | Three valid, one invalid | 602.1 | 1007.3 | 155.0 | 211.8 | 367.7 |
+| `case_replay` | Single call | 711.4 | 900.4 | 189.1 | 205.5 | 399.7 |
+| `case_replay` | Batch of one | 408.6 | 595.8 | 87.3 | 175.2 | 357.9 |
+| `case_replay` | Four identical | 853.8 | 1263.2 | 254.6 | 439.6 | 433.6 |
+| `case_replay` | Four distinct | 842.2 | 1080.5 | 251.6 | 291.7 | 433.7 |
+| `case_replay` | Three valid, one invalid | 730.8 | 1275.7 | 205.6 | 300.9 | 465.0 |
+
+Separate probes measured median worker interpreter and solver imports at 248.8 ms, a native planning process at 9.2 ms, native construction including Rust checking at 9.6 ms and Python checking with an imported checker at 0.3 ms. Serialization and decoding took 0.1–0.6 ms at the median across these inputs. The probes have overlapping work. Peak RSS was 50,188 KiB for the driver and 49,916 KiB for a child. CPU includes the caller and its children. Each replay keeps a separate budget, including when a batch reuses imported checker code or identical native proposal bytes.
+
+To reproduce in an environment with the MCP dependencies, point `ENCABULATOR_NATIVE` at a matching executable and run the following command at the repository root.
+
+```sh
+PYTHONPATH=companions/mcp/src python3 -B companions/mcp/tests/benchmark_goal_batches.py --repeats 5
+```
+
 ## Earlier workloads
 
 The [post-merge Rust comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64-rust/README.md) reruns the common 19 core and 29 profile operations, includes 64 additional profile pairs and checks 12 new operations. The [end-to-end replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) covers discovery, study, packaging and proof workloads.

@@ -27,11 +27,12 @@ def linear_exactness(M: linear.SparseMatrix, S: linear.SparseMatrix, detail: Str
     out["replay_operands"] = list(operands)
     if "certificate" in out:
         request = dict(operands, certificate=out["certificate"])
-        size = limits.call_bytes("linear_check", request)
-        if size > limits.REQUEST_LIMIT or limits.result_bytes(out) > limits.RESULT_LIMIT:
+        sizes, blocked = limits.replay_budget("linear_check", request)
+        if blocked or limits.result_bytes(out) > limits.RESULT_LIMIT:
             del out["certificate"]
             out["certificate_omitted"] = (
-                f"Replay needs {size} bytes. Use encabulator-linear {out['kind']} M.json S.json --out CERT.json"
+                f"Replay needs {sizes['modern_bytes']} modern JSON-RPC bytes before extra metadata. "
+                f"Use encabulator-linear {out['kind']} M.json S.json --out CERT.json"
             )
     return out
 

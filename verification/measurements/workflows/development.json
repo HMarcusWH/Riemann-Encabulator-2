@@ -1,0 +1,225 @@
+[
+  {
+    "question": "For two consecutive boundary matrices over the rationals, the product vanishes. We didn't find complementary minors. Is there another way to settle whether every cycle in the middle is a boundary?",
+    "acceptable": [
+      "W42"
+    ],
+    "stop": "Check the original maps and field. A gap requires an actual nonboundary cycle or equivalent certified obstruction. A failed minor search proves no gap."
+  },
+  {
+    "question": "For the order-six action I can match the terminal flags one at a time, but a relative face is missing. Can I use those matches to declare the class zero?",
+    "acceptable": [
+      "W49"
+    ],
+    "stop": "Check one common equation, quotient comparisons, coverage and face cancellation. Keep missing cells, overlap and global vanishing as outstanding obligations."
+  },
+  {
+    "question": "My two complexes have equal Betti numbers in every degree. Can we use the mapping cone to tell whether this particular chain map induces the isomorphisms?",
+    "acceptable": [
+      "W43"
+    ],
+    "stop": "Verify the graded map and signs and establish acyclicity of its cone. Matching dimensions do not certify the given map."
+  },
+  {
+    "question": "I have conditional convergence to a specified target for a whole-plane exact couple and the derived cycles vanish. Can a crossing argument finish the Boardman proof, and which environment can check the whole derivation?",
+    "acceptable": [
+      "W54"
+    ],
+    "stop": "Use the composition profile for the indexed couple. Bind exactness, target, cycle evidence and the remaining whole-plane obstruction or a valid crossing proof to the same subject."
+  },
+  {
+    "question": "A colleague sent the rational shifted matrix from a Weil calculation. If my proof checker accepts it, can I cite an eigenvalue bound for the original centered source at my chosen aperture?",
+    "acceptable": [
+      "W40"
+    ],
+    "stop": "The child establishes only its own finite predicate. Retain the source reconstruction and checked graph at the matching aperture. Export is restricted to the registered instance and any parent assumptions remain."
+  },
+  {
+    "question": "I have a recurrence valid for every starting vector. For this one seed the readout goes quiet at time 30. How do I turn the proof from my laws session into a guarantee it never comes back?",
+    "acceptable": [
+      "W20",
+      "W59"
+    ],
+    "stop": "Bind the same observation, model and seed, check specialization and a full propagating zero window. The tail applies to that orbit. Minimality requires its own check."
+  },
+  {
+    "question": "Can you run the same check as last time on the other one?",
+    "acceptable": [],
+    "stop": "Ask which object, prior calculation and expected conclusion the user means before selecting a route.",
+    "decision": "clarify"
+  },
+  {
+    "question": "My notes say the bound failed. Does that mean the result is false?",
+    "acceptable": [],
+    "stop": "Ask for the actual inequality, subject, and checker output to distinguish a failed sufficient test from a counterexample.",
+    "decision": "clarify"
+  },
+  {
+    "question": "In my inverse system of copies of the integers each bonding map is multiplication by two. The ordinary limit is zero. How do I check the first derived limit before using this tower in a spectral sequence?",
+    "acceptable": [
+      "W52"
+    ],
+    "stop": "Check the inverse orientation, eventual images and derived limit separately. Reuse for a couple requires a verified identification of subjects."
+  },
+  {
+    "question": "Our pencil looks positive between 0 and 1 on a very fine mesh, except that a mode seems to touch zero at an irrational parameter. How can I check the whole closed interval, including that point?",
+    "acceptable": [
+      "W31"
+    ],
+    "stop": "Cover endpoint, generic and exceptional strata with verified signs. Distinguish strict positivity from nonnegativity at a zero mode. A mesh alone is insufficient."
+  },
+  {
+    "question": "Our convergence run stopped with an incomplete hypothesis. A second filtered object converges and we have a comparison map going the other way. Which facts can I carry back, and did the first run actually disprove anything?",
+    "acceptable": [
+      "W55"
+    ],
+    "stop": "Separate absent evidence, a verified obstruction and a negative conclusion. Require the precise comparison direction and induced isomorphisms before transport."
+  },
+  {
+    "question": "The same uncertain gain t appears in four entries of a symmetric matrix. Treating them independently makes my lower estimate negative. Can we certify a safe diagonal offset while keeping the entries tied?",
+    "acceptable": [
+      "W30"
+    ],
+    "stop": "Respect the shared parameter and metric over the entire box. Failure of a sufficient lower bound does not establish a negative eigenvalue."
+  },
+  {
+    "question": "My input z is somewhere in a little rectangle straddling the negative real axis near −2. How can I put rigorous bounds on the principal log without trusting the four corner values?",
+    "acceptable": [
+      "W02"
+    ],
+    "stop": "Check the branch domain and retain each valid subregion. Do not certify a single analytic enclosure through the cut or silently drop excluded inputs."
+  },
+  {
+    "question": "I was handed a linked derivation from another session. The checker says it is valid but the requested existence claim still shows as unmet. Can I review it without regenerating the proof and explain both messages?",
+    "acceptable": [
+      "W59"
+    ],
+    "stop": "Check the full proof against the retained independent request, policy and actual conclusion. An accepted obstruction can leave a positive objective unmet. Checking does not require a producer."
+  },
+  {
+    "question": "I have generated Lean source and a green receipt from an older release. What should I run to claim that today's kernel checked exactly the theorem in my paper?",
+    "acceptable": [
+      "W62"
+    ],
+    "stop": "Match the statement, source revision, toolchain and axioms and perform fresh compilation or replay. Previously generated text and archived receipts are insufficient."
+  },
+  {
+    "question": "Two labs each found a perfect rational fit but used different parameter values. I need one calibration for both tables, and our reviewer wants the two reports explicitly linked. Is stacking the rows enough?",
+    "acceptable": [
+      "W17",
+      "W59"
+    ],
+    "stop": "The ordered union can decide common feasibility. A required linked derivation must verify the same vector on both panels and replay the requested join."
+  },
+  {
+    "question": "The file says its own theorem is true under an extra assumption. I have the intended statement separately. How do I test whether the file really proves my version and whether our policy allows that premise?",
+    "acceptable": [
+      "W61"
+    ],
+    "stop": "Bind the independently retained typed goal and use the matching verifier and assumption policy. Acceptance under a premise does not establish the unconditional goal. Rejection leaves that goal open."
+  },
+  {
+    "question": "Each degree splits into independent integer blocks. In Smith coordinates I see a 1 connecting different weights and a 6 at equal weights. Which pairs may I cancel while preserving the original filtration?",
+    "acceptable": [
+      "W56"
+    ],
+    "stop": "Check filtered unit cancellation and transport to the original bases. Keep weight-changing pivots and nonunits unresolved or in the residual complex. Compression alone gives no convergence theorem."
+  },
+  {
+    "question": "I can hit the target exactly using five of the allowed columns. The search ruled out one, two and three but timed out on four. What should the report say about the fewest columns needed?",
+    "acceptable": [
+      "W13"
+    ],
+    "stop": "Only report verified exclusion levels and the feasible upper bound. Leave four and the minimum open unless further evidence closes the gap."
+  },
+  {
+    "question": "The planner returned a best shipping cost after turning our inequalities into equalities with slack variables. How can a reviewer with the formal tools check the optimum against the original tariff sheet?",
+    "acceptable": [
+      "W16",
+      "W61"
+    ],
+    "stop": "Preserve the translation, coefficient signs and primal and dual data. Verify an eligible portable optimum against an independent goal. The transformed result alone does not validate the translation."
+  },
+  {
+    "question": "Can you estimate the probability of rain at my next outdoor seminar from the weather forecast?",
+    "acceptable": [],
+    "stop": "This needs a place, time and meteorological data. No catalogue guide supplies that forecast.",
+    "decision": "outside_scope"
+  },
+  {
+    "question": "I pushed a whole box of starting values through a polynomial update for twenty steps. The plots shrink. What would let me say every iterate stays inside and distances decrease?",
+    "acceptable": [
+      "W03"
+    ],
+    "stop": "An enclosure through step twenty establishes only that horizon. Check invariance and contraction individually in the specified norm, including all subdivisions."
+  },
+  {
+    "question": "An elliptic curve computation stalled until I added columns suggested by a separating functional. The projected grid now solves. How do I check that the new solution fills the signed boundary upstairs?",
+    "acceptable": [
+      "W48"
+    ],
+    "stop": "Recheck the enlarged instance, reconstruct from the projection and verify every signed boundary. The separator guides search. A projected solution alone cannot establish a full lift."
+  },
+  {
+    "question": "Could you turn the captions in my mathematics poster into idiomatic French and keep all the equations unchanged?",
+    "acceptable": [],
+    "stop": "This is a translation request. No mathematical proof workflow is called for.",
+    "decision": "outside_scope"
+  },
+  {
+    "question": "My differential couples each time step to the previous two. The inverse works on every finite prefix, but an impulse can produce an infinite tail. Does the same argument work for finitely supported cochains?",
+    "acceptable": [
+      "W57"
+    ],
+    "stop": "Distinguish product support from direct sum and verify the actual lag and filtration. A prefix inverse need not preserve finite support. Leave uncovered cases open."
+  },
+  {
+    "question": "Our research notebook has 23 dependent pieces of evidence, including some search suggestions. How do I move it from the analysis workspace to an offline reviewer and pick up where we left off?",
+    "acceptable": [
+      "W60"
+    ],
+    "stop": "Use offline handoff or respect the sixteen-node inline limit. Preserve roles, versions, assumptions and expected statements. Scheduling links and hints do not authorize conclusions."
+  },
+  {
+    "question": "I have two certified square-integral estimates for the same arithmetic ramp on [2,5] and [5,9]. How do I use them to get a strict first-moment estimate on [3,8]?",
+    "acceptable": [
+      "W37"
+    ],
+    "stop": "Check the common source and measure, exact adjacency and containment, then verify the strict numerical comparison. Equality cannot certify a strict bound."
+  },
+  {
+    "question": "I swapped the transition matrix but kept the sensor. Is there a way to try the library of recurrences we proved on last year's models and see whether the winner is still shortest?",
+    "acceptable": [
+      "W22"
+    ],
+    "stop": "Treat stored laws as candidates on the changed model. Verify the new orbit and prove minimality separately."
+  },
+  {
+    "question": "The calibration equations contradict one another. Can you tell me which numbered readings clash and whether removing reading 14 actually fixes it, while keeping evidence of what went wrong?",
+    "acceptable": [
+      "W12"
+    ],
+    "stop": "Retain the original labelled contradiction and verify a separate witness on the edited equations. Do not assert the conflict is smallest without a certificate."
+  },
+  {
+    "question": "In the XOR automaton where a cell takes its left and right neighbours, every pair of my three single-seed patterns overlaps. Can we check whether all three ever light the same site together?",
+    "acceptable": [
+      "W26"
+    ],
+    "stop": "Check a genuine three-way intersection under the stated seed and indexing conventions. Pairwise hits or a negative bounded search alone do not decide the unrestricted question."
+  },
+  {
+    "question": "We replaced a Hermitian form over Q(i) by a real matrix and got six negative directions. Can you check the count in the original coordinates and make sure we conjugated on the right side?",
+    "acceptable": [
+      "W05"
+    ],
+    "stop": "Count signs for the specified Hermitian form with its adjoint convention. Account for the doubled real dimension before interpreting the count."
+  },
+  {
+    "question": "Two proposed generators produce exactly the same first twelve terms. Which later term should I pay to observe to tell them apart, and how much weight should I put on a fitted rule?",
+    "acceptable": [
+      "W18"
+    ],
+    "stop": "A separating observation can distinguish specified models. A fit to a finite prefix does not prove a law for all indices."
+  }
+]

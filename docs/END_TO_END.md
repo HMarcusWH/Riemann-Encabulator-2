@@ -2,7 +2,7 @@
 
 Start from an empty directory for the walkthrough. The first example checks a fraction. The next one changes the goal under an otherwise identical proof so you can see exactly what the verifier accepts. Keep the same shell open for steps 2 and 3.
 
-For a Rust application, start with the [alpha.9 registry examples](GETTING_STARTED.md#install-from-cratesio). The numbered walkthrough builds the [matching release source](#select-the-twelve-package-revision) for the proof tools and SDK. Use a separate current checkout for the [recurrence planner and case handoff](#move-and-replay-a-recurrence-case). The [recurrence example](#reuse-a-recurrence-in-another-problem) needs neither Node nor the Python SDK.
+For a Rust application, start with the [local alpha.10 examples](GETTING_STARTED.md#install-from-a-local-checkout). The numbered walkthrough builds the [matching source](#select-the-twelve-package-revision) for the proof tools and SDK. Use a separate current checkout for the [recurrence planner and case handoff](#move-and-replay-a-recurrence-case). The [recurrence example](#reuse-a-recurrence-in-another-problem) needs neither Node nor the Python SDK.
 
 | What you want to check | Expected result |
 | --- | --- |
@@ -22,7 +22,7 @@ The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an
 
 ## Check the MCP installation
 
-Build the MCP server and native helpers from the same commit. Select the [alpha.9 tag](GETTING_STARTED.md#install-from-a-local-checkout) to reproduce the released MCP 0.7.0 inventory. For the solver and composition workflows below use a separate [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source). [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
+Build the MCP server and native helpers from the same commit. Select the [alpha.9 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9) to reproduce the released MCP 0.7.0 inventory. For the solver and composition workflows below, use [MCP 0.8.0 from this checkout](GETTING_STARTED.md#replay-a-case-from-current-source). [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
 
 1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect all listed examples to pass, including native replay, Lean and research. The optional base install checks four examples. Use `--check-available` to test every locally available tool.
 2. Run `first_calculation` through the client with the default `full` profile. Other profiles use different starter examples. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
@@ -108,11 +108,11 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-Use the [alpha.9 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) for the published sources. To rehearse a later candidate, stay on its exact commit and skip the next two commands.
+For an unpublished candidate, stay on its exact commit and skip the next two commands. After publication, use the [alpha.10 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) for the published sources.
 
 ```sh
-git fetch origin tag v2.0.0-alpha.9
-git checkout --detach v2.0.0-alpha.9
+git fetch origin tag v2.0.0-alpha.10
+git checkout --detach v2.0.0-alpha.10
 ```
 
 Record the selected commit and tree, validate all twelve manifests and repeat the example at that revision.
@@ -123,7 +123,7 @@ python3 -B verification/replay_profile_packages.py --check-manifest
 cargo +1.100.1 run --offline --locked --example rational_arithmetic
 ```
 
-Expect `Validated 12 release manifests and locks at 2.0.0-alpha.9` and the same fraction. Keep this checkout for the remaining steps.
+Expect `Validated 12 release manifests and locks at 2.0.0-alpha.10` and the same fraction. Keep this checkout for the remaining steps.
 
 **Historical measurements.** The [recurrence comparisons](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/dc1c65393cf2e6f25d27aaace2162cd1d4782001) used `dc1c653`. The [earlier package measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/78742b2311392f5046ca0cc94400d14b13d30992) used `78742b2`. Use each report's full commit in a separate checkout for reproduction.
 
@@ -132,7 +132,7 @@ Expect `Validated 12 release manifests and locks at 2.0.0-alpha.9` and the same 
 For a separate Rust application in a sibling directory, add this line to its existing `[dependencies]` table. The Rust import is `riemann_encabulator`. [Build the application and generate its lockfile](GETTING_STARTED.md#install-from-a-local-checkout)
 
 ```toml
-riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.9" }
+riemann-encabulator-2 = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.10" }
 ```
 
 ## 2. Construct and independently replay a proof
@@ -374,7 +374,7 @@ These checks cover finite arithmetic used in the filter argument. The paper draw
 
 ## 4. Determine what qualifies for release
 
-The [alpha.9 release checklist](ALPHA9_RELEASE_CHECKLIST.md) covers a bounded-core selection that names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
+The [alpha.10 release checklist](ALPHA10_RELEASE_CHECKLIST.md) covers a bounded-core selection that names its inherited scope and each selected additive fragment. Optional packages, proof tools and additional v1.9 mathematical operations have their own acceptance boundaries. For example, a test of a finite rational matrix establishes the stated property of that matrix. A claim that it represents a named analytic source also needs the source identity and mathematical specialization. Use the scope and evidence recorded for the precise operation and revision. [Production selection](../verification/epochs/production-selection.json) · [Expansion status](EXPANSION_BUILD_STATUS.md) · [Research extraction map](RESEARCH_EXTRACTION_MAP.md)
 
 For a reviewer working in a separate repository or clean checkout, assemble the following packet.
 
@@ -384,7 +384,7 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
 5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.9 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA9_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) recorded these checks.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.10 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA10_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) recorded these checks.
 
 ## Appendix. Reproduce the December 3 rehearsal
 
@@ -409,4 +409,4 @@ The historical commit `cce95268` has tree `48066b67a929c4d65e5eb6e30c0682e1dd90f
 riemann-encabulator = { path = "../Riemann-Encabulator-2", version = "=2.0.0-alpha.1" }
 ```
 
-From the application directory, generate the lockfile with `cargo +1.100.1 generate-lockfile --offline`, then build with `cargo +1.100.1 build --offline --locked`. The alpha.1 and alpha.9 packages both use the [successor name](GETTING_STARTED.md).
+From the application directory, generate the lockfile with `cargo +1.100.1 generate-lockfile --offline`, then build with `cargo +1.100.1 build --offline --locked`. The alpha.1 and alpha.10 packages both use the [successor name](GETTING_STARTED.md).

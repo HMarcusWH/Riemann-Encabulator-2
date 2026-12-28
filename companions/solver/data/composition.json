@@ -87,6 +87,14 @@
       "quantifiers": [
         "all_nonnegative_levels"
       ]
+    },
+    "parametric": {
+      "predicate": "discover_conditions",
+      "scope": "specified_integral_family",
+      "quantifiers": [
+        "for_all_parameters",
+        "for_all_levels"
+      ]
     }
   },
   "rules": [
@@ -243,6 +251,56 @@
       "checker": "check_solver",
       "cost_model": "shared_work",
       "theorem": "7.1"
+    },
+    {
+      "kind": "indexed_couple",
+      "rule": "boardman_whole_limit_v1",
+      "strategy": "whole_limit",
+      "requires": [
+        "boardman_whole_limit_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exact",
+        "target": "conditional",
+        "cycles": "RE_zero"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "theorem": "whole_limit"
     },
     {
       "kind": "indexed_couple",
@@ -911,6 +969,32 @@
         "residual": "image_chain_v1"
       },
       "checker": "check_ic",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "parametric",
+      "rule": "derive_conditions_v1",
+      "strategy": "symbolic",
+      "requires": [
+        "derive_conditions_v1"
+      ],
+      "slots": [
+        [
+          "root",
+          "derive_conditions_v1",
+          []
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "discover_conditions",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {},
+      "checker": "check_composition_conditions",
       "cost_model": "shared_work"
     }
   ],

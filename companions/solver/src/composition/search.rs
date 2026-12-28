@@ -91,7 +91,61 @@ impl<'a> Search<'a> {
         }
         Ok((e, claim))
     }
-    fn attempt(&mut self, a: &Choice) -> Res<Result<V, String>> {
+    /// Both panel rules need the identical complete system. In policy 2,
+    /// establish that root first when a direct decision is authorized. Its
+    /// checked proof survives a contradiction or an expensive local rebind.
+    fn with_direct_fallback(&mut self, joint: &Choice, direct: &Choice) -> Res<Result<V, String>> {
+        let root = &direct.slots[0];
+        let goal = self.req.goal(direct, root)?;
+        let (evidence, claim) = self.leaf(&goal, root)?;
+        let reason = if claim["member"] == true {
+            match self.attempt(joint, Some((evidence.clone(), claim))) {
+                Ok(Ok(candidate)) => {
+                    if budget::exportable(&self.req, joint, &candidate, &self.trace)? {
+                        return Ok(Ok(candidate));
+                    }
+                    "joint_export_budget".to_owned()
+                }
+                Ok(Err(reason)) => reason,
+                Err(reason) if reason == "budget" || reason == "max_attempts" => reason,
+                Err(e) => return Err(e),
+            }
+        } else {
+            "member".to_owned()
+        };
+        self.trace
+            .push(json!({"rule":joint.rule,"strategy":joint.strategy,
+            "event":"fallback","reason":reason}));
+        let record = node(root, &goal, evidence, &BTreeMap::new())?;
+        Ok(Ok(
+            json!({"rule":direct.rule,"strategy":direct.strategy,"nodes":[record]}),
+        ))
+    }
+
+    fn attempt(&mut self, a: &Choice, mut checked_root: Option<(V, V)>) -> Res<Result<V, String>> {
+        if self.req.kind == "parametric" {
+            let available = self.req.attempts - self.attempts;
+            need(available > 0, "max_attempts")?;
+            let (answer, work, trials) = crate::conditions::measured(
+                self.req.subject,
+                self.build.remaining(),
+                self.req.bits,
+                available,
+            )?;
+            self.build.charge(work)?;
+            self.attempts += trials;
+            if answer["formula"].is_null() {
+                self.trace
+                    .push(json!({"event":"unresolved","obligations":answer["obligations"]}));
+                return Ok(Err(answer["obligations"][0]
+                    .as_str()
+                    .unwrap_or("missing_proof")
+                    .into()));
+            }
+            self.replay.charge(work)?;
+            let candidate = condition_node(&self.req, a, answer)?;
+            return Ok(Ok(candidate));
+        }
         if self.req.kind == "integral_schur" || crate::ic::KINDS.contains(&self.req.kind) {
             // The three witnesses are one transaction. Interrupting before
             // construction has spent no attempts and may be resumed.
@@ -103,8 +157,8 @@ impl<'a> Search<'a> {
                 self.reserve()?;
             }
             if crate::ic::KINDS.contains(&self.req.kind) {
-                let candidate = indexed::build(&self.req, a, &mut self.build)?;
-                indexed::verify(&self.req, a, &candidate, &mut self.replay)?;
+                let candidate = indexed::build(&mut self.req, a, &mut self.build)?;
+                indexed::verify(&mut self.req, a, &candidate, &mut self.replay)?;
                 return Ok(Ok(candidate));
             }
             let candidate = integral::build(&self.req, a, &mut self.build)?;
@@ -118,7 +172,16 @@ impl<'a> Search<'a> {
         let mut conflict = false;
         for slot in &a.slots {
             let g = self.req.goal(a, slot)?;
-            let (e, c) = self.leaf(&g, slot)?;
+            let (e, c) = if slot.id == "root" {
+                if let Some((e, c)) = checked_root.take() {
+                    need(e["goal_sha256"] == digest(&g), "different full-system goal")?;
+                    (e, c)
+                } else {
+                    self.leaf(&g, slot)?
+                }
+            } else {
+                self.leaf(&g, slot)?
+            };
             if let Some(reason) = check::missing(slot, a, &c) {
                 return Ok(Err(reason));
             }
@@ -159,8 +222,15 @@ impl<'a> Search<'a> {
 
 pub(super) fn solve(input: &V, prior: Option<&V>) -> Res<V> {
     let req = CompositionRequest::parse(input)?;
-    let choices = req.choices()?;
     let mut s = Search::new(req, prior)?;
+    let choices = s.req.choices_from(prior)?;
+    let direct = choices.iter().find(|c| {
+        s.req.kind == "rational_panels"
+            && input["policy"]["version"] == 2
+            && c.strategy == "direct"
+            && c.missing.is_empty()
+            && c.engine == "rust"
+    });
     let mut missing = BTreeSet::<String>::new();
     let mut answer = None;
     let eligible = choices
@@ -187,9 +257,14 @@ pub(super) fn solve(input: &V, prior: Option<&V>) -> Res<V> {
             continue;
         }
         let before = s.attempts;
-        match s.attempt(a) {
+        let result = if let Some(d) = direct.filter(|_| a.strategy == "joint") {
+            s.with_direct_fallback(a, d)
+        } else {
+            s.attempt(a, None)
+        };
+        match result {
             Ok(Ok(c)) => {
-                s.trace.push(json!({"rule":a.rule,"strategy":a.strategy,"event":"selected","attempts":s.attempts-before}));
+                s.trace.push(json!({"rule":c["rule"],"strategy":c["strategy"],"event":"selected","attempts":s.attempts-before}));
                 answer = Some(c);
                 missing.clear();
                 break;

@@ -1,10 +1,12 @@
 """Static MCP catalogue, portable examples, guided workflows and call dispatch."""
 import asyncio
+import inspect
 import json
 import sys
 
 from . import __version__, fallbacks, guidance, recovery, studies
 from .backends import available
+from .limits import CLIENT_RESERVE, MESSAGE_LIMIT
 from .failures import Code, ToolFailure
 from .registry import ROOT, TOOLS, advertised, backend_for, example, group_for, modules, specification
 from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, deadline, execute
@@ -20,6 +22,13 @@ KITS = {
     "stability": "Sharp stability and unrestricted lengths",
 }
 PROMPTS = {
+    "resume_investigation": (
+        {"engine_status"},
+        "Resume a retained case at its next unchecked obligation.",
+        "Call engine_status with guide='workflow:W60'. Ask for the original question, independent "
+        "expectation, proof location, remaining work and open obligations. Check identities and ordered "
+        "parents before continuing. Preserve the formal requirement and the original budget. "
+        "When only a summary survives, stop and request the full evidence."),
     "review_solver": (
         {"engine_status", "goal_plan", "goal_solve", "case_replay"},
         "Check whether one set of coefficients satisfies two blocks.",
@@ -146,6 +155,7 @@ def runtime(profile="full"):
                     "prompts": sorted(prompts(profile, names)),
                     "note": "a tool outside the profile is implemented but not advertised or accepted"},
         "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
+                   "message_bytes": MESSAGE_LIMIT, "client_envelope_reserve": CLIENT_RESERVE,
                    "worker_seconds": TIMEOUT, "parallel_workers": PARALLEL_WORKERS},
         "instructions": guidance.instructions(profile),
         # Narrow profiles include the portable target of every advertised fallback.
@@ -156,7 +166,7 @@ def runtime(profile="full"):
     }
 
 
-def capabilities(profile="full"):
+def capabilities(profile="full", names=None, *, subject=None, action=None):
     """A compact summary per advertised tool: backend, scope, limits, its check and offline route."""
     from . import outputs
     from .case_proposals import OFFLINE
@@ -173,14 +183,30 @@ def capabilities(profile="full"):
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
     )
-    status = _availability(profile)
+    if names is None:
+        names = advertised(profile)
+        status = _availability(profile)
+    else:
+        names = sorted(set(names).intersection(advertised(profile)))
+        selected = {backend_for(n) for n in names}
+        composition = selected.intersection({"composition planner", "composition producer"})
+        if composition and action != "check":
+            selected.add("native")
+            if "composition producer" in composition and action != "plan":
+                selected.add("native solver")
+        status = available(selected)
+        if composition:
+            from .solver_composition import readiness
+            status.update(readiness(status, subject, action))
     if profile == "solver-composition":
         from .solver_composition import OFFLINE_PLAN, OFFLINE_SOLVE
         offline.update(composition_plan=OFFLINE_PLAN, composition_solve=OFFLINE_SOLVE)
     tools = {}
-    for name in advertised(profile):
+    for name in names:
         backend = backend_for(name)
-        doc = (TOOLS[name].__doc__ or name).strip().split("\n")[0]
+        doc = " ".join((inspect.getdoc(TOOLS[name]) or name).split("\n\n")[0].split())
+        # Preserve wrapped descriptions while keeping the capability list compact.
+        doc = doc.split(". ",1)[0].rstrip(".")+"."
         tools[name] = {"group": group_for(name), "requires": backend, "available": status[backend],
                        "scope": doc, "seconds": deadline(name), "check": recovery.CHECKS[name],
                        "typed_output": name in outputs.SCHEMAS,
@@ -190,11 +216,14 @@ def capabilities(profile="full"):
             tools[name]["actions"] = {"solve": status[backend], "check": status["composition checker"]}
             tools[name]["offline_check"] = OFFLINE_CHECK
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
+                   "message_bytes": MESSAGE_LIMIT, "client_envelope_reserve": CLIENT_RESERVE,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}
 
 
 def resources():
-    return [{"uri": "encabulator://guide", "name": "Choose a workflow and check its result",
+    return [{"uri": "encabulator://workflows", "name": "Workflow and journey index",
+             "mimeType": "application/json"},
+            {"uri": "encabulator://guide", "name": "Choose a workflow and check its result",
              "mimeType": "application/json"},
             {"uri": "encabulator://catalog", "name": "Capabilities, requirements and limits",
              "mimeType": "application/json"},
@@ -214,6 +243,15 @@ def not_advertised(name, profile):
 def read_resource(uri, profile="full"):
     if uri == "encabulator://guide":
         data = guidance.start(profile)
+    elif uri == "encabulator://workflows":
+        data = guidance.lookup(profile, "workflows")
+    elif uri.startswith("encabulator://workflows/"):
+        from .failures import ToolFailure
+        key = uri.removeprefix("encabulator://workflows/")
+        try:
+            data = guidance.lookup(profile, ("journey:" if key.startswith("J") else "workflow:") + key)
+        except ToolFailure as exc:
+            raise RPCError(-32602, "Unknown workflow") from exc
     elif uri == "encabulator://catalog":
         data = runtime(profile)
     elif uri == "encabulator://capabilities":
@@ -271,6 +309,8 @@ class Service:
             return {"resources": listed}
         if method == "resources/templates/list":
             templates = [
+                {"uriTemplate": "encabulator://workflows/{id}", "name": "Mathematical workflow",
+                 "description": "Use a W, F or J ID from the workflow index.", "mimeType": "application/json"},
                 {"uriTemplate": "encabulator://examples/{name}", "name": "Example tool arguments",
                  "description": "Use a name from tools/list.", "mimeType": "application/json"}]
             if "goal_plan" in self.names:
@@ -280,6 +320,13 @@ class Service:
             return {"resourceTemplates": templates}
         if method == "completion/complete":
             ref, arg = params.get("ref"), params.get("argument")
+            if (isinstance(ref,dict) and ref.get("type") == "ref/resource"
+                    and ref.get("uri") == "encabulator://workflows/{id}" and isinstance(arg,dict)
+                    and arg.get("name") == "id" and isinstance(arg.get("value"),str)):
+                index = guidance.lookup(self.profile, "workflows")
+                names = sorted(k for category in ("workflows","journeys","other_profiles")
+                               for k in index[category] if k.startswith(arg["value"].upper()))
+                return {"completion": {"values":names, "total":len(names), "hasMore":False}}
             if ("goal_plan" in self.names and isinstance(ref, dict) and ref.get("type") == "ref/resource"
                     and ref.get("uri") == "encabulator://solver/v1/{kind}" and isinstance(arg, dict)
                     and arg.get("name") == "kind" and isinstance(arg.get("value"), str)):
@@ -298,13 +345,23 @@ class Service:
             if not isinstance(params.get("uri"), str):
                 raise RPCError(-32602, "Expected resource URI")
             uri = params["uri"]
-            # Both resources probe external runtimes. Coalesce only active reads
+            # These resources probe external runtimes. Coalesce only active reads
             # of the same view. A cancelled client must not cancel other readers.
-            if uri in {"encabulator://catalog", "encabulator://capabilities"}:
+            if uri in {"encabulator://catalog", "encabulator://capabilities"} or uri.startswith("encabulator://workflows/"):
                 probe = self.resource_probes.get(uri)
                 if probe is None or probe.done():
                     probe = asyncio.create_task(asyncio.to_thread(read_resource, uri, self.profile))
                     self.resource_probes[uri] = probe
+
+                    def discard(done):
+                        # A later read can replace a finished probe before its callback runs.
+                        if self.resource_probes.get(uri) is done:
+                            del self.resource_probes[uri]
+                        if not done.cancelled():
+                            # The last waiting client may already have disconnected.
+                            done.exception()
+
+                    probe.add_done_callback(discard)
                 return {"contents": [await asyncio.shield(probe)]}
             return {"contents": [read_resource(uri, self.profile)]}
         if method == "prompts/list":
