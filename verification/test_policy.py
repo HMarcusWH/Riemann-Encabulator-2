@@ -35,6 +35,19 @@ class SourceInventory(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unreviewed MCP"):
                 self.check(files)
 
+    def test_solver_is_private_and_never_part_of_the_core(self):
+        manifest = "companions/solver/Cargo.toml"
+        files = ["Cargo.toml",manifest]
+        self.check(files)
+        with self.assertRaisesRegex(ValueError, "in the core package"):
+            self.check(files, files)
+        with self.assertRaisesRegex(ValueError, "unexpected build.rs"):
+            self.check(files + ["companions/solver/build.rs"])
+        public = (policy.ROOT / manifest).read_text().replace("publish = false", "publish = true")
+        with patch.object(policy.Path, "read_text", return_value=public):
+            with self.assertRaisesRegex(ValueError, "unpublished solver"):
+                self.check(files)
+
     def test_accumulation_manifests_are_standalone(self):
         for crate in ("engine", "native/profiles/arbitrary-precision", "rep/core"):
             prefix = f"research/accumulation/{crate}/"

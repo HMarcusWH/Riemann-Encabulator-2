@@ -1,0 +1,66 @@
+{
+  "compact": [
+    "main",
+    "Zeta23Arithmetic/NativePrincipal.lean"
+  ],
+  "compact_windows": [
+    "main",
+    "Zeta23/RHReference/CompactWindowSource.lean"
+  ],
+  "weighted": [
+    "main",
+    "Zeta23/OPICATerminal/Analytic/Weighted/WeightedArithmeticUpper.lean"
+  ],
+  "native_windows": [
+    "main",
+    "Zeta23/RHReference/NativeDirect/WindowSupply.lean"
+  ],
+  "activation": [
+    "main",
+    "research/S5Transfer/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Theorem.lean"
+  ],
+  "gain": [
+    "main",
+    "research/S5Transfer/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/UnboundedGain.lean"
+  ],
+  "compare": [
+    "port",
+    "research/NativeTensorStep4/NativeTensor/Compare.lean"
+  ],
+  "S5": [
+    "port",
+    "research/NativeTensorStep4/NativeTensor/S5.lean"
+  ],
+  "C1": [
+    "port",
+    "research/NativeTensorStep4/NativeTensor/C1.lean"
+  ],
+  "CompactEnergyAdapter": [
+    "main",
+    "Zeta23/RHReference/CompactEnergyAdapter.lean"
+  ],
+  "CompactWindowAdapter": [
+    "main",
+    "Zeta23/RHReference/CompactWindowAdapter.lean"
+  ],
+  "CompactDisplacementAdapter": [
+    "main",
+    "Zeta23/RHReference/CompactDisplacementAdapter.lean"
+  ],
+  "NativeDirectWindowAdapter": [
+    "main",
+    "Zeta23/RHReference/NativeDirectWindowAdapter.lean"
+  ],
+  "NativeDirectDisplacementAdapter": [
+    "main",
+    "Zeta23/RHReference/NativeDirectDisplacementAdapter.lean"
+  ],
+  "Tensor": [
+    "main",
+    "research/S5Transfer/S5Transfer/Tensor.lean"
+  ],
+  "Finish": [
+    "port",
+    "research/NativeTensorStep4/NativeTensor/Finish.lean"
+  ]
+}

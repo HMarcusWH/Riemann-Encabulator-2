@@ -1,0 +1,23 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "witness.joint",
+  "family": "scale_Q",
+  "threshold": 12,
+  "frequent": {
+    "family": "scale_Q",
+    "origin": 3,
+    "stride": 7
+  },
+  "eventual": [
+    {
+      "family": "scale_Q",
+      "id": "cap",
+      "from": 37
+    },
+    {
+      "family": "scale_Q",
+      "id": "lower",
+      "from": 50
+    }
+  ]
+}

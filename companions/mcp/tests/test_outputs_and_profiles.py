@@ -57,11 +57,11 @@ class OutputSchemas(unittest.TestCase):
             "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
             "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
             "convert_convention", "native_plan_recurrence", "native_plan_recurrence_batch",
-            "exact_arithmetic_batch", "linear_program_batch"})
+            "exact_arithmetic_batch", "linear_program_batch", "goal_plan", "goal_solve"})
 
     def test_examples_and_actual_success(self):
         for name in outputs.SCHEMAS:
-            if backend_for(name) == "native" and not self.native:
+            if backend_for(name) in ("native", "native solver") and not available()[backend_for(name)]:
                 with self.assertRaises(ToolFailure) as missing:
                     run(name, example(name))
                 self.assertEqual(missing.exception.code, Code.UNAVAILABLE)

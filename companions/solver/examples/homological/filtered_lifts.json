@@ -1,0 +1,28 @@
+{
+  "kind": "spectral.page",
+  "method": "filtered_lifts",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "complex": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      1
+    ],
+    "d": [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "filtration": [
+    0,
+    2
+  ],
+  "page": 2
+}

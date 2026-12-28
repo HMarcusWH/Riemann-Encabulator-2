@@ -14,7 +14,7 @@ RUST = "1.100.1"
 PROGRAMS = {"NATIVE": "encabulator-mcp-native", "VERIFIER": "encabulator-proof-verifier",
             "ACCUMULATE": "accumulate", "SPARSE": "sparse", "REFERENCE": "reference"}
 # Installed for people and scripts; the server itself never runs these.
-COMMANDS = ("encabulator-linear",)
+COMMANDS = ("encabulator-linear", "encabulator-solver")
 
 
 def rust_tools(work):

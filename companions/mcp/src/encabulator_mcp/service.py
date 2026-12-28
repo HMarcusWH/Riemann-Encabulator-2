@@ -58,6 +58,7 @@ PROMPTS = {
 
 
 STARTERS = {
+    "solver": ("goal_plan", "Keep the question fixed. Call goal_solve then case_replay and compare objectives."),
     "linear": ("linear_conflict", "Identify the conflicting rows and explain the minimality claim."),
     "analysis": ("prove_analysis", "Explain the resulting bound and any assumptions still required."),
     "laws": ("discover_recurrence", "Describe the law, its initial state scope and minimality."),
@@ -140,6 +141,8 @@ def capabilities(profile="full"):
     offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
     offline.update(
         case_propose=OFFLINE,
+        goal_plan="encabulator-solver plan --request REQUEST.json",
+        goal_solve="encabulator-solver solve --request REQUEST.json --out NEW",
         linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
         linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
         verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
@@ -178,6 +181,13 @@ def read_resource(uri, profile="full"):
         data = runtime(profile)
     elif uri == "encabulator://capabilities":
         data = capabilities(profile)
+    elif uri.startswith("encabulator://solver/v1/"):
+        if "goal_plan" not in advertised(profile):
+            raise not_advertised("goal_plan", profile)
+        from .solver import describe
+        data = describe(uri.split("/")[-1])
+        if not data:
+            raise RPCError(-32602, "Unknown solver goal")
     elif uri.startswith("encabulator://examples/"):
         name = uri.removeprefix("encabulator://examples/")
         modules()
@@ -214,11 +224,23 @@ class Service:
         if method == "resources/list":
             return {"resources": resources()}
         if method == "resources/templates/list":
-            return {"resourceTemplates": [
+            templates = [
                 {"uriTemplate": "encabulator://examples/{name}", "name": "Example tool arguments",
-                 "description": "Use a name from tools/list.", "mimeType": "application/json"}]}
+                 "description": "Use a name from tools/list.", "mimeType": "application/json"}]
+            if "goal_plan" in self.names:
+                templates.append({"uriTemplate": "encabulator://solver/v1/{kind}", "mimeType": "application/json",
+                                  "name": "Solver prerequisites and examples",
+                                  "description": "Use a goal kind from case_adapters, such as relation.member."})
+            return {"resourceTemplates": templates}
         if method == "completion/complete":
             ref, arg = params.get("ref"), params.get("argument")
+            if ("goal_plan" in self.names and isinstance(ref, dict) and ref.get("type") == "ref/resource"
+                    and ref.get("uri") == "encabulator://solver/v1/{kind}" and isinstance(arg, dict)
+                    and arg.get("name") == "kind" and isinstance(arg.get("value"), str)):
+                from .solver import BASE
+                names = sorted({row["goal"] for row in json.loads((BASE / "data/catalogue.json").read_bytes())["routes"]
+                                if row["goal"].startswith(arg["value"])})
+                return {"completion": {"values": names, "total": len(names), "hasMore": False}}
             if (not isinstance(ref, dict) or ref.get("type") != "ref/resource"
                     or ref.get("uri") != "encabulator://examples/{name}"
                     or not isinstance(arg, dict) or arg.get("name") != "name"

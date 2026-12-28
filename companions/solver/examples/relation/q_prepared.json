@@ -1,0 +1,49 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "relation.member",
+  "ring": "Q",
+  "variables": [
+    "u"
+  ],
+  "blocks": [
+    {
+      "id": "d",
+      "columns": [
+        [
+          [
+            "face",
+            "1"
+          ]
+        ]
+      ],
+      "target": [
+        [
+          "face",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "gamma",
+      "columns": [
+        [
+          [
+            "face",
+            "1"
+          ]
+        ]
+      ],
+      "target": []
+    }
+  ],
+  "method": "q_prepared",
+  "rank": {
+    "rows": [
+      0
+    ],
+    "columns": [
+      0
+    ],
+    "coefficients": []
+  }
+}

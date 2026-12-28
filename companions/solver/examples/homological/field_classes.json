@@ -1,0 +1,17 @@
+{
+  "kind": "k.field",
+  "method": "field_classes",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "degree": 1,
+  "matrix": [
+    [
+      "1",
+      "0"
+    ],
+    [
+      "3",
+      "1"
+    ]
+  ]
+}

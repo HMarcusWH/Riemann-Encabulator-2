@@ -186,7 +186,7 @@ For each of 24 specified integer systems $x(t+1)=Ax(t)$, the generated proof est
 
 ## Earlier proof registries
 
-Use these detailed indexes for the mathematical work that preceded the discovery experiments. The 202 [core contract bindings](docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) include 63 inherited contracts. Each binding links an operation to its sources.
+Use these detailed indexes for the mathematical work that preceded the discovery experiments. The 206 [core contract bindings](docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) include 63 inherited contracts. Each binding links an operation to its sources.
 
 | Question | Statements, provenance and replay |
 | --- | --- |

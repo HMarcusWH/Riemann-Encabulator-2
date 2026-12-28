@@ -1,0 +1,27 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "relation.member",
+  "ring": "Z",
+  "variables": [
+    "u"
+  ],
+  "blocks": [
+    {
+      "id": "map",
+      "columns": [
+        [
+          [
+            "a",
+            "2"
+          ]
+        ]
+      ],
+      "target": [
+        [
+          "a",
+          "1"
+        ]
+      ]
+    }
+  ]
+}

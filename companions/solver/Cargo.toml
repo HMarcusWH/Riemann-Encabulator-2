@@ -1,0 +1,24 @@
+[package]
+name = "riemann-encabulator-2-solver"
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "Typed, replayable finite problems for RE2"
+
+[lib]
+name = "riemann_encabulator_solver"
+
+[dependencies]
+serde_json = { version = "=1.0.157", features = ["arbitrary_precision"] }
+serde = "1"
+sha2 = "=0.10.9"
+num-bigint = "=0.4.6"
+num-rational = "=0.4.2"
+num-traits = "0.2"
+enc_core = { package = "riemann-encabulator-2", path = "../.." }
+enc_arbitrary = { package = "riemann-encabulator-2-arbitrary-precision", path = "../../profiles/arbitrary-precision" }
+
+[profile.release]
+overflow-checks = true

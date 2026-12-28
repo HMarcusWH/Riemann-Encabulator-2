@@ -8,7 +8,7 @@ The [merged-source repeat](../verification/measurements/2026-12-27/README.md#doe
 
 [RE2](../README.md) exposes finite exact calculations through a dependency-free Rust core, six numeric profiles and companion tools. Discovery proposes witnesses. Replay starts from the original question and verifies the witness independently. A portable case records the question, the permitted assumptions and which conclusions survived replay. The general theorems and their assumptions have a separate Lean check.
 
-The [alpha.8 comparison crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) is **2.0.0-alpha.8**. Its archive SHA-256 is `53a8fa43163dbfee36511acf99620cde9c6116b069f03abc79c6a853c849e8b8`. Cargo records [d15cdbb](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4) as the source. Its core `src/` matches [the comparison checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d5c6fc410671c50657682a88e606fdebc527e5db). The following additions are **unreleased**. They leave the 202 core contracts and the published package versions unchanged.
+The [alpha.8 comparison crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.8) is **2.0.0-alpha.8**. Its archive SHA-256 is `53a8fa43163dbfee36511acf99620cde9c6116b069f03abc79c6a853c849e8b8`. Cargo records [d15cdbb](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d15cdbbce5b474e285eb5f0fe380209eb1d5a9a4) as the source. Its core `src/` matches [the comparison checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d5c6fc410671c50657682a88e606fdebc527e5db). The original transfer work left the 202 core contracts unchanged. The later [solver extension](SOLVER_ZETA.md) checks common witnesses, arithmetic ancestry and finite energy experiments separately.
 
 | Input | Reusable operation | Evidence and scope |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ python3 -IB verification/test_flag_descent.py
 cargo test --locked --manifest-path profiles/arbitrary-precision/Cargo.toml --test divided_power
 ```
 
-Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. This brings the source catalogue to 41 adapters, 19 with direct generators.
+Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. These transfers brought the catalogue to 41 adapters with 19 direct proposals. The current catalogue also includes 27 solver adapters, bringing the total to 68.
 
 This fixture tests replay, so the three objectives are `unspecified` and `objectives.complete` is false. To require a particular scope and conclusion, follow the [reviewer example](../companions/discovery/CASES.md#decide-what-the-calculation-must-establish). The [installed demonstration](research-continuity.md#reproduce-the-handoff) carries a separate objective through transfer and a change of initial state.
 

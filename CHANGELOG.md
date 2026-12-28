@@ -2,6 +2,12 @@
 
 The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) includes twelve Rust packages. [MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) is distributed separately. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## Unreleased · Finite solver and portable cases
+
+- Added [four bounded core modules and a private Rust solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) with 37 methods across 27 goal types. Added labelled rational and integral systems, shared reductions, checked tuple inference, elliptic and Zeta applications, finite homological and filtered constructions and scoped theorem dependencies.
+- Added the `encabulator-solver` file command, `goal_plan`, `goal_solve`, a focused MCP profile and producer-free case replay. The development server has 156 tools and 68 case adapters.
+- Added 19 kernel-checked declarations and an additive proposal for 206 core contracts. The previous release approval covers its original tree. No release is authorized by this entry.
+
 ## 2.0.0-alpha.9 · Checked discovery and replay
 
 [Published on 27 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) · [Replay the current and historical benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md)

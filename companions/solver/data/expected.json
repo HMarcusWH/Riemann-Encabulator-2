@@ -1,0 +1,243 @@
+{
+  "based_homology": {
+    "degrees": [
+      1
+    ],
+    "dimension": 1,
+    "type": "based_homology"
+  },
+  "boardman_half": {
+    "RE_infty_zero": true,
+    "boardman_applied": false,
+    "conditional_to_colimit": true,
+    "degreewise_finite": true,
+    "translated_strong": true,
+    "type": "boardman_half",
+    "uniform_stable_by": 3
+  },
+  "boardman_whole": {
+    "RE_infty_zero": true,
+    "boardman_applied": false,
+    "conditional_to_colimit": true,
+    "degreewise_finite": true,
+    "translated_strong": true,
+    "type": "boardman_whole",
+    "uniform_stable_by": 3
+  },
+  "both_planes": {
+    "retained": false,
+    "type": "curve.project"
+  },
+  "bounded_barratt_eccles": {
+    "arity": 3,
+    "checked": true,
+    "degree": 2,
+    "type": "bounded_barratt_eccles",
+    "unrestricted": false
+  },
+  "bounded_filtration": {
+    "stable_by": 3,
+    "strong": true,
+    "target_dimension": 1,
+    "type": "bounded_filtration"
+  },
+  "compatible_pool": {
+    "decided": true,
+    "member": false,
+    "type": "array.pool"
+  },
+  "cone_comparison": {
+    "dimension": 0,
+    "quasi_isomorphism": true,
+    "type": "cone_comparison"
+  },
+  "derived_couple": {
+    "d_rank": 1,
+    "next_dimension": 0,
+    "page": 2,
+    "type": "derived_couple"
+  },
+  "field_classes": {
+    "degree": 1,
+    "determinant": "1",
+    "type": "field_classes"
+  },
+  "filtered_lifts": {
+    "d_rank": 1,
+    "dimension": 2,
+    "next_dimension": 0,
+    "page": 2,
+    "type": "filtered_lifts"
+  },
+  "fixture_cover": {
+    "complete": true,
+    "minimum_certified": true,
+    "missing": [],
+    "size": 3,
+    "type": "fixture_coverage"
+  },
+  "frequent_eventual": {
+    "family": "scale_Q",
+    "first": 52,
+    "tails": [
+      "cap",
+      "lower"
+    ],
+    "type": "joint_witness"
+  },
+  "gain_contradiction": {
+    "bounds_incompatible": true,
+    "branch": "failed_bound",
+    "scale": 52,
+    "type": "branch_implication"
+  },
+  "gap_witness": {
+    "exact": false,
+    "gap": 1,
+    "type": "gap_witness"
+  },
+  "grothendieck_smith": {
+    "free": 0,
+    "torsion": [
+      "6"
+    ],
+    "type": "grothendieck_smith"
+  },
+  "higher_interface": {
+    "comparison_proved": false,
+    "motivic_indices_match": true,
+    "nerve_degree": 2,
+    "type": "higher_interface"
+  },
+  "homotopy_equations": {
+    "homotopic": true,
+    "type": "homotopy_equations"
+  },
+  "integral_transform": {
+    "decided": true,
+    "member": false
+  },
+  "joint_terminal_flags": {
+    "decided": true,
+    "member": true,
+    "type": "elliptic.terminal_member"
+  },
+  "koszul_tensor": {
+    "degrees": [
+      -1,
+      0
+    ],
+    "type": "koszul_tensor"
+  },
+  "marked_minor_faces": {
+    "faces": 30,
+    "support": 120,
+    "type": "array.signed"
+  },
+  "minor_pair": {
+    "exact": true,
+    "type": "minor_pair"
+  },
+  "order_six_blocks": {
+    "high_terms": 0,
+    "image_terms": 576,
+    "kernel": true,
+    "type": "elliptic.block_image"
+  },
+  "parity_sequence": {
+    "even": 2,
+    "exact": true,
+    "odd": 1,
+    "type": "parity_sequence"
+  },
+  "prepared_signed_grid": {
+    "decided": true,
+    "member": true,
+    "raw_equal": true,
+    "type": "elliptic.repair"
+  },
+  "q_components": {
+    "decided": true,
+    "member": true
+  },
+  "q_prepared": {
+    "decided": true,
+    "member": false
+  },
+  "q_sparse": {
+    "decided": true,
+    "member": false
+  },
+  "same_level_moments": {
+    "J": 16,
+    "argmax": [
+      1,
+      2
+    ],
+    "mass": "-2",
+    "max_abs": "0.183574",
+    "n": 2,
+    "reciprocal_moment": "0",
+    "tests": 20,
+    "type": "prefix_moments",
+    "zero_through": 16
+  },
+  "separator_enlargement": {
+    "decided": true,
+    "member": true,
+    "type": "elliptic.repair"
+  },
+  "shared_reduction": {
+    "decided": true,
+    "members": [
+      true,
+      false
+    ],
+    "type": "relation_batch"
+  },
+  "squarefree_sum": {
+    "cross": "-0.007955",
+    "diagonal": "0.024852",
+    "energy": "0.016897",
+    "level": 3,
+    "literal_full_millionths": [
+      "30038",
+      "684987"
+    ],
+    "literal_positive_millionths": [
+      "30038",
+      "684987"
+    ],
+    "pairs": 60,
+    "positive_signs": "0.074077",
+    "s5_subwindow": "outside",
+    "samples": 18,
+    "type": "signed_window"
+  },
+  "supplier_audit": {
+    "fewest_open": "CompactEnergyAdapter",
+    "least_overlap": "CompactEnergyAdapter",
+    "least_work": "CompactEnergyAdapter",
+    "origins": [
+      "alpoge-claude",
+      "openai"
+    ],
+    "root_count": 7,
+    "type": "supplier_graph"
+  },
+  "symbol_derivation": {
+    "tame": 1,
+    "type": "symbol_derivation",
+    "zero": true
+  },
+  "symbol_templates": {
+    "decided": true,
+    "member": true,
+    "type": "symbols.relation"
+  },
+  "terminal_comparison": {
+    "comparison": true,
+    "support": 900,
+    "type": "elliptic.terminal_member"
+  }
+}

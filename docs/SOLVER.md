@@ -1,0 +1,104 @@
+# Solve a finite question and replay the evidence
+
+This development checkout implements the bounded workflows from [issue #63](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/63). Use a matching checkout, wheel and native executable. The published Rust alpha.9 and MCP 0.7.0 artifacts predate these additions. The [core proposal](../verification/scope_fragments/solver-bounded-core.json) adds four contracts. The solver remains a private Rust library. The package and release identifiers have not been advanced.
+
+## Start with one shared unknown
+
+The [example request](../companions/solver/examples/request.json) asks for one rational number `u`. The boundary block requires `u = 1`. The side condition requires `u = 0`. Each block has a solution on its own. Stacking the rows preserves the common variable. Subtracting the second row from the first cancels its coefficient and leaves a target of one. This is a certificate of impossibility on the supplied dictionary.
+
+A request for a decision succeeds. A request for a positive witness leaves `objective_met=false`. [Add a second column](../companions/solver/fixtures/examples/04-repaired.json) and solve again. This changes the dictionary and the hash of the question. An old obstruction cannot decide the new problem.
+
+## From question to portable case
+
+Run this from a clean checkout with Cargo and Python 3.12. After fetching dependencies it works offline.
+
+```sh
+set -eu
+manifest=companions/mcp/native/Cargo.toml
+cargo fetch --locked --manifest-path "$manifest"
+cargo build --offline --locked --release --manifest-path "$manifest"
+bin="${CARGO_TARGET_DIR:-companions/mcp/native/target}/release"
+solver="$bin/encabulator-solver"
+request=companions/solver/examples/request.json
+case_tool=companions/discovery/research_case.py
+work=$(mktemp -d)
+"$solver" expect --request "$request" > "$work/expected.json"
+"$solver" plan --request "$request"
+"$solver" solve --request "$request" --out "$work/result"
+"$solver" check --case "$work/result" --expect "$request"
+python3 -IB "$case_tool" handoff --request "$work/result/replay.json" \
+  --expect "$work/expected.json" --source-revision "$(git rev-parse HEAD)" \
+  --out "$work/portable"
+python3 -IB "$case_tool" check --case "$work/portable" \
+  --expect "$work/expected.json" --require-objectives
+```
+
+Keep the original request and expected file independently. The native checker compares the full answer to the request. The Python reviewer rebuilds the case from source inputs with [separate arithmetic](../verification/check_solver.py). It needs a compatible copy of the checker files. To move a case, copy the portable directory and deliver the expected file independently. The [continuation guide](../companions/discovery/CASES.md) covers changes, dependency invalidation, diff and replay. A solver retry starts from the original question with revised limits. There is no suspended native process.
+
+## Rust, CLI and MCP
+
+Use the [Rust entry points](../companions/solver/README.md) directly or run `encabulator-solver catalogue`. The native bridge provides `plan`, `solve`, `check` and `capabilities`, each with a fixed dispatch path. The file CLI also provides `expect`. It refuses to overwrite a case directory.
+
+For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 37 routes for 27 new goal kinds. The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
+
+| Call | What to keep | What the response establishes |
+| --- | --- | --- |
+| `goal_plan` | Original goal, objective, mode and limits | Candidate methods and obligations. A domain-specific applicability value of `unknown` defers the exact tests to construction. |
+| `goal_solve` | Request, conclusion, evidence and both hashes | Rust constructs and checks. The server independently replays the source and recomputes the objective before returning a checked answer. |
+| `case_replay` | Expected goal digest, objective and parents from the independent problem definition | The reviewer checks evidence without the native solver. Inspect each node, verified scope, outstanding assumptions and `objectives.complete`. |
+| `case_summary` | Portable record | A summary for navigation. It cannot replace replay. |
+
+The `solver` profile also includes `case_propose`, `case_adapters`, `convert_convention` and `engine_status`. The two constructor calls require an operator-configured native executable with solver v1. A previous native installation can continue serving its previous tools.
+
+### Input and mathematical meaning
+
+- Use `format = "encabulator/solver-goal-v1"`. Choose a [goal example](../companions/solver/examples) and the corresponding [scope and prerequisites](../companions/solver/data/catalogue.json). The [example assertions](../companions/solver/data/expected.json) are regression expectations. Choose a fresh objective for a new question. No assumed premises are accepted by the standalone solver.
+- In `relation.member` each block has a unique `id`, one column per entry of `variables` and a `target`. A term is a row name and a canonical nonzero rational string. An empty list denotes zero. Use lowercase ASCII identifiers beginning with a letter, followed by at most 63 lowercase letters, digits, hyphens or underscores. The union of block and row names is formed before summing terms. A target-only row and a row whose terms cancel both survive. Entries use sorted zero-based row indices.
+- A rational leaf proves either $Ax=b$ or $y^TA=0$ and $y^Tb\ne0$. For `ring="Z"` a Smith transform yields an integral solution or an obstruction with these two tests modulo a positive integer. Modulus zero means exact equality. For `relation.batch` use `targets` of the same length across all blocks. Each target has its own vector. A single shared reduction is checked against every original target.
+- In `direct` mode the default rational method is sparse elimination. Explicit `q_prepared` requires a rank certificate with a nonsingular minor and coefficients expressing all omitted columns. The checker verifies both lower and upper rank bounds. The current prepared method handles one target. Use `shared_reduction` for a batch. In `auto` mode disconnected supports can select `q_components`. Isolated target rows still participate. Original coordinates are checked after recombination.
+- For `chain.exact` with `shape`, `incoming` and `outgoing`, omit `method` in `auto` mode to try `minor_pair` followed, if inconclusive, by `gap_witness`. Both attempts use one construction budget. With one attempt an inconclusive search returns `open`. With two attempts a checked nonzero gap refutes exactness. Malformed inputs and rejected certificates terminate the call.
+- Use `same_coefficients_v1` only on a complete ordered tuple of rational `relation_member` premises. A positive conclusion requires the same variable order and the same solution in each premise and the joint node. The exact ordered concatenation of the premises' blocks must be the joint goal. Edge declarations are independently expected. A failed bridge leaves only the node's own checked claim.
+
+### Limits and recovery
+
+The native file interface caps each JSON document at 64 MiB. The server limits a complete worker request to 256 KiB and a result to 512 KiB. It checks that an inline answer will fit its subsequent replay request. Use the local CLI if an object is too large. No server tool accepts a file path or a command from a client.
+
+MCP limits are 10,000,000 construction units, 100,000 replay units, 65,536 bits and 32 attempts. The file interface permits up to one billion work units per phase and 131,072 bits. Each provider enforces additional size and arithmetic bounds. Work units measure provider-specific operations. The Python case budget separately counts structural work. Neither is elapsed time. There is no promise that an allowed input fits a worker deadline. Inline energy replay is limited to prefix level 5 and signed-window level 8 with further budget checks. Larger levels use the offline campaign.
+
+`open` carries a missing task and no proof. A malformed question, an unavailable provider, a time or size limit and a failed replay have separate error paths. A checked conclusion may be negative or explicitly conditional. Check the actual conclusion fields. A recorded dependency on a Lean declaration is checked against pinned source bytes and an offline kernel run. The server never executes Lean supplied by a caller.
+
+## Implementation and qualification map
+
+| Stage | Implemented path | Evidence and limits |
+| --- | --- | --- |
+| P01 | Compatibility fixtures and source pins | [Seven frozen calls](../companions/solver/fixtures/examples), [Zeta sources](../companions/solver/tests/zeta_sources.json), [elliptic reference digests](../companions/solver/tests/elliptic_references.json) |
+| P02 | Shared labelled equations | [Rust solver tests](../companions/solver/tests/solver.rs) and [MCP controls](../companions/mcp/tests/test_solver.py) cover objectives, target rows and altered evidence. |
+| P03 | Alternative methods, budget stops, tuple inference, portable cases | [Planner](../companions/solver/src/api.rs) and [case contract](../verification/check_case_contract.py). The planner tries documented alternatives, without arbitrary theorem search. |
+| P04 | Degrees, matrices, finite homology | [Bounded core specification](adr/solver-bounded-core.md) and [reference vectors](../tests/fixtures/graded-core.tsv) |
+| P05 | Homotopy, cone, tensor and exact sequences | [Shared complex examples](SOLVER_HOMOLOGICAL.md) include parity and connecting maps. |
+| P06 | Signed arrays and joint columns | [Source replay](../companions/solver/tests/elliptic_replay.py) covers 27 baseline systems and six follow-ups. |
+| P07 | Symbol identities, plane tests, specialization and divisor diagnostics | [Elliptic input conventions](SOLVER_ELLIPTIC.md). Unaccounted zeros or a missing field witness restrict the conclusion. |
+| P08 | Finite subtraction, order-six coordinates, terminal flags and enlargement | [Elliptic controls](../companions/solver/tests/test_elliptic.py). Global representative transfer and unrestricted class vanishing remain open. |
+| P09 | Quantified suppliers and declared ancestry | [Zeta guide](SOLVER_ZETA.md) distinguishes six main endpoints from the separate seven-endpoint snapshot. |
+| P10 | Finite signed windows and repaired moments | [Campaign](../companions/solver/tests/zeta_campaign.py) reproduces 28 published entries and the 98-value prefix. Uniform estimates remain separate. |
+| P11 | Presentations, rational field coordinates, Milnor calculations and higher comparison data | [K-coordinate rules](../companions/solver/lean/KCoordinates.lean). A supplied diagram alone does not compute a higher Quillen group. |
+| P12 | Normalized Barratt–Eccles operations | [Finite actions](../companions/solver/src/homological/operad.rs) certify only the given arity and degree range. |
+| P13 | Filtered lifts, exact couples, page maps and products | [Shared-data journeys](../companions/solver/tests/test_homological.py) compare the delayed differential and reject missing support. |
+| P14 | Bounded and degreewise translated families, tower checks and failure controls | [Lean tower rules](../companions/solver/lean/FilteredTowers.lean). General Boardman criteria and an independent whole-plane obstruction calculation remain unqualified. |
+| P15 | Method inventory, disabled providers, differential checks and timing | [Measurements](SOLVER_PERFORMANCE.md) and the coverage audit in the Zeta campaign |
+| P16 | Wheel, CLI, case and native integration | [Installed server walkthrough](../companions/solver/tests/end_to_end.py) and [offline CI](../.github/workflows/solver.yml). Production qualification and release require their own review. |
+
+## Rerun the qualification
+
+The [workflow](../.github/workflows/solver.yml) stages the dependencies once, then runs the installed CLI, server, independent checkers, Lean 4.37.1 and the full arithmetic campaign. In an environment with these dependencies installed, set `ENCABULATOR_NATIVE` to the absolute path of `encabulator-mcp-native` beside `encabulator-solver`. Run the following in addition to the portable case above.
+
+```sh
+cargo test --locked --offline --test graded_core --test graded_reference
+cargo test --locked --offline --release --manifest-path companions/solver/Cargo.toml
+python3 -IB companions/solver/tests/test_lean.py lean
+python3 -IB companions/solver/tests/test_homological.py "$solver"
+python3 -IB companions/solver/tests/test_elliptic.py "$solver"
+python3 -IB companions/solver/tests/elliptic_replay.py "$solver"
+python3 -IB companions/solver/tests/zeta_campaign.py "$solver" --full
+python3 -IB companions/solver/tests/end_to_end.py "$solver"
+```

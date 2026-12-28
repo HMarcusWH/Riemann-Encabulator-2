@@ -152,7 +152,7 @@ def _entry(rc, name):
             from flint import fmpq_poly, nmod_poly  # noqa: F401
         except (ImportError, OSError):
             missing.append("python-flint")
-    return {"adapter": name, "adapter_version": adapter.version, "goal": _GOALS[name],
+    return {"adapter": name, "adapter_version": adapter.version, "goal": _GOALS.get(name, getattr(adapter, "kind", None)),
             "files": list(_FILES.get(name, ())), "policy_key": _POLICY.get(name),
             "parameter_key": _PARAMETERS.get(name), "checkers": adapter.checkers,
             "replay_requires": requires, "missing": missing}
@@ -187,11 +187,14 @@ def _generation(rc, entry):
         oracle = "verification/check_proof_v1.py"
         if oracle not in missing and not (ROOT / oracle).is_file():
             missing.append(oracle)
+    elif isinstance(rc.ADAPTERS[name], rc.SolverAdapter):
+        entry["generator"] = "goal_solve"
+        entry["methods"] = [r["id"] for r in rc.SOLVER_ROUTES if r["adapter"] == name]
     elif name == "linear_certificate":
         entry["generators_by_kind"] = {kind: "linear_" + kind for kind in rc.LinearCertificate.INPUTS}
     else:
         return
-    if name in ("support_enlargement", "cubical_lift", "linear_certificate"):
+    if name in ("support_enlargement", "cubical_lift", "linear_certificate") or entry["generator"] == "goal_solve":
         requires.append("ENCABULATOR_NATIVE")
         binary = Path(os.environ.get("ENCABULATOR_NATIVE", ""))
         if not (binary.is_absolute() and binary.is_file() and os.access(binary, os.X_OK)):
@@ -209,8 +212,23 @@ def case_adapters(adapter: str | None = None) -> dict:
     """
     rc = _engine()
     entries = [_entry(rc, name) for name in ([adapter] if adapter is not None else sorted(rc.ADAPTERS))]
+    solver_ready = None
     for entry in entries:
         _generation(rc, entry)
+        if entry.get("generator") == "goal_solve" and not entry["generator_missing"]:
+            if solver_ready is None:
+                from .backends import solver_available
+                solver_ready = solver_available()
+            if not solver_ready:
+                entry["generator_missing"].append("native solver v1")
+        if adapter is not None and "methods" in entry:
+            entry["providers"] = [r for r in rc.SOLVER_ROUTES if r["adapter"] == adapter]
+            entry["examples"] = {}
+            for r in entry["providers"]:
+                path = ROOT / "companions/solver/examples" / r["family"] / (r["id"] + ".json")
+                if path.is_file():
+                    import json
+                    entry["examples"][r["id"]] = json.loads(path.read_bytes())
     contract = rc.load_module("_case_contract", ROOT / "verification/check_case_contract.py")
     for entry in entries:
         entry["inference_rules"] = {key: rule[0] for key, rule in contract.RULES.items()
@@ -257,9 +275,29 @@ def _preflight(doc, depth=0):
             raise ToolFailure(Code.INVALID, "Use reduced rational strings without scientific notation")
 
 
+def solver_preflight(goal):
+    # Bound arbitrary-precision work before invoking any domain interpreter.
+    # The offline checker admits the entire separately metered campaign.
+    for kind, field, limit in (("energy.prefix","n",5), ("energy.signed_window","level",8)):
+        if goal.get("kind") == kind:
+            value = goal.get(field)
+            if type(value) is not int:
+                raise ToolFailure(Code.INVALID, f"{kind} requires an integer {field}")
+            if value > limit:
+                _limit(f"{kind} above {field}={limit}")
+    if goal.get("kind") == "relation.member" and "rank" in goal:
+        rank=goal["rank"]
+        if not isinstance(rank,dict) or not isinstance(rank.get("rows"),list):
+            raise ToolFailure(Code.INVALID, "Missing rank rows")
+        if len(rank["rows"]) > 128:
+            _limit("Rank above 128 requires offline verification")
+
+
 def _prepare(rc, node):
     name, goal, evidence = node["adapter"], node["goal"], node["evidence"]
     entry = _entry(rc, name)
+    if isinstance(rc.ADAPTERS[name],rc.SolverAdapter):
+        solver_preflight(goal)
     if entry["missing"]:
         raise ToolFailure(Code.UNAVAILABLE, f"{name} requires " + ", ".join(entry["missing"]))
     policy, params = node.get("policy", {}), node.get("parameters", {})

@@ -1,0 +1,43 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "relation.batch",
+  "ring": "Q",
+  "variables": [
+    "u"
+  ],
+  "blocks": [
+    {
+      "id": "m",
+      "columns": [
+        [
+          [
+            "a",
+            "1"
+          ],
+          [
+            "b",
+            "1"
+          ]
+        ]
+      ],
+      "targets": [
+        [
+          [
+            "a",
+            "2"
+          ],
+          [
+            "b",
+            "2"
+          ]
+        ],
+        [
+          [
+            "a",
+            "1"
+          ]
+        ]
+      ]
+    }
+  ]
+}

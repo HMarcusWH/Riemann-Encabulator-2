@@ -1,0 +1,34 @@
+{
+  "kind": "chain.tensor",
+  "method": "koszul_tensor",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "source": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      1
+    ],
+    "d": [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "target": {
+    "grading": "cochain",
+    "degrees": [
+      -1
+    ],
+    "d": [
+      [
+        "0"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "k.milnor",
+  "method": "symbol_derivation",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "prime": 5,
+  "symbols": [
+    [
+      1,
+      "2",
+      "-1"
+    ]
+  ],
+  "steps": [
+    [
+      "steinberg",
+      1,
+      "2"
+    ]
+  ]
+}

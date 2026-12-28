@@ -87,6 +87,7 @@ def check_source_inventory(root, files, expected_paths):
             "companions/discovery/native/Cargo.toml",
             "companions/proof-verifier/Cargo.toml",
             "companions/mcp/native/Cargo.toml",
+            "companions/solver/Cargo.toml",
             "profiles/arbitrary-precision/Cargo.toml",
             "profiles/exact-complex/Cargo.toml",
             "profiles/finite-combinatorics/Cargo.toml",
@@ -104,6 +105,13 @@ def check_source_inventory(root, files, expected_paths):
             "research/theorems/native/profiles/arbitrary-precision/Cargo.toml",
         }
         require("Cargo.toml" in manifests, "missing root Cargo.toml")
+        solver = "companions/solver/Cargo.toml"
+        if solver in manifests:
+            manifest = tomllib.loads((root / solver).read_text(encoding="utf-8"))
+            pkg = manifest["package"]
+            require(pkg.get("publish") is False and pkg["name"] == "riemann-encabulator-2-solver"
+                    and "build" not in pkg and "workspace" not in manifest,
+                    "expected an unpublished solver library without build scripts")
         unexpected = sorted(manifests - allowed)
         require(not unexpected, f"unexpected companion manifest: {', '.join(unexpected)}")
         require(not any(p.startswith(("profiles/", "companions/", "research/")) for p in expected_paths),

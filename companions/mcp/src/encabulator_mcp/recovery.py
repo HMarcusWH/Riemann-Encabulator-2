@@ -22,6 +22,8 @@ ACTIONS = {
 # Keep these explicit. A new tool needs a reviewed postcondition even if
 # there is no independent engine for it. No client data goes in this table.
 CHECKS = {
+    "goal_plan": "Compare the immutable goal and objective digests. A plan alone proves nothing.",
+    "goal_solve": "Match every original row, replay the evidence with case_replay and inspect objectives.complete.",
     # Portable mathematics
     "linear_program_batch": "Compare each certificate with its own original LP in request order. Inspect proof admission separately.",
     "exact_arithmetic_batch": "Check the ordered results against each original operation. Split a refused batch before resubmitting.",

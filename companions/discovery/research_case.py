@@ -748,7 +748,36 @@ def effort(name, conclusion, meter=None):
             "budget_unit": "adapter_work"}
 
 
+class SolverAdapter:
+    """One typed mathematical statement per adapter, with no producer dependency."""
+    version = 1
+
+    def __init__(self, kind, family):
+        self.kind = kind
+        self.checkers = ["verification/check_solver.py", "companions/solver/data/catalogue.json",
+                         "verification/check_linear.py"]
+        if family != "relation":
+            self.checkers.append("verification/check_solver_" + family + ".py")
+        if family == "homological":
+            self.checkers.extend(("companions/solver/lean/FilteredTowers.lean",
+                                  "companions/solver/lean/KCoordinates.lean"))
+
+    def check(self, goal, evidence, parents, params, policy):
+        exact(params, (), what="solver parameters")
+        exact(policy, (), what="solver policy")
+        need(goal.get("kind") == self.kind, "wrong solver adapter")
+        checker = load_module("_solver_checker", ROOT / "verification/check_solver.py")
+        try:
+            conclusion, cost = checker.check(goal, evidence)
+        except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, AssertionError) as exc:
+            raise Rejected(f"solver replay: {exc}") from exc
+        return conclusion, [], cost
+
+
+_SOLVER_CATALOGUE = ROOT / "companions/solver/data/catalogue.json"
+SOLVER_ROUTES = json.loads(_SOLVER_CATALOGUE.read_bytes())["routes"] if _SOLVER_CATALOGUE.is_file() else []
 ADAPTERS = {
+    **{r["adapter"]: SolverAdapter(r["goal"], r["family"]) for r in SOLVER_ROUTES},
     "gain_exclusion": TransferCase("gain_exclusion", "check_tensor_transfer", "check_gain",
                                     "companions/discovery/tensor_transfer.py", "propose_gain"),
     "simultaneous_lifts": TransferCase("simultaneous_lifts", "check_tensor_transfer", "check_lifts",
@@ -1363,7 +1392,7 @@ def _check_loaded(manifest, order, loaded, expected):
             try:
                 if failed_bridge is not None:
                     raise ValueError(failed_bridge)
-                contract.bridges(node, want, parents, loaded[nid]["goal"], conclusion)
+                contract.bridges(node, want, parents, loaded[nid]["goal"], conclusion, loaded[nid]["evidence"])
                 if any(p.get("role") == "inference" for p in node["parents"]):
                     record["inference"] = "checked"
             except ValueError as exc:

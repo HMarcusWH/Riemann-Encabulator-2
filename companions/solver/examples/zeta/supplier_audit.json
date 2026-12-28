@@ -1,0 +1,241 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "proof.lineage",
+  "roots": [
+    "CompactEnergyAdapter",
+    "CompactWindowAdapter",
+    "CompactDisplacementAdapter",
+    "NativeDirectWindowAdapter",
+    "NativeDirectDisplacementAdapter",
+    "Tensor",
+    "Finish"
+  ],
+  "forbidden": [
+    "RH",
+    "GRH"
+  ],
+  "declarations": [
+    {
+      "id": "compact",
+      "statement": "compact",
+      "origin": "alpoge-claude",
+      "source_sha256": "76d17a76f14d3147dbd19ce4864af679e7916f4f2017c644e55572a300672c96",
+      "open": false,
+      "work": 1,
+      "body": [],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "compact_windows",
+      "statement": "compact_windows",
+      "origin": null,
+      "source_sha256": "13488298638d8182eade9c77bf9f545ddf56493e1090acdec56dd57b74cad7cb",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compact"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "weighted",
+      "statement": "weighted",
+      "origin": null,
+      "source_sha256": "83b224f743e14f004a2f4d0a3cbf0b742befe7ba7121dfa1d872347f3024bd05",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compact"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "native_windows",
+      "statement": "native_windows",
+      "origin": null,
+      "source_sha256": "481c88b661a66ec4fb4cfa1fe6bf46e6686d8fcdb0a3650aababb815c9c0f9aa",
+      "open": false,
+      "work": 1,
+      "body": [
+        "weighted"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "activation",
+      "statement": "activation",
+      "origin": "openai",
+      "source_sha256": "68c72d345caed5034b458d86eed3049a88334340269d9d0bcc2e7a735719cb09",
+      "open": false,
+      "work": 1,
+      "body": [],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "gain",
+      "statement": "gain",
+      "origin": "openai",
+      "source_sha256": "d8a886b620ec627cffb284705d04d6716963a34a67515c7150755c2cded54c2a",
+      "open": false,
+      "work": 1,
+      "body": [],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "compare",
+      "statement": "compare",
+      "origin": null,
+      "source_sha256": "cce805be718243a471aeb9fa32dcf66204087a8d84fdb453545d1d0c5f5cbdbd",
+      "open": false,
+      "work": 1,
+      "body": [
+        "activation",
+        "gain"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "S5",
+      "statement": "S5",
+      "origin": null,
+      "source_sha256": "21ad8945eddfac8b7538ae6fe65a9d39ca1695d65dd7583c37a6a31b4be9a78e",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compare"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "C1",
+      "statement": "C1",
+      "origin": null,
+      "source_sha256": "d64408d96e155fc48dccd736b7f387b9c7229801fe781fdb8aa008f15cac95e2",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compare"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": [
+        "S5"
+      ]
+    },
+    {
+      "id": "CompactEnergyAdapter",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "8dec6ff9c0d167bb5709478053da1cf5e045791be0f9fbe767b86ad995b59398",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compact"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "CompactWindowAdapter",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "599d444fd60d263f4d8a748f9747c751863c851346f241acec73bb9b3fa9f575",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compact_windows"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "CompactDisplacementAdapter",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "69afc95984b7a41152b55bf44ad0be8aa3c5286259adc1c8fd1a5f72f0f5b3af",
+      "open": false,
+      "work": 1,
+      "body": [
+        "compact_windows"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "NativeDirectWindowAdapter",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "259533d8a46eae9c399e60cd851d5d0865c39a702377c04ad8d762cf818dad14",
+      "open": false,
+      "work": 1,
+      "body": [
+        "native_windows"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "NativeDirectDisplacementAdapter",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "36b6c755b3214c6c1ec668a018ff09d41f88727a74dce11ed4984c6d6e4d230c",
+      "open": false,
+      "work": 1,
+      "body": [
+        "native_windows"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "Tensor",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "bf117df90794f458e11be37f50d173880f844a5b2e2d02b6a415bea67e069d5f",
+      "open": false,
+      "work": 1,
+      "body": [
+        "activation",
+        "gain"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    },
+    {
+      "id": "Finish",
+      "statement": "RH",
+      "origin": null,
+      "source_sha256": "5fd4cad5be33f1756072e3c6c9084bd8925efe5c46b7b8ffd35444fee2484b98",
+      "open": false,
+      "work": 1,
+      "body": [
+        "C1"
+      ],
+      "types": [],
+      "structural": [],
+      "schedule": []
+    }
+  ]
+}

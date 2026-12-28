@@ -1,0 +1,166 @@
+"""Issue #63. A stateless goal front end and independent replay of native results."""
+import json
+from typing import Annotated, Any, Literal
+
+from pydantic import ConfigDict, Field, with_config
+from typing_extensions import TypedDict
+
+from .bridge import native
+from .failures import Code, ToolFailure
+from .limits import call_bytes, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
+from .registry import ROOT, tool
+from .research_math import Objective, _engine, _preflight, solver_preflight
+
+OPTIONAL = dict.fromkeys(("goal_plan", "goal_solve"), "native solver")
+BASE = ROOT / "companions/solver"
+EXAMPLES = dict.fromkeys(OPTIONAL, json.loads((BASE / "examples/request.json").read_bytes()))
+
+
+@with_config(ConfigDict(strict=True, extra="forbid"))
+class Limits(TypedDict):
+    construct_work: Annotated[int, Field(ge=1, le=10_000_000)]
+    replay_work: Annotated[int, Field(ge=1, le=100_000)]
+    max_bits: Annotated[int, Field(ge=1, le=65536)]
+    max_attempts: Annotated[int, Field(ge=1, le=32)]
+
+
+def describe(kind):
+    entries = [r for r in json.loads((BASE / "data/catalogue.json").read_bytes())["routes"]
+               if r["goal"] == kind]
+    if not entries:
+        return None
+    samples = {}
+    for entry in entries:
+        # Only the static registry supplies filenames.
+        sample = BASE / "examples" / entry["family"] / (entry["id"] + ".json")
+        if sample.is_file():
+            samples[entry["id"]] = json.loads(sample.read_bytes())
+    expected = json.loads((BASE / "data/expected.json").read_bytes())
+    objectives = {e["id"]:dict(scope=e["scope"],conclusion=expected[e["id"]],allowed_assumptions=[])
+                  for e in entries if e["id"] in samples}
+    return {"kind":kind, "adapter":entries[0]["adapter"], "providers":entries, "examples":samples,
+            "example_objectives":objectives}
+
+
+def _verify(checker, args, reply, op):
+    goal, objective = args["goal"], args["objective"]
+    limits = args["limits"]
+    entry = checker.provider(goal)
+    need = checker.need
+    need(checker.digest(goal) == reply["goal_sha256"] and checker.digest(objective) == reply["objective_sha256"]
+         and entry["scope"] == objective["scope"] == reply["scope"], "request or scope changed")
+    search = goal["kind"] == "chain.exact" and "method" not in goal
+    need(not search or args["mode"] == "auto", "missing exactness method")
+    fallback = search and limits["max_attempts"] >= 2
+    floor = 0
+    if reply["status"] == "open":
+        checker.exact(reply, "status goal_sha256 objective_sha256 scope objective_met missing reason")
+        if reply["reason"] == "inconclusive":
+            need(op == "solve" and reply["objective_met"] is False and reply["missing"] == ["gap_witness"]
+                 and entry["id"] == "minor_pair" and not fallback, "bad fallback")
+            return
+        need(op == "solve" and reply["objective_met"] is False and reply["reason"] == "budget"
+             and reply["missing"] in (["compile_union"], ["construct"], ["check_leaf"]), "invalid open result")
+        return
+    if op == "plan":
+        routes = reply["routes"]
+        need(reply["status"] == "planned" and len(routes) == 1 + int(fallback), "invalid preflight")
+        route = routes[0]["route"]
+    else:
+        route = reply["route"]
+    checker.provider(goal, route)
+    if search:
+        need(route == "minor_pair" or (op == "solve" and fallback and route == "gap_witness"), "unplanned fallback")
+    if entry["family"] == "relation":
+        keys, A, _, floor = checker.compile_rows(goal, limits["max_bits"])
+        need(floor <= limits["construct_work"], "construction exceeded budget")
+        need(route == checker.select_relation(goal, A, args["mode"]), "ineligible solver route")
+        if op == "plan":
+            need(reply["shape"] == {"rows":len(keys),"columns":A["columns"],"entries":len(A["entries"])},
+                 "preflight shape changed")
+    if op == "plan":
+        extra = ""
+        if args["mode"]=="auto":
+            budget = dict(compiled=floor, construct_remaining=limits["construct_work"]-floor,
+                          replay_reserved=limits["replay_work"], attempt_limit=limits["max_attempts"])
+            need(checker.raw(reply["budget"]) == checker.raw(budget), "budget reservation changed")
+            extra = " budget"
+        if entry["family"] == "relation":
+            checker.exact(reply, "status goal_sha256 objective_sha256 scope routes shape" + extra)
+            eligibility, steps = "eligible", ["compile_union","check_leaf","check_original_blocks"]
+        else:
+            checker.exact(reply, "status goal_sha256 objective_sha256 scope routes prerequisites" + extra)
+            need(reply["prerequisites"] == entry["prerequisites"], "stale provider prerequisites")
+            eligibility, steps = "unknown", ["validate_domain","construct","replay_source"]
+        planned = [dict(route=route,applicability=eligibility,obligations=steps)]
+        if fallback:
+            planned.append(dict(planned[0],route="gap_witness"))
+        need(routes == planned, "invalid plan obligations")
+        return
+    checker.exact(reply, "status goal_sha256 objective_sha256 scope route conclusion objective_met delivery evidence")
+    need(reply["status"] == "checked" and reply["delivery"] == {"status":"inline"}, "unknown delivery")
+    evidence = reply["evidence"]
+    if entry["family"] != "relation":
+        need(route == evidence["result"]["route"], "route differs from evidence")
+    conclusion, cost = checker.check(goal, evidence, limits["max_bits"])
+    need(checker.raw(conclusion) == checker.raw(reply["conclusion"]), "claimed answer differs from replay")
+    met = all(k in conclusion and checker.raw(conclusion[k]) == checker.raw(v)
+              for k,v in objective["conclusion"].items())
+    need(met is reply["objective_met"], "objective was not evaluated on checked facts")
+    node = dict(id="root", adapter=entry["adapter"], adapter_version=1, goal=goal, evidence=evidence,
+                expected_goal_sha256=reply["goal_sha256"], parents=[], expected_parents=[],
+                objective=objective, allowed_assumptions=[])
+    replay = dict(nodes=[node], requested=["root"], max_work=limits["replay_work"])
+    _preflight(replay)
+    if cost > limits["replay_work"] or call_bytes("case_replay", replay) > REQUEST_LIMIT or result_bytes(reply) > RESULT_LIMIT:
+        raise ToolFailure(Code.LIMIT, "Full replay needs a larger budget or offline case. "
+                          "Use encabulator-solver solve --request REQUEST.json --out NEW")
+
+
+def _execute(op, goal, objective, mode, limits):
+    args = dict(goal=goal, objective=objective, mode=mode, limits=limits)
+    _preflight(args)
+    solver_preflight(goal)
+    rc = _engine()
+    checker = rc.load_module("_solver_checker", ROOT / "verification/check_solver.py")
+    try:
+        provider = checker.provider(goal)
+        if provider["scope"] != objective["scope"] or objective["allowed_assumptions"] or not objective["conclusion"]:
+            raise ValueError("use the provider scope, a nonempty conclusion and no assumed premises")
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise ToolFailure(Code.INVALID, str(exc)) from exc
+    try:
+        answer = native("solver", op, args)
+    except ToolFailure as exc:
+        if exc.code == Code.FAILED and str(exc) == "Unknown native module":
+            raise ToolFailure(Code.UNAVAILABLE, "Rebuild the operator-configured native binary with solver v1.") from exc
+        raise
+    try:
+        _verify(checker, args, answer, op)
+    except ToolFailure:
+        raise
+    except (FileNotFoundError, ImportError) as exc:
+        raise ToolFailure(Code.UNAVAILABLE, "Independent solver checker unavailable") from exc
+    except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, AttributeError) as exc:
+        raise ToolFailure(Code.REJECTED, str(exc)) from exc
+    return answer
+
+
+@tool
+def goal_plan(goal: dict[str, Any], objective: Objective, mode: Literal["direct","auto"], limits: Limits) -> dict:
+    """Preflight a typed finite goal and its objective. Use case_adapters for accepted methods and examples.
+
+    The labelled relation compiler calculates the exact shape. Domain-specific prerequisites marked
+    unknown must pass during construction. A plan supplies no mathematical verdict.
+    """
+    return _execute("plan", goal, objective, mode, limits)
+
+
+@tool
+def goal_solve(goal: dict[str, Any], objective: Objective, mode: Literal["direct","auto"], limits: Limits) -> dict:
+    """Construct and independently replay a finite answer in the original coordinates.
+
+    Inspect objective_met separately. A certified obstruction may settle a decision while leaving a
+    positive request unmet. Retain the original goal, expected parents and objective for case_replay.
+    """
+    return _execute("solve", goal, objective, mode, limits)

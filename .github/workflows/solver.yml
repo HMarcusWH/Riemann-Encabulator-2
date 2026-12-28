@@ -1,0 +1,49 @@
+name: Solver construction and independent replay
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Stage the tools and the wheel
+        run: |
+          rustup target add thumbv7em-none-eabihf
+          cargo fetch --locked --manifest-path companions/solver/Cargo.toml
+          cargo fetch --locked --manifest-path companions/mcp/native/Cargo.toml
+          python -m pip install build
+          python -m build --wheel --outdir "$RUNNER_TEMP/wheel"
+          python -m pip install "$RUNNER_TEMP"/wheel/*.whl
+          python -IB companions/mcp/formal_setup.py "$RUNNER_TEMP/lean" > "$RUNNER_TEMP/compiler"
+      - name: Test the Rust clients and core
+        run: |
+          cargo check --offline --locked --target thumbv7em-none-eabihf
+          cargo test --offline --locked --test graded_core --test graded_reference
+          cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml
+          cargo build --offline --locked --release --manifest-path companions/mcp/native/Cargo.toml
+      - name: Exercise all routes and replay the proof sources offline
+        run: |
+          export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+          cli="$CARGO_TARGET_DIR/release/encabulator-solver"
+          tests=companions/solver/tests
+          python -IB "$tests/test_lean.py" "$(cat "$RUNNER_TEMP/compiler")"
+          python -IB "$tests/test_homological.py" "$cli"
+          python -IB "$tests/test_elliptic.py" "$cli"
+          python -IB "$tests/elliptic_replay.py" "$cli"
+          python -IB "$tests/zeta_campaign.py" "$cli" --full
+          python -IB -m unittest discover -s companions/mcp/tests -p test_solver.py
+          python -IB "$tests/end_to_end.py" "$cli"

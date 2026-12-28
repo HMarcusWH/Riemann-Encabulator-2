@@ -2,6 +2,8 @@
 
 [Core operations](#core-operations) · [Recurrences](#working-with-recurrences) · [Proof verification](#checking-a-portable-proof-in-rust) · [Generate Rustdoc](#generate-rustdoc) · [Inherited contracts](#inherited-1x-contracts)
 
+The development checkout adds a [finite Rust solver and native CLI](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md). Embedded callers can use `graded`, `signed_action`, `chain_map` and `filtered_map` directly. Planning and case construction live in a separate private library.
+
 ## Rust packages and entry points
 
 **Checkout only.** The [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/profiles/arbitrary-precision/src/divided_power.rs) adds `divided_power::primitive` and `check_primitive` for $P'-kP=F$ over rational coefficients in ascending divided powers. An empty input or zero rate gives `Ok(None)` from the solver. Replay rejects those inputs. Arithmetic limits return an error. See the [transfer study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md) for the derivation and tests.

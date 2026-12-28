@@ -59,4 +59,3 @@ checkout. The expected rows in `tests/fixtures/graded-core.tsv` are also
 evaluated by `verification/graded_reference.py` with Python integer and
 rational arithmetic. The caller supplies all storage. No external runtime,
 solver state, heap or randomness is used by these four core modules.
-

@@ -1,5 +1,7 @@
 # Executable capabilities
 
+The [solver guide](docs/SOLVER.md) covers the 37 development methods, corresponding scopes and the executable replay test. Start with `goal_plan` to see which method can answer a finite question.
+
 Choose the result you need first. The tables below describe the inputs, the implementation to run and the evidence to keep.
 
 | I want to… | Start here |
@@ -46,7 +48,7 @@ The bounded core has no dependencies, uses `no_std`, forbids unsafe code and all
 | `trace-rank` / `trace_rank` | Two exact traces, squared Frobenius norm, positive-index cap and supplied relative weight $\lambda\ge1$ | Conditional rank lower bound | Rust evaluates the given weight and basic consistency. Matrix realization remains a premise. The Python profile can compute source moments, check factor data and choose a weight. |
 | `psd-budget` / `psd_budget` | Shift $\varepsilon>0$, whole-complement norm bound $0\le\eta<\varepsilon$ and core lower bound $\gamma\ge0$ | CLI `1` is sufficient for shifted positivity; `0` is inconclusive | The operator, projection and norm/core bounds are caller-supplied mathematical premises. A scalar success does not measure them. |
 
-For formulas, error codes, batch limits and the Rust/Python comparison harness, see the [analytical core guide](companions/analytic-core/README.md). Invalid input and arithmetic exhaustion leave the requested decision unresolved. The 202 bounded-core source bindings do not include these separately inventoried companion operations.
+For formulas, error codes, batch limits and the Rust/Python comparison harness, see the [analytical core guide](companions/analytic-core/README.md). Invalid input and arithmetic exhaustion leave the requested decision unresolved. The 206 bounded-core source bindings do not include these separately inventoried companion operations.
 
 ## Discovery, recurrence proofs and memory
 
@@ -97,7 +99,7 @@ The [Rust API guide](docs/API.md#native-research-apis-in-alpha8) gives the input
 
 ## Portable research cases
 
-The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **41 replay adapters**. Of these, **19** can also generate evidence directly through MCP and [offline](companions/discovery/CASE-PROPOSALS.md). Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
+The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **68 replay adapters**. Use `case_propose` for the [19 direct proposals](companions/discovery/CASE-PROPOSALS.md). The [solver catalogue](companions/solver/data/catalogue.json) adds 27 goal types across 37 methods. Use `goal_plan` to inspect prerequisites and `goal_solve` to construct and replay a result. Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
 
 | Task | Entry point | What to keep |
 | --- | --- | --- |

@@ -6,6 +6,8 @@
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
+**Development workflow** · [Finite goals and portable replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) · [Solver measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_PERFORMANCE.md)
+
 ## Choose a reader path
 
 | What are you trying to do? | Start here | Check the result |

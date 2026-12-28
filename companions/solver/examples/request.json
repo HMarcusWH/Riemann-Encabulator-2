@@ -1,0 +1,55 @@
+{
+  "goal": {
+    "format": "encabulator/solver-goal-v1",
+    "kind": "relation.member",
+    "ring": "Q",
+    "variables": [
+      "u"
+    ],
+    "blocks": [
+      {
+        "id": "d",
+        "columns": [
+          [
+            [
+              "face",
+              "1"
+            ]
+          ]
+        ],
+        "target": [
+          [
+            "face",
+            "1"
+          ]
+        ]
+      },
+      {
+        "id": "gamma",
+        "columns": [
+          [
+            [
+              "face",
+              "1"
+            ]
+          ]
+        ],
+        "target": []
+      }
+    ]
+  },
+  "objective": {
+    "scope": "finite_dictionary",
+    "conclusion": {
+      "decided": true
+    },
+    "allowed_assumptions": []
+  },
+  "mode": "direct",
+  "limits": {
+    "construct_work": 100000,
+    "replay_work": 100000,
+    "max_bits": 1024,
+    "max_attempts": 2
+  }
+}

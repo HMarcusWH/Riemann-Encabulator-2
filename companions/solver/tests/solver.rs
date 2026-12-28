@@ -1,0 +1,134 @@
+use riemann_encabulator_solver::{catalogue, digest, wire, Checker, Request, Solver};
+use serde_json::{json, Value};
+use std::fs;
+
+fn pilot() -> Value {
+    serde_json::from_str(include_str!("../examples/request.json")).unwrap()
+}
+
+#[test]
+fn seven_compatibility_cases_and_tamper_checks() {
+    let mut count = 0;
+    for file in fs::read_dir("fixtures/examples").unwrap() {
+        let data = fs::read(file.unwrap().path()).unwrap();
+        wire::validate_bytes(&data).unwrap();
+        let f: Value = serde_json::from_slice(&data).unwrap();
+        let req = Request::parse(f["solve_call"]["params"]["arguments"].clone()).unwrap();
+        let reply = Solver::solve_checked(&req).unwrap();
+        assert_eq!(reply, f["expected_solve"]);
+        count += 1;
+        if reply["status"] == "open" {
+            assert!(Checker::check(&req, &reply).is_err());
+            continue;
+        }
+        assert_eq!(Solver::plan(&req).unwrap(), f["expected_plan"]);
+        Checker::check(&req, &reply).unwrap();
+        for field in [
+            "route",
+            "scope",
+            "objective_sha256",
+            "objective_met",
+            "delivery",
+            "goal_sha256",
+            "conclusion",
+        ] {
+            let mut changed = reply.clone();
+            changed[field] = Value::Null;
+            assert!(Checker::check(&req, &changed).is_err());
+        }
+        let mut ev = reply["evidence"].clone();
+        ev["leaf"]["certificate"] = json!({"solution":null,"witness":null});
+        assert!(Checker::replay(&req, &ev).is_err());
+    }
+    assert_eq!(count, 7);
+}
+
+#[test]
+fn independent_objectives_and_source_recompilation() {
+    let mut request = pilot();
+    let req = Request::parse(request.clone()).unwrap();
+    let a = Solver::solve_checked(&req).unwrap();
+    request["objective"]["conclusion"]["member"] = json!(true);
+    let req2 = Request::parse(request.clone()).unwrap();
+    assert!(Checker::check(&req2, &a).is_err());
+    let r = Checker::replay(&req2, &a["evidence"]).unwrap();
+    assert_eq!(r["objective_met"], false);
+    assert_eq!(r["conclusion"]["member"], false);
+    request["goal"]["blocks"][1]["columns"][0] = json!([]);
+    let mut e = a["evidence"].clone();
+    e["goal_sha256"] = json!(digest(&request["goal"]));
+    assert!(Checker::replay(&Request::parse(request).unwrap(), &e).is_err());
+}
+
+#[test]
+fn same_math_direct_and_disconnected() {
+    let mut req = pilot();
+    req["goal"] =
+        serde_json::from_str(include_str!("../examples/relation/q_components.json")).unwrap();
+    req["goal"].as_object_mut().unwrap().remove("method");
+    let a = Solver::solve_checked(&Request::parse(req.clone()).unwrap()).unwrap();
+    req["mode"] = json!("auto");
+    let automatic = Request::parse(req).unwrap();
+    let b = Solver::solve_checked(&automatic).unwrap();
+    assert_eq!(a["route"], "q_sparse");
+    assert_eq!(b["route"], "q_components");
+    assert_eq!(a["conclusion"], b["conclusion"]);
+    Checker::replay(&automatic, &a["evidence"]).unwrap();
+}
+
+#[test]
+fn rank_cannot_be_forged_after_construction() {
+    let mut raw = pilot();
+    raw["goal"] =
+        serde_json::from_str(include_str!("../examples/relation/q_prepared.json")).unwrap();
+    let req = Request::parse(raw.clone()).unwrap();
+    let mut reply = Solver::solve_checked(&req).unwrap();
+    Checker::check(&req, &reply).unwrap();
+    raw["goal"]["rank"] = json!({"rows":[],"columns":[],"coefficients":[]});
+    reply["evidence"]["goal_sha256"] = json!(digest(&raw["goal"]));
+    assert!(Checker::replay(&Request::parse(raw).unwrap(), &reply["evidence"]).is_err());
+}
+
+#[test]
+fn wire_and_dispatch_reject_ambiguous_values() {
+    assert_eq!(catalogue()["route_count"], 37);
+    for v in [
+        r#"{"a":1,"\u0061":0}"#,
+        "[1.0]",
+        "1e4",
+        "true false",
+        "[214748364898989898989999]",
+    ] {
+        assert!(wire::validate_bytes(v.as_bytes()).is_err());
+    }
+    for key in ["max_bits", "construct_work", "max_attempts", "replay_work"] {
+        let mut q = pilot();
+        q["limits"][key] = json!(false);
+        assert!(Request::parse(q).is_err());
+    }
+}
+
+#[test]
+fn incomplete_search_is_open_then_resumes_with_a_gap_witness() {
+    let mut raw = pilot();
+    raw["mode"] = json!("auto");
+    raw["goal"] =
+        serde_json::from_str(include_str!("../examples/homological/gap_witness.json")).unwrap();
+    raw["goal"].as_object_mut().unwrap().remove("method");
+    raw["objective"] =
+        json!({"scope":"finite_complex","conclusion":{"exact":false},"allowed_assumptions":[]});
+    raw["limits"]["max_attempts"] = json!(1);
+    let first = Request::parse(raw.clone()).unwrap();
+    let pending = Solver::solve_checked(&first).unwrap();
+    assert_eq!(pending["status"], "open");
+    assert_eq!(pending["missing"], json!(["gap_witness"]));
+    raw["limits"]["max_attempts"] = json!(2);
+    let second = Request::parse(raw).unwrap();
+    let plan = Solver::plan(&second).unwrap();
+    assert_eq!(plan["routes"].as_array().unwrap().len(), 2);
+    let done = Solver::solve_checked(&second).unwrap();
+    assert_eq!(done["route"], "gap_witness");
+    assert_eq!(done["objective_met"], true);
+    Checker::check(&second, &done).unwrap();
+    assert!(Checker::check(&first, &done).is_err());
+}

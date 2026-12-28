@@ -4,7 +4,11 @@
 
 **[Rust 2.0.0-alpha.9 and MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) shipped on 27 December 2026.** [Install a crate](GETTING_STARTED.md#install-from-cratesio), [build from the tag](GETTING_STARTED.md#install-from-a-local-checkout) or [connect an MCP client](../companions/mcp/README.md#install-from-source). The [release manifest](../verification/release-packages-alpha9.json) lists all twelve Rust packages.
 
-The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP adds three batch tools and supports 154 example calls.
+The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP 0.7.0 adds three batch tools and supports 154 example calls.
+
+The current checkout adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 68 adapters including 27 solver goals with 37 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. These checkout additions are outside the tagged alpha.9 release.
+
+The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the candidate scope. The four additional contracts have an additive production proposal. Historical qualification and published benchmark records below retain their original scope.
 
 Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.9 checklist](ALPHA9_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [alpha.9 comparison](../verification/measurements/alpha9/README.md) links each new measurement to the original replay instructions. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
 

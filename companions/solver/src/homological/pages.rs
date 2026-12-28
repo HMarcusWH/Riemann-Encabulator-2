@@ -1,0 +1,454 @@
+//! Filtered pages by explicit cycle lifts, derived couples and bounded targets.
+use super::*;
+
+struct Cell {
+    basis: Mat,
+    den: Mat,
+    filtration: i32,
+}
+struct Page {
+    columns: Mat,
+    positions: Vec<(i32, i32)>,
+    d: Mat,
+    denominators: Mat,
+}
+impl Page {
+    fn proof(&self) -> V {
+        json!({"bidegrees":self.positions,"lifts":pack(&self.columns),"denominators":pack(&self.denominators),"d":pack(&self.d)})
+    }
+}
+struct Filtered {
+    c: Complex,
+    p: Vec<i32>,
+    levels: BTreeSet<i32>,
+}
+impl Filtered {
+    fn read(g: &V, b: &mut Meter) -> R<Self> {
+        let c = Complex::read(&g["complex"], b)?;
+        let raw = &g["filtration"];
+        let (levels, sign) = if let Some(v) = raw.get("increasing") {
+            keys(raw, "increasing")?;
+            (v, -1)
+        } else {
+            (raw, 1)
+        };
+        let p = arr(levels)?
+            .iter()
+            .map(|x| Ok(deg(x)? * sign))
+            .collect::<R<Vec<_>>>()?;
+        let levels = p.iter().copied().collect::<BTreeSet<_>>();
+        need(
+            c.n() <= 12 && p.len() == c.n() && p.iter().all(|i| (-16..=16).contains(i)),
+            "invalid filtration support",
+        )?;
+        let data = wide(&c.d)?;
+        need(
+            enc_core::filtered_map::preserves(&p, &p, view(c.n(), c.n(), &data)?, 0)
+                .map_err(|e| e.to_string())?,
+            "differential escapes filtration",
+        )?;
+        Ok(Self { c, p, levels })
+    }
+    fn cycles(&self, p: i32, r: i32, b: &mut Meter) -> R<Mat> {
+        let n = self.c.n();
+        let indices = (0..n).filter(|&i| self.p[i] >= p).collect::<Vec<_>>();
+        let mut a = cols(&self.c.d, &indices);
+        for col in &mut a {
+            for (i, &k) in self.p.iter().enumerate() {
+                if k >= p + r {
+                    col[i] = Q::zero()
+                }
+            }
+        }
+        let lifts = ker(&a, b)?;
+        Ok(lifts
+            .iter()
+            .map(|v| {
+                let mut y = vec![Q::zero(); n];
+                for (&i, x) in indices.iter().zip(v) {
+                    y[i] = x.clone()
+                }
+                y
+            })
+            .collect())
+    }
+    fn project(&self, r: i32, dst: &Page, p: i32, y: &Col, b: &mut Meter) -> R<Col> {
+        let indices = dst
+            .positions
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &(s, _))| (s == p).then_some(i))
+            .collect::<Vec<_>>();
+        let mut basis = cols(&dst.columns, &indices);
+        basis.extend(self.cycles(p + 1, (r - 1).max(0), b)?);
+        if r > 0 {
+            basis.extend(composite(
+                &self.c.d,
+                &self.cycles(p - r + 1, r - 1, b)?,
+                self.c.n(),
+            ))
+        }
+        let coord = Reduction::new(&basis, b)?.lift(y, b)?;
+        let mut result = vec![Q::zero(); dst.columns.len()];
+        for (&i, val) in indices.iter().zip(coord) {
+            result[i] = val
+        }
+        Ok(result)
+    }
+    /// Induce a map from cycle representatives. The full denominator is rebuilt
+    /// at each destination level so no choice of lift affects the answer.
+    fn induce(&self, r: i32, src: &Page, dst: &Page, map: &Mat, b: &mut Meter) -> R<Mat> {
+        src.columns
+            .iter()
+            .zip(&src.positions)
+            .map(|(x, &(p, _))| self.project(r, dst, p, &apply(map, x, self.c.n()), b))
+            .collect()
+    }
+    fn page(&self, r: i32, b: &mut Meter) -> R<Page> {
+        let n = self.c.n();
+        let mut cells = vec![];
+        let mut columns = Mat::new();
+        let mut positions = vec![];
+        let mut denominators = Mat::new();
+        for &p in &self.levels {
+            let z = self.cycles(p, r, b)?;
+            let mut den = self.cycles(p + 1, (r - 1).max(0), b)?;
+            if r > 0 {
+                den.extend(composite(&self.c.d, &self.cycles(p - r + 1, r - 1, b)?, n));
+            }
+            den = image(&den, b)?;
+            let basis = quotient(&z, &den, b)?;
+            for x in &basis {
+                positions.push((p, self.c.degree(x)? - p))
+            }
+            columns.extend_from_slice(&basis);
+            denominators.extend_from_slice(&den);
+            cells.push(Cell {
+                basis,
+                den,
+                filtration: p,
+            });
+        }
+        let mut d = Mat::new();
+        for (x, &(p, q)) in columns.iter().zip(&positions) {
+            let mut y = vec![Q::zero(); columns.len()];
+            let mut cursor = 0;
+            let [_, to] =
+                enc_core::filtered_map::neighbors(p, q, r as u32).map_err(|e| e.to_string())?;
+            for cell in &cells {
+                if cell.filtration == p + r {
+                    let space = [cell.basis.clone(), cell.den.clone()].concat();
+                    let t = Reduction::new(&space, b)?.lift(&apply(&self.c.d, x, n), b)?;
+                    for j in 0..cell.basis.len() {
+                        need(
+                            t[j].is_zero() || positions[cursor + j] == to,
+                            "wrong bidegree",
+                        )?;
+                        y[cursor + j] = t[j].clone();
+                    }
+                }
+                cursor += cell.basis.len();
+            }
+            d.push(y)
+        }
+        need(
+            zero(&composite(&d, &d, d.len())),
+            "page differential square",
+        )?;
+        Ok(Page {
+            columns,
+            positions,
+            d,
+            denominators,
+        })
+    }
+}
+/// Descend only the filtered binary operation to the requested page. Its
+/// chain-level Leibniz rule and filtration imply independence of lifts.
+/// We also check the signed Leibniz rule in the actual page coordinates.
+pub(super) fn product(g: &V, cup: &Mat, r: i32, b: &mut Meter) -> R<V> {
+    let f = Filtered::read(g, b)?;
+    let page = f.page(r, b)?;
+    let n = page.d.len();
+    let mut table = vec![];
+    for (x, &(p, _)) in page.columns.iter().zip(&page.positions) {
+        for (y, &(s, _)) in page.columns.iter().zip(&page.positions) {
+            let input = x
+                .iter()
+                .flat_map(|u| y.iter().map(move |v| u * v))
+                .collect::<Col>();
+            let z = apply(cup, &input, f.c.n());
+            table.push(f.project(r, &page, p + s, &z, b)?);
+        }
+    }
+    for (i, &(p, q)) in page.positions.iter().enumerate() {
+        for (j, &(s, t)) in page.positions.iter().enumerate() {
+            let xy = &table[i * n + j];
+            need(
+                xy.iter()
+                    .zip(&page.positions)
+                    .all(|(v, &bidegree)| v.is_zero() || bidegree == (p + s, q + t)),
+                "product bidegree",
+            )?;
+            let mut delta = apply(&page.d, xy, n);
+            for k in 0..n {
+                axpy(&mut delta, &table[k * n + j], &(-&page.d[i][k]));
+                axpy(
+                    &mut delta,
+                    &table[i * n + k],
+                    &(&page.d[j][k] * int(if (p + q) % 2 == 0 { -1 } else { 1 })),
+                );
+            }
+            need(delta.iter().all(Zero::is_zero), "page Leibniz identity")?;
+        }
+    }
+    Ok(json!({"page":page.proof(),"binary":pack(&table)}))
+}
+fn dimensions(pos: &[(i32, i32)], h: &Mat) -> R<Vec<(i32, i32)>> {
+    let mut out = vec![];
+    for v in h {
+        let mut nz = v
+            .iter()
+            .zip(pos)
+            .filter_map(|(x, p)| (!x.is_zero()).then_some(p));
+        let p = nz.next().ok_or("zero class")?;
+        need(nz.all(|q| q == p), "mixed bidegrees")?;
+        out.push(*p);
+    }
+    out.sort();
+    Ok(out)
+}
+fn filtered(g: &V, b: &mut Meter) -> R<V> {
+    let f = Filtered::read(g, b)?;
+    let lo = f.levels.first().copied().unwrap_or(0);
+    let hi = f.levels.last().copied().unwrap_or(0);
+    let bound = hi - lo + 1;
+    if g["method"] == "filtered_lifts" {
+        let compare = g.get("map").is_some();
+        goal(
+            g,
+            "spectral.page",
+            "Q",
+            if compare {
+                "complex filtration page map target"
+            } else {
+                "complex filtration page"
+            },
+        )?;
+        let r = nat(&g["page"], 64)? as i32;
+        let a = f.page(r, b)?;
+        let next = f.page(r + 1, b)?;
+        let h = quotient(&ker(&a.d, b)?, &a.d, b)?;
+        let positions = dimensions(&a.positions, &h)?;
+        let mut target = next.positions.clone();
+        target.sort();
+        need(positions == target, "page transition")?;
+        // A lift on the next page determines a cycle on this page. Express
+        // it in this page's quotient, then reduce modulo its boundaries.
+        let cycles = f.induce(r, &next, &a, &eye(f.c.n()), b)?;
+        let homology = Reduction::new(&[h.clone(), a.d.clone()].concat(), b)?;
+        let transitions = cycles
+            .iter()
+            .map(|x| Ok(homology.lift(x, b)?[..h.len()].to_vec()))
+            .collect::<R<Mat>>()?;
+        let back = Reduction::new(&transitions, b)?;
+        let inverse = eye(h.len())
+            .iter()
+            .map(|x| back.lift(x, b))
+            .collect::<R<Mat>>()?;
+        let mut proof = json!({"source":a.proof(),"target":next.proof(),"homology":pack(&h),"transition":pack(&transitions),"inverse":pack(&inverse)});
+        let mut conclusion = json!({"page":r,"dimension":a.columns.len(),"d_rank":image(&a.d,b)?.len(),"next_dimension":h.len()});
+        if compare {
+            keys(&g["target"], "complex filtration")?;
+            let z = Filtered::read(&g["target"], b)?;
+            let map = f.c.map(&z.c, &g["map"], b)?;
+            let data = wide(&map)?;
+            need(
+                enc_core::filtered_map::preserves(&f.p, &z.p, view(z.c.n(), f.c.n(), &data)?, 0)
+                    .map_err(|e| e.to_string())?,
+                "map escapes filtration",
+            )?;
+            let y = z.page(r, b)?;
+            let v = z.page(r + 1, b)?;
+            let mr = z.induce(r, &a, &y, &map, b)?;
+            let ms = z.induce(r + 1, &next, &v, &map, b)?;
+            need(
+                composite(&mr, &a.d, y.d.len()) == composite(&y.d, &mr, y.d.len()),
+                "page map square",
+            )?;
+            // Check that the direct next-page map equals the map induced on
+            // page homology, reducing differences by actual boundaries.
+            let left = cycles;
+            let right = z.induce(r, &v, &y, &eye(z.c.n()), b)?;
+            let delta = sub(
+                &composite(&mr, &left, y.d.len()),
+                &composite(&right, &ms, y.d.len()),
+            );
+            let boundaries = Reduction::new(&y.d, b)?;
+            for v in delta {
+                boundaries.lift(&v, b)?;
+            }
+            proof["comparison"] = json!({"page":pack(&mr),"next":pack(&ms)});
+            conclusion["map_rank"] = json!(image(&mr, b)?.len());
+        }
+        return Ok(answer(g, "finite_complex", conclusion, proof));
+    }
+    goal(g, "convergence.strong", "Q", "complex filtration")?;
+    let stable = f.page(bound, b)?;
+    let h = homo(&f.c, b)?;
+    let r = Reduction::new(&[h.clone(), f.c.d.clone()].concat(), b)?;
+    let comparison = stable
+        .columns
+        .iter()
+        .map(|x| Ok(r.lift(x, b)?[..h.len()].to_vec()))
+        .collect::<R<Mat>>()?;
+    need(
+        zero(&stable.d) && h.len() == comparison.len() && image(&comparison, b)?.len() == h.len(),
+        "stable comparison",
+    )?;
+    for &p in &f.levels {
+        let mut z = f.cycles(p, bound, b)?;
+        z.extend(f.c.d.clone());
+        let rank = image(&z, b)?.len() - image(&f.c.d, b)?.len();
+        need(
+            rank == stable.positions.iter().filter(|(s, _)| *s >= p).count(),
+            "wrong induced filtration",
+        )?;
+    }
+    Ok(answer(
+        g,
+        "finite_complex",
+        json!({"strong":true,"target_dimension":h.len(),"stable_by":bound}),
+        json!({"stable":stable.proof(),"cohomology":pack(&h),"comparison":pack(&comparison),"exhaustive_at":lo,"zero_at":hi+1,"rule":theorem("FilteredTowers.shiftedStrong")}),
+    ))
+}
+
+fn couple(g: &V, b: &mut Meter) -> R<V> {
+    goal(g, "spectral.page", "Q", "page D E i j k")?;
+    let r = nat(&g["page"], 64)? as i32;
+    let labels = |v: &V| -> R<Vec<(i32, i32)>> {
+        let x = arr(v)?;
+        need(x.len() <= 16, "budget")?;
+        x.iter()
+            .map(|p| {
+                need(arr(p)?.len() == 2, "bidegree")?;
+                Ok((deg(&p[0])?, deg(&p[1])?))
+            })
+            .collect()
+    };
+    let a = labels(&g["D"])?;
+    let e = labels(&g["E"])?;
+    let (n, m) = (a.len(), e.len());
+    let arrow = |name: &str, src: &[(i32, i32)], dst: &[(i32, i32)], u: i32, v: i32| -> R<Mat> {
+        let mat = mat(&g[name], dst.len(), src.len(), b)?;
+        for (col, &(p, q)) in mat.iter().zip(src) {
+            for (x, &target) in col.iter().zip(dst) {
+                need(
+                    x.is_zero() || target == (p + u, q + v),
+                    "wrong exact couple degrees",
+                )?;
+            }
+        }
+        Ok(mat)
+    };
+    need(r > 0, "couple starts at E1")?;
+    let i = arrow("i", &a, &a, -1, 1)?;
+    let j = arrow("j", &a, &e, r - 1, 1 - r)?;
+    let k = arrow("k", &e, &a, 1, 0)?;
+    for (x, y, size) in [(&i, &j, m), (&j, &k, n), (&k, &i, n)] {
+        need(
+            zero(&composite(y, x, size)) && image(x, b)?.len() + image(y, b)?.len() == y.len(),
+            "nonexact couple",
+        )?;
+    }
+    let d = composite(&j, &k, m);
+    let dp = image(&i, b)?;
+    let ep = quotient(&ker(&d, b)?, &d, b)?;
+    let ds = Reduction::new(&dp, b)?;
+    let es = Reduction::new(&[ep.clone(), d.clone()].concat(), b)?;
+    let pi = Reduction::new(&i, b)?;
+    let mut ip = vec![];
+    let mut jp = vec![];
+    let mut kp = vec![];
+    for x in &dp {
+        ip.push(ds.lift(&apply(&i, x, n), b)?);
+        let y = pi.lift(x, b)?;
+        jp.push(es.lift(&apply(&j, &y, m), b)?[..ep.len()].to_vec());
+    }
+    for y in &ep {
+        kp.push(ds.lift(&apply(&k, y, n), b)?)
+    }
+    for (x, y, size) in [
+        (&ip, &jp, ep.len()),
+        (&jp, &kp, dp.len()),
+        (&kp, &ip, dp.len()),
+    ] {
+        need(
+            zero(&composite(y, x, size)) && image(x, b)?.len() + image(y, b)?.len() == y.len(),
+            "derived couple not exact",
+        )?;
+    }
+    Ok(answer(
+        g,
+        "finite_complex",
+        json!({"page":r,"d_rank":image(&d,b)?.len(),"next_dimension":ep.len()}),
+        json!({"d":pack(&d),"D":pack(&dp),"E":pack(&ep),"i":pack(&ip),"j":pack(&jp),"k":pack(&kp),"next_d":pack(&composite(&jp,&kp,ep.len()))}),
+    ))
+}
+
+fn tower(g: &V, b: &mut Meter) -> R<V> {
+    // These are direct degreewise bounds on a specific infinite presentation.
+    // No finite prefix may serve as a witness to an unspecified tail.
+    let half = g["method"] == "boardman_half";
+    goal(g, "convergence.strong", "Q", "complex filtration step")?;
+    let t = Filtered::read(g, b)?;
+    let step = nat(&g["step"], 4096)? as i32;
+    need(t.c.n() > 0, "nonempty block")?;
+    let lo = *t.c.degrees.iter().min().ok_or("degrees")?;
+    let hi = *t.c.degrees.iter().max().ok_or("degrees")?;
+    let p = *t.levels.first().ok_or("filtration")?;
+    need(
+        step > hi - lo + 1 && (!half || p >= 0),
+        "overlap or half-plane support",
+    )?;
+    let direct = filtered(
+        &json!({"format":g["format"],"kind":"convergence.strong","method":"bounded_filtration","ring":"Q","complex":g["complex"],"filtration":g["filtration"]}),
+        b,
+    )?;
+    // In the colimit direction the A tower is H(F^s C) with inclusion
+    // transitions. It vanishes after the translated upper endpoint. The
+    // cycle tower is DIFFERENT: Z_r in E1, with inclusion transitions.
+    // Once p+r exceeds the last filtration level its numerator is exactly
+    // ker(d) in F^p and its inclusion maps are identities thereafter.
+    let top = *t.levels.last().ok_or("filtration")? + 1;
+    let e = t.page(1, b)?;
+    let mut tails = vec![];
+    for &s in &t.levels {
+        let closed = t.cycles(s, top - s, b)?;
+        need(zero(&composite(&t.c.d, &closed, t.c.n())), "cycle tail")?;
+        let initial = closed
+            .iter()
+            .map(|x| t.project(1, &e, s, x, b))
+            .collect::<R<Mat>>()?;
+        let stable = image(&initial, b)?;
+        tails.push(json!({"level":s,"from_page":top-s,"basis_in_E1":pack(&stable)}));
+    }
+    Ok(answer(
+        g,
+        "tower_diagnostic",
+        json!({"degreewise_finite":true,"translated_strong":true,"uniform_stable_by":direct["conclusion"]["stable_by"],"boardman_applied":false,
+          "conditional_to_colimit":true,"RE_infty_zero":true}),
+        json!({"rule":theorem("FilteredTowers.translatedStrong"),"block":direct["proof"],"block_degrees":[lo,hi],"index_set":if half{"N"}else{"Z"},"shift":[step,step],
+               "cohomology_tower":{"target":"H(C)","maps":"inclusions","constant_through":p,"zero_from":top,
+                 "limit":theorem("FilteredTowers.eventualZero"),"derived_limit":theorem("FilteredTowers.eventualDifference")},
+               "cycle_tower":{"E1":e.proof(),"maps":"inclusions","constant_tails":tails,"derived_limit":theorem("FilteredTowers.eventualDifference")},
+               "obligations":if half{json!(["theorem_7_1"])}else{json!(["W","theorem_8_2"])}}),
+    ))
+}
+pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
+    match text(&g["method"])? {
+        "derived_couple" => couple(g, b),
+        "filtered_lifts" | "bounded_filtration" => filtered(g, b),
+        _ => tower(g, b),
+    }
+}

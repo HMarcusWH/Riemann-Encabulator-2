@@ -157,6 +157,15 @@ SCHEMAS.update({
         conditional=_IDS, unresolved=_IDS, nodes={"type": "array", "items": {"type": "object"}},
         objectives=_object(met=_IDS, unmet=_IDS, unspecified=_IDS, complete={"type": "boolean"})),
     "case_propose": {"oneOf": [_CHECKED, _OPEN]},
+    "goal_plan": _object(status={"const": "planned"}, goal_sha256=HEX, objective_sha256=HEX,
+                         scope={"type": "string"}, routes={"type": "array", "minItems": 1}),
+    "goal_solve": {"oneOf": [
+        _object(status={"const": "checked"}, goal_sha256=HEX, objective_sha256=HEX,
+                scope={"type": "string"}, route={"type": "string"}, conclusion={"type": "object"},
+                objective_met={"type": "boolean"}, delivery=DELIVERY, evidence={"type": "object"}),
+        _object(status={"const": "open"}, goal_sha256=HEX, objective_sha256=HEX,
+                scope={"type": "string"}, reason={"type": "string"}, objective_met={"const": False},
+                missing={"type": "array", "minItems": 1})]},
 })
 
 

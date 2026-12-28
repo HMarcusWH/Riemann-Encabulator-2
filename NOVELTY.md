@@ -12,7 +12,7 @@ This catalogue separates five kinds of contribution. They can coexist in one met
 | Experimental | A method succeeds, fails or transfers on a recorded problem family. | Protocol, individual outcomes, controls, baselines and reproducible analysis. |
 | Candidate mathematical addition | A precise statement or refinement merits comparison with the mathematical literature. | Full hypotheses and proof, followed by specialist priority review. A passing program or Lean check does not establish historical novelty. |
 
-The core has **202 mathematical contract bindings: 23 direct specializations, 105 adaptations and 74 support operations**, including 63 inherited contracts. These are classifications of source correspondence, not counts of original theorems or a percentage of the engine invented here. Discovery and analytical companions have separate inventories. See the [theorem map](verification/theorem_map.json) for each binding and its bridge obligations.
+The current core has **206 mathematical contract bindings**. They comprise 23 direct specializations, 109 adaptations and 74 support operations, including 63 inherited contracts. The latest four adaptations cover [finite graded coordinates, signed actions, chain maps and filtrations](docs/adr/solver-bounded-core.md). These categories describe how the source mathematics maps to the implementation. Discovery and analytical companions have separate inventories. See the [theorem map](verification/theorem_map.json) for each binding and its bridge obligations.
 
 For current executable coverage, use [Capabilities](CAPABILITIES.md). For exact statements and proof records, use [Theorems](THEOREMS.md). For the relationship between research and reusable machinery, use [Architecture](docs/ARCHITECTURE.md).
 

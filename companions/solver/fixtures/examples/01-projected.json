@@ -1,0 +1,292 @@
+{
+  "draft": true,
+  "plan_call": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "goal_plan",
+      "arguments": {
+        "goal": {
+          "format": "encabulator/solver-goal-v1",
+          "kind": "relation.member",
+          "ring": "Q",
+          "variables": [
+            "u"
+          ],
+          "blocks": [
+            {
+              "id": "d",
+              "columns": [
+                [
+                  [
+                    "face",
+                    "1"
+                  ]
+                ]
+              ],
+              "target": [
+                [
+                  "face",
+                  "1"
+                ]
+              ]
+            }
+          ]
+        },
+        "objective": {
+          "scope": "finite_dictionary",
+          "conclusion": {
+            "decided": true,
+            "member": true
+          },
+          "allowed_assumptions": []
+        },
+        "mode": "direct",
+        "limits": {
+          "construct_work": 100000,
+          "replay_work": 100000,
+          "max_bits": 1024,
+          "max_attempts": 2
+        }
+      }
+    }
+  },
+  "expected_plan": {
+    "goal_sha256": "ceac0c85fa2aa68a08c31d3b797b4a23e22d17613be4f5b30662ea496cf55421",
+    "objective_sha256": "958394f2c806df46492add0e6fbb54942c848910e4f87c0d6be1104e0531096d",
+    "scope": "finite_dictionary",
+    "status": "planned",
+    "shape": {
+      "rows": 1,
+      "columns": 1,
+      "entries": 1
+    },
+    "routes": [
+      {
+        "route": "q_sparse",
+        "applicability": "eligible",
+        "obligations": [
+          "compile_union",
+          "check_leaf",
+          "check_original_blocks"
+        ]
+      }
+    ]
+  },
+  "solve_call": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "goal_solve",
+      "arguments": {
+        "goal": {
+          "format": "encabulator/solver-goal-v1",
+          "kind": "relation.member",
+          "ring": "Q",
+          "variables": [
+            "u"
+          ],
+          "blocks": [
+            {
+              "id": "d",
+              "columns": [
+                [
+                  [
+                    "face",
+                    "1"
+                  ]
+                ]
+              ],
+              "target": [
+                [
+                  "face",
+                  "1"
+                ]
+              ]
+            }
+          ]
+        },
+        "objective": {
+          "scope": "finite_dictionary",
+          "conclusion": {
+            "decided": true,
+            "member": true
+          },
+          "allowed_assumptions": []
+        },
+        "mode": "direct",
+        "limits": {
+          "construct_work": 100000,
+          "replay_work": 100000,
+          "max_bits": 1024,
+          "max_attempts": 2
+        }
+      }
+    }
+  },
+  "expected_solve": {
+    "goal_sha256": "ceac0c85fa2aa68a08c31d3b797b4a23e22d17613be4f5b30662ea496cf55421",
+    "objective_sha256": "958394f2c806df46492add0e6fbb54942c848910e4f87c0d6be1104e0531096d",
+    "scope": "finite_dictionary",
+    "status": "checked",
+    "route": "q_sparse",
+    "conclusion": {
+      "type": "relation_member",
+      "decided": true,
+      "member": true
+    },
+    "objective_met": true,
+    "evidence": {
+      "format": "encabulator/relation-member-v1",
+      "goal_sha256": "ceac0c85fa2aa68a08c31d3b797b4a23e22d17613be4f5b30662ea496cf55421",
+      "row_keys_sha256": "60e32f5852feb67ae0ec3e53b83f0cedf3c49b64a1d578f669bff868cf7ddcd1",
+      "leaf": {
+        "format": "encabulator/linear-certificate-v1",
+        "kind": "solve",
+        "certificate": {
+          "solution": [
+            [
+              0,
+              "1"
+            ]
+          ],
+          "witness": null
+        },
+        "matrix_sha256": "e616ecc612c04f76ba7864c0f507c2d4c2b74275dcb310c230feacb3bfdfe112",
+        "rhs_sha256": "85fae5e177f47513884bdb96a42e89b7013be92bdb10c77bc793c9e160798cbc"
+      }
+    },
+    "delivery": {
+      "status": "inline"
+    }
+  },
+  "replay_call": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "tools/call",
+    "params": {
+      "name": "case_replay",
+      "arguments": {
+        "nodes": [
+          {
+            "id": "root",
+            "adapter": "relation_member",
+            "adapter_version": 1,
+            "goal": {
+              "format": "encabulator/solver-goal-v1",
+              "kind": "relation.member",
+              "ring": "Q",
+              "variables": [
+                "u"
+              ],
+              "blocks": [
+                {
+                  "id": "d",
+                  "columns": [
+                    [
+                      [
+                        "face",
+                        "1"
+                      ]
+                    ]
+                  ],
+                  "target": [
+                    [
+                      "face",
+                      "1"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "format": "encabulator/relation-member-v1",
+              "goal_sha256": "ceac0c85fa2aa68a08c31d3b797b4a23e22d17613be4f5b30662ea496cf55421",
+              "row_keys_sha256": "60e32f5852feb67ae0ec3e53b83f0cedf3c49b64a1d578f669bff868cf7ddcd1",
+              "leaf": {
+                "format": "encabulator/linear-certificate-v1",
+                "kind": "solve",
+                "certificate": {
+                  "solution": [
+                    [
+                      0,
+                      "1"
+                    ]
+                  ],
+                  "witness": null
+                },
+                "matrix_sha256": "e616ecc612c04f76ba7864c0f507c2d4c2b74275dcb310c230feacb3bfdfe112",
+                "rhs_sha256": "85fae5e177f47513884bdb96a42e89b7013be92bdb10c77bc793c9e160798cbc"
+              }
+            },
+            "parents": [],
+            "expected_parents": [],
+            "expected_goal_sha256": "ceac0c85fa2aa68a08c31d3b797b4a23e22d17613be4f5b30662ea496cf55421",
+            "objective": {
+              "scope": "finite_dictionary",
+              "conclusion": {
+                "decided": true,
+                "member": true
+              },
+              "allowed_assumptions": []
+            },
+            "allowed_assumptions": []
+          }
+        ],
+        "requested": [
+          "root"
+        ],
+        "max_work": 100000
+      }
+    }
+  },
+  "expected_replay_objectives_complete": true,
+  "current_linear_check": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "tools/call",
+    "params": {
+      "name": "linear_check",
+      "arguments": {
+        "matrix": {
+          "format": "encabulator/sparse-matrix-v1",
+          "rows": 1,
+          "columns": 1,
+          "entries": [
+            [
+              0,
+              0,
+              "1"
+            ]
+          ]
+        },
+        "rhs": [
+          "1"
+        ],
+        "certificate": {
+          "format": "encabulator/linear-certificate-v1",
+          "kind": "solve",
+          "certificate": {
+            "solution": [
+              [
+                0,
+                "1"
+              ]
+            ],
+            "witness": null
+          },
+          "matrix_sha256": "e616ecc612c04f76ba7864c0f507c2d4c2b74275dcb310c230feacb3bfdfe112",
+          "rhs_sha256": "85fae5e177f47513884bdb96a42e89b7013be92bdb10c77bc793c9e160798cbc"
+        }
+      }
+    }
+  },
+  "row_keys": [
+    [
+      "d",
+      "face"
+    ]
+  ]
+}

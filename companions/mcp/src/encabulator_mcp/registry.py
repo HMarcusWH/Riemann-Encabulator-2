@@ -14,7 +14,7 @@ if not ROOT.is_dir():
 GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
           "research_math", "research_linear", "case_proposals",
           "core_ops", "profiles", "linear", "algebra", "laws", "recurrence_planner",
-          "formal", "studies", "contracts", "domains")
+          "formal", "studies", "contracts", "domains", "solver")
 TOOLS = {}
 
 
@@ -84,11 +84,12 @@ def catalogue():
 # tool. Keep checkers and portable fallback targets available to each family. The
 # installed registry and probe table cover the full inventory. --check-available
 # exercises the ready subset of this profile.
-PROFILES = {"full": None, "linear": ("linear", "algebra"), "laws": ("laws", "discovery", "studies", "recurrence_planner"),
+PROFILES = {"full": None, "solver": ("solver",), "linear": ("linear", "algebra"), "laws": ("laws", "discovery", "studies", "recurrence_planner"),
             "analysis": ("analytic", "composition"), "formal": ("proofs", "formal")}
 SHARED = ("engine_status", "convert_convention")
 CASE_TOOLS = {"case_summary", "case_adapters", "case_replay", "case_propose"}
 PROFILE_EXTRAS = {
+    "solver": CASE_TOOLS,
     "linear": CASE_TOOLS | {"linear_exactness", "verify_sparse_linear"},
     "laws": CASE_TOOLS | {"exact_polynomial"},  # native_filter recovery
     "analysis": CASE_TOOLS | {"affine_matrix_bound"},

@@ -1,0 +1,37 @@
+{
+  "kind": "convergence.strong",
+  "method": "boardman_whole",
+  "format": "encabulator/solver-goal-v1",
+  "ring": "Q",
+  "complex": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      1,
+      2
+    ],
+    "d": [
+      [
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "filtration": [
+    0,
+    2,
+    2
+  ],
+  "step": 4
+}
