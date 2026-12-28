@@ -187,5 +187,41 @@
     "artifact_id": "18076521056",
     "sha256": "83b5fbd35c8b275f9e6572d21dddce3a44f45b37e46438ddc64194def3f036cd",
     "expires_at": "2027-03-28T18:22:50Z"
+  },
+  {
+    "name": "p24-rehearsal-summary-52353815468-3",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815468",
+    "attempt": "3",
+    "artifact_id": "18078255779",
+    "sha256": "329784a187f2495bdddd204724251deb9686d53ee8cefe2e60fabfe9346b907e",
+    "expires_at": "2027-03-28T18:37:12Z"
+  },
+  {
+    "name": "p24-rehearsal-windows-52353815468-3",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815468",
+    "attempt": "3",
+    "artifact_id": "18077467509",
+    "sha256": "9453d2c51adf588a86eada713b71f2f4af2dec70ea4049e749c4c0f5c6b5ded1",
+    "expires_at": "2027-03-28T18:37:12Z"
+  },
+  {
+    "name": "p24-rehearsal-linux-52353815468-3",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815468",
+    "attempt": "3",
+    "artifact_id": "18077162554",
+    "sha256": "36a967e2b8dc43acc1c2ad80d0343b03474135a37910c7fc33f1699093ddfa7a",
+    "expires_at": "2027-03-28T18:37:12Z"
+  },
+  {
+    "name": "p24-rehearsal-macos-52353815468-3",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815468",
+    "attempt": "3",
+    "artifact_id": "18076604210",
+    "sha256": "70e165d41dd584bdac299f48a8baf94776c134bd4bad2267c9aa6e9968cb4e34",
+    "expires_at": "2027-03-28T18:37:12Z"
   }
 ]
