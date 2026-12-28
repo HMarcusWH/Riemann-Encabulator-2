@@ -11,6 +11,7 @@ description = "Typed, replayable finite problems for RE2"
 name = "riemann_encabulator_solver"
 
 [dependencies]
+enc-boardman = { path = "../boardman" }
 serde_json = { version = "=1.0.157", features = ["arbitrary_precision"] }
 serde = "1"
 sha2 = "=0.10.9"

@@ -203,7 +203,7 @@ pub(super) fn coverage(goal: &Value, meter: &mut Meter) -> Response {
     }
     let mut selected = BTreeSet::new();
     let mut minimum = false;
-    if missing.is_empty() && requirements.len() <= 16 {
+    if missing.is_empty() && requirements.len() <= 17 {
         let size = 1usize << requirements.len();
         meter.charge(size * covers.len())?;
         // Descending masks ensure each selected fixture is used at most once.

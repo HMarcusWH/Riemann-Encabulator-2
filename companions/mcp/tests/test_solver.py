@@ -30,9 +30,9 @@ class Solver(unittest.TestCase):
         self.assertIn("case_replay", names)
         self.assertEqual(len(names), 8)
         catalogue = cases.case_adapters()
-        self.assertEqual(catalogue["count"], 68)
+        self.assertEqual(catalogue["count"], 80)
         methods = [m for entry in catalogue["adapters"] for m in entry.get("methods", ())]
-        self.assertEqual(len(methods), 37)
+        self.assertEqual(len(methods), 52)
         self.assertEqual(set(methods), {r["id"] for r in CHECK.ROUTES})
         uri = "encabulator://solver/v1/relation.member"
         data = json.loads(read_resource(uri, "solver")["text"])
@@ -57,6 +57,42 @@ class Solver(unittest.TestCase):
                     with patch.dict(os.environ, {"ENCABULATOR_NATIVE":""}):
                         replay = cases.case_replay(**args(fixture,"replay"))
                         self.assertEqual(replay["objectives"]["complete"], fixture["expected_replay_objectives_complete"])
+
+    def test_summary_requires_independent_replay(self):
+        request = args(load("02"),"solve")
+        original = load("02")["expected_solve"]
+        with patch.object(solver, "REQUEST_LIMIT", 1), patch.object(solver, "native", return_value=original):
+            summary = solver.goal_solve(**request)
+            self.assertEqual(summary["delivery"]["status"], "offline")
+            self.assertEqual(summary["evidence_sha256"], CHECK.digest(original["evidence"]))
+            self.assertEqual(summary["answer_sha256"], CHECK.digest(original))
+            self.assertNotIn("evidence",summary)
+            self.assertLessEqual(solver.result_bytes(summary),2048)
+            small = deepcopy(request)
+            small["limits"]["replay_work"] = 1
+            with self.assertRaises(ToolFailure) as low:
+                solver.goal_solve(**small)
+            self.assertEqual(low.exception.code,Code.LIMIT)
+            original["evidence"]["leaf"]["certificate"]["witness"] = []
+            with self.assertRaises(ToolFailure) as bad:
+                solver.goal_solve(**request)
+            self.assertEqual(bad.exception.code,Code.REJECTED)
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"),"requires native solver")
+    def test_real_batch_too_large_for_subsequent_inline_replay(self):
+        request = args(load("02"),"solve")
+        labels = ["r"+str(i) for i in range(64)]
+        block = dict(id="matrix",columns=[[[s,"1"]] for s in labels],
+                     targets=[[[s,str(10**31+j)] for s in labels] for j in range(64)])
+        request["goal"].update(kind="relation.batch",variables=labels,blocks=[block])
+        request["limits"].update(construct_work=10_000_000, replay_work=100_000)
+        request["objective"]["conclusion"]={"decided":True}
+        self.assertLess(solver.call_bytes("goal_solve",request),solver.REQUEST_LIMIT)
+        summary=solver.goal_solve(**request)
+        self.assertEqual(summary["delivery"]["status"],"offline")
+        self.assertGreater(summary["delivery"]["bytes"], solver.REQUEST_LIMIT)
+        self.assertTrue(summary["objective_met"])
+        self.assertEqual(summary["answer_sha256"],CHECK.digest(solver.native("solver","solve",request)))
 
     def test_inline_caps_apply_before_opening_a_checker(self):
         for kind,name,key,value in [("energy.prefix","energy_prefix","n",6),

@@ -7,7 +7,7 @@ from typing_extensions import TypedDict
 
 from .bridge import native
 from .failures import Code, ToolFailure
-from .limits import call_bytes, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
+from .limits import call_bytes, offline, REQUEST_LIMIT, result_bytes, RESULT_LIMIT
 from .registry import ROOT, tool
 from .research_math import Objective, _engine, _preflight, solver_preflight
 
@@ -112,9 +112,24 @@ def _verify(checker, args, reply, op):
                 objective=objective, allowed_assumptions=[])
     replay = dict(nodes=[node], requested=["root"], max_work=limits["replay_work"])
     _preflight(replay)
-    if cost > limits["replay_work"] or call_bytes("case_replay", replay) > REQUEST_LIMIT or result_bytes(reply) > RESULT_LIMIT:
-        raise ToolFailure(Code.LIMIT, "Full replay needs a larger budget or offline case. "
-                          "Use encabulator-solver solve --request REQUEST.json --out NEW")
+    if cost > limits["replay_work"]:
+        raise ToolFailure(Code.LIMIT, "Independent replay exceeded the requested work budget")
+    size, output = call_bytes("case_replay", replay), result_bytes(reply)
+    if size <= REQUEST_LIMIT and output <= RESULT_LIMIT:
+        return None
+    # Only the checker constructs a summary, after verifying the complete
+    # evidence and the objective. Reproduction has no remote handle or state.
+    constraint = (("request_limit", size, REQUEST_LIMIT) if size > REQUEST_LIMIT
+                  else ("result_limit", output, RESULT_LIMIT))
+    recipe = "encabulator-solver solve --request REQUEST.json --out NEW"
+    summary = {k:reply[k] for k in ("status", "route", "scope", "goal_sha256",
+                                   "objective_sha256", "objective_met")}
+    summary.update(delivery=offline(*constraint, route=recipe),
+                   request_sha256=checker.digest(args), answer_sha256=checker.digest(reply),
+                   evidence_sha256=checker.digest(evidence), conclusion_sha256=checker.digest(conclusion))
+    if result_bytes(dict(summary, conclusion=conclusion)) <= 2048:
+        summary["conclusion"] = conclusion
+    return summary
 
 
 def _execute(op, goal, objective, mode, limits):
@@ -136,14 +151,14 @@ def _execute(op, goal, objective, mode, limits):
             raise ToolFailure(Code.UNAVAILABLE, "Rebuild the operator-configured native binary with solver v1.") from exc
         raise
     try:
-        _verify(checker, args, answer, op)
+        summary = _verify(checker, args, answer, op)
     except ToolFailure:
         raise
     except (FileNotFoundError, ImportError) as exc:
         raise ToolFailure(Code.UNAVAILABLE, "Independent solver checker unavailable") from exc
     except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, AttributeError) as exc:
         raise ToolFailure(Code.REJECTED, str(exc)) from exc
-    return answer
+    return answer if summary is None else summary
 
 
 @tool
@@ -161,6 +176,7 @@ def goal_solve(goal: dict[str, Any], objective: Objective, mode: Literal["direct
     """Construct and independently replay a finite answer in the original coordinates.
 
     Inspect objective_met separately. A certified obstruction may settle a decision while leaving a
-    positive request unmet. Retain the original goal, expected parents and objective for case_replay.
+    positive request unmet. For offline delivery reproduce the answer and check its digest.
+    Retain the original goal, expected parents and objective for case_replay.
     """
     return _execute("solve", goal, objective, mode, limits)

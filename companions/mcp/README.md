@@ -13,7 +13,7 @@ Build the matching server and native executable from the same commit. The publis
 1. Call `case_adapters` with `{"adapter":"relation_member"}` or read `encabulator://solver/v1/relation.member`. Keep the original question and choose a success criterion.
 2. Start with `encabulator://examples/goal_plan`. The two blocks require the same variable to equal both one and zero. Inspect the row and column counts.
 3. Pass the same arguments to `goal_solve`. The finite decision succeeds with `member=false`. Add `"member":true` to the objective's `conclusion` and retry. The obstruction still checks and `objective_met` becomes false.
-4. Send the original goal, expected digest, objective and returned evidence to `case_replay`. Check `objectives.complete` separately from the evidence check. The [solver guide](../../docs/SOLVER.md) includes the offline file workflow, all methods and verification boundaries.
+4. For inline delivery, send the original goal, expected digest, objective and returned evidence to `case_replay`. For offline delivery, reproduce the answer locally with the matching CLI and check its digest before portable replay. Check `objectives.complete` separately from the evidence check. The [solver guide](../../docs/SOLVER.md) includes the offline file workflow, all methods and verification boundaries.
 
 ## Install from source
 

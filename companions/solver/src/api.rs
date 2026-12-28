@@ -153,7 +153,7 @@ impl Request {
         if !self.exact_search()
             && (matches!(
                 provider["family"].as_str(),
-                Some("homological" | "elliptic")
+                Some("homological" | "elliptic" | "boardman")
             ) != g.get("method").is_some())
             && sys.is_none()
         {
@@ -233,6 +233,7 @@ impl Plan {
         let result = match self.provider["family"].as_str() {
             Some("elliptic") => elliptic::solve(g, m)?,
             Some("homological") => homological::solve(&self.domain_goal(g), m)?,
+            Some("boardman") => crate::boardman::solve(g, m)?,
             Some("zeta") => zeta::solve(g, m)?,
             _ => return Err("unavailable solver".into()),
         };
@@ -269,6 +270,7 @@ impl Plan {
         match self.provider["family"].as_str() {
             Some("elliptic") => elliptic::check(g, r, m)?,
             Some("homological") => homological::check(&self.domain_goal(g), r, m)?,
+            Some("boardman") => crate::boardman::check(g, r, m)?,
             Some("zeta") => zeta::check(g, r, m)?,
             _ => return Err("unavailable solver".into()),
         }

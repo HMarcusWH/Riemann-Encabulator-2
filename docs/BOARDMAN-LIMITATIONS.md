@@ -1,0 +1,24 @@
+# Boardman coverage and outstanding work
+
+[Specification](BOARDMAN.md) · [Executable cases](BOARDMAN-CERTIFICATES.md) · [Lean audit](BOARDMAN-LEAN.md)
+
+## Supported boundaries
+
+The Lean convergence theorem quantifies over unrolled exact couples in the stated element representation. The executable input grammar is smaller. It accepts [indexed interval, fold and recurrence presentations](BOARDMAN-COUPLES.md) and [explicit tower models](BOARDMAN-TOWERS.md). No caller may discharge a missing premise with a Boolean, a theorem name, a digest or a finite sequence of matching ranks. A successful application concerns all degrees of the supplied mathematical family.
+
+The half-plane dispatcher uses the origin of the input. It can miss a shorter proof after a shift. Whole-plane convergence may still apply. Different inessential probes or a different basis order produce different source bindings. The current comparison route needs a matching summand-level map. It cannot infer an arbitrary isomorphism by matching ranks.
+
+The existing `bounded_filtration`, `boardman_half` and `boardman_whole` methods keep their direct proof scopes. Optional `compute_W` on the last method computes the obstruction for translated bounded complexes. To use a theorem on a different indexed presentation, supply and justify the identification separately. The solver never silently upgrades translated-family evidence to an abstract theorem application.
+
+## Operational bounds
+
+Use the [solver limits](SOLVER.md#limits-and-recovery) for the transport. Every Boardman `data` value is limited to 131,072 compact JSON bytes. Each native phase reserves 4,096 units plus four per input byte and charges the encoded result size. Matrix and diagram models reserve 32,768 units instead of 4,096. Use `max_bits=65536` for these models and at least 4,096 elsewhere. Algebraic dimensions, coefficients and polynomial orders have separate provider limits. The finite rational homology cross-check also charges the existing linear algebra budget. These are admission and work bounds. They are not a per-instruction accounting of all arbitrary-precision arithmetic.
+
+The independent reviewer reconstructs the model. The same Rust algebra routines are shared between the producer and native checker. A digest identifies a dependency. Only the separate Lean check establishes the result of compiling and checking that source.
+
+## Unresolved extensions
+
+- **Proof extraction.** The product-difference argument and logical certificate rule are formalized. Mechanical translation of every serialized family and arithmetic witness into an instantiated Lean proof remains open. The Lean crossing predicate has one pair of cutoffs on its ungraded couple. Applying that result separately to total-degree components needs a verified grading and assembly argument.
+- **Module generality.** Arbitrary group presentations, external universal proofs, general underdetermined lattice towers, nonlinear tail rules, arbitrary exact-couple morphisms and arbitrary extension problems exceed the executable grammar. An unknown tail stays undecided.
+- **Research transfer.** The recurrence bridge applies to constructed differential grids. A recurrence fitted to observations has no such bridge. The nested crossing count has a proved lower bound under nonvanishing. A different gain function needs its own bound. A generic moment-filtration comparison or a singular Schur reduction needs its own transport theorem.
+- **Qualification.** This is development code. Packaging and local tests do not update a published crate, the production verifier scope, external review, or evidence level E6. The four proposed embedded contracts and the standalone library have different qualification boundaries.

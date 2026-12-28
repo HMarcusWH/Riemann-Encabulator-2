@@ -43,7 +43,7 @@ python3 -IB verification/test_flag_descent.py
 cargo test --locked --manifest-path profiles/arbitrary-precision/Cargo.toml --test divided_power
 ```
 
-Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. These transfers brought the catalogue to 41 adapters with 19 direct proposals. The current catalogue also includes 27 solver adapters, bringing the total to 68.
+Expect `lifts` established with choices `[1, 1]`, `gain` conditional from odd scale 7 and `flags` conditional with support 2. Removing the allowed cap premise makes `gain` unresolved. The [MCP case interface](../companions/discovery/CASES.md#replay-through-mcp) exposes the same three adapters through `case_adapters`, `case_propose` and `case_replay`. These transfers brought the catalogue to 41 adapters with 19 direct proposals. The current catalogue also includes 39 solver adapters, bringing the total to 80.
 
 This fixture tests replay, so the three objectives are `unspecified` and `objectives.complete` is false. To require a particular scope and conclusion, follow the [reviewer example](../companions/discovery/CASES.md#decide-what-the-calculation-must-establish). The [installed demonstration](research-continuity.md#reproduce-the-handoff) carries a separate objective through transfer and a change of initial state.
 

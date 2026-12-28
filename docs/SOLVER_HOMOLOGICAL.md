@@ -106,7 +106,20 @@ The transfer `translatedStrong` proves uniqueness of a contributing block in eac
 - For the cohomology tower, $A^s=H(F^s C)$, the transition to $A^{s-1}$ comes from inclusion. This is the unrolled decreasing convention with column $s=p$ and degree $p+q$. In each contributing degree the tower is constant at $H(C)$ at the lower end and zero at the upper end after the prescribed translation. Thus the colimit target has zero inverse and derived inverse limits on this tower. This is the colimit direction of conditional convergence.
 - For the cycle tower at a fixed level $p$, project $Z_r^p$ to $E_1$. Its tail is exactly the image of closed vectors from $r=h-p+1$ onwards. The proof records each tail basis in $E_1$ and the identity tail transitions induced by inclusion. All other columns have zero $E_1$. An eventually split countable tower has surjective product difference by `eventualDifference`, giving $RE_\infty=0$ for this specific cycle tower.
 
-`boardman_applied=false` records that neither general criterion has been applied. Boardman 7.1 and 8.2 are references with outstanding obligations. The whole-plane result explicitly leaves $W$ open. The solver has no independent construction of the general whole-plane obstruction, general Mittag–Leffler witness checker or rule deriving these premises for arbitrary infinite systems. The Lean controls also exhibit a constant filtration failing separatedness, compatible prefixes without a common finitely supported lift, completeness of the product, and a nonzero product-difference obstruction for multiplication by two on the integers.
+### The whole-plane obstruction for translated blocks
+
+The [whole-plane example](../companions/solver/examples/homological/boardman_whole.json) leaves $W$ open by default. Add `"compute_W": true` to that goal to check the separate tower in [Boardman, equation (8.7)](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/boardman-SS.pdf). In local block coordinates, put $t=s+r$ and
+
+$$
+T_{s,r} = \ker(A^s \to H(C)) \cap \operatorname{im}(A^t \to A^s),
+\qquad W = \operatorname{colim}_s \lim\nolimits^1_r T_{s,r}.
+$$
+
+Rust subtracts the rank of the map $A^t\to H(C)$ from the rank of $A^t\to A^s$. Python independently computes the dimension of $(dC\cap F^t C)/(dF^s C\cap F^t C)$ by projecting boundaries onto rows below $t$. The two calculations agree because boundaries are cycles. The certificate records dimensions summed over one block, at every integer level $l<s\le h$, starting at $r=0$. At most 32 rows contain at most 528 dimensions in total. In the example the rows at $s=1,2$ begin with `[1, 1]` and `[1]`, respectively. All subsequent entries vanish.
+
+For $s\le l$ the kernel is zero. For $s+r>h$ the source vanishes. Translation shifts both endpoints by the same amount, and in each total degree there is at most one block. The transition maps are inclusions with an eventually zero tail. Applying `eventualDifference` with zero sections on this tail gives zero derived limit for each $s$ in each degree. Their colimit vanishes, recorded as `W_zero=true`. The [CLI tests](../companions/solver/tests/test_homological.py) include a linear combination of boundaries, a filtration gap and a substitution of the cycle tower for the required tower.
+
+`boardman_applied=false` records that neither general criterion has been applied. The Lean result concerns product differences. The finite computations and the translation argument above supply its hypotheses for these blocks. The [indexed engine](BOARDMAN.md) supplies separate implementations of 7.1 and 8.2 for its own presentations. Using them here would require identifying the translated family with an indexed model. General whole-plane obstruction calculations and Mittag–Leffler witnesses for arbitrary infinite systems remain unsupported. The Lean controls also exhibit a constant filtration failing separatedness, compatible prefixes without a common finitely supported lift, completeness of the product, and a nonzero product-difference obstruction for multiplication by two on the integers.
 
 ## Two cross-route tests
 

@@ -758,7 +758,16 @@ class SolverAdapter:
                          "verification/check_linear.py"]
         if family != "relation":
             self.checkers.append("verification/check_solver_" + family + ".py")
-        if family == "homological":
+        # convergence.strong is shared by translated and indexed providers.
+        if family == "boardman" or kind == "convergence.strong":
+            for check in ("verification/check_solver_boardman.py", "verification/check_boardman_couples.py",
+                          "verification/check_boardman_towers.py", "companions/boardman/data/boardman-claims.json",
+                          "companions/boardman/lean/Boardman.lean"):
+                if check not in self.checkers:
+                    self.checkers.append(check)
+        if family == "homological" or kind == "convergence.strong":
+            if "verification/check_solver_homological.py" not in self.checkers:
+                self.checkers.append("verification/check_solver_homological.py")
             self.checkers.extend(("companions/solver/lean/FilteredTowers.lean",
                                   "companions/solver/lean/KCoordinates.lean"))
 

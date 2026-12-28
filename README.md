@@ -13,9 +13,9 @@ RE2 helps researchers and AI agents find a pattern, check what it proves and reu
 
 ## New in this checkout
 
-The [finite solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) lets a Rust application or MCP client ask a question, inspect the proposed methods and carry the answer to an independent reviewer. For example, two equations may each be solvable while requiring different values of the same unknown. RE2 can exhibit the conflicting rows, accept a revised dictionary and recheck it.
+The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/SOLVER.md) lets a Rust application or MCP client ask a question, inspect the proposed methods and carry the answer to an independent reviewer. For example, two equations may each be solvable while requiring different values of the same unknown. RE2 can exhibit the conflicting rows, accept a revised dictionary and recheck it.
 
-Start with `goal_plan`, then `goal_solve` and `case_replay`. The 37 methods include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and restricted convergence checks. These additions require the development checkout. The published packages above are the earlier release.
+Start with `goal_plan`, then `goal_solve` and `case_replay`. The 52 methods include signed elliptic grids, finite Zeta experiments, graded complexes, K-theory coordinates, bounded operad actions, spectral pages and [Boardman convergence for presented infinite families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/BOARDMAN.md). These additions require the development checkout. The published packages above are the earlier release.
 
 ## Why build the Encabulator?
 

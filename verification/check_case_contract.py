@@ -55,7 +55,29 @@ def same_coefficients(parent, goal, conclusion):
     require(parent["conclusion"]["member"] is True and conclusion["member"] is True, "need positive solutions")
 
 
+def boardman_premise(parent, goal, conclusion):
+    require(goal.get("method") == "convergence_boardman" and conclusion["theorem"] == "8.2"
+            and conclusion["strong_convergence"] is True, "expected positive whole-plane application")
+    g, c = parent["goal"], parent["conclusion"]
+    subject = g["data"]
+    if c["type"] == "convergence_conditional":
+        require(subject["target"] == goal["data"]["target"] and c["conditional"] is True, "conditional target")
+        subject = subject["couple"]
+    else:
+        fact = {"exact_couple_verify":"exact","convergence_re_infinity":"RE_zero",
+                "convergence_whole_obstruction":"W_zero","convergence_crossing":"W_zero_by_crossing"}[c["type"]]
+        require(c[fact] is True, "unproved Boardman premise")
+    require(g.get("method") == c["type"] and subject == goal["data"]["couple"],
+            "Boardman premise has a different subject or indexing")
+
+
+BOARDMAN = {"boardman_exact_v1":"exact_couple_verify","boardman_target_v1":"convergence_conditional",
+            "boardman_cycles_v1":"convergence_re_infinity","boardman_W_v1":"convergence_whole_obstruction",
+            "boardman_crossing_v1":"convergence_crossing"}
+
+
 RULES = {
+    **{r:(c,"convergence_strong",boardman_premise) for r,c in BOARDMAN.items()},
     "same_coefficients_v1": ("relation_member", "relation_member", same_coefficients),
     "specialize_law": ("recurrence_route", "recurrence_route", specialize),
     "gain_tail": ("gain_exclusion", "gain_exclusion", gain_tail),
@@ -70,6 +92,11 @@ def bridges(node, expected, parents, goal, conclusion, evidence=None):
     incoming = node["parents"]
     if "parents" in expected:
         require(expected["parents"] == incoming, "parent relationships differ from the independent expectation")
+    rules = [p["rule"] for p in incoming if p.get("role")=="inference" and p.get("rule") in BOARDMAN]
+    if rules:
+        last = "boardman_crossing_v1" if conclusion.get("obstruction_route") == "crossing" else "boardman_W_v1"
+        require(rules == ["boardman_exact_v1","boardman_target_v1","boardman_cycles_v1",last]
+                and len(incoming) == len(parents) == 4, "incomplete Boardman 8.2 premise tuple")
     joint = [p for p in incoming if p.get("role") == "inference" and p.get("rule") == "same_coefficients_v1"]
     if joint:
         require(len(joint) >= 2 and len(joint) == len(parents), "expected the full joint premise tuple")

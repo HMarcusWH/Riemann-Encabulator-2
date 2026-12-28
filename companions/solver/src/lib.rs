@@ -23,6 +23,7 @@ impl Meter {
     }
 }
 mod api;
+mod boardman;
 mod relation;
 pub use api::*;
 pub mod wire;

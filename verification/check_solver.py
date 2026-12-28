@@ -58,7 +58,7 @@ def provider(goal, route=None):
         which = route or "minor_pair"
         need(which in ("minor_pair","gap_witness"), "ineligible exactness method")
         candidates = [r for r in candidates if r["id"] == which]
-    elif candidates and candidates[0]["family"] in ("homological","elliptic"):
+    elif candidates and candidates[0]["family"] in ("homological","elliptic","boardman"):
         need("method" in goal, "method required")
     elif candidates and candidates[0]["family"] == "zeta":
         need("method" not in goal, "method not allowed")
@@ -248,8 +248,10 @@ def check(goal, evidence, bits=65536):
         need(result["route"] == entry["id"] and result["scope"] == entry["scope"] and
              type(result["conclusion"]["type"]) is str, "route, scope or statement mismatch")
         family = entry["family"]
-        need(family in ("elliptic","homological","zeta"), "unsupported checker")
+        need(family in ("elliptic","homological","zeta","boardman"), "unsupported checker")
         module = load("check_solver_" + family)
+        if family == "boardman":
+            need(bits >= (65536 if goal["data"].get("family",{}).get("kind") in ("matrix","diagram") else 4096), "bit budget")
         if family == "elliptic":
             module.check(goal, result, bits)
         else:

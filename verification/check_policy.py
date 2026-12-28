@@ -88,6 +88,7 @@ def check_source_inventory(root, files, expected_paths):
             "companions/proof-verifier/Cargo.toml",
             "companions/mcp/native/Cargo.toml",
             "companions/solver/Cargo.toml",
+            "companions/boardman/Cargo.toml",
             "profiles/arbitrary-precision/Cargo.toml",
             "profiles/exact-complex/Cargo.toml",
             "profiles/finite-combinatorics/Cargo.toml",
@@ -112,6 +113,13 @@ def check_source_inventory(root, files, expected_paths):
             require(pkg.get("publish") is False and pkg["name"] == "riemann-encabulator-2-solver"
                     and "build" not in pkg and "workspace" not in manifest,
                     "expected an unpublished solver library without build scripts")
+        boardman = "companions/boardman/Cargo.toml"
+        if boardman in manifests:
+            bm = tomllib.loads((root / boardman).read_text(encoding="utf-8"))
+            require(bm["package"]["name"] == "enc-boardman" and "build" not in bm["package"]
+                    and "workspace" not in bm and all("path" not in spec for spec in bm["dependencies"].values()
+                                                       if isinstance(spec, dict)),
+                    "expected standalone Boardman companion without a build script or path dependencies")
         unexpected = sorted(manifests - allowed)
         require(not unexpected, f"unexpected companion manifest: {', '.join(unexpected)}")
         require(not any(p.startswith(("profiles/", "companions/", "research/")) for p in expected_paths),

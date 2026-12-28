@@ -209,10 +209,12 @@ fn coverage_complete_missing_and_fallback() {
     assert_eq!(c["missing"], json!(["extra"]));
     assert_eq!(c["complete"], false);
     assert_eq!(c["minimum_certified"], false);
-    let req: Vec<_> = (0..17).map(|i| format!("r{i}")).collect();
-    g["requirements"] = json!(req);
-    g["fixtures"] = json!([{"id":"one","covers":req}]);
-    let c = &run(&g)["conclusion"];
-    assert_eq!(c["complete"], true);
-    assert_eq!(c["minimum_certified"], false);
+    for count in [17, 18] {
+        let req: Vec<_> = (0..count).map(|i| format!("r{i}")).collect();
+        g["requirements"] = json!(req);
+        g["fixtures"] = json!([{"id":"one","covers":req}]);
+        let c = &run(&g)["conclusion"];
+        assert_eq!(c["complete"], true);
+        assert_eq!(c["minimum_certified"], count == 17);
+    }
 }

@@ -23,6 +23,7 @@ jobs:
       - name: Stage the tools and the wheel
         run: |
           rustup target add thumbv7em-none-eabihf
+          cargo fetch --locked --manifest-path companions/boardman/Cargo.toml
           cargo fetch --locked --manifest-path companions/solver/Cargo.toml
           cargo fetch --locked --manifest-path companions/mcp/native/Cargo.toml
           python -m pip install build
@@ -33,6 +34,8 @@ jobs:
         run: |
           cargo check --offline --locked --target thumbv7em-none-eabihf
           cargo test --offline --locked --test graded_core --test graded_reference
+          cargo test --offline --locked --release --manifest-path companions/boardman/Cargo.toml
+          cargo package --locked --offline --manifest-path companions/boardman/Cargo.toml
           cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml
           cargo build --offline --locked --release --manifest-path companions/mcp/native/Cargo.toml
       - name: Exercise all routes and replay the proof sources offline
@@ -40,10 +43,14 @@ jobs:
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
           cli="$CARGO_TARGET_DIR/release/encabulator-solver"
           tests=companions/solver/tests
+          python -IB companions/boardman/tests/test_lean.py "$(cat "$RUNNER_TEMP/compiler")"
+          python -IB "$tests/test_boardman.py" "$cli"
           python -IB "$tests/test_lean.py" "$(cat "$RUNNER_TEMP/compiler")"
           python -IB "$tests/test_homological.py" "$cli"
           python -IB "$tests/test_elliptic.py" "$cli"
           python -IB "$tests/elliptic_replay.py" "$cli"
           python -IB "$tests/zeta_campaign.py" "$cli" --full
           python -IB -m unittest discover -s companions/mcp/tests -p test_solver.py
+          python -IB "$tests/test_solver_resume.py" "$cli"
+          python -IB "$tests/test_delivery.py" "$cli"
           python -IB "$tests/end_to_end.py" "$cli"

@@ -4,8 +4,9 @@ The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 
 ## Unreleased · Finite solver and portable cases
 
-- Added [four bounded core modules and a private Rust solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) with 37 methods across 27 goal types. Added labelled rational and integral systems, shared reductions, checked tuple inference, elliptic and Zeta applications, finite homological and filtered constructions and scoped theorem dependencies.
-- Added the `encabulator-solver` file command, `goal_plan`, `goal_solve`, a focused MCP profile and producer-free case replay. The development server has 156 tools and 68 case adapters.
+- Added [four bounded core modules and a private Rust solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) with 52 methods across 39 goal types. Added labelled rational and integral systems, shared reductions, checked tuple inference, elliptic and Zeta applications, finite homological and filtered constructions and scoped theorem dependencies.
+- Added the `encabulator-solver` file command, `goal_plan`, `goal_solve`, a focused MCP profile and producer-free case replay. The development server has 156 tools and 80 case adapters.
+- Added the standalone `enc-boardman` development package, indexed exact couples, simultaneous sections, recurrence grids, whole-plane obstruction checks and Lean transfer results. The solver now retains open checkpoints and compact reproduction receipts for oversized inline replays.
 - Added 19 kernel-checked declarations and an additive proposal for 206 core contracts. The previous release approval covers its original tree. No release is authorized by this entry.
 
 ## 2.0.0-alpha.9 · Checked discovery and replay

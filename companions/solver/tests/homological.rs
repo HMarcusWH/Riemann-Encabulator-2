@@ -53,6 +53,47 @@ fn torsion_and_connecting_map() {
     assert_eq!(run(&g).unwrap()["proof"]["delta"], json!([["1"]]));
 }
 #[test]
+fn whole_plane_uses_the_kernel_image_tower() {
+    let mut g = input("boardman_whole");
+    let missing = run(&g).unwrap();
+    assert_eq!(missing["proof"]["obligations"], json!(["W", "theorem_8_2"]));
+    assert!(missing["conclusion"].get("W_zero").is_none());
+    g["compute_W"] = json!(true);
+    let mut result = run(&g).unwrap();
+    assert_eq!(result["conclusion"]["W_zero"], true);
+    assert_eq!(result["conclusion"]["boardman_applied"], false);
+    assert_eq!(result["proof"]["obligations"], json!(["theorem_8_2"]));
+    assert_eq!(
+        result["proof"]["whole_plane"]["towers"],
+        json!([
+            {"level":1,"zero_from":2,"dimensions":[1,1]},
+            {"level":2,"zero_from":1,"dimensions":[1]}
+        ])
+    );
+    check(&g, &result, &mut Meter::new(1_000_000, 256)).unwrap();
+    assert!(check(&g, &missing, &mut Meter::new(1_000_000, 256)).is_err());
+    result["proof"]["whole_plane"]["towers"][0]["dimensions"][1] = json!(0);
+    assert!(check(&g, &result, &mut Meter::new(1_000_000, 256)).is_err());
+    g["filtration"] = json!([-16, 16, 16]);
+    let extremes = run(&g).unwrap();
+    let rows = extremes["proof"]["whole_plane"]["towers"]
+        .as_array()
+        .unwrap();
+    assert_eq!(rows.len(), 32);
+    assert_eq!(rows[0]["dimensions"], json!(vec![1; 32]));
+    g["filtration"] = json!([0, 0, 0]);
+    assert_eq!(
+        run(&g).unwrap()["proof"]["whole_plane"]["towers"],
+        json!([])
+    );
+    g["compute_W"] = json!(1);
+    assert!(run(&g).is_err());
+    g["compute_W"] = json!(true);
+    g["method"] = json!("boardman_half");
+    assert!(run(&g).is_err());
+}
+
+#[test]
 fn mutations_and_page_comparison() {
     let mut g = input("filtered_lifts");
     let coupled = run(&input("derived_couple")).unwrap();

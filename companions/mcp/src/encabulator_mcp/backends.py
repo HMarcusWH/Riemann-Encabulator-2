@@ -62,7 +62,7 @@ def solver_available():
     from .bridge import native
     try:
         cap = native("solver", "capabilities", {}, timeout=2)
-        return cap == {"version":1,"routes":37,"goals":27} and all(type(x) is int for x in cap.values())
+        return cap == {"version":1,"routes":52,"goals":39} and all(type(x) is int for x in cap.values())
     except (ValueError, KeyError, TypeError, OSError):
         return False
 

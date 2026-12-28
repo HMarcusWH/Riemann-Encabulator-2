@@ -396,11 +396,75 @@ fn couple(g: &V, b: &mut Meter) -> R<V> {
     ))
 }
 
+/// Boardman (8.7), in one degreewise finite block. With t=s+r, the
+/// dimension of ker(A^s -> H(C)) intersected with im(A^t -> A^s) is
+/// the difference of the two image ranks from A^t. Z_t is the space
+/// of closed lifts in F^t. Its image modulo boundaries B has dimension
+/// rank([B,Z_t])-rank(B). All calculations use the original coordinates.
+fn whole_plane(t: &Filtered, lo: i32, top: i32, b: &mut Meter) -> R<V> {
+    let rank_mod = |z: &Mat, boundaries: &Mat, b: &mut Meter| -> R<usize> {
+        Reduction::new(&[boundaries.as_slice(), z.as_slice()].concat(), b)?
+            .basis
+            .len()
+            .checked_sub(boundaries.len())
+            .ok_or_else(|| "invalid boundary rank".into())
+    };
+    let all = image(&t.c.d, b)?;
+    let mut closed = vec![];
+    // At most twelve filtration jumps. A missing integer level has the
+    // same filtered subcomplex as its next jump, even if E1 there is zero.
+    for &u in t.levels.range((lo + 1)..) {
+        let z = t.cycles(u, top - u, b)?;
+        let rank = rank_mod(&z, &all, b)?;
+        closed.push((u, z, rank));
+    }
+    let mut rows = vec![];
+    let mut lower = lo + 1;
+    for (i, &(s, _, _)) in closed.iter().enumerate() {
+        let indices = (0..t.c.n()).filter(|&j| t.p[j] >= s).collect::<Vec<_>>();
+        let local = image(&cols(&t.c.d, &indices), b)?;
+        let mut dims = vec![];
+        let mut start = lower;
+        for (u, z, rank) in &closed[i..] {
+            let dim = rank_mod(z, &local, b)?
+                .checked_sub(*rank)
+                .ok_or("invalid kernel/image rank")?;
+            dims.extend((start..=*u).map(|_| dim));
+            start = u + 1;
+        }
+        for level in lower..=s {
+            b.charge((top - level) as usize)?;
+            rows.push(json!({"level":level, "zero_from":top-level,
+                              "dimensions":&dims[(level-lower) as usize..]}));
+        }
+        lower = s + 1;
+    }
+    // In each translated copy all levels shift by the same amount.
+    // Below the interval the kernel is zero. Above it the source is
+    // zero. The zero tail splits, so each derived limit vanishes.
+    Ok(
+        json!({"definition":"Boardman (8.7)", "kernel_zero_through":lo,
+              "source_zero_from":top, "towers":rows,
+              "derived_limit":theorem("FilteredTowers.eventualDifference")}),
+    )
+}
+
 fn tower(g: &V, b: &mut Meter) -> R<V> {
     // These are direct degreewise bounds on a specific infinite presentation.
     // No finite prefix may serve as a witness to an unspecified tail.
     let half = g["method"] == "boardman_half";
-    goal(g, "convergence.strong", "Q", "complex filtration step")?;
+    let compute_w = !half && g.get("compute_W").is_some();
+    if compute_w {
+        need(g["compute_W"] == true, "compute_W must be true if present")?;
+        goal(
+            g,
+            "convergence.strong",
+            "Q",
+            "complex filtration step compute_W",
+        )?;
+    } else {
+        goal(g, "convergence.strong", "Q", "complex filtration step")?;
+    }
     let t = Filtered::read(g, b)?;
     let step = nat(&g["step"], 4096)? as i32;
     need(t.c.n() > 0, "nonempty block")?;
@@ -433,7 +497,7 @@ fn tower(g: &V, b: &mut Meter) -> R<V> {
         let stable = image(&initial, b)?;
         tails.push(json!({"level":s,"from_page":top-s,"basis_in_E1":pack(&stable)}));
     }
-    Ok(answer(
+    let mut result = answer(
         g,
         "tower_diagnostic",
         json!({"degreewise_finite":true,"translated_strong":true,"uniform_stable_by":direct["conclusion"]["stable_by"],"boardman_applied":false,
@@ -443,7 +507,13 @@ fn tower(g: &V, b: &mut Meter) -> R<V> {
                  "limit":theorem("FilteredTowers.eventualZero"),"derived_limit":theorem("FilteredTowers.eventualDifference")},
                "cycle_tower":{"E1":e.proof(),"maps":"inclusions","constant_tails":tails,"derived_limit":theorem("FilteredTowers.eventualDifference")},
                "obligations":if half{json!(["theorem_7_1"])}else{json!(["W","theorem_8_2"])}}),
-    ))
+    );
+    if compute_w {
+        result["proof"]["whole_plane"] = whole_plane(&t, p, top, b)?;
+        result["proof"]["obligations"] = json!(["theorem_8_2"]);
+        result["conclusion"]["W_zero"] = json!(true);
+    }
+    Ok(result)
 }
 pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
     match text(&g["method"])? {

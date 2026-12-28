@@ -1,0 +1,5806 @@
+{
+  "cases": [
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": true,
+        "method": "integral_divisibility",
+        "ml": false,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "divisibility_base": "4",
+          "lim1_argument": "unsolvable_product_difference",
+          "object": "zero",
+          "offset_coefficient": "3",
+          "period_product": "2",
+          "rhs": {
+            "else": 0,
+            "first": 0,
+            "stride": 2,
+            "value": 1
+          }
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "doubling_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": true,
+        "method": "integral_divisibility",
+        "ml": false,
+        "proof": {
+          "cofinal": {
+            "start": 2,
+            "stride": 2
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "divisibility_base": "36",
+          "lim1_argument": "unsolvable_product_difference",
+          "object": "zero",
+          "offset_coefficient": "35",
+          "period_product": "-6",
+          "rhs": {
+            "else": 0,
+            "first": 2,
+            "stride": 4,
+            "value": 1
+          }
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            -2,
+            3
+          ],
+          "kind": "periodic",
+          "prefix": [
+            0,
+            5
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "head_zero_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "cofinal_isomorphism",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "object": "coefficient_module",
+          "period_product": "-34",
+          "stable_after_periods": 0
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            17,
+            -2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Q"
+      },
+      "name": "unit_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "finite_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_product": "2",
+          "stable_after_periods": 2,
+          "stable_generator": 4,
+          "stable_order": 3
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Z/12"
+      },
+      "name": "torsion_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "finite_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_product": "2",
+          "stable_after_periods": 4,
+          "stable_generator": 0,
+          "stable_order": 1
+        },
+        "ring": "Z/16"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Z/16"
+      },
+      "name": "nilpotent_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "finite_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_product": "20",
+          "stable_after_periods": 1,
+          "stable_generator": 0,
+          "stable_order": 1
+        },
+        "ring": "F:5"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            4,
+            5
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "F:5"
+      },
+      "name": "zero_cut_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "finite_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_product": "-3",
+          "stable_after_periods": 0,
+          "stable_generator": 1,
+          "stable_order": 5
+        },
+        "ring": "F:5"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            -1,
+            3
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "F:5"
+      },
+      "name": "unit_mod_p_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "field_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "dimension": 2,
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_matrix": [
+            [
+              "4",
+              "2"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ]
+        },
+        "ring": "F:7"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "F:7"
+      },
+      "name": "matrix_order_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "field_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "dimension": 1,
+          "image": {
+            "cokernel_dimension": 2,
+            "image_columns": [
+              2
+            ],
+            "kernel_dimension": 2,
+            "ranks": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "stable_power": 2
+          },
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_matrix": [
+            [
+              "0",
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "-1"
+            ],
+            [
+              "0",
+              "0",
+              "3"
+            ]
+          ]
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Q"
+      },
+      "name": "matrix_rational_rank_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "integral_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "free_rank": 0,
+          "image": {
+            "cokernel_dimension": 2,
+            "image_columns": [],
+            "kernel_dimension": 2,
+            "ranks": [
+              2,
+              1,
+              0,
+              0
+            ],
+            "stable_power": 2
+          },
+          "lattice_index": "1",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_matrix": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_zero_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "primary_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_matrix": [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "primary": [
+            {
+              "exponent": 2,
+              "prime": 2,
+              "rank": 1,
+              "reduction": {
+                "cokernel_dimension": 1,
+                "image_columns": [
+                  1
+                ],
+                "kernel_dimension": 1,
+                "ranks": [
+                  2,
+                  1,
+                  1
+                ],
+                "stable_power": 1
+              }
+            },
+            {
+              "exponent": 1,
+              "prime": 3,
+              "rank": 1,
+              "reduction": {
+                "cokernel_dimension": 1,
+                "image_columns": [
+                  0
+                ],
+                "kernel_dimension": 1,
+                "ranks": [
+                  2,
+                  1,
+                  1
+                ],
+                "stable_power": 1
+              }
+            }
+          ],
+          "stable_after_periods": 4,
+          "stable_order": "12"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z/12"
+      },
+      "name": "matrix_modular_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "integral_stable_image",
+        "ml": true,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "free_rank": 2,
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "lattice_index": "1",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "period_matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_automorphism_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": false,
+        "method": "integral_nonsurjective",
+        "ml": false,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "kernel_test": "unit_line",
+          "lattice_index": "2",
+          "lim1_argument": "explicit_factor_or_nested_cosets_in_countable_lattice",
+          "obstruction": "strict_nested_cosets_in_countable_image",
+          "period_matrix": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_mixed_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": true,
+        "method": "integral_nonsurjective",
+        "ml": false,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "kernel_test": "no_unit_factor",
+          "lattice_index": "8",
+          "lim1_argument": "explicit_factor_or_nested_cosets_in_countable_lattice",
+          "obstruction": "strict_nested_cosets_in_countable_image",
+          "period_matrix": [
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_strict_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": false,
+        "method": "integral_nonsurjective",
+        "ml": false,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1,
+              2
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              3,
+              3
+            ],
+            "stable_power": 0
+          },
+          "kernel_test": "unit_plane",
+          "lattice_index": "3",
+          "lim1_argument": "explicit_factor_or_nested_cosets_in_countable_lattice",
+          "obstruction": "strict_nested_cosets_in_countable_image",
+          "period_matrix": [
+            [
+              "0",
+              "-1",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "-3"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                0,
+                -1,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -3
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_unit_plane_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": null,
+        "method": "integral_nonsurjective",
+        "ml": false,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              4,
+              4
+            ],
+            "stable_power": 0
+          },
+          "kernel_test": "higher_factor_unresolved",
+          "lattice_index": "16",
+          "lim1_argument": "explicit_factor_or_nested_cosets_in_countable_lattice",
+          "obstruction": "strict_nested_cosets_in_countable_image",
+          "period_matrix": [
+            [
+              "2",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "2",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "2"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_higher_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": true,
+        "method": "recurrence_integral_obstruction",
+        "ml": false,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": 1,
+          "lim1_argument": "explicit_factor_or_nested_cosets_in_countable_lattice",
+          "minimum_index": 4,
+          "paired_index": {
+            "start": 1,
+            "step": 2
+          },
+          "ratio": -2,
+          "rhs": "one_at_odd_indices_zero_elsewhere",
+          "start": 1
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": -2,
+          "seed": 1
+        },
+        "ring": "Z"
+      },
+      "name": "recurrence_Z_1_-2_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "recurrence_units",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": 2,
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "ratio": 3,
+          "stable_after": 0,
+          "start": 1
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 3,
+          "seed": 2
+        },
+        "ring": "Q"
+      },
+      "name": "recurrence_Q_2_3_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "recurrence_finite_image",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": 1,
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "ratio": 3,
+          "stable_after": 2,
+          "stable_generator": 9,
+          "stable_order": 5,
+          "start": 1
+        },
+        "ring": "Z/45"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 3,
+          "seed": 1
+        },
+        "ring": "Z/45"
+      },
+      "name": "recurrence_Z/45_1_3_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "recurrence_finite_image",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": 7,
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "ratio": 1,
+          "stable_after": 1,
+          "stable_generator": 0,
+          "stable_order": 1,
+          "start": 1
+        },
+        "ring": "F:7"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 1,
+          "seed": 7
+        },
+        "ring": "F:7"
+      },
+      "name": "recurrence_F:7_7_1_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "recurrence_zero",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": 2,
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "ratio": 0,
+          "stable_after": 1,
+          "start": 1
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 0,
+          "seed": 2
+        },
+        "ring": "Z"
+      },
+      "name": "recurrence_Z_2_0_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "split_projection",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "dimension": "n",
+          "lim1_argument": "recursive_coordinate_section",
+          "map": "drop_last",
+          "object": "countable_product"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "projection"
+        },
+        "ring": "Z"
+      },
+      "name": "project_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "degreewise_zero",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "degree_domain": "integers",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "stabilization": "max(n,zero_from(degree))",
+          "uniform_in_degree": false,
+          "zero_from": {
+            "abs_degree_coefficient": 2,
+            "constant": 3
+          }
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "intercept": 3,
+          "kind": "affine_zero",
+          "slope": 2
+        },
+        "ring": "Q"
+      },
+      "name": "affine_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "power_of_two_cuts",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "stabilization": "least_power_of_two_ge_n_plus_one",
+          "uniform_delay": false,
+          "zero_edge": "n+1_is_power_of_two"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "sparse_zero"
+        },
+        "ring": "Z"
+      },
+      "name": "power_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "finite_endpoint",
+        "ml": true,
+        "proof": {
+          "construction": "last_object_and_backward_composites",
+          "last": 3,
+          "lim1_argument": "finite_backward_substitution"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "finite",
+          "maps": [
+            2,
+            2,
+            0
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "finite_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "unknown_tail",
+        "ml": null,
+        "proof": {
+          "construction": "no_tail_rule",
+          "missing": [
+            "universal_tail"
+          ],
+          "observed_steps": 3
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "unknown",
+          "prefix": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "unknown_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "eventually_zero",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "first_zero_object": 4,
+          "lim1_argument": "stable_images_and_pro_zero_quotient"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "eventual_zero",
+          "prefix": [
+            2,
+            2,
+            2
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "eventual_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": false,
+        "limit_zero": false,
+        "method": "finite_direct_sum",
+        "ml": false,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "lim1_argument": "explicit_factor_or_nested_cosets_in_countable_lattice",
+          "summands": [
+            {
+              "colimit_zero": null,
+              "direction": "inverse",
+              "lim1_zero": false,
+              "limit_zero": true,
+              "method": "integral_divisibility",
+              "ml": false,
+              "proof": {
+                "cofinal": {
+                  "start": 0,
+                  "stride": 1
+                },
+                "construction": "kernel_and_cokernel_of_product_difference",
+                "divisibility_base": "4",
+                "lim1_argument": "unsolvable_product_difference",
+                "object": "zero",
+                "offset_coefficient": "3",
+                "period_product": "2",
+                "rhs": {
+                  "else": 0,
+                  "first": 0,
+                  "stride": 2,
+                  "value": 1
+                }
+              },
+              "ring": "Z"
+            },
+            {
+              "colimit_zero": null,
+              "direction": "inverse",
+              "lim1_zero": true,
+              "limit_zero": false,
+              "method": "finite_stable_image",
+              "ml": true,
+              "proof": {
+                "cofinal": {
+                  "start": 1,
+                  "stride": 1
+                },
+                "construction": "kernel_and_cokernel_of_product_difference",
+                "lim1_argument": "stable_images_and_pro_zero_quotient",
+                "period_product": "2",
+                "stable_after_periods": 2,
+                "stable_generator": 4,
+                "stable_order": 3
+              },
+              "ring": "Z/12"
+            }
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "factors": [
+            {
+              "cycle": [
+                2
+              ],
+              "modulus": 0,
+              "prefix": []
+            },
+            {
+              "cycle": [
+                2
+              ],
+              "modulus": 12,
+              "prefix": [
+                0
+              ]
+            }
+          ],
+          "kind": "diagonal"
+        },
+        "ring": "Z"
+      },
+      "name": "diagonal_inverse"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_localization",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "invert": "2",
+          "object": "integer_localization",
+          "period_product": "2"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "doubling_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_localization",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 2,
+            "stride": 2
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "invert": "6",
+          "object": "integer_localization",
+          "period_product": "-6"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            -2,
+            3
+          ],
+          "kind": "periodic",
+          "prefix": [
+            0,
+            5
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "head_zero_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "cofinal_isomorphism",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "object": "coefficient_module",
+          "period_product": "-34",
+          "stable_after_periods": 0
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            17,
+            -2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Q"
+      },
+      "name": "unit_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "finite_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "period_product": "2",
+          "stable_after_periods": 2,
+          "stable_generator": 4,
+          "stable_order": 3
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Z/12"
+      },
+      "name": "torsion_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "finite_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "period_product": "2",
+          "stable_after_periods": 4,
+          "stable_generator": 0,
+          "stable_order": 1
+        },
+        "ring": "Z/16"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            2
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "Z/16"
+      },
+      "name": "nilpotent_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "finite_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "period_product": "20",
+          "stable_after_periods": 1,
+          "stable_generator": 0,
+          "stable_order": 1
+        },
+        "ring": "F:5"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            4,
+            5
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "F:5"
+      },
+      "name": "zero_cut_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "finite_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "period_product": "-3",
+          "stable_after_periods": 0,
+          "stable_generator": 1,
+          "stable_order": 5
+        },
+        "ring": "F:5"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            -1,
+            3
+          ],
+          "kind": "periodic",
+          "prefix": []
+        },
+        "ring": "F:5"
+      },
+      "name": "unit_mod_p_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "field_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 2
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "dimension": 2,
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "period_matrix": [
+            [
+              "2",
+              "4"
+            ],
+            [
+              "1",
+              "3"
+            ]
+          ]
+        },
+        "ring": "F:7"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "F:7"
+      },
+      "name": "matrix_order_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "field_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "dimension": 1,
+          "image": {
+            "cokernel_dimension": 2,
+            "image_columns": [
+              2
+            ],
+            "kernel_dimension": 2,
+            "ranks": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "stable_power": 2
+          },
+          "period_matrix": [
+            [
+              "0",
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "-1"
+            ],
+            [
+              "0",
+              "0",
+              "3"
+            ]
+          ]
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                3
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Q"
+      },
+      "name": "matrix_rational_rank_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "free_rank": 0,
+          "image": {
+            "cokernel_dimension": 2,
+            "image_columns": [],
+            "kernel_dimension": 2,
+            "ranks": [
+              2,
+              1,
+              0,
+              0
+            ],
+            "stable_power": 2
+          },
+          "lattice_index": "1",
+          "period_matrix": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_zero_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "primary_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "period_matrix": [
+            [
+              "2",
+              "1"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "primary": [
+            {
+              "exponent": 2,
+              "prime": 2,
+              "rank": 1,
+              "reduction": {
+                "cokernel_dimension": 1,
+                "image_columns": [
+                  1
+                ],
+                "kernel_dimension": 1,
+                "ranks": [
+                  2,
+                  1,
+                  1
+                ],
+                "stable_power": 1
+              }
+            },
+            {
+              "exponent": 1,
+              "prime": 3,
+              "rank": 1,
+              "reduction": {
+                "cokernel_dimension": 1,
+                "image_columns": [
+                  0
+                ],
+                "kernel_dimension": 1,
+                "ranks": [
+                  2,
+                  1,
+                  1
+                ],
+                "stable_power": 1
+              }
+            }
+          ],
+          "stable_after_periods": 4,
+          "stable_order": "12"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z/12"
+      },
+      "name": "matrix_modular_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_stable_image",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "free_rank": 2,
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "lattice_index": "1",
+          "period_matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_automorphism_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_direct_union",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "lattice_index": "2",
+          "object": "ascending_union_of_inverse_images_of_stable_lattice",
+          "period_matrix": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_mixed_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_direct_union",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              2,
+              2
+            ],
+            "stable_power": 0
+          },
+          "lattice_index": "8",
+          "object": "ascending_union_of_inverse_images_of_stable_lattice",
+          "period_matrix": [
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_strict_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_direct_union",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1,
+              2
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              3,
+              3
+            ],
+            "stable_power": 0
+          },
+          "lattice_index": "3",
+          "object": "ascending_union_of_inverse_images_of_stable_lattice",
+          "period_matrix": [
+            [
+              "0",
+              "-1",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "-3"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                0,
+                -1,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -3
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_unit_plane_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "integral_direct_union",
+        "ml": null,
+        "proof": {
+          "cofinal": {
+            "start": 0,
+            "stride": 1
+          },
+          "construction": "direct_sum_mod_transition_relations",
+          "image": {
+            "cokernel_dimension": 0,
+            "image_columns": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "kernel_dimension": 0,
+            "ranks": [
+              4,
+              4
+            ],
+            "stable_power": 0
+          },
+          "lattice_index": "16",
+          "object": "ascending_union_of_inverse_images_of_stable_lattice",
+          "period_matrix": [
+            [
+              "2",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "2",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "2",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "2"
+            ]
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "cycle": [
+            [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                2
+              ]
+            ]
+          ],
+          "kind": "matrix",
+          "prefix": []
+        },
+        "ring": "Z"
+      },
+      "name": "matrix_higher_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "recurrence_localization",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "initial": 1,
+          "invert": "2",
+          "ratio": -2,
+          "start": 1
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": -2,
+          "seed": 1
+        },
+        "ring": "Z"
+      },
+      "name": "recurrence_Z_1_-2_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "recurrence_units",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "initial": 2,
+          "ratio": 3,
+          "stable_after": 0,
+          "start": 1
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 3,
+          "seed": 2
+        },
+        "ring": "Q"
+      },
+      "name": "recurrence_Q_2_3_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "recurrence_finite_image",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "initial": 1,
+          "ratio": 3,
+          "stable_after": 2,
+          "stable_generator": 9,
+          "stable_order": 5,
+          "start": 1
+        },
+        "ring": "Z/45"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 3,
+          "seed": 1
+        },
+        "ring": "Z/45"
+      },
+      "name": "recurrence_Z/45_1_3_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "recurrence_finite_image",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "initial": 7,
+          "ratio": 1,
+          "stable_after": 1,
+          "stable_generator": 0,
+          "stable_order": 1,
+          "start": 1
+        },
+        "ring": "F:7"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 1,
+          "seed": 7
+        },
+        "ring": "F:7"
+      },
+      "name": "recurrence_F:7_7_1_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "recurrence_zero",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "initial": 2,
+          "ratio": 0,
+          "stable_after": 1,
+          "start": 1
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "recurrence",
+          "multiplier": 0,
+          "seed": 2
+        },
+        "ring": "Z"
+      },
+      "name": "recurrence_Z_2_0_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "split_inclusion",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "dimension": "n",
+          "map": "append_zero",
+          "object": "countable_direct_sum"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "projection"
+        },
+        "ring": "Z"
+      },
+      "name": "project_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "degreewise_zero",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "degree_domain": "integers",
+          "stabilization": "max(n,zero_from(degree))",
+          "uniform_in_degree": false,
+          "zero_from": {
+            "abs_degree_coefficient": 2,
+            "constant": 3
+          }
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "intercept": 3,
+          "kind": "affine_zero",
+          "slope": 2
+        },
+        "ring": "Q"
+      },
+      "name": "affine_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "power_of_two_cuts",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "stabilization": "least_power_of_two_ge_n_plus_one",
+          "uniform_delay": false,
+          "zero_edge": "n+1_is_power_of_two"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "sparse_zero"
+        },
+        "ring": "Z"
+      },
+      "name": "power_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "finite_endpoint",
+        "ml": null,
+        "proof": {
+          "construction": "last_object_and_forward_composites",
+          "last": 3
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "finite",
+          "maps": [
+            2,
+            2,
+            0
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "finite_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "unknown_tail",
+        "ml": null,
+        "proof": {
+          "construction": "no_tail_rule",
+          "missing": [
+            "universal_tail"
+          ],
+          "observed_steps": 3
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "unknown",
+          "prefix": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "unknown_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "eventually_zero",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "first_zero_object": 4
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "eventual_zero",
+          "prefix": [
+            2,
+            2,
+            2
+          ]
+        },
+        "ring": "Z"
+      },
+      "name": "eventual_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "finite_direct_sum",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "summands": [
+            {
+              "colimit_zero": false,
+              "direction": "direct",
+              "lim1_zero": null,
+              "limit_zero": null,
+              "method": "integral_localization",
+              "ml": null,
+              "proof": {
+                "cofinal": {
+                  "start": 0,
+                  "stride": 1
+                },
+                "construction": "direct_sum_mod_transition_relations",
+                "invert": "2",
+                "object": "integer_localization",
+                "period_product": "2"
+              },
+              "ring": "Z"
+            },
+            {
+              "colimit_zero": false,
+              "direction": "direct",
+              "lim1_zero": null,
+              "limit_zero": null,
+              "method": "finite_stable_image",
+              "ml": null,
+              "proof": {
+                "cofinal": {
+                  "start": 1,
+                  "stride": 1
+                },
+                "construction": "direct_sum_mod_transition_relations",
+                "period_product": "2",
+                "stable_after_periods": 2,
+                "stable_generator": 4,
+                "stable_order": 3
+              },
+              "ring": "Z/12"
+            }
+          ]
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "factors": [
+            {
+              "cycle": [
+                2
+              ],
+              "modulus": 0,
+              "prefix": []
+            },
+            {
+              "cycle": [
+                2
+              ],
+              "modulus": 12,
+              "prefix": [
+                0
+              ]
+            }
+          ],
+          "kind": "diagonal"
+        },
+        "ring": "Z"
+      },
+      "name": "diagonal_direct"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "kernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "kernel"
+        },
+        "ring": "Z"
+      },
+      "name": "kernelZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "image",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 2,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "image"
+        },
+        "ring": "Z"
+      },
+      "name": "imageZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "coimage",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 2,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "coimage"
+        },
+        "ring": "Z"
+      },
+      "name": "coimageZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "cokernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 0,
+          "torsion": [
+            "6"
+          ],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "cokernel"
+        },
+        "ring": "Z"
+      },
+      "name": "cokernelZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "intersection",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "intersection"
+        },
+        "ring": "Z"
+      },
+      "name": "intersectionZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "pullback",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "pullback"
+        },
+        "ring": "Z"
+      },
+      "name": "pullbackZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "pushout",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1"
+          ],
+          "rank": 2,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                4
+              ]
+            ]
+          ],
+          "operation": "pushout"
+        },
+        "ring": "Z"
+      },
+      "name": "pushoutZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "exact_at_middle": false,
+          "input_smith": [
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "homology",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "3"
+          ],
+          "rank": 0,
+          "torsion": [
+            "3"
+          ],
+          "transition": "identity",
+          "zero_composite": true
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                3
+              ],
+              [
+                6
+              ]
+            ],
+            [
+              [
+                -2,
+                1
+              ]
+            ]
+          ],
+          "operation": "homology"
+        },
+        "ring": "Z"
+      },
+      "name": "homologyZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "commutes": true,
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "operation": "commuting_submodule",
+          "operator_isomorphism": false,
+          "operator_smith": [],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                1
+              ]
+            ],
+            [
+              [
+                3
+              ]
+            ],
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "Z"
+      },
+      "name": "commutesZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "commutes": false,
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "5"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "commuting_submodule",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "10"
+          ],
+          "rank": 0,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                4
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ],
+            [
+              [
+                6
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "Z"
+      },
+      "name": "squareZ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "kernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "kernel"
+        },
+        "ring": "Q"
+      },
+      "name": "kernelQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "image",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 2,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "image"
+        },
+        "ring": "Q"
+      },
+      "name": "imageQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "coimage",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 2,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "coimage"
+        },
+        "ring": "Q"
+      },
+      "name": "coimageQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "cokernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "rank": 0,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "cokernel"
+        },
+        "ring": "Q"
+      },
+      "name": "cokernelQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "intersection",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "intersection"
+        },
+        "ring": "Q"
+      },
+      "name": "intersectionQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "pullback",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "pullback"
+        },
+        "ring": "Q"
+      },
+      "name": "pullbackQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "pushout",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1"
+          ],
+          "rank": 2,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                4
+              ]
+            ]
+          ],
+          "operation": "pushout"
+        },
+        "ring": "Q"
+      },
+      "name": "pushoutQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "exact_at_middle": true,
+          "input_smith": [
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "homology",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "3"
+          ],
+          "rank": 0,
+          "torsion": [],
+          "transition": "identity",
+          "zero_composite": true
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                3
+              ],
+              [
+                6
+              ]
+            ],
+            [
+              [
+                -2,
+                1
+              ]
+            ]
+          ],
+          "operation": "homology"
+        },
+        "ring": "Q"
+      },
+      "name": "homologyQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "commutes": true,
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "operation": "commuting_submodule",
+          "operator_isomorphism": false,
+          "operator_smith": [],
+          "rank": 1,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                1
+              ]
+            ],
+            [
+              [
+                3
+              ]
+            ],
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "Q"
+      },
+      "name": "commutesQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "commutes": false,
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "5"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "commuting_submodule",
+          "operator_isomorphism": true,
+          "operator_smith": [
+            "10"
+          ],
+          "rank": 0,
+          "torsion": [],
+          "transition": "identity"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                4
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ],
+            [
+              [
+                6
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "Q"
+      },
+      "name": "squareQ"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "kernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "9",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "kernel"
+        },
+        "ring": "F:3"
+      },
+      "name": "kernelF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "image",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "3",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "image"
+        },
+        "ring": "F:3"
+      },
+      "name": "imageF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "coimage",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "3",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "coimage"
+        },
+        "ring": "F:3"
+      },
+      "name": "coimageF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "cokernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "3",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "cokernel"
+        },
+        "ring": "F:3"
+      },
+      "name": "cokernelF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": true,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "intersection",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "order": "1",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "intersection"
+        },
+        "ring": "F:3"
+      },
+      "name": "intersectionF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "pullback",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "order": "3",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "pullback"
+        },
+        "ring": "F:3"
+      },
+      "name": "pullbackF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "pushout",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1"
+          ],
+          "order": "9",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                4
+              ]
+            ]
+          ],
+          "operation": "pushout"
+        },
+        "ring": "F:3"
+      },
+      "name": "pushoutF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "exact_at_middle": false,
+          "input_smith": [
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "homology",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "3"
+          ],
+          "order": "3",
+          "transition": "identity",
+          "zero_composite": true
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                3
+              ],
+              [
+                6
+              ]
+            ],
+            [
+              [
+                -2,
+                1
+              ]
+            ]
+          ],
+          "operation": "homology"
+        },
+        "ring": "F:3"
+      },
+      "name": "homologyF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "commutes": true,
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "operation": "commuting_submodule",
+          "operator_isomorphism": false,
+          "operator_smith": [],
+          "order": "3",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                1
+              ]
+            ],
+            [
+              [
+                3
+              ]
+            ],
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "F:3"
+      },
+      "name": "commutesF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": true,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "commutes": false,
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "5"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "commuting_submodule",
+          "operator_isomorphism": true,
+          "operator_smith": [
+            "10"
+          ],
+          "order": "1",
+          "transition": "identity"
+        },
+        "ring": "F:3"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                4
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ],
+            [
+              [
+                6
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "F:3"
+      },
+      "name": "squareF:3"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "kernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "72",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "kernel"
+        },
+        "ring": "Z/12"
+      },
+      "name": "kernelZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "image",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "24",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "image"
+        },
+        "ring": "Z/12"
+      },
+      "name": "imageZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "coimage",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "24",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "coimage"
+        },
+        "ring": "Z/12"
+      },
+      "name": "coimageZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "cokernel",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "6"
+          ],
+          "order": "6",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                6,
+                0,
+                9
+              ]
+            ]
+          ],
+          "operation": "cokernel"
+        },
+        "ring": "Z/12"
+      },
+      "name": "cokernelZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "intersection",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "order": "2",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "intersection"
+        },
+        "ring": "Z/12"
+      },
+      "name": "intersectionZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1",
+              "6"
+            ]
+          ],
+          "operation": "pullback",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1",
+            "1"
+          ],
+          "order": "12",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                -1
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                -3
+              ]
+            ]
+          ],
+          "operation": "pullback"
+        },
+        "ring": "Z/12"
+      },
+      "name": "pullbackZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "pushout",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "1"
+          ],
+          "order": "144",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                4
+              ]
+            ]
+          ],
+          "operation": "pushout"
+        },
+        "ring": "Z/12"
+      },
+      "name": "pushoutZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "exact_at_middle": false,
+          "input_smith": [
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "homology",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "3"
+          ],
+          "order": "3",
+          "transition": "identity",
+          "zero_composite": true
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                3
+              ],
+              [
+                6
+              ]
+            ],
+            [
+              [
+                -2,
+                1
+              ]
+            ]
+          ],
+          "operation": "homology"
+        },
+        "ring": "Z/12"
+      },
+      "name": "homologyZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": false,
+        "direction": "direct",
+        "lim1_zero": null,
+        "limit_zero": null,
+        "method": "constant_diagram",
+        "ml": null,
+        "proof": {
+          "commutes": true,
+          "construction": "direct_sum_mod_transition_relations",
+          "input_smith": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "operation": "commuting_submodule",
+          "operator_isomorphism": false,
+          "operator_smith": [],
+          "order": "12",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "direct",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            [
+              [
+                1
+              ]
+            ],
+            [
+              [
+                3
+              ]
+            ],
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "Z/12"
+      },
+      "name": "commutesZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "constant_diagram",
+        "ml": true,
+        "proof": {
+          "commutes": false,
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "input_smith": [
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ],
+            [
+              "5"
+            ]
+          ],
+          "lim1_argument": "stable_images_and_pro_zero_quotient",
+          "operation": "commuting_submodule",
+          "operator_isomorphism": false,
+          "operator_smith": [
+            "10"
+          ],
+          "order": "2",
+          "transition": "identity"
+        },
+        "ring": "Z/12"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "kind": "diagram",
+          "maps": [
+            [
+              [
+                4
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ],
+            [
+              [
+                6
+              ]
+            ],
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          "operation": "commuting_submodule"
+        },
+        "ring": "Z/12"
+      },
+      "name": "squareZ/12"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "periodic_block_section",
+        "ml": true,
+        "proof": {
+          "block_dimension": 2,
+          "blocks": "n+1",
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": "zero",
+          "last_block": "zero",
+          "lim1_argument": "recursive_coordinate_section",
+          "period": [
+            {
+              "compressed": [
+                [
+                  [
+                    "2",
+                    "1"
+                  ],
+                  [
+                    "-1",
+                    "-1"
+                  ]
+                ],
+                [
+                  [
+                    "5",
+                    "-3"
+                  ],
+                  [
+                    "0",
+                    "2"
+                  ]
+                ],
+                [
+                  [
+                    "5",
+                    "-1"
+                  ],
+                  [
+                    "1",
+                    "-1"
+                  ]
+                ]
+              ],
+              "lift_basis_columns": 12,
+              "residual_rows": 0,
+              "section_denominator": "1",
+              "section_numerator": [
+                [
+                  "1",
+                  "2"
+                ],
+                [
+                  "0",
+                  "-1"
+                ]
+              ]
+            },
+            {
+              "compressed": [
+                [
+                  [
+                    "0",
+                    "1"
+                  ],
+                  [
+                    "1",
+                    "1"
+                  ]
+                ],
+                [
+                  [
+                    "2",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "5"
+                  ]
+                ],
+                [
+                  [
+                    "4",
+                    "2"
+                  ],
+                  [
+                    "2",
+                    "0"
+                  ]
+                ]
+              ],
+              "lift_basis_columns": 12,
+              "residual_rows": 0,
+              "section_denominator": "1",
+              "section_numerator": [
+                [
+                  "1",
+                  "1"
+                ],
+                [
+                  "-1",
+                  "0"
+                ]
+              ]
+            }
+          ],
+          "quantifier": "all_product_targets",
+          "recurrence": "section_n(x_n-y_n)",
+          "stabilization": "n"
+        },
+        "ring": "Z"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  0,
+                  -1
+                ]
+              ],
+              [
+                [
+                  2,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  -1
+                ]
+              ]
+            ]
+          ],
+          "kind": "simultaneous"
+        },
+        "ring": "Z"
+      },
+      "name": "block_integral"
+    },
+    {
+      "certificate": {
+        "colimit_zero": null,
+        "direction": "inverse",
+        "lim1_zero": true,
+        "limit_zero": false,
+        "method": "periodic_block_section",
+        "ml": true,
+        "proof": {
+          "block_dimension": 2,
+          "blocks": "n+1",
+          "construction": "kernel_and_cokernel_of_product_difference",
+          "initial": "zero",
+          "last_block": "zero",
+          "lim1_argument": "recursive_coordinate_section",
+          "period": [
+            {
+              "compressed": [
+                [
+                  [
+                    "1",
+                    "-1"
+                  ],
+                  [
+                    "3",
+                    "3"
+                  ]
+                ],
+                [
+                  [
+                    "6",
+                    "-2"
+                  ],
+                  [
+                    "4",
+                    "-2"
+                  ]
+                ],
+                [
+                  [
+                    "5",
+                    "-1"
+                  ],
+                  [
+                    "1",
+                    "-1"
+                  ]
+                ]
+              ],
+              "lift_basis_columns": 12,
+              "residual_rows": 0,
+              "section_denominator": "6",
+              "section_numerator": [
+                [
+                  "3",
+                  "-1"
+                ],
+                [
+                  "0",
+                  "2"
+                ]
+              ]
+            },
+            {
+              "compressed": [
+                [
+                  [
+                    "0",
+                    "-3"
+                  ],
+                  [
+                    "2",
+                    "4"
+                  ]
+                ],
+                [
+                  [
+                    "4",
+                    "1"
+                  ],
+                  [
+                    "4",
+                    "0"
+                  ]
+                ],
+                [
+                  [
+                    "4",
+                    "2"
+                  ],
+                  [
+                    "2",
+                    "0"
+                  ]
+                ]
+              ],
+              "lift_basis_columns": 12,
+              "residual_rows": 0,
+              "section_denominator": "1",
+              "section_numerator": [
+                [
+                  "1",
+                  "1"
+                ],
+                [
+                  "-1",
+                  "0"
+                ]
+              ]
+            }
+          ],
+          "quantifier": "all_product_targets",
+          "recurrence": "section_n(x_n-y_n)",
+          "stabilization": "n"
+        },
+        "ring": "Q"
+      },
+      "input": {
+        "direction": "inverse",
+        "family": {
+          "cycle": [
+            [
+              [
+                [
+                  2,
+                  1
+                ],
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                [
+                  2,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  -1
+                ]
+              ]
+            ]
+          ],
+          "kind": "simultaneous"
+        },
+        "ring": "Q"
+      },
+      "name": "block_rational"
+    }
+  ],
+  "rejections": [
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "diagram",
+        "maps": [
+          [
+            [
+              2
+            ]
+          ],
+          [
+            [
+              3
+            ]
+          ]
+        ],
+        "operation": "homology"
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "diagram",
+        "maps": [
+          [
+            [
+              2
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        "operation": "pullback"
+      },
+      "ring": "Q"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "diagram",
+        "maps": [
+          []
+        ],
+        "operation": "image"
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "projection"
+      },
+      "ring": "F:21"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "projection"
+      },
+      "ring": "F:07"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "projection"
+      },
+      "ring": "F:65537"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "projection"
+      },
+      "ring": "Z/1"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "projection",
+        "surjective": true
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "unknown",
+        "ml": true,
+        "prefix": []
+      },
+      "ring": "Q"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "cycle": [],
+        "kind": "periodic",
+        "prefix": []
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "cycle": [
+          true
+        ],
+        "kind": "periodic",
+        "prefix": []
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "projection",
+        "proof": "external"
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "sparse_zero",
+        "step": 3
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "external",
+        "lemma": "proof"
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "intercept": 0,
+        "kind": "affine_zero",
+        "slope": -1
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "bound": 3,
+        "intercept": 0,
+        "kind": "affine_zero",
+        "slope": 1
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "cycle": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        "kind": "matrix",
+        "prefix": []
+      },
+      "ring": "Q"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "finite",
+        "maps": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "kind": "recurrence",
+        "multiplier": 1000001,
+        "seed": 1
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "factors": [
+          {
+            "cycle": [
+              1
+            ],
+            "modulus": 1,
+            "prefix": []
+          }
+        ],
+        "kind": "diagonal"
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "cycle": [
+          [
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ]
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "kind": "simultaneous"
+      },
+      "ring": "Z"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "cycle": [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "kind": "simultaneous"
+      },
+      "ring": "Q"
+    },
+    {
+      "direction": "inverse",
+      "family": {
+        "cycle": [
+          [
+            [
+              [
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "kind": "simultaneous"
+      },
+      "ring": "Q"
+    },
+    {
+      "direction": "direct",
+      "family": {
+        "cycle": [
+          [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                1,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "kind": "simultaneous"
+      },
+      "ring": "Q"
+    }
+  ]
+}

@@ -91,7 +91,7 @@ fn rank_cannot_be_forged_after_construction() {
 
 #[test]
 fn wire_and_dispatch_reject_ambiguous_values() {
-    assert_eq!(catalogue()["route_count"], 37);
+    assert_eq!(catalogue()["route_count"], 52);
     for v in [
         r#"{"a":1,"\u0061":0}"#,
         "[1.0]",
@@ -131,4 +131,28 @@ fn incomplete_search_is_open_then_resumes_with_a_gap_witness() {
     assert_eq!(done["objective_met"], true);
     Checker::check(&second, &done).unwrap();
     assert!(Checker::check(&first, &done).is_err());
+}
+
+#[test]
+fn homogeneous_components_and_isolated_targets() {
+    let mut raw = pilot();
+    raw["mode"] = json!("auto");
+    raw["goal"]["variables"] = json!(["u", "v", "w"]);
+    raw["goal"]["blocks"] = json!([{"id":"sys","columns":[
+        [["a","1"]],[["b","1"],["c","2"]],[["b","3"],["c","6"]]],
+        "target":[["a","1"]]}]);
+    for isolated in [false, true] {
+        if isolated {
+            raw["goal"]["blocks"][0]["target"] = json!([["a", "1"], ["z", "1"]]);
+        }
+        let q = Request::parse(raw.clone()).unwrap();
+        let reply = Solver::solve_checked(&q).unwrap();
+        assert_eq!(reply["route"], "q_components");
+        assert_eq!(reply["conclusion"]["member"], !isolated);
+        Checker::check(&q, &reply).unwrap();
+        let mut direct = raw.clone();
+        direct["mode"] = json!("direct");
+        let a = Solver::solve_checked(&Request::parse(direct).unwrap()).unwrap();
+        assert_eq!(a["conclusion"], reply["conclusion"]);
+    }
 }

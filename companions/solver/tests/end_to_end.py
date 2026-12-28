@@ -34,7 +34,7 @@ def read(path):
 def command(*args):
     p=sp.run(args, capture_output=True, timeout=90)
     if p.returncode:
-        raise RuntimeError((str(args)[:140],p.stderr[:320]))
+        raise RuntimeError((str(args)[:140],p.stderr[:320],p.stdout[-320:]))
     return json.loads(p.stdout)
 
 
@@ -87,15 +87,20 @@ def run():
     want = read(BASE/"data/expected.json")
     assert command(CLI,"catalogue") == catalogue
     assert {row["id"] for row in catalogue["routes"]} == set(want)
-    assert len(want)==37
+    assert len(want)==52
     revision = sp.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    sys.path.insert(0, str(BASE / 'tests'))
+    import solver_coverage
+    observed = {}
     times=[]
     with server(True) as full, server(False) as reviewer, tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
         assert len(full.rpc("tools/list",{})["tools"]) == 8
         report = reviewer.call("engine_status",{})
         assert "goal_solve" in report["unavailable"] and "case_replay" in report["available_tools"]
-        assert reviewer.call("case_adapters",{})["count"] == 68
+        producer_manifest = full.call("case_adapters",{})
+        reviewer_manifest = reviewer.call("case_adapters",{})
+        assert reviewer_manifest["count"] == 80
         reviewer.call("goal_solve",read(BASE/"examples/request.json"),error=True)
         for file in sorted((BASE/"fixtures/examples").glob("*.json")):
             fixture=read(file)
@@ -138,8 +143,9 @@ def run():
             replay=reviewer.call("case_replay",inputs)
             replay_time=perf_counter()-start
             assert replay["objectives"]["complete"],(name,str(replay)[:400])
+            moved_checked = False
             if name in ("q_sparse","joint_terminal_flags","supplier_audit","squarefree_sum",
-                        "field_classes","bounded_barratt_eccles","boardman_whole","filtered_lifts"):
+                        "field_classes","bounded_barratt_eccles","boardman_whole","filtered_lifts","convergence_boardman","tower_lim1"):
                 target=tmp/(name+".portable")
                 command(PY,"-IB",CASE,"handoff","--request",case/"replay.json","--expect",expect,
                         "--out",target,"--source-revision",revision)
@@ -149,6 +155,8 @@ def run():
                 bad=deepcopy(inputs)
                 bad["nodes"][0]["objective"]["conclusion"]["unrestricted"]=True
                 assert not reviewer.call("case_replay",bad)["objectives"]["complete"]
+                moved_checked = True
+            observed[name] = solver_coverage.observe(entry, goal, answer, moved_checked)
             times.append(dict(route=name,cli_ms=round(native*1000,2),solve_ms=round(elapsed*1000,2),
                          replay_ms=round(replay_time*1000,2),answer_bytes=len(raw(answer)),replay_bytes=len(raw(inputs))))
             print("PASS",name, flush=True)
@@ -159,6 +167,7 @@ def run():
         assert full.call("goal_solve",request)["objective_met"]
         request["limits"]["max_attempts"]=1
         assert full.call("goal_solve",request)["status"]=="open"
+    solver_coverage.audit(CLI, catalogue["routes"], observed, producer_manifest, reviewer_manifest)
     print(json.dumps(times,separators=(",",":")))
 
 

@@ -31,7 +31,7 @@ fn check_question(bytes: &[u8]) -> Result<(), String> {
 ```
 
 Run the [request](examples/request.json) through the CLI or use the
-[37 examples](examples) with their [expected conclusions](data/expected.json).
+[52 examples](examples) with their [expected conclusions](data/expected.json).
 The [catalogue](data/catalogue.json) limits each provider to one goal kind and
 scope. Read the domain guides for the precise implemented subset of each
 method. The schemas in [fixtures/draft](fixtures/draft) document the original

@@ -6,7 +6,7 @@
 
 The arbitrary-precision package adds divided powers, improves sparse reduction checks and avoids unnecessary work on selected columns. The verifier adds `negativeGramCoordinate`, bringing the default policy to 29 rules and the registry to 33. Pin the rebuilt verifier and policy. MCP 0.7.0 adds three batch tools and supports 154 example calls.
 
-The current checkout adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 68 adapters including 27 solver goals with 37 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. These checkout additions are outside the tagged alpha.9 release.
+The current checkout adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 80 adapters including 39 solver goals with 52 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. These checkout additions are outside the tagged alpha.9 release.
 
 The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the candidate scope. The four additional contracts have an additive production proposal. Historical qualification and published benchmark records below retain their original scope.
 

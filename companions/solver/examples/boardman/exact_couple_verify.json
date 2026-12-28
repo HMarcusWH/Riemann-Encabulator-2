@@ -1,0 +1,44 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "couple.unrolled",
+  "method": "exact_couple_verify",
+  "data": {
+    "grading": "cohomological",
+    "bars": [
+      {
+        "module": "Q",
+        "degree": [
+          0,
+          1,
+          0
+        ],
+        "domain": "N",
+        "left": [
+          0,
+          -1,
+          0
+        ],
+        "right": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "module": "Q",
+        "degree": [
+          0,
+          1,
+          0
+        ],
+        "domain": "N",
+        "left": null,
+        "right": [
+          1,
+          1,
+          0
+        ]
+      }
+    ]
+  }
+}

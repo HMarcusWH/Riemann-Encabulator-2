@@ -2,6 +2,8 @@
 
 This development checkout implements the bounded workflows from [issue #63](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/63). Use a matching checkout, wheel and native executable. The published Rust alpha.9 and MCP 0.7.0 artifacts predate these additions. The [core proposal](../verification/scope_fragments/solver-bounded-core.json) adds four contracts. The solver remains a private Rust library. The package and release identifiers have not been advanced.
 
+For inverse systems, unrolled couples and recurrence-based obstructions see the [Boardman specification](BOARDMAN.md). The executable presentations are finite descriptions of potentially infinite objects.
+
 ## Start with one shared unknown
 
 The [example request](../companions/solver/examples/request.json) asks for one rational number `u`. The boundary block requires `u = 1`. The side condition requires `u = 0`. Each block has a solution on its own. Stacking the rows preserves the common variable. Subtracting the second row from the first cancels its coefficient and leaves a target of one. This is a certificate of impossibility on the supplied dictionary.
@@ -33,13 +35,35 @@ python3 -IB "$case_tool" check --case "$work/portable" \
   --expect "$work/expected.json" --require-objectives
 ```
 
-Keep the original request and expected file independently. The native checker compares the full answer to the request. The Python reviewer rebuilds the case from source inputs with [separate arithmetic](../verification/check_solver.py). It needs a compatible copy of the checker files. To move a case, copy the portable directory and deliver the expected file independently. The [continuation guide](../companions/discovery/CASES.md) covers changes, dependency invalidation, diff and replay. A solver retry starts from the original question with revised limits. There is no suspended native process.
+Keep the original request and expected file independently. The native checker compares the full answer to the request. The Python reviewer rebuilds the case from source inputs with [separate arithmetic](../verification/check_solver.py). It needs a compatible copy of the checker files. To move a case, copy the portable directory and deliver the expected file independently. The [continuation guide](../companions/discovery/CASES.md) covers changes, dependency invalidation, diff and replay.
+
+### Resume an open request
+
+When `solve --out NEW` returns `open`, the new directory contains `request.json` and `checkpoint.json`. Keep the JSON printed on standard output separately as the open receipt. It includes the checkpoint digest. Without `--out` the solver leaves no files. The following example uses the variables above to interrupt assembly and then restore the original budget.
+
+```sh
+python3 -IB - "$request" > "$work/small.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as source:
+    request = json.load(source)
+request["limits"]["construct_work"] = 1
+print(json.dumps(request))
+PY
+"$solver" solve --request "$work/small.json" --out "$work/partial" > "$work/open.json"
+"$solver" resume --case "$work/partial" --receipt "$work/open.json" \
+  --request "$request" --out "$work/retried"
+"$solver" check --case "$work/retried" --expect "$request"
+```
+
+Only `limits` may change. The solver checks the retained receipt, the previous request and its limits, the stop reason and missing step, the CLI version and the provider catalogue. Digests bind canonical compact JSON with a final newline. They detect changes relative to the independently retained receipt and do not authenticate its sender. A changed dictionary, mode or objective needs a fresh solve.
+
+Resume runs the single unresolved root again using the caller's revised limits. There are no independently checked children or suspended arithmetic state to restore in this file format. Use a fresh output directory outside the checkpoint. If the retry is still open, keep its new receipt for the next retry. A checked retry writes the usual `answer.json` and `replay.json`. Regenerate the independent expectation from the revised request before portable handoff if the replay budget changed.
 
 ## Rust, CLI and MCP
 
 Use the [Rust entry points](../companions/solver/README.md) directly or run `encabulator-solver catalogue`. The native bridge provides `plan`, `solve`, `check` and `capabilities`, each with a fixed dispatch path. The file CLI also provides `expect`. It refuses to overwrite a case directory.
 
-For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 37 routes for 27 new goal kinds. The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
+For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 52 routes for 39 new goal kinds. The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
 
 | Call | What to keep | What the response establishes |
 | --- | --- | --- |
@@ -61,7 +85,9 @@ The `solver` profile also includes `case_propose`, `case_adapters`, `convert_con
 
 ### Limits and recovery
 
-The native file interface caps each JSON document at 64 MiB. The server limits a complete worker request to 256 KiB and a result to 512 KiB. It checks that an inline answer will fit its subsequent replay request. Use the local CLI if an object is too large. No server tool accepts a file path or a command from a client.
+The native file interface caps each JSON document at 64 MiB. The server limits a complete worker request to 256 KiB and a result to 512 KiB. If the full result passes independent verification but the next replay request would be too large, `goal_solve` returns a summary of at most 2 KiB with `delivery.status="offline"`. If the original request, native result, computation or verifier exceeds its own limits, the server cannot provide this summary. Run the file CLI in that case. No server tool accepts a file path or a command from a client.
+
+For offline delivery, keep the exact argument object as `REQUEST.json`. Follow the fixed local reproduction command in `delivery.route`. Compare the returned `request_sha256` and `answer_sha256` to the canonical digests of the request and reconstructed `NEW/answer.json`. Use the same rule for `evidence_sha256` and `conclusion_sha256` on those two fields of the answer. The encoding is compact UTF-8 JSON with sorted keys, unescaped non-ASCII characters and a final line feed. Then check the case against the independent request and use the portable procedure above. A summary cannot serve as replay evidence. The server stores no handle or files. See the [64-target example](../companions/solver/tests/test_delivery.py).
 
 MCP limits are 10,000,000 construction units, 100,000 replay units, 65,536 bits and 32 attempts. The file interface permits up to one billion work units per phase and 131,072 bits. Each provider enforces additional size and arithmetic bounds. Work units measure provider-specific operations. The Python case budget separately counts structural work. Neither is elapsed time. There is no promise that an allowed input fits a worker deadline. Inline energy replay is limited to prefix level 5 and signed-window level 8 with further budget checks. Larger levels use the offline campaign.
 
@@ -73,7 +99,7 @@ MCP limits are 10,000,000 construction units, 100,000 replay units, 65,536 bits 
 | --- | --- | --- |
 | P01 | Compatibility fixtures and source pins | [Seven frozen calls](../companions/solver/fixtures/examples), [Zeta sources](../companions/solver/tests/zeta_sources.json), [elliptic reference digests](../companions/solver/tests/elliptic_references.json) |
 | P02 | Shared labelled equations | [Rust solver tests](../companions/solver/tests/solver.rs) and [MCP controls](../companions/mcp/tests/test_solver.py) cover objectives, target rows and altered evidence. |
-| P03 | Alternative methods, budget stops, tuple inference, portable cases | [Planner](../companions/solver/src/api.rs) and [case contract](../verification/check_case_contract.py). The planner tries documented alternatives, without arbitrary theorem search. |
+| P03 | Alternative methods, budget stops, tuple inference, portable cases | [Planner](../companions/solver/src/api.rs), [case contract](../verification/check_case_contract.py) and [checkpoint controls](../companions/solver/tests/test_solver_resume.py). The planner tries documented alternatives, without arbitrary theorem search. |
 | P04 | Degrees, matrices, finite homology | [Bounded core specification](adr/solver-bounded-core.md) and [reference vectors](../tests/fixtures/graded-core.tsv) |
 | P05 | Homotopy, cone, tensor and exact sequences | [Shared complex examples](SOLVER_HOMOLOGICAL.md) include parity and connecting maps. |
 | P06 | Signed arrays and joint columns | [Source replay](../companions/solver/tests/elliptic_replay.py) covers 27 baseline systems and six follow-ups. |
@@ -84,8 +110,8 @@ MCP limits are 10,000,000 construction units, 100,000 replay units, 65,536 bits 
 | P11 | Presentations, rational field coordinates, Milnor calculations and higher comparison data | [K-coordinate rules](../companions/solver/lean/KCoordinates.lean). A supplied diagram alone does not compute a higher Quillen group. |
 | P12 | Normalized Barratt–Eccles operations | [Finite actions](../companions/solver/src/homological/operad.rs) certify only the given arity and degree range. |
 | P13 | Filtered lifts, exact couples, page maps and products | [Shared-data journeys](../companions/solver/tests/test_homological.py) compare the delayed differential and reject missing support. |
-| P14 | Bounded and degreewise translated families, tower checks and failure controls | [Lean tower rules](../companions/solver/lean/FilteredTowers.lean). General Boardman criteria and an independent whole-plane obstruction calculation remain unqualified. |
-| P15 | Method inventory, disabled providers, differential checks and timing | [Measurements](SOLVER_PERFORMANCE.md) and the coverage audit in the Zeta campaign |
+| P14 | Bounded and degreewise translated families, tower checks and failure controls | [Lean tower rules](../companions/solver/lean/FilteredTowers.lean). The optional `compute_W` check computes the obstruction for the translated family. See the [indexed providers](BOARDMAN.md) for whole-plane criteria and supported presentations. |
+| P15 | Method inventory, disabled providers, differential checks and timing | [Measurements](SOLVER_PERFORMANCE.md) and [dependency mutations](../companions/solver/tests/solver_coverage.py) against both installed manifests |
 | P16 | Wheel, CLI, case and native integration | [Installed server walkthrough](../companions/solver/tests/end_to_end.py) and [offline CI](../.github/workflows/solver.yml). Production qualification and release require their own review. |
 
 ## Rerun the qualification
@@ -100,5 +126,9 @@ python3 -IB companions/solver/tests/test_homological.py "$solver"
 python3 -IB companions/solver/tests/test_elliptic.py "$solver"
 python3 -IB companions/solver/tests/elliptic_replay.py "$solver"
 python3 -IB companions/solver/tests/zeta_campaign.py "$solver" --full
+python3 -IB companions/boardman/tests/test_lean.py lean
+python3 -IB companions/solver/tests/test_boardman.py "$solver"
+python3 -IB companions/solver/tests/test_solver_resume.py "$solver"
+python3 -IB companions/solver/tests/test_delivery.py "$solver"
 python3 -IB companions/solver/tests/end_to_end.py "$solver"
 ```

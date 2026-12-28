@@ -51,11 +51,39 @@
     "quasi_isomorphism": true,
     "type": "cone_comparison"
   },
+  "convergence_boardman": {
+    "strong_convergence": true,
+    "boardman_applied": true
+  },
+  "convergence_compare": {
+    "filtered_isomorphism": true
+  },
+  "convergence_conditional": {
+    "conditional": true
+  },
+  "convergence_crossing": {
+    "criterion": true
+  },
+  "convergence_explain": {
+    "status": "inconclusive",
+    "missing": [
+      "W_certificate"
+    ]
+  },
+  "convergence_re_infinity": {
+    "RE_zero": true
+  },
+  "convergence_whole_obstruction": {
+    "W_zero": true
+  },
   "derived_couple": {
     "d_rank": 1,
     "next_dimension": 0,
     "page": 2,
     "type": "derived_couple"
+  },
+  "exact_couple_verify": {
+    "exact": true
   },
   "field_classes": {
     "degree": 1,
@@ -68,6 +96,9 @@
     "next_dimension": 0,
     "page": 2,
     "type": "filtered_lifts"
+  },
+  "filtration_verify": {
+    "target": "colimit"
   },
   "fixture_cover": {
     "complete": true,
@@ -195,6 +226,13 @@
     ],
     "type": "relation_batch"
   },
+  "spectral_derive": {
+    "derived": true,
+    "probes": 1
+  },
+  "spectral_infinity": {
+    "E_infty_zero": false
+  },
   "squarefree_sum": {
     "cross": "-0.007955",
     "diagonal": "0.024852",
@@ -239,5 +277,17 @@
     "comparison": true,
     "support": 900,
     "type": "elliptic.terminal_member"
+  },
+  "tower_colimit": {
+    "colimit_zero": false
+  },
+  "tower_lim1": {
+    "lim1_zero": false
+  },
+  "tower_limit": {
+    "limit_zero": true
+  },
+  "tower_mittag_leffler": {
+    "ml": true
   }
 }

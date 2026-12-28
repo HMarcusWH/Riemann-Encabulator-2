@@ -214,7 +214,7 @@ class Inline(unittest.TestCase):
             entries = api.case_adapters()["adapters"]
             missing = {row["adapter"]: row["generator_missing"] for row in entries if row.get("generator_missing")}
             solvers = {r["adapter"] for r in api._engine().SOLVER_ROUTES}
-            self.assertEqual(len(solvers), 27)
+            self.assertEqual(len(solvers), 39)
             expected = solvers | {"support_enlargement", "cubical_lift", "linear_certificate"}
             self.assertEqual(missing, {k: ["ENCABULATOR_NATIVE"] for k in expected})
             for row in entries:

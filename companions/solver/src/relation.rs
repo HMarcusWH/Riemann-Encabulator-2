@@ -281,7 +281,10 @@ fn components(a: &Mat, b: &[Q], work: &mut Budget) -> Res<Cert> {
         return Ok(Cert::Solution(x));
     }
     for part in parts(a) {
-        if part.rows.is_empty() {
+        // Every homogeneous block already has the zero solution in x.
+        // Leave those columns alone. An isolated nonzero target row still
+        // needs a separator and must pass through the local solver.
+        if part.rows.iter().all(|&i| b[i].is_zero()) {
             continue;
         }
         let block = Mat::new(part.rows.len(), part.cols.len(), part.entries).map_err(problem)?;

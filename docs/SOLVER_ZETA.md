@@ -106,6 +106,29 @@ The largest two levels exceed the default work budget. Use the offline campaign.
 
 ## Auditing coverage
 
-`audit.coverage` takes a finite requirements list and up to 128 fixtures with declared coverage. For a complete instance with at most 16 requirements, dynamic programming over all masks certifies minimum cardinality. Larger instances up to 1,024 requirements and incomplete instances use a deterministic greedy choice. The result includes a witness per covered requirement, explicit missing requirements and a `minimum_certified` flag.
+`audit.coverage` takes a finite requirements list and up to 128 fixtures with declared coverage. For a complete instance with at most 17 requirements, dynamic programming over all masks certifies minimum cardinality. Larger instances up to 1,024 requirements and incomplete instances use a deterministic greedy choice. The result includes a witness per covered requirement, explicit missing requirements and a `minimum_certified` flag.
 
 The campaign reads the [live route catalogue](../companions/solver/data/catalogue.json), loads each example and checks its provider selection. It asks for phase and family coverage, then drops every P10 example and requires the missing P10 result. Covering this inventory checks routing coverage only. Certifying each fixture still requires its own replay.
+
+### Installed workflow audit
+
+The [end-to-end test](../companions/solver/tests/end_to_end.py) also runs a [dependency audit](../companions/solver/tests/solver_coverage.py) against both installed MCP manifests and the checkout catalogue. With the matching wheel installed and both executables built, run
+
+```sh
+export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+python3 -IB companions/solver/tests/end_to_end.py "$CARGO_TARGET_DIR/release/encabulator-solver"
+```
+
+The full inventory requires all 52 methods and 39 solver adapters. Each method needs its own worked input, expected result, producer source, scope, declared adverse control and reachable replay adapter. Each adapter must list the independently expected checker files. The reviewer has no native producer configured. A verifier shared between adapters creates a common dependency even if the methods differ.
+
+| Mutation to a copy of the live inventory | Expected loss |
+| --- | --- |
+| Remove the relation membership adapter | Four methods and one adapter |
+| Remove the Zeta verifier | Six methods and six adapters |
+| Add that verifier to relation membership, then remove it | Ten methods and seven adapters |
+| Remove the Zeta producer source | Six construction methods. All 39 replay adapters remain available. |
+| Remove the common solver checker, linear checker or catalogue | All 52 paths become unavailable under the declared dependencies. |
+
+The smoke selection uses a separate 17-row incidence matrix. The five families, three execution environments, five trust checks and four outcomes are fixed before reading the observations. Execution covers CLI, native MCP and base Python replay through MCP. Trust checks cover an externally supplied goal, producer-free replay, rejection of changed evidence, a moved portable case and rejection of an enlarged objective. Outcomes include membership, separation, exactness and a gap. A fixture earns a row only after the relevant checks pass. The solver certifies the smallest covering set, Python replays the certificate and direct enumeration independently excludes every smaller subset. The `COVER minimum-smoke` line prints the selected example names. The workflow continues to require the complete suite.
+
+Two further controls remove the native MCP observations and the independent replay observations separately. Each must report exactly its own missing requirement. For proof mutation, the test preserves the question and its digest, then changes the relation row binding or deletes a proof component.

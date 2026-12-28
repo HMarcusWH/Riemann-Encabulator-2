@@ -5,11 +5,15 @@ use serde_json::{json, Value};
 use std::{
     env,
     fs::{self, File},
-    io::Read,
+    io::{Read, Write},
     path::Path,
 };
 const MAX: usize = 64 << 20;
-const HELP:&str="encabulator-solver catalogue | (plan|expect|solve) --request REQUEST.json [--out NEW] | check --case DIR --expect ORIGINAL_REQUEST.json";
+const HELP: &str = concat!(
+    "encabulator-solver catalogue | (plan|expect|solve) --request REQUEST.json [--out NEW] | ",
+    "check --case DIR --expect ORIGINAL_REQUEST.json | ",
+    "resume --case DIR --receipt OPEN.json --request REVISED_REQUEST.json --out NEW"
+);
 fn read(path: &Path) -> Result<Value, String> {
     let mut data = Vec::new();
     File::open(path)
@@ -35,9 +39,115 @@ fn replay(req: &Request, result: &Value) -> Value {
  "goal":g,"evidence":result["evidence"],"expected_goal_sha256":digest(g),"expected_parents":[],"parents":[],
  "objective":req.objective(),"allowed_assumptions":[]}],"requested":["root"],"max_work":req.as_json()["limits"]["replay_work"]})
 }
+// A single-root request has no independently checked children at an open
+// stop. Retain the full question and the recorded stop, never a partial proof.
+fn checkpoint(req: &Request, stop: &Value) -> Value {
+    json!({
+        "format": "encabulator/solver-checkpoint-v1",
+        "cli_version": env!("CARGO_PKG_VERSION"),
+        "catalogue_sha256": digest(catalogue()),
+        "request_sha256": digest(req.as_json()),
+        "stop": stop
+    })
+}
+
+fn publish(dir: &Path, files: [(&str, Vec<u8>); 2]) -> Result<(), String> {
+    // Both documents have already passed the size limit. Return a receipt
+    // only after both writes. A partial directory never authorizes a retry.
+    fs::create_dir(dir).map_err(|e| e.to_string())?;
+    for (name, data) in files {
+        File::create_new(dir.join(name))
+            .and_then(|mut file| file.write_all(&data))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+fn solve(req: &Request, out: &Path) -> Result<Value, String> {
+    let mut result = Solver::solve_checked(req)?;
+    if result["status"] == "open" {
+        let record = checkpoint(req, &result);
+        publish(
+            out,
+            [
+                ("request.json", encode(req.as_json())?),
+                ("checkpoint.json", encode(&record)?),
+            ],
+        )?;
+        result["checkpoint_sha256"] = json!(digest(&record));
+        return Ok(result);
+    }
+    publish(
+        out,
+        [
+            ("answer.json", encode(&result)?),
+            ("replay.json", encode(&replay(req, &result))?),
+        ],
+    )?;
+    Ok(json!({
+        "status":"checked", "objective_met":result["objective_met"],
+        "conclusion":result["conclusion"], "answer_sha256":digest(&result)
+    }))
+}
+
+fn resume(dir: &Path, receipt: &Path, revised: &Path, out: &Path) -> Result<Value, String> {
+    let old = Request::parse(read(&dir.join("request.json"))?)?;
+    let saved = read(&dir.join("checkpoint.json"))?;
+    let mut stop = read(receipt)?;
+    let pin = stop
+        .as_object_mut()
+        .and_then(|o| o.remove("checkpoint_sha256"))
+        .ok_or("supply the independent open receipt")?;
+    if stop["status"] != "open"
+        || stop["objective_met"] != false
+        || stop["goal_sha256"] != digest(old.goal())
+        || stop["objective_sha256"] != digest(old.objective())
+        || stop["scope"] != old.objective()["scope"]
+        || pin != digest(&saved)
+        || saved != checkpoint(&old, &stop)
+    {
+        return Err("changed checkpoint, request, provider catalogue or open receipt".into());
+    }
+    let req = Request::parse(read(revised)?)?;
+    // Ignore any budget in the checkpoint. Only the caller's validated
+    // request authorizes work, including any increase in allowed attempts.
+    let mut expected = old.as_json().clone();
+    expected["limits"] = req.as_json()["limits"].clone();
+    if &expected != req.as_json() {
+        return Err("only limits may change on resume".into());
+    }
+    let parent = out
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let source = dir.canonicalize().map_err(|e| e.to_string())?;
+    if parent
+        .canonicalize()
+        .map_err(|e| e.to_string())?
+        .starts_with(source)
+    {
+        return Err("resume needs a new directory outside the checkpoint".into());
+    }
+    solve(&req, out)
+}
+
 fn execute(a: &[String]) -> Result<Value, String> {
     if a == ["catalogue"] {
         return Ok(catalogue().clone());
+    }
+    if a.len() == 9
+        && a[0] == "resume"
+        && a[1] == "--case"
+        && a[3] == "--receipt"
+        && a[5] == "--request"
+        && a[7] == "--out"
+    {
+        return resume(
+            Path::new(&a[2]),
+            Path::new(&a[4]),
+            Path::new(&a[6]),
+            Path::new(&a[8]),
+        );
     }
     if a.len() == 5 && a[0] == "check" && a[1] == "--case" && a[3] == "--expect" {
         let p = Path::new(&a[2]);
@@ -64,22 +174,8 @@ fn execute(a: &[String]) -> Result<Value, String> {
         "parents":[],"allowed_assumptions":[],"goal_sha256":digest(req.goal()),"objective":req.objective()}},
         "max_work":req.as_json()["limits"]["replay_work"]}),
         ),
-        "solve" => {
-            let result = Solver::solve_checked(&req)?;
-            if a.len() == 3 || result["status"] != "checked" {
-                return Ok(result);
-            }
-            let p = Path::new(&a[4]);
-            let data = encode(&result)?;
-            let inputs = encode(&replay(&req, &result))?;
-            fs::create_dir(p).map_err(|e| e.to_string())?;
-            fs::write(p.join("answer.json"), data)
-                .and_then(|_| fs::write(p.join("replay.json"), inputs))
-                .map_err(|e| e.to_string())?;
-            Ok(
-                json!({"status":"checked","objective_met":result["objective_met"],"conclusion":result["conclusion"],"answer_sha256":digest(&result)}),
-            )
-        }
+        "solve" if a.len() == 5 => solve(&req, Path::new(&a[4])),
+        "solve" => Solver::solve_checked(&req),
         _ => Err(HELP.into()),
     }
 }

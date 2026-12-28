@@ -1,0 +1,16 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "tower.colimit",
+  "method": "tower_colimit",
+  "data": {
+    "direction": "direct",
+    "ring": "Z/6",
+    "family": {
+      "kind": "periodic",
+      "prefix": [],
+      "cycle": [
+        2
+      ]
+    }
+  }
+}

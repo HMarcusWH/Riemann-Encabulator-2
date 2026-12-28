@@ -215,6 +215,48 @@ def journeys(cli, scopes):
     replay.same(stable["proof"]["stable"], page["proof"]["target"])
     replay.need(stable["conclusion"]["strong"])
 
+    # The cycle tower has a split tail even in the control where the
+    # separate whole-plane obstruction was never requested.
+    original = goal("boardman_whole")
+    missing = solve(original)
+    replay.need(missing["conclusion"]["RE_infty_zero"])
+    replay.need("W_zero" not in missing["conclusion"])
+    replay.same(missing["proof"]["obligations"], ["W", "theorem_8_2"])
+    full = dict(original, compute_W=True)
+    computed = solve(full)
+    replay.need(computed["conclusion"]["W_zero"])
+    replay.need(not computed["conclusion"]["boardman_applied"])
+    replay.same(computed["proof"]["obligations"], ["theorem_8_2"])
+    replay.same(computed["proof"]["whole_plane"]["towers"], [
+        dict(level=1, zero_from=2, dimensions=[1, 1]),
+        dict(level=2, zero_from=1, dimensions=[1]),
+    ])
+    reject(original, computed)
+    reject(full, missing)
+    reject(dict(full, compute_W=1), computed)
+    reject(dict(full, filtration=[0, 1, 2]), computed)
+    for field, altered in (("dimensions", [1, 0]), ("zero_from", 1), ("level", 2)):
+        bad = copy.deepcopy(computed)
+        bad["proof"]["whole_plane"]["towers"][0][field] = altered
+        reject(full, bad)
+    bad = copy.deepcopy(computed)
+    bad["proof"]["whole_plane"] = bad["proof"]["cycle_tower"]
+    reject(full, bad)
+    # Neither nonzero column alone belongs to F^3, but their difference
+    # is a boundary there. The level-one local image kills one class.
+    mixed = dict(full, filtration=[0, 1, 1, 3], complex=dict(
+        grading="cochain", degrees=[0, 0, 1, 1],
+        d=[["0", "0", "1", "1"], ["0", "0", "1", "0"],
+           ["0"] * 4, ["0"] * 4],
+    ))
+    towers = solve(mixed)["proof"]["whole_plane"]["towers"]
+    replay.same([r["dimensions"] for r in towers], [[1, 1, 1], [1, 1], [1]])
+    extremes = solve(dict(full, filtration=[-16, 16, 16]))
+    replay.same(extremes["proof"]["whole_plane"]["towers"][0]["dimensions"], [1]*32)
+    flat = solve(dict(full, filtration=[0, 0, 0]))
+    replay.same(flat["proof"]["whole_plane"]["towers"], [])
+    print("PASS whole-plane kernel/image towers, missing W and 8 mutations")
+
     # Use the same Q triple as a K0 relation and as the underlying
     # filtered algebra Q[e]/(e^2) with F^1=Qe, F^2=0.
     triple = dict(

@@ -797,6 +797,39 @@ def filtered(g, p, return_page=False):
         need(zero(mul(d, x, n)))
         reps = image([project(t, y) for y in x])
         tails.append(dict(level=t, from_page=hi + 1 - t, basis_in_E1=dump(reps)))
+    extra_proof = {}
+    extra_conclusion = {}
+    obligations = ["theorem_7_1"] if half else ["W", "theorem_8_2"]
+    if "compute_W" in g:
+        need(not half and g["compute_W"] is True)
+        # For t=s+r, boundaries are closed. Thus the intersection in
+        # Boardman (8.7) is (dC intersect F^t) / (dF^s intersect F^t).
+        # Project onto the rows below t to compute each intersection
+        # directly, independently of the producer's cohomology ranks.
+        def intersections(boundaries, first):
+            dim = rank(boundaries)
+            return [
+                dim - rank([[x for x, level in zip(c, F) if level < t]
+                            for c in boundaries])
+                for t in range(first, hi + 1)
+            ]
+
+        global_dims = intersections(d, lo + 1)
+        towers = []
+        for s in range(lo + 1, hi + 1):
+            local = intersections([c for c, level in zip(d, F) if level >= s], s)
+            dims = diff(global_dims[s - lo - 1 :], local)
+            need(all(x >= y for x, y in zip(dims, dims[1:] + [0])))
+            towers.append(dict(level=s, zero_from=hi + 1 - s, dimensions=dims))
+        extra_proof["whole_plane"] = dict(
+            definition="Boardman (8.7)",
+            kernel_zero_through=lo,
+            source_zero_from=hi + 1,
+            towers=towers,
+            derived_limit=theorem("FilteredTowers.eventualDifference"),
+        )
+        extra_conclusion["W_zero"] = True
+        obligations = ["theorem_8_2"]
     same(
         p,
         dict(
@@ -819,7 +852,8 @@ def filtered(g, p, return_page=False):
                 constant_tails=tails,
                 derived_limit=theorem("FilteredTowers.eventualDifference"),
             ),
-            obligations=["theorem_7_1"] if half else ["W", "theorem_8_2"],
+            obligations=obligations,
+            **extra_proof,
         ),
     )
     return dict(
@@ -829,6 +863,7 @@ def filtered(g, p, return_page=False):
         boardman_applied=False,
         conditional_to_colimit=True,
         RE_infty_zero=True,
+        **extra_conclusion,
     )
 
 
@@ -1061,7 +1096,7 @@ def check(goal, result):
             ),
             "boardman_whole": (
                 "convergence.strong",
-                "complex filtration step",
+                "complex filtration step" + (" compute_W" if "compute_W" in g else ""),
                 filtered,
             ),
         }

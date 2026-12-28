@@ -359,7 +359,7 @@ def coverage(g):
         fixtures[v] = names(f["covers"], 1, len(req))
         need(fixtures[v] <= req)
     missing = req - set.union(*fixtures.values())
-    exact = not missing and len(req) <= 16
+    exact = not missing and len(req) <= 17
     if exact:
         # Frontier by reachable subsets. Minimum cardinality then minimum mask.
         positions = dict(zip(sorted(req), range(len(req))))
