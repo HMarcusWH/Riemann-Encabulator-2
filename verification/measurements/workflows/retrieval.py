@@ -63,9 +63,24 @@ def measure():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out",type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--out",type=Path)
+    mode.add_argument("--check", action="store_true", help="compare installed source and rankings with the recorded panel")
     args = parser.parse_args()
     report = measure()
+    if args.check:
+        recorded = json.loads((HERE / "current.json").read_bytes())
+        for field in ("format", "method", "search_source_sha256", "registry_sha256"):
+            if report[field] != recorded[field]:
+                raise ValueError(f"stale discovery record: {field}")
+        for name, result in report["splits"].items():
+            saved = recorded["splits"][name]
+            if result["sha256"] != saved["sha256"]:
+                raise ValueError(f"changed question panel: {name}")
+            # Availability and byte counts can vary with the installed providers.
+            for now, old in zip(result["rows"], saved["rows"], strict=True):
+                if any(now[k] != old[k] for k in ("index", "ids", "expected", "status")):
+                    raise ValueError(f"changed routing: {name} item {now['index']}")
     if args.out:
         with args.out.open("x", encoding="utf-8") as file:
             json.dump(report, file, indent=2)

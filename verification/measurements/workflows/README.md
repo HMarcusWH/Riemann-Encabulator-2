@@ -10,7 +10,7 @@ These are local candidate measurements from 28 December 2026. A checked negative
 | Check the original studies offline | `python -IBS verification/measurements/pr64/closure.py` | 26 certifications, 22 obstructions and zero unknowns |
 | Inspect the budget counterexample | `python -IBS verification/measurements/workflows/RE2_budget_probe.py .` | Joint needs three attempts. Direct needs one. Only the latter fits two. |
 | Check reuse and invalidation | `python -IBS verification/measurements/workflows/facts.py` | Five independent projections agree with the shared computation |
-| Compare routing on both panels | `python -IB verification/measurements/workflows/retrieval.py` | 28 and 68 first choices, 28 and 71 top-three matches |
+| Compare routing on both panels | `python -IB verification/measurements/workflows/retrieval.py --check` | 28 and 68 first choices, 28 and 71 top-three matches |
 | Verify the [offline catalogue](../../../docs/workflows/RE2_workflows.html) | `python -IB companions/mcp/render_workflows.py --out docs/workflows --check` | HTML and [JSON](../../../docs/workflows/RE2_workflows.json) match the installed wheel |
 
 Use a Python 3.12 environment with the matching MCP wheel for the MCP commands. The commands with `-IBS` need only Python. The [installation guide](../../../companions/mcp/README.md) explains the full installation, native executables and Lean. All comparisons below keep source files, objectives and proof receipts separate.
@@ -33,7 +33,7 @@ The [convergence checkpoint](https://github.com/HMarcusWH/Riemann-Encabulator-2/
 
 ## Workflow discovery and client observations
 
-[Inventory export](inventory.py) counts 84 core modules, 206 contracts, 52 solver methods for 39 goal kinds, 80 case adapters, 19 starter workflows, 13 composition subjects and 19 strategies. The 158 distinct tool names include 156 on the default server and two opt-in composition calls. The [workflow book](../../../companions/mcp/src/encabulator_mcp/workflows.json) adds 63 mathematical guides, eight convergence guides and eight linked investigations. Guide links schedule checks. Only the proof adapters authorize an inference.
+The [inventory comparison](inventory-diff.json) records the changes against the merged PR 65 tree. [Inventory export](inventory.py) counts 84 core modules, 206 contracts, 52 solver methods for 39 goal kinds, 80 case adapters, 19 starter workflows, 13 composition subjects and 19 strategies. The 158 distinct tool names include 156 on the default server and two opt-in composition calls. The [workflow book](../../../companions/mcp/src/encabulator_mcp/workflows.json) adds 63 mathematical guides, eight convergence guides and eight linked investigations. Guide links schedule checks. Only the proof adapters authorize an inference.
 
 | Discovery panel | First | Top three | No route offered | Exact stop reason |
 |---|---:|---:|---:|---:|

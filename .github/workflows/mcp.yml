@@ -136,7 +136,7 @@ jobs:
           py="$RUNNER_TEMP/full engine/venv/bin/python"
           "$py" -IB companions/mcp/tests/test_workflow_routes_01_28.py
           "$py" -IB companions/mcp/tests/test_workflow_routes_51_63.py
-          "$py" -IB verification/measurements/workflows/retrieval.py
+          "$py" -IB verification/measurements/workflows/retrieval.py --check
           "$py" -IB companions/mcp/render_workflows.py --out docs/workflows --check
           "$RUNNER_TEMP/full engine/venv/bin/python" -IB companions/mcp/tests/continuity_demo.py
           "$RUNNER_TEMP/full engine/venv/bin/python" -IB companions/mcp/tests/benchmark.py
