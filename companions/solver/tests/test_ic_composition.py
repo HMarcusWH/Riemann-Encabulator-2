@@ -115,11 +115,22 @@ def examples(native):
 
     req = example("causal_complex")
     subject(req)["assembly"] = "direct_sum"
-    # An infinite tail refutes this pivot on the sum, not strong convergence itself.
-    for objective, status in [("strong", "unknown"), ("compression", "obstructed")]:
-        subject(req)["objective"] = objective
-        _, claim = checked(req, native, status)
-        require(claim["obstruction"] == "infinite_inverse" and not claim["compression"], claim)
+    # C=A gives a polynomial projection onto the repeated torsion of 2z.
+    proof, claim = checked(req, native, "obstructed")
+    require(claim["pivot_obstruction"] == "infinite_inverse" and not claim["compression"], claim)
+    require(claim["obstruction"] == "incomplete_target" and claim["convergence"] is None, claim)
+    require(claim["projected_target"]["torsion"] == ["2"], claim)
+    for field in ("correction", "residual"):
+        bad = deepcopy(proof)
+        bad["candidate"]["nodes"][1]["evidence"]["projection"][field][0][0][0] = "5"
+        reject_resealed(req, native, bad)
+    subject(req)["objective"] = "compression"
+    _, claim = checked(req, native, "obstructed")
+    require(claim["obstruction"] == "infinite_inverse" and "projected_target" not in claim, claim)
+    subject(req)["objective"] = "strong"
+    subject(req)["bands"][1][1][0] = "0"
+    _, claim = checked(req, native, "unknown")
+    require(claim["obstruction"] == "infinite_inverse" and not claim["compression"], claim)
     req = example("causal_complex")
     subject(req)["bands"][1][1][0] = "0"
     _, claim = checked(req, native, "unknown")

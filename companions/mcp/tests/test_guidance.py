@@ -78,6 +78,12 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(item["rules"])
                 self.assertEqual(item["formal"], q["objective"].get("formal", False))
                 self.assertEqual(set(item["rules"]), {r["rule"] for r in item["strategies"]})
+                if kind == "causal_complex":
+                    subject = item["subject_guide"]
+                    self.assertIn("unit minors", subject["auto"])
+                    self.assertIn("action=check", subject["workflow"])
+                    self.assertIn("reversible", subject["shears"])
+                    self.assertIn("projected_target", subject["projection"])
                 if kind == "filtered_family":
                     self.assertTrue(item["formal"] and item["formal_translator"])
                     self.assertEqual(item["request_actions"], {"solve": False, "check": False})

@@ -42,6 +42,19 @@ def check_rust(rust):
     need(rust["batch"]["conclusion"]["members"] == [True] * 12, "shared reduction")
 
 
+def check_decisions(baseline, report):
+    """Keep inputs and oracles fixed across versions, but let proof digests change."""
+    need(baseline["seed"] == report["seed"] and baseline["corpus_sha256"] == report["corpus_sha256"],
+         "changed benchmark inputs")
+    for before, after in zip(baseline["cases"], report["cases"], strict=True):
+        name = before["name"]
+        for key in ("name", "kind", "objective", "request_sha256", "oracle"):
+            need(campaign["wire"](before[key]) == campaign["wire"](after[key]), (name, key))
+        expected = "certified" if before["oracle"]["answer"] else "obstructed"
+        need(after["status"] == after["conclusion"]["status"] == expected, (name, expected))
+    need(not report["diagnostics"]["cases"], "diagnostic rewrite in closed panel")
+
+
 def check(report):
     check_rust(report["rust"])
     methods = report["methods"]
@@ -120,6 +133,9 @@ def collect(folder):
     data = {k: read(folder / (k + ".json")) for k in ("primary", "control", "rust", "methods", "composition")}
     data["primary_transport"] = read(folder / "wire.json")
     data["control_transport"] = read(folder / "wire-b.json")
+    baseline = read(HERE / "results/solver.json")
+    for tag in ("primary", "control"):
+        check_decisions(baseline[tag], data[tag])
     return check(data)
 
 

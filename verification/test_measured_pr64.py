@@ -30,12 +30,17 @@ class Measurements(unittest.TestCase):
     def test_solver(self):
         check = runpy.run_path(str(HERE / "solver.py"))["check"]
         report = check(read("solver"))
-        generator = ROOT / "companions/solver/tests/new_problem_campaign.py"
+        # Pin the original record and harness at 10757671. check() still
+        # reconstructs all 48 original requests and oracles with today's code.
+        original = (DATA / "solver.json").read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(sha256(original).hexdigest(),
+                         "c4db7baef9058a78ef810ccca3a86591a1aa95893642abd02ffde8f1a2d12634")
         self.assertEqual(report["composition"]["environment"]["revision"], REVISION)
         for tag in ("primary", "control"):
             panel = report[tag]
             self.assertEqual(panel["revision"], REVISION)
-            self.assertEqual(panel["campaign_sha256"], sha256(generator.read_bytes()).hexdigest())
+            self.assertEqual(panel["campaign_sha256"],
+                             "03ada2c845ae1774dab4a1de4d84bba7d998d2282915f143f22337ba63242345")
             self.assertEqual([panel["totals"][k] for k in ("certified", "obstructed", "unknown")], [11, 9, 4])
         self.assertEqual(len({case["alpha9_smith_sha256"] for key in ("primary", "control")
                               for case in report[key]["cases"] if "manual_smith" in case}), 12)

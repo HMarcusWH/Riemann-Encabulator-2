@@ -19,15 +19,10 @@ def measure(report, directory):
     questions = [json.loads((directory / (r["name"] + ".json")).read_bytes()) for r in rows]
     need(len(set(map(digest, questions))) == len(rows) == 24, "unexpected corpus")
     need(digest(questions) == report["corpus_sha256"], "questions do not match the offline campaign")
-    if report["seed"] == corpus["SEED"]:
-        # A checked unknown is a valid response, but losing a previously decided
-        # objective is a regression. Permit improvements on the open questions.
-        record = Path(__file__).with_name("results") / "solver.json"
-        baseline = json.loads(record.read_bytes())["primary"]
-        need(baseline["corpus_sha256"] == report["corpus_sha256"], "changed default corpus")
-        for before, after in zip(baseline["cases"], rows, strict=True):
-            need(before["name"] == after["name"] and
-                 (before["status"] == "unknown" or before["status"] == after["status"]), after["name"])
+    baseline = json.loads((Path(__file__).with_name("results") / "solver.json").read_bytes())
+    for tag in ("primary", "control"):
+        if report["seed"] == baseline[tag]["seed"]:
+            runpy.run_path(str(Path(__file__).with_name("solver.py")))["check_decisions"](baseline[tag], report)
     results = []
     with client["installed_server"](True) as producer, client["installed_server"](False) as reviewer:
         plan, solve = client["PLAN"], client["SOLVE"]
@@ -53,6 +48,13 @@ def measure(report, directory):
 
         book, _ = call(reviewer, "engine_status", {"guide": solve})
         need(book["actions"] == {"solve": False, "check": True}, "missing independent checker")
+        for kind in sorted({r["kind"] for r in rows}):
+            page, _ = call(reviewer, "engine_status", {"guide": "composition:" + kind})
+            sample = page["arguments"]["request"]
+            need(page["tool"] == plan and sample["objects"][sample["subject"]]["kind"] == kind, kind)
+            if kind == "causal_complex":
+                need({"auto", "shears", "projection", "workflow"} <= page["subject_guide"].keys(),
+                     "outdated causal guide")
         for i, (row, q) in enumerate(zip(rows, questions, strict=True)):
             name = row["name"]
             need(digest(q) == row["request_sha256"], name)
@@ -68,7 +70,8 @@ def measure(report, directory):
             receipt, check_ns = call(reviewer, solve, query)
             need(receipt == answer["verification"] and digest(receipt) == row["receipt_sha256"], name)
             need(receipt["conclusion"] == row["conclusion"], name)
-            need(answer["objective_met"] is (row["status"] == "certified"), name)
+            need(receipt["status"] == "verified" and receipt["conclusion"]["status"] == row["status"]
+                 and receipt["objective_met"] is answer["objective_met"] is (row["status"] == "certified"), name)
             rejected = client["Code"].REJECTED
             call(reviewer, solve, dict(query, proof=corpus["changed"](proof)), rejected)
             call(reviewer, solve, dict(query, request=questions[i-1]), rejected)

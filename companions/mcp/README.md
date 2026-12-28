@@ -57,11 +57,15 @@ For each of these `engine_status` guides, use the returned `arguments` verbatim 
 
 | Guide | What to check |
 | --- | --- |
-| `composition:causal_complex` | Read `compression` first. A failed pivot cannot refute strong convergence. Inspect `convergence` for the separate target calculation. |
+| `composition:causal_complex` | All-zero pivot ranks ask for scalar then block selection. After compression, reversible polynomial shears can expose a delayed target. If compression fails, read `pivot_obstruction` and any `projected_target` separately. |
 | `composition:presented_map` | A lift of the given element need not extend to a section. Check `member`, `surjective` and `section_status` separately. |
 | `composition:integral_tower` | Report the stabilization time in whole periods. A nonzero derived-limit witness belongs to this tower. |
 
-The [worked examples](../../docs/CAUSAL-COMPRESSION.md) include a completed product, a direct sum and a nonsplit extension. Even when replay succeeds, respect `verification.conclusion.status`. Only `certified` meets the objective. Preserve the precise failure for `obstructed` and leave `unknown` open. If the plan lists `formal_instance` as missing, an offline retry cannot supply that translator. Keep the requested evidence level.
+Use a wheel and native worker from the same checkout. The worker must advertise `block_pivot`, `shears` and `projection` in `causal_evidence`. An older worker can share the registry digest and still lack these operations. The independent Python review path remains available without the worker.
+
+The [worked examples](../../docs/CAUSAL-COMPRESSION.md) include a completed product, a direct sum and a nonsplit extension. In the causal example, change only `assembly` to `direct_sum` and keep `objective="strong"`. The projected order-two classes obstruct completeness. The original `convergence` remains null. Asking for `compression` on that sum instead reports the infinite inverse of the selected pivot. Retain each request with its own proof.
+
+Even when replay succeeds, respect `verification.conclusion.status`. Only `certified` meets the objective. Preserve the precise failure for `obstructed` and leave `unknown` open. If the plan lists `formal_instance` as missing, an offline retry cannot supply that translator. Keep the requested evidence level.
 
 ### Inline limits and offline replay
 

@@ -93,8 +93,11 @@ jobs:
         run: |
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
           python -IB verification/test_measured_pr64.py
-          python -IB companions/solver/tests/new_problem_campaign.py \
-            "$CARGO_TARGET_DIR/release/encabulator-solver" --samples 1 \
-            --export "$RUNNER_TEMP/questions" > "$RUNNER_TEMP/answers.json"
-          python -IB verification/measurements/pr64/transport.py \
-            "$RUNNER_TEMP/answers.json" "$RUNNER_TEMP/questions"
+          python -IB verification/test_causal_replay.py
+          for seed in 563029244 20261228; do
+            python -IB companions/solver/tests/new_problem_campaign.py \
+              "$CARGO_TARGET_DIR/release/encabulator-solver" --samples 1 --seed "$seed" \
+              --export "$RUNNER_TEMP/questions-$seed" > "$RUNNER_TEMP/answers-$seed.json"
+            python -IB verification/measurements/pr64/transport.py \
+              "$RUNNER_TEMP/answers-$seed.json" "$RUNNER_TEMP/questions-$seed"
+          done

@@ -317,8 +317,16 @@ def changed(proof):
     """Alter arithmetic, then bind all parents afresh to exclude stale-edge failures."""
     bad = deepcopy(proof)
     nodes = bad["candidate"]["nodes"]
-    local = nodes[0]["evidence"]
-    if "descent" in local:
+    local, reduced = (n["evidence"] for n in nodes[:2])
+    if "projection" in reduced:
+        entry = reduced["projection"]["correction"][0][0]
+        entry[0] = str(int(entry[0])+1)
+    elif "shears" in reduced:
+        step = reduced["shears"][0]
+        step[-1] = str(-int(step[-1]))
+    elif isinstance(local.get("selected"), dict):
+        local["selected"]["rows"].reverse()
+    elif "descent" in local:
         local["descent"][0][0] = str(int(local["descent"][0][0])+1)
     elif "product" in local:
         local["product"] = str(int(local["product"])+1)
@@ -364,10 +372,18 @@ def compare(name, s, oracle, answer):
         need(oracle["answer"] is (status == "certified"), (name, oracle, claim))
     if s["kind"] == "causal_complex":
         if s["objective"] == "strong":
-            if claim["convergence"] is None:
+            if "projected_target" in claim:
+                need(status == "obstructed" and s["assembly"] == "direct_sum" and
+                     claim["compression"] is False and claim["convergence"] is None and
+                     claim["pivot_obstruction"] == "infinite_inverse" and
+                     claim["obstruction"] == "incomplete_target", name)
+                facts = claim["projected_target"]
+                need(facts["cokernel_free"] or facts["torsion"], name)
+            elif claim["convergence"] is None:
                 need(status == "unknown", name)
                 return status
-            facts = claim["convergence"]
+            else:
+                facts = claim["convergence"]
             need(facts["strong"] is facts["complete"] is oracle["answer"], name)
             need(facts["re_zero"] is True and facts["w_zero"] is True, name)
         else:
@@ -431,8 +447,9 @@ def campaign(args):
         rows.append(row)
         batch.append([q, proof])
     diagnostics = []
-    for name, s, oracle in cases:
-        if name not in ("no_scalar_unit", "sheared_product", "sheared_sum", "sum_after_failed_pivot"):
+    for row, (name, s, oracle) in zip(rows, cases, strict=True):
+        if row["status"] != "unknown" or name not in (
+                "no_scalar_unit", "sheared_product", "sheared_sum", "sum_after_failed_pivot"):
             continue
         alt, reason = alternate(name, s, solver)
         q = request(alt)

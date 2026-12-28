@@ -90,6 +90,20 @@ class Contracts(unittest.TestCase):
             with patch.object(cp, "native", return_value=cap):
                 self.assertFalse(cp._supports_native())
 
+    def test_stale_worker_with_matching_registry(self):
+        book = cp.describe()
+        request = book["examples"]["causal_complex"]
+        old = dict(format="encabulator/composition-capabilities-v1", version=1,
+                   registry_sha256=book["registry_sha256"])
+        with patch.object(cp, "native", return_value=old):
+            self.assertFalse(cp._supports_native())
+            for operation in (cp.composition_plan, cp.composition_solve):
+                with self.assertRaises(ToolFailure) as failure:
+                    operation(request)
+                self.assertEqual(failure.exception.code, Code.UNAVAILABLE)
+        with patch.object(cp, "native", return_value=dict(old, causal_evidence=cp.CAUSAL_EVIDENCE)):
+            self.assertTrue(cp._supports_native())
+
     def test_unavailable_leaf_is_not_an_open_search(self):
         checker = cp._load(cp.CHECKER)
         request = cp.describe()["examples"]["filtered_pages"]

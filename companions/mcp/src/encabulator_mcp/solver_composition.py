@@ -21,6 +21,7 @@ OFFLINE_CHECK = "python -IB companions/discovery/composition.py check --request 
 COORDINATOR = ROOT / "companions/discovery/composition.py"
 CHECKER = ROOT / "verification/check_composition.py"
 REGISTRY = ROOT / "companions/solver/data/composition.json"
+CAUSAL_EVIDENCE = ["block_pivot", "shears", "projection"]
 _SAMPLE = ROOT / "companions/solver/examples/composition.json"
 EXAMPLES = {name: {"request": json.loads(_SAMPLE.read_bytes())} for name in OPTIONAL if _SAMPLE.is_file()}
 _STRICT = ConfigDict(strict=True, extra="forbid")
@@ -144,6 +145,7 @@ def _supports_native():
     try:
         cap = native("composition", "capabilities", {}, timeout=2)
         return (cap == {"format": "encabulator/composition-capabilities-v1", "version": 1,
+                        "causal_evidence": CAUSAL_EVIDENCE,
                         "registry_sha256": _digest(json.loads(REGISTRY.read_bytes()))}
                 and type(cap["version"]) is int)
     except (ValueError, KeyError, TypeError, OSError):
@@ -203,12 +205,25 @@ def describe():
                               "0–6. Put pivots first. For totals p,x,y use 1–7 bands of p+y rows and p+x columns "
                               "of canonical signed decimal strings up to 64 magnitude bits. Band j acts on inputs "
                               "j periods earlier, zero before the origin.",
-                    "auto": "Set every pivot rank to zero to look for one eligible coordinate unit.",
+                    "auto": "Use all-zero pivot ranks and source and target totals 1–7 for automatic selection. "
+                            "Try eligible scalar units first, then unit minors of size 2–6 in increasing size "
+                            "and lexicographic row and column order. selected gives zero-based [row,column] "
+                            "or {rows,columns}. A null selection leaves the question open.",
                     "objectives": ["compression","strong"],
                     "assembly": ["completion","product","direct_sum"],
-                    "interpret": "Read compression and convergence separately. A failed pivot cannot refute convergence. "
-                                 "Strong refers to the induced filtration on ordinary cohomology. "
-                                 "Use the residual calculation only when convergence is present.",
+                    "workflow": "Keep the original request through plan, solve and action=check. For explicit pivots "
+                                "use p=1–6 and x,y=0–6. On direct_sum the pivot needs constant determinant ±1. "
+                                "Product and completion need only a unit at zero.",
+                    "shears": "A residual may reach a single delayed matrix by at most 16 reversible operations "
+                              "[row or column,target,source,lag,signed factor]. Prefix maps stay in the original "
+                              "Schur coordinates after pivot selection. An exhausted search is inconclusive.",
+                    "projection": "For direct_sum strong, pivot_obstruction=infinite_inverse can coexist with "
+                                  "obstruction=incomplete_target. Only the projected_target has the displayed "
+                                  "Smith data. A repeated cokernel obstructs the original target. No contraction "
+                                  "or original RE/W calculation follows. Leave convergence null.",
+                    "interpret": "Read compression and convergence separately. A failed pivot alone cannot refute "
+                                 "strong convergence for the induced filtration on ordinary cohomology. Check "
+                                 "status and the scope of any projection before interpreting objective_met.",
                     "formal": "Offline contraction and transport for an explicit invertible product or completion pivot "
                               "with objective compression. No per-request formal strong certificate."},
                 "integral_tower": {
@@ -277,6 +292,10 @@ def _precheck(args, action):
             raise ToolFailure(Code.UNAVAILABLE, "No per-request Lean translator for this objective. "
                               "Inspect formal_instance in composition_plan. Keep the requested evidence level.")
         raise ToolFailure(Code.UNAVAILABLE, "Formal replay requires the offline CLI. " + route + " --lean /installed/lean")
+    # Older producers share the same requests, rules and registry digest.
+    # Check direct calls too, without making review depend on a worker.
+    if action != "check" and indexed.get("kind") == "causal_complex" and not _supports_native():
+        raise ToolFailure(Code.UNAVAILABLE, "Rebuild the matching native worker for block pivots, shears and projections.")
     return request
 
 
@@ -412,6 +431,7 @@ def composition_solve(request: Request, action: Literal["solve", "check"] = "sol
     Use action check with proof for Python-only verification, even when the solve backend is unavailable.
     Inspect objective_met separately. For integral families read verification.conclusion.status:
     certified meets the objective, obstructed includes a scoped witness, unknown leaves it open.
-    A delivery receipt requires the full proof for replay.
+    For causal complexes distinguish convergence from projected_target. A projection only
+    proves the stated obstruction. A delivery receipt requires the full proof for replay.
     """
     return _execute(action, request, proof)
