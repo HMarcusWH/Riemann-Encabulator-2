@@ -22,7 +22,7 @@ The [December 3 rehearsal](#appendix-reproduce-the-december-3-rehearsal) used an
 
 ## Check the MCP installation
 
-Build the MCP server and native helpers from the same commit. Select the [alpha.9 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9) to reproduce the released MCP 0.7.0 inventory. For the solver and composition workflows below, use [MCP 0.8.0 from this checkout](GETTING_STARTED.md#replay-a-case-from-current-source). [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
+Build the MCP server and native helpers from the same commit. For the solver and composition workflows below, use MCP 0.8.0 from the [alpha.10 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10). The [alpha.9 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.9) reproduces the older MCP 0.7.0 inventory. [Install for your operating system](../companions/mcp/README.md#install-from-source), then [load one generated configuration](../companions/mcp/README.md#connect-a-client). The base installation needs Python 3.11+ and downloads its dependencies on first use.
 
 1. Run `python3 -I companions/mcp/install.py --full` on Linux or WSL2. If you already installed it, run `./.mcp-local/venv/bin/encabulator-mcp --check-full`. Expect all listed examples to pass, including native replay, Lean and research. The optional base install checks four examples. Use `--check-available` to test every locally available tool.
 2. Run `first_calculation` through the client with the default `full` profile. Other profiles use different starter examples. Check the tool calls for `5/6` and sites `[-11,-9,9,11]`.
@@ -108,14 +108,14 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-For an unpublished candidate, stay on its exact commit and skip the next two commands. After publication, use the [alpha.10 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) for the published sources.
+Select the [alpha.10 release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) for the published sources.
 
 ```sh
 git fetch origin tag v2.0.0-alpha.10
 git checkout --detach v2.0.0-alpha.10
 ```
 
-Record the selected commit and tree, validate all twelve manifests and repeat the example at that revision.
+Compare the commit and tree with the [release record](RELEASE_STATUS.md#alpha10-release-evidence), validate all twelve manifests and repeat the example at that revision.
 
 ```sh
 git rev-parse HEAD 'HEAD^{tree}'
@@ -382,9 +382,9 @@ For a reviewer working in a separate repository or clean checkout, assemble the 
 2. **Inspect the scope and source.** Run `production_review.py inspect` from the trusted verifier checkout against the candidate and predecessor. Supply the pinned research checkout(s) for source blob comparison. Record the disposition of each statement, its premises and specialization, resource limits, positive and negative controls, and package/licensing evidence. Resolve unidentified sources and missing or mismatched evidence before admission. [Review command and input format](../verification/epochs/README.md#independent-review-inputs-and-local-report-replay)
 3. **Authenticate the expectation and qualify the exact tree.** The reviewer supplies the approval through a separately controlled channel. Dispatch the production qualification workflow on the independently reviewed protected `main` ref for this release with the candidate, predecessor, approval repository and commit, and authenticated digest. Capture the workflow run ID and attempt. The three host jobs produce their reports and the final job reconciles them. [Workflow and required inputs](../.github/workflows/production-qualification.yml)
 4. **Reproduce the evidence.** Use the trusted `production_hosted.py verify` command with read-only Actions access. It checks the three host archives and final archive from that attempt against provider digests and independently reconstructs the report. Record the commit and tree, exact membership, package hashes, and any unresolved discrepancy. A P24 rehearsal supplies technical evidence for the proposed scope. [Rehearsal and production replay](../verification/epochs/README.md#hosted-production-qualification-v1)
-5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
+5. **Record the decision.** E6 covers independent reproduction and the reviewer's findings for the exact proposed tree. The owner records the release decision and scope. Check the [GitHub prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) for the public package checks and the source commit to which they apply. [Release status](RELEASE_STATUS.md)
 
-The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.10 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA10_RELEASE_CHECKLIST.md) for the same staging attempt. The [successful alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) recorded these checks.
+The [manual publisher](../.github/workflows/publish-crates.yml) targets all twelve alpha.10 crates. It requires the protected `main` commit, the successful [three-host package reconciliation](../.github/workflows/profile-packages.yml) for that commit, production qualification and a [complete integration replay](ALPHA10_RELEASE_CHECKLIST.md) for the same staging attempt. See the [alpha.10 release evidence](RELEASE_STATUS.md#alpha10-release-evidence) for the corresponding runs. The [earlier alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) recorded these checks.
 
 ## Appendix. Reproduce the December 3 rehearsal
 

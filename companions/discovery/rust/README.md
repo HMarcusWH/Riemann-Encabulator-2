@@ -2,7 +2,7 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/MATHEMATICAL_COMPANIONS.md)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.10/riemann_encabulator_discovery/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.10/riemann_encabulator_discovery/).
 
 Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -10,7 +10,7 @@ Find the smallest linear state that preserves one output of an integer matrix fo
 
 ## Add the library
 
-For a sibling application, put `riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_discovery`.
+For a sibling application, put `riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_discovery`.
 
 ```toml
 riemann-encabulator-2-discovery = "=2.0.0-alpha.10"

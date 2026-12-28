@@ -1,10 +1,11 @@
 # Qualification epochs
 
-The [production-2 selection](production-selection.json) proposes 206 bounded
-core contracts. It retains 202 contracts from production-1 and adds four for
+The [production-2 selection](production-selection.json) covers 206 bounded
+core contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence). It retains 202 contracts from production-1 and adds four for
 [graded coordinates, signed actions, filtered maps and chain maps](../scope_fragments/solver-bounded-core.json).
 The [contract rationale](../../docs/adr/solver-bounded-core.md) gives their
 assumptions and limits. The private solver and MCP have separate tests.
+Independent E6 review remains pending.
 
 [Reconstruct the proposal](#additive-production-epochs), compare the
 [P24 rehearsal](#bounded-core-p24-rehearsal) and follow the

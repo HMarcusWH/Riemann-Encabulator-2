@@ -2,7 +2,7 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/MATHEMATICAL_COMPANIONS.md)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.10/riemann_encabulator_theorems/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.10/riemann_encabulator_theorems/).
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
@@ -20,7 +20,7 @@ The first qualified match returns `Route::Stored(i)` with the zero-based iterato
 
 ## Add the library
 
-For a sibling application, put `riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_theorems`.
+For a sibling application, put `riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_theorems`.
 
 ```toml
 riemann-encabulator-2-theorems = "=2.0.0-alpha.10"

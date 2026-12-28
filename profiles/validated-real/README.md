@@ -2,13 +2,13 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.10/riemann_encabulator_validated_real/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.10/riemann_encabulator_validated_real/).
 
 Use exact rational intervals to bound elementary functions, solve interval systems and check selected integrals. This `no_std` library uses caller-owned storage and the core's `Rational128`. An unrepresentable result or intermediate yields `WideError::Overflow`.
 
 ## Enclose a product across zero
 
-For a sibling application, put `riemann-encabulator-2-validated-real = { path = "../Riemann-Encabulator-2/profiles/validated-real" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_validated_real`.
+For a sibling application, put `riemann-encabulator-2-validated-real = { path = "../Riemann-Encabulator-2/profiles/validated-real" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_validated_real`.
 
 ```toml
 riemann-encabulator-2-validated-real = "=2.0.0-alpha.10"

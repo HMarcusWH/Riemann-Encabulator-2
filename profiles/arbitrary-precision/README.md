@@ -2,7 +2,7 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.10/riemann_encabulator_arbitrary_precision/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.10/riemann_encabulator_arbitrary_precision/).
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
@@ -12,7 +12,7 @@ The [alpha.9 comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob
 
 ## Try a 129-bit integer
 
-For a sibling application, put `riemann-encabulator-2-arbitrary-precision = { path = "../Riemann-Encabulator-2/profiles/arbitrary-precision" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_arbitrary_precision`.
+For a sibling application, put `riemann-encabulator-2-arbitrary-precision = { path = "../Riemann-Encabulator-2/profiles/arbitrary-precision" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
 riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.10"

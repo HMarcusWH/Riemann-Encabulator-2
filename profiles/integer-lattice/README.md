@@ -2,13 +2,13 @@
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10/riemann_encabulator_integer_lattice/).
+Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10/riemann_encabulator_integer_lattice/).
 
 Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. For a composite modulus whose factorization is out of reach, use the [factor-free operations](#factor-free-modular-algebra), which eliminate, extract a unit-ideal generator and pin a pair to rank one without computing a normal form or naming a prime. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
 ## Check whether an integer solution exists
 
-For a sibling application, put `riemann-encabulator-2-integer-lattice = { path = "../Riemann-Encabulator-2/profiles/integer-lattice" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_integer_lattice`.
+For a sibling application, put `riemann-encabulator-2-integer-lattice = { path = "../Riemann-Encabulator-2/profiles/integer-lattice" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_integer_lattice`.
 
 ```toml
 riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.10"

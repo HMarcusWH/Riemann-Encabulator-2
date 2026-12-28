@@ -19,9 +19,13 @@ Use `--obstructions` to list failed implications and conditions for reopening th
 
 The numerical field tests run in the delivery job, which can pass all fresh packets directly to installed consumers. For local reproduction in a virtual environment follow [Try both signs](../../docs/RESEARCH_METHODS.md#try-both-signs) and run `python -B qa/integration/filter/test_discover.py`. The remaining suites can run without NumPy or SciPy.
 
+## Release replay on alpha.10
+
+The [release record](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) links the alpha.10 integration run to the staging run for the same twelve Rust packages. Review `integration.json` alongside the [host and shard requirements](../../docs/ALPHA10_RELEASE_CHECKLIST.md#review-a-single-protected-main-revision). The [MCP 0.8.0 workflow experiments](../../verification/measurements/workflows/README.md) record separate solver and client checks.
+
 ## Release replay on alpha.9
 
-The [six release lanes](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52131586014/attempts/1) checked all 41 groups against the twelve staged packages. The quick lane ran on three hosts. Use the [alpha.9 results](../../verification/measurements/alpha9/README.md#research-outcomes) and [sample files](../../verification/measurements/alpha9/samples) to compare the original studies below with the current replay.
+The [six release lanes](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52131586014/attempts/1) checked all 41 groups against the twelve staged packages. The quick lane ran on three hosts. Use the [alpha.9 results](../../verification/measurements/alpha9/README.md#research-outcomes) and [sample files](../../verification/measurements/alpha9/samples) to compare the original studies below with the alpha.9 replay.
 
 ## Follow-up checks on 27 December 2026
 

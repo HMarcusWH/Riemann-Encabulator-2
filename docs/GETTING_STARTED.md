@@ -1,8 +1,8 @@
 # Getting started
 
-This checkout targets **Rust 2.0.0-alpha.10 and MCP 0.8.0**. Start with a [local Rust build](#install-from-a-local-checkout) or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source). The crates.io commands and release tag below apply after publication.
+Use **[Rust 2.0.0-alpha.10 and MCP 0.8.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** together. [Install from crates.io](#install-from-cratesio), [build from the release tag](#install-from-a-local-checkout) or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md). See the [release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence) for downloads and checksums.
 
-For the published [Rust 2.0.0-alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) and MCP 0.7.0, use the [earlier installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.9/docs/GETTING_STARTED.md) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md).
+For the previous [Rust 2.0.0-alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) and MCP 0.7.0, use the [earlier installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.9/docs/GETTING_STARTED.md) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha9-release-evidence).
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
@@ -16,11 +16,11 @@ For the published [Rust 2.0.0-alpha.9 release](https://github.com/HMarcusWH/Riem
 | Check the alpha.10 package set | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
 | Learn, store and check a recurrence | [Replay the three Rust companions](#run-the-recurrence-demonstration) | `Debug and release passed` |
 | Try a new sequence with a supplied model | [Run the screened worker](#try-a-new-model) | `verified` is true for the doubling law |
-| Pin a Rust application after publication | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
+| Pin a Rust application to a tag | [Use a Git dependency](#install-from-a-pinned-git-dependency) | The application locks the exact commit |
 
 ## Replay a case from current source
 
-Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. If you already have the candidate or a pinned checkout, skip the first two lines. Save the commit from `git rev-parse` with your results.
+Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. For the release revision, use `--branch v2.0.0-alpha.10` in place of `--branch main`. If you already have the checkout, skip the first two lines. Save the commit from `git rev-parse` with your results.
 
 ```sh
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
@@ -42,7 +42,7 @@ For a local client, choose a [server installation](https://github.com/HMarcusWH/
 
 The [alpha.10 solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can ask whether one vector satisfies two panels. Here the equations are $u+v=1$ and $v=1$. The first panel alone admits $(1,0)$. Only $(0,1)$ works for both.
 
-Use the [full installation from current source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
+Use the [full installation from the alpha.10 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
 
 ```sh
 set -eu
@@ -77,7 +77,7 @@ Expect `status="verified"`, `rule="same_coefficients_v1"` and `objective_met=tru
 
 ## Install from crates.io
 
-After publication, install [`2.0.0-alpha.10`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) tracks package availability. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
+Install [`2.0.0-alpha.10`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) tracks package availability. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2 = "=2.0.0-alpha.10"
@@ -85,7 +85,7 @@ riemann-encabulator-2 = "=2.0.0-alpha.10"
 
 The Rust import uses `riemann_encabulator`. The [package map](API.md#rust-packages-and-entry-points) gives the other eleven package names, imports, environments and examples. A dependency on the core pulls in none of the other packages.
 
-For an application on an earlier alpha, keep a copy of the old lockfile. Change direct pins together, resolve the new lockfile and check `cargo +1.100.1 tree --locked -d`. Rebuild any pinned verifier and compare its identity before accepting new receipts. [Upgrade notes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+For an application on an earlier alpha, keep a copy of the old lockfile. Change direct pins together, resolve the new lockfile and check `cargo +1.100.1 tree --locked -d`. Rebuild any pinned verifier and compare its identity before accepting new receipts. [Upgrade notes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 ## Install a command
 
@@ -96,7 +96,7 @@ cargo +1.100.1 run --locked --manifest-path companions/analytic-core/Cargo.toml 
 cargo +1.100.1 run --locked --manifest-path companions/proof-verifier/Cargo.toml -- optimum-policy
 ```
 
-After publication, the [alpha.10 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) and [alpha.10 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
+The [alpha.10 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) and [alpha.10 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
 
 ```sh
 cargo +1.100.1 install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-analytic-core
@@ -125,7 +125,7 @@ rustup toolchain install 1.100.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 ```
 
-**After publication only**, select the [alpha.10 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10) if you want the exact release revision. Skip these two commands to use the current checkout.
+Select the [alpha.10 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10) if you want the exact release revision. Skip these two commands to use the current checkout.
 
 ```sh
 git -C Riemann-Encabulator-2 fetch origin tag v2.0.0-alpha.10
@@ -139,7 +139,7 @@ git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-For a tagged build, compare both identifiers with the release record. Expect `Validated 12 release manifests and locks at 2.0.0-alpha.10`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+For a tagged build, compare both identifiers with the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.10`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
 To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.10` in the fetch command and `v2.0.0-alpha.10` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
@@ -217,7 +217,7 @@ Open `target/doc/riemann_encabulator/index.html` for the generated Rust API. The
 
 ## Install from a pinned Git dependency
 
-Once the project publishes its [release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
+To pin the [release tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10), create the [quick start](../README.md#quick-start) application and replace the registry line with this dependency.
 
 ```toml
 riemann-encabulator-2 = { git = "https://github.com/HMarcusWH/Riemann-Encabulator-2.git", tag = "v2.0.0-alpha.10", version = "=2.0.0-alpha.10" }
@@ -245,7 +245,7 @@ To reproduce [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releas
 
 For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), use `rev = "488b503371d1d573824d6c4b9493afd468dec7fa"` and `version = "=2.0.0-alpha.1"` together in the Git dependency. The [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) used an older package name.
 
-After alpha.10 publication, use separate dependency keys to import the predecessor and successor together. Cargo exposes those keys as Rust crate names.
+Use separate dependency keys to import the predecessor and successor together. Cargo exposes those keys as Rust crate names.
 
 ```toml
 [dependencies]
@@ -262,7 +262,7 @@ For example, use `encabulator_v1::rational::Rational` and `encabulator_v2::ratio
 | The manifest lists nine packages or the recurrence script is missing | Check `git rev-parse HEAD`. [Select the twelve-package revision](#install-from-a-local-checkout) in a fresh directory. |
 | A recurrence fits the samples but fails verification | Check the supplied model, output row, initial state and coefficient order. A finite fit can predict the next term incorrectly. [Solver comparison](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) |
 | A stored law fails on reload | Keep the rejected file and check the source identifier, model and coefficients against the original. [Snapshot limits](API.md#working-with-recurrences) |
-| Cargo cannot find the package | Before publication, use a [local path](#install-from-a-local-checkout). After publication, check the package name and exact prerelease version on crates.io. |
+| Cargo cannot find the package | Check the package name and exact prerelease version on crates.io. For a checkout, use a [local path](#install-from-a-local-checkout). |
 | Native linker or compiler missing | Install the host build tools appropriate to your Rust target. |
 | Checkout or lockfile points to another revision | Compare the local Git commit or resolved Git source with the intended commit. |
 | Offline acquisition fails | Fetch the Git source and any other dependencies online, and install the required Rust toolchain. |

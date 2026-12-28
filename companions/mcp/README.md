@@ -1,10 +1,10 @@
 # Riemann Encabulator 2 over MCP
 
-Use an AI client to ask a mathematical question, try a method and check the returned evidence. **MCP 0.8.0** pairs with the **Rust 2.0.0-alpha.10** checkout. [Check release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) before using downloads.
+Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.8.0 and Rust 2.0.0-alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10).
 
 | What you need | Start here | Check |
 | --- | --- | --- |
-| Construct and replay proofs on Linux x86-64 or WSL2 | [Full installation](#install-from-source) | All 156 default tools pass their examples. |
+| Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | All 156 default tools pass their examples. |
 | Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 59 tools run with Python alone. Ask `engine_status` which backends are available. |
 | Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` for the two extra composition calls. |
 
@@ -14,7 +14,7 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
-From the repository root at the revision you want to test, run the installer. It builds the worker and server from the same source.
+For the release build, [select the alpha.10 tag](../../docs/END_TO_END.md#select-the-twelve-package-revision). From the repository root, run the installer. It builds the worker and server from the same source.
 
 ```sh
 python3 -I companions/mcp/install.py --full
@@ -44,9 +44,9 @@ The installer copies the engine and research inputs, provisions Python packages,
 
 ### Use the tested Linux bundle
 
-Use the [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) when available. Choose `encabulator-full-linux-x86_64-0.8.0.zip` and check its published SHA-256. The alpha.9 bundle is for reproducing MCP 0.7.0 only and lacks the solver.
+Download [`encabulator-full-linux-x86_64-0.8.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-full-linux-x86_64-0.8.0.zip). Compare its SHA-256 with the [alpha.10 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
 
-During preparation, use [the source installer](#install-from-source) or download `encabulator-full-linux-x86_64-<commit>` from a successful **main** run for the candidate commit in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Use a compatible x86-64 Linux system. Extract the artifact and open the directory containing `bundle.json`. Compare its revision and checksums with the workflow log. Keep `source.zip` compressed. Run the following command.
+On a compatible x86-64 Linux system, open the extracted directory containing `bundle.json`. Check its revision against [`ad6b7a45`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee) and its hashes against the [MCP distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json). Keep `source.zip` compressed. Run the following command.
 
 ```sh
 python3 -I install.py --bundle .
@@ -130,7 +130,7 @@ selected dependencies. Use `engine_status` without arguments for the complete di
 
 The client can read `encabulator://workflows` or `encabulator://workflows/W17` when resources are available. With tools alone use `guide="workflows"` or `guide="workflow:W17"`. Use the `resume_investigation` prompt or `workflow:W60` to restore the original question, independent expectation, remaining budget and outstanding obligations. A profile change requires a new tool listing. Check-only examples cover all 13 composition subjects at computational scope. A formal request keeps its original evidence requirement throughout.
 
-The [candidate measurements](../../verification/measurements/workflows/README.md) compare tool definition sizes, routing, worker costs and profile coverage. F07 and F08 describe offline proof requirements. Neither automatically turns finite data into an all-index result.
+The [alpha.10 development measurements](../../verification/measurements/workflows/README.md) compare tool definition sizes, routing, worker costs and profile coverage. F07 and F08 describe offline proof requirements. Neither automatically turns finite data into an all-index result.
 
 The catalog distinguishes installed executables from tested results. For example, `native_configured` checks the configured executable path. Use `--check-full` to run a mathematical example for every tool in the selected profile. In `case_adapters`, compare `generator_access` with each adapter's `generator_missing` and `missing` lists. They describe profile visibility, construction dependencies and replay dependencies respectively.
 
@@ -367,17 +367,17 @@ uvx --python 3.12 --from . encabulator-mcp --check
 uvx --python 3.12 --from . encabulator-mcp --example rule90_intersection
 ```
 
-The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, use the command below. Replace `main` with a reviewed full commit hash for reproducibility.
+The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the alpha.10 release commit.
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@main encabulator-mcp --check
+uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee encabulator-mcp --check
 ```
 
 ### Install the wheel
 
-For MCP 0.8.0, get `encabulator-mcp-0.8.0.zip` from the [release page](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) when available. It includes the installer, wheel, source distribution and `SHA256SUMS`.
+Download [`encabulator-mcp-0.8.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-mcp-0.8.0.zip) for MCP 0.8.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.10 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
 
-For a candidate build, sign in to GitHub and open a successful **main** run for the candidate commit in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Under **Artifacts**, download `encabulator-mcp-<commit>` for the revision you trust. Extract the archive and open its folder. Compare the installer and wheel hashes with the Linux job log for that commit before running the installer. Use the included `install.py` with the wheel from the same run.
+Open the extracted directory. Use `Get-FileHash` or `shasum` to compare both the installer and wheel hashes with `SHA256SUMS` and the [MCP distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json). If both match, run the last command for your platform with the included `install.py`.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
