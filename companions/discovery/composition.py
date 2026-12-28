@@ -115,7 +115,13 @@ def run(request, native, lean, prior=None):
         result["trace"].append(dict(event="selected", rule=candidate["rule"], strategy=candidate["strategy"]))
     choice = v.selected(request, subject, candidate["rule"], candidate["strategy"])
     receipt = None
-    if request["objective"].get("formal"):
+    if request["objective"].get("formal") and kind == "integral_schur":
+        # Validate every matrix and dimension before translating a native proposal.
+        proofs = {n["id"]: n["evidence"] for n in candidate["nodes"]}
+        v.load("check_integral_schur").check(subject,proofs,request["limits"]["max_bits"],
+                                           request["limits"]["replay_work"])
+        receipt = v.load("check_composition_schur").certify(subject,candidate,lean)
+    elif request["objective"].get("formal"):
         receipt = v.load("check_composition_formal").certify(
             subject["source"], v.REGISTRY["couple"], subject["target"], "8.2", choice["strategy"], lean=lean)
     proof = dict(format="encabulator/composition-proof-v1", request_sha256=info["request_sha256"],

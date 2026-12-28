@@ -58,6 +58,14 @@
       "quantifiers": [
         "specified_input"
       ]
+    },
+    "integral_schur": {
+      "predicate": "strict_filtered_compression",
+      "scope": "integral_filtered_complex",
+      "quantifiers": [
+        "all_integer_indices",
+        "all_filtration_levels"
+      ]
     }
   },
   "rules": [
@@ -699,6 +707,52 @@
       },
       "checker": "check_composition_pilots",
       "cost_model": "fixed_tuple"
+    },
+    {
+      "kind": "integral_schur",
+      "rule": "integral_schur_v1",
+      "strategy": "smith",
+      "requires": [
+        "integral_response_v1",
+        "filtered_contraction_v1",
+        "indexed_transport_v1"
+      ],
+      "slots": [
+        [
+          "response",
+          "integral_response_v1",
+          []
+        ],
+        [
+          "contraction",
+          "filtered_contraction_v1",
+          [
+            "response"
+          ]
+        ],
+        [
+          "root",
+          "indexed_transport_v1",
+          [
+            "response",
+            "contraction"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strict_filtered_compression",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "response": "smith",
+        "contraction": "filtered_homotopy"
+      },
+      "checker": "check_integral_schur",
+      "cost_model": "shared_work"
     }
   ],
   "source": {

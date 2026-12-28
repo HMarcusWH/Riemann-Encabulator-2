@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 pub mod elliptic;
 pub mod homological;
+pub mod schur;
 pub mod zeta;
 #[derive(Clone, Debug)]
 pub struct Meter {

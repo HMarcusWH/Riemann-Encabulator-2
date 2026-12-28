@@ -72,7 +72,10 @@ class Contracts(unittest.TestCase):
                     self.assertEqual(packet["recovery"]["requires"], "composition checker")
                     self.assertEqual(packet["recovery"]["offline_route"], cp.OFFLINE_CHECK)
                     validate(SOLVE, packet)
-        for cap in ({}, {"format": "encabulator/composition-capabilities-v1", "version": True}):
+        for cap in ({}, {"format": "encabulator/composition-capabilities-v1", "version": True},
+                    {"format": "encabulator/composition-capabilities-v1", "version": 1},
+                    {"format": "encabulator/composition-capabilities-v1", "version": 1,
+                     "registry_sha256": "0"*64}):
             with patch.object(cp, "native", return_value=cap):
                 self.assertFalse(cp._supports_native())
 

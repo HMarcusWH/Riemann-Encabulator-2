@@ -143,7 +143,9 @@ def _load(path):
 def _supports_native():
     try:
         cap = native("composition", "capabilities", {}, timeout=2)
-        return cap == {"format": "encabulator/composition-capabilities-v1", "version": 1} and type(cap["version"]) is int
+        return (cap == {"format": "encabulator/composition-capabilities-v1", "version": 1,
+                        "registry_sha256": _digest(json.loads(REGISTRY.read_bytes()))}
+                and type(cap["version"]) is int)
     except (ValueError, KeyError, TypeError, OSError):
         return False
 
@@ -183,7 +185,16 @@ def describe():
     return {"registry_sha256": _digest(registry), "contracts": registry["contracts"],
             "rules": registry["rules"], "examples": requests,
             "leaf_adapters": {r["id"]: r["adapter"] for r in providers if r["id"] in methods},
-            "formal_delivery": "offline"}
+            "integral_schur": {
+                "matrix_layout": "target rows, source columns, signed decimal strings",
+                "degree": "zero-based cochain source degree",
+                "pivot": "null for all rows and columns, or ordered square pools",
+                "weights": "base + linear*n + absolute*abs(n) on both integer rays",
+                "assembly": ["direct_sum", "product", "completion"],
+                "finite": "set index to null",
+                "response": "image_member concerns rhs in the original differential",
+                "objective": "objective_met requires at least one cancelled pair"
+            }, "formal_delivery": "offline"}
 
 
 def _validate(schema, value, code):
@@ -336,7 +347,7 @@ def composition_plan(request: Request) -> dict:
     """List policy-authorized alternatives and missing inputs for a fixed composition request.
 
     Read encabulator://composition/v1 for installed contracts. A plan has no mathematical verdict.
-    Keep the original request for independent proof replay.
+    For filtered integer cochains start from examples.integral_schur. Keep the original request for replay.
     """
     return _execute("plan", request)
 

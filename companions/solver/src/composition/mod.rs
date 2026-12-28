@@ -1,6 +1,7 @@
 //! Closed, versioned composition. A plan authorizes no conclusion. The
 //! verifier re-instantiates the selected recipe from the original question.
 mod check;
+mod integral;
 mod search;
 mod types;
 use crate::{array, digest, exact, Res};
@@ -41,7 +42,9 @@ pub fn run(op: &str, args: &V) -> Res<V> {
     match op {
         "capabilities" => {
             exact(args, &[])?;
-            Ok(json!({"format":"encabulator/composition-capabilities-v1","version":1}))
+            Ok(
+                json!({"format":"encabulator/composition-capabilities-v1","version":1,"registry_sha256":digest(registry())}),
+            )
         }
         "plan" => Composer::plan(args),
         "solve" => Composer::solve(args),

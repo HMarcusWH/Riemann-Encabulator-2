@@ -17,7 +17,7 @@ REGISTRY = json.loads((DATA / "composition.json").read_bytes())
 CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
-NATIVE = {"rational_panels", "indexed_couple", "filtered_family"}
+NATIVE = {"integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
 
 
 @lru_cache(maxsize=20)
@@ -115,7 +115,9 @@ def validate(req):
          "unapproved rule policy")
     need(names(p["allowed_operations"]) <= {k for r in rules for k in r["requires"]} and
          names(p.get("preferred_strategies",[])) <= {r["strategy"] for r in rules}, "unknown operation or hint")
-    if kind == "rational_panels":
+    if kind == "integral_schur":
+        load("check_integral_schur").validate(s)
+    elif kind == "rational_panels":
         load("check_solver").compile_rows(panels(s), limits["max_bits"])
     elif kind == "indexed_couple":
         fields(s,"kind couple target")
@@ -144,7 +146,7 @@ def options(req,s):
         if o["required_rule"] not in (None,r["rule"]):
             missing.append("required_rule")
         missing.extend(x for x in r["requires"] if x not in p["allowed_operations"])
-        if o.get("formal") and s["kind"] != "filtered_family":
+        if o.get("formal") and s["kind"] not in ("filtered_family","integral_schur"):
             missing.append("formal_instance")
         slots, depths = [], {}
         for name,method,parents in r["slots"]:
@@ -186,7 +188,11 @@ def checker_identity(kind):
     """Pin checker sources and the data they interpret, excluding producers."""
     paths = [HERE/"check_composition.py", DATA/"composition.json", DATA/"catalogue.json",
              HERE/"check_case_contract.py", HERE/"check_solver.py", HERE/"check_linear.py"]
-    if kind in ("indexed_couple","filtered_family"):
+    if kind == "integral_schur":
+        paths.extend([HERE / name for name in ("check_integral_schur.py","check_composition_schur.py",
+                                               "check_composition_formal.py")])
+        paths.extend((ROOT/"companions/boardman/lean"/(n+".lean")) for n in load("check_composition_schur").MODULES)
+    elif kind in ("indexed_couple","filtered_family"):
         bm = ROOT/"companions/boardman"
         paths.extend([HERE/("check_"+n+".py") for n in ("boardman_towers","boardman_couples","solver_boardman")])
         paths += [bm/"data/boardman-claims.json",bm/"lean/Boardman.lean"]
@@ -216,6 +222,8 @@ def selected(req,s,rule,strategy):
 
 
 def questions(req,s,choice):
+    if s["kind"] == "integral_schur":
+        return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"]) for slot in choice["slots"]}
     if choice["engine"] == "python":
         q = load("check_composition_pilots").goals(s)
         return {**q,"root":dict(subject=s,objective=req["objective"],rule=choice["rule"])}
@@ -308,7 +316,9 @@ def verify(req,proof,lean):
              and raw(n["parents"])==raw(expected_parents(slot,pins)), "node or witness binding")
         proofs[key] = n["evidence"]
         pins[key] = digest(n)
-    if choice["engine"]=="python":
+    if s["kind"]=="integral_schur":
+        claim,met = load("check_integral_schur").check(s,proofs,l["max_bits"],l["replay_work"]-structural)
+    elif choice["engine"]=="python":
         need(l["max_bits"]>=4096, "pilot bit budget")
         details = load("check_composition_pilots").check(s,{k:v for k,v in proofs.items() if k!="root"})
         need(raw(proofs["root"])==raw(details),"changed derived result")
@@ -316,7 +326,11 @@ def verify(req,proof,lean):
     else:
         claim,met = native_check(req,s,choice,goals,proofs,structural)
     formal = req["objective"].get("formal",False)
-    if formal:
+    if formal and s["kind"]=="integral_schur":
+        need(lean is not None, "formal checker unavailable")
+        receipt = load("check_composition_schur").certify(s,candidate,lean)
+        need(raw(receipt) == raw(proof["formal_receipt"]), "changed integral formal receipt")
+    elif formal:
         need(s["kind"]=="filtered_family" and lean is not None, "formal checker unavailable")
         load("check_composition_formal").check(s["source"],REGISTRY["couple"],s["target"],"8.2",
                                                choice["strategy"],proof["formal_receipt"],lean=lean)

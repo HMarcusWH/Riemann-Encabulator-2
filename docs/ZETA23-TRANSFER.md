@@ -104,14 +104,16 @@ python3 -IB companions/solver/tests/test_integral_schur.py "$solver"
 
 The four new Lean modules contribute 140 named declarations including 83 theorems. The audit also checks the 106 existing Boardman declarations and six test declarations, with only `propext`, `Classical.choice` and `Quot.sound` permitted. The finite cross-check exercises Rust construction and independent Python replay of four homology and 196 membership computations on $D$ and the residual, over $\mathbb Z$ and $\mathbb Q$.
 
-### Implications for SC00–SC12
+### SC00–SC12 implementation
 
-| Stages | What is available | Remaining acceptance test |
-|---|---|---|
-| SC00 | Pinned inventory, two adapted quotient results and separation of source from compiler evidence. | For each further port retain its actual premises and attribution. |
-| SC01–SC05 | Existing arbitrary-precision Smith and membership checks, plus this specific filtered contraction. | General rectangular block certificates must reconstruct all coordinates, keep torsion, and verify both chain maps, the homotopy and filtration. A nonunit pivot alone permits no deletion. |
-| SC06–SC08 | All-index example with explicit maps, quotient layers and representative identification. | Construct compatible maps on the full indexed diagram from a submitted reduction, including adjacent degree shifts and bases. |
-| SC09–SC10 | Transport of the required zero predicates under a checked retract. | An assertion about the groups themselves needs maps on the obstruction quotients, inverse identities and the outer transitions. |
-| SC11–SC12 | The [composition engine](SOLVER_COMPOSITION.md) and the dedicated kernel and arithmetic controls. | No generic integral-compression operation is advertised. A future adapter must bind the actual contraction and the receiving target to the request, with independent replay and counterexamples. |
+See [integral compression](INTEGRAL-COMPRESSION.md) for the example, accepted grammar, qualification commands and proof inventory. The original four-module benchmark above remains a separate convergence result. Six additional modules extend it.
+
+| Development | Result |
+|---|---|
+| [FilteredContraction](../companions/boardman/lean/FilteredContraction.lean) | Builds exact couples from a filtered differential, projects and reconstructs actual classes, and keeps both target directions and the target filtration. |
+| [CompressionLayers](../companions/boardman/lean/CompressionLayers.lean) | Applies both transferred quotient statements. For the split projection the full source kernel is removed, with an explicit inverse on the quotient and the prescribed marked layer. |
+| [ObstructionIso](../companions/boardman/lean/ObstructionIso.lean) | Constructs additive isomorphisms of finite pages, the permanent page, derived limits of cycles, both indices of the kernel-image diagram and its outer colimit. |
+| [IndexedCompression](../companions/boardman/lean/IndexedCompression.lean) and [Completion](../companions/boardman/lean/Completion.lean) | Assemble a family of checked contractions on sums, products and restricted products. Eventual vanishing of the filtration on each block identifies the last model with the inverse limit of finite-support quotients. |
+| [IntegralCoordinates](../companions/boardman/lean/IntegralCoordinates.lean) | Supplies finite free coordinate groups and checks level comparisons on both integer rays for the generated source instance. |
 
 The [existing matrix tower provider](../companions/boardman/src/towers/matrix.rs) also has its own periodic block section and two-step reconstruction. Those solve the specified product-difference equations. They provide no automatic filtered homotopy or convergence transfer for another input.

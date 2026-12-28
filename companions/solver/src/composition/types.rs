@@ -287,6 +287,9 @@ impl<'a> CompositionRequest<'a> {
                 )?;
                 enc_boardman::couples::validate(&s["couple"])?;
             }
+            "integral_schur" => {
+                integral::normalize(s)?;
+            }
             _ => pilot_shape(k, s)?,
         }
         Ok(q)
@@ -306,6 +309,9 @@ impl<'a> CompositionRequest<'a> {
     }
 
     pub(super) fn goal(&self, a: &Choice, slot: &Slot) -> Res<V> {
+        if self.kind == "integral_schur" {
+            return Ok(json!({"method":slot.method,"source":self.subject,"rule":a.rule}));
+        }
         if self.kind == "rational_panels" {
             return self.panels(if slot.id == "root" {
                 None
@@ -361,7 +367,7 @@ impl<'a> CompositionRequest<'a> {
                     missing.push(label(x)?.to_owned());
                 }
             }
-            if o["formal"] == true && self.kind != "filtered_family" {
+            if o["formal"] == true && !matches!(self.kind, "filtered_family" | "integral_schur") {
                 missing.push("formal_instance".to_owned());
             }
             for s in array(&r["slots"])? {
@@ -431,7 +437,7 @@ impl<'a> CompositionRequest<'a> {
                 for slot in &choice.slots {
                     let goal = self.goal(&choice, slot)?;
                     bytes += size(&goal)?;
-                    if self.kind != "rational_panels" {
+                    if !matches!(self.kind, "rational_panels" | "integral_schur") {
                         reserve += 4095 + 4 * (size(&goal["data"])? - 1);
                     }
                 }

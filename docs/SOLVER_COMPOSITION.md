@@ -2,7 +2,7 @@
 
 Start here when the question fixes a mathematical object and several results must fit together. A [composition request](../companions/solver/examples/composition.json) fixes the object, the quantifiers in order, the allowed operations, any required rule, and the budget. The planner selects a proof within the [installed rules](../companions/solver/data/composition.json). The reviewer uses the original question and the full proof. The two parties can work on different machines.
 
-See the [Zeta-23 transfer audit](ZETA23-TRANSFER.md) for the integral example, the hypotheses required to transport vanishing and the limits of the current executable grammar.
+The [integral workflow](INTEGRAL-COMPRESSION.md) starts from integer cochains. It checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof.
 
 This is a development feature. Use a matching checkout and wheel. The default development MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten.
 
@@ -53,10 +53,11 @@ Without `--lean`, the formal request reports `formal_checker`. A separately requ
 
 ## Registered questions
 
-There are eight subject kinds and thirteen rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
+There are nine subject kinds and fourteen rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
 
 | Subject and example | Authorized conclusion and evidence | A reason to stop |
 |---|---|---|
+| [Integral compression](../companions/solver/examples/composition/integral_schur.json) | `integral_schur_v1` checks the original Smith form, contraction, both filtration rays and induced isomorphisms. Formal mode generates the corresponding Lean instance. | A nonunit or a unit that changes weight cannot be discarded by itself. |
 | [Rational panels](../companions/solver/examples/composition.json) | `same_coefficients_v1` requires an identical vector on the original ordered union. `q_sparse` decides the full system directly. | A different valid local vector breaks the join. |
 | [Indexed couple](../companions/solver/examples/composition/indexed_couple.json) | `boardman_6_1_v1` uses exiting support and the target. `boardman_7_1_v1` uses entering support, the target and cycles. `boardman_8_2_v1` checks exactness, target, cycles and the obstruction. | An unrelated tower, opposite target or failed support cannot supply a premise. |
 | [Filtered family](../companions/solver/examples/composition/filtered_family.json) | 8.2 on the typed four bars. Formal mode also requires the source translation. | Different levels, basis, differential or target invalidate the instance. |
@@ -93,7 +94,7 @@ A native checkpoint contains the spent ledger and reusable leaf evidence. The re
 
 ### Limits and delivery
 
-The [opt-in MCP profile](../companions/mcp/README.md#compose-several-checked-steps) publishes its registry at `encabulator://composition/v1`. Use `composition_plan` to inspect alternatives. Use `composition_solve` to construct and independently verify, or pass `action="check"` with the original request and proof to replay with native tools disabled. The formal instance requires offline Lean. An offline delivery summary contains identifiers and recovery instructions. Verification requires the full proof.
+The [opt-in MCP profile](../companions/mcp/README.md#compose-several-checked-steps) publishes its registry at `encabulator://composition/v1`. Use `composition_plan` to inspect alternatives. Use `composition_solve` to construct and independently verify, or pass `action="check"` with the original request and proof to replay with native tools disabled. Formal instances require offline Lean. An offline delivery summary contains identifiers and recovery instructions. Verification requires the full proof.
 
 | Budget | MCP | Offline |
 |---|---:|---:|
@@ -103,7 +104,7 @@ The [opt-in MCP profile](../companions/mcp/README.md#compose-several-checked-ste
 | Arithmetic bits | 65,536 | 131,072 |
 | Request and result | 256 KiB and 512 KiB, including transport envelopes | 64 MiB per object and 64 MiB total for an exported directory |
 
-Provider bounds still apply, including 131,072 compact bytes per Boardman data object, 64 rational rows and 512 variables. The native search shares construction and replay ledgers across alternatives. Python checks have a separate replay allocation, including structural cost. Fixed providers use conservative reservations and report measured leaf replay where available. These units do not measure every arithmetic instruction or operating-system allocation. A missing checker, a malformed proof, an open obligation and a checked negative result have different meanings. Inspect `status`, `objective_met`, `missing` and the checked scope before using a result.
+Provider bounds still apply, including a 4,096-bit arithmetic ceiling for integral compression, 131,072 compact bytes per Boardman data object, 64 rational rows and 512 variables. The native search shares construction and replay ledgers across alternatives. Python checks have a separate replay allocation, including structural cost. Fixed providers use conservative reservations and report measured leaf replay where available. These units do not measure every arithmetic instruction or operating-system allocation. A missing checker, a malformed proof, an open obligation and a checked negative result have different meanings. Inspect `status`, `objective_met`, `missing` and the checked scope before using a result.
 
 ## Reproducible comparisons
 
@@ -119,6 +120,9 @@ python3 -IB "$tests/test_composition_boardman.py" "$solver"
 python3 -IB "$tests/test_composition_pilots.py" "$solver"
 python3 -IB companions/boardman/tests/test_composition_lean.py "$lean"
 python3 -IB "$tests/test_composition.py" "$solver" "$lean"
+python3 -IB "$tests/test_schur_composition.py" "$solver"
+python3 -IB "$tests/test_schur_formal.py" "$solver" "$lean"
+
 python3 -IB "$tests/composition_campaign.py" "$solver" > "$work/comparison.json"
 python3 -IB -m encabulator_mcp --profile solver-composition --check-available
 ```

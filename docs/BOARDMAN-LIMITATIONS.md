@@ -1,8 +1,8 @@
 # Boardman coverage and outstanding work
 
-One [formal source identification](COMPOSITION-LEAN.md) is supported for the rational family `nonuniform_blocks_v1`, the graded colimit and Theorem 8.2. The checker rebuilds an instance with the installed compiler. Other indexed inputs retain their original computational scope.
+The [formal rational convergence request](COMPOSITION-LEAN.md) supports `nonuniform_blocks_v1`, the graded colimit and Theorem 8.2. The checker rebuilds an instance with the installed compiler. Other indexed inputs retain their original computational scope.
 
-The [integral Lean benchmark](ZETA23-TRANSFER.md#the-unit-pivot-example) needs a nonsplit transition from the integers to the integers modulo two. The signed bar providers cannot encode that map. The benchmark is separate from the formal composition request.
+The [integral Lean benchmark](ZETA23-TRANSFER.md#the-unit-pivot-example) needs a nonsplit transition from the integers to the integers modulo two. The signed bar providers cannot encode that map. The [integral compression request](INTEGRAL-COMPRESSION.md) constructs the actual quotient groups directly. It certifies preservation under compression. The separate convergence benchmark proves vanishing and identifies a target for its particular integer blocks.
 
 [Specification](BOARDMAN.md) · [Executable cases](BOARDMAN-CERTIFICATES.md) · [Lean audit](BOARDMAN-LEAN.md)
 
@@ -24,5 +24,5 @@ The independent reviewer reconstructs the model. The same Rust algebra routines 
 
 - **Proof extraction.** The product-difference argument and logical certificate rule are formalized. Mechanical translation of every serialized family and arithmetic witness into an instantiated Lean proof remains open. The Lean crossing predicate has one pair of cutoffs on its ungraded couple. Applying that result separately to total-degree components needs a verified grading and assembly argument.
 - **Module generality.** Arbitrary group presentations, external universal proofs, general underdetermined lattice towers, nonlinear tail rules, arbitrary exact-couple morphisms and arbitrary extension problems exceed the executable grammar. An unknown tail stays undecided.
-- **Research transfer.** The recurrence bridge applies to constructed differential grids. A recurrence fitted to observations has no such bridge. The nested crossing count has a proved lower bound under nonvanishing. A different gain function needs its own bound. A generic moment-filtration comparison or a singular Schur reduction needs its own transport theorem.
+- **Research transfer.** The recurrence bridge applies to constructed differential grids. A recurrence fitted to observations has no such bridge. The nested crossing count has a proved lower bound under nonvanishing. A different gain function needs its own bound. The integral provider allows singular matrices by retaining the residual after filtered unit cancellation. A generic moment-filtration comparison or a coupled infinite pivot system requires separate evidence.
 - **Qualification.** This is development code. Packaging and local tests do not update a published crate, the production verifier scope, external review, or evidence level E6. The four proposed embedded contracts and the standalone library have different qualification boundaries.

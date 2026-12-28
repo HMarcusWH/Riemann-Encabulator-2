@@ -57,4 +57,6 @@ To inspect the common-vector example from the repository root, run
 encabulator-solver compose-plan --request companions/solver/examples/composition.json
 ```
 
+Use [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/docs/INTEGRAL-COMPRESSION.md) for `integral_schur`, including automatic pivot selection, torsion, finite and indexed filtrations and proof replay. The native Rust entry points are `schur::solve` and `schur::check` for finite inputs without the `index` field. Use `Composer` for indexed input and the complete derivation.
+
 For MCP, start the [`solver-composition` profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/implementation/solver-63/companions/mcp/README.md#compose-several-checked-steps) and read `encabulator://composition/v1`. Its two additional calls are `composition_plan` and `composition_solve`. The latter accepts `action="check"` and the complete proof for review without a native producer.

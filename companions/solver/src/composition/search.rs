@@ -92,6 +92,20 @@ impl<'a> Search<'a> {
         Ok((e, claim))
     }
     fn attempt(&mut self, a: &Choice) -> Res<Result<V, String>> {
+        if self.req.kind == "integral_schur" {
+            // The three witnesses are one transaction. Interrupting before
+            // construction has spent no attempts and may be resumed.
+            need(
+                self.req.attempts - self.attempts >= a.slots.len(),
+                "max_attempts",
+            )?;
+            for _ in &a.slots {
+                self.reserve()?;
+            }
+            let candidate = integral::build(&self.req, a, &mut self.build)?;
+            integral::verify(&self.req, a, &candidate, &mut self.replay)?;
+            return Ok(Ok(candidate));
+        }
         let mut records = vec![];
         // Only the freshly checked leaf cache is shared across branches.
         // Bindings, edges and failed obligations are local to this attempt.
