@@ -1,0 +1,116 @@
+{
+  "commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "tree": "be9af6146a78922eb96568423131875a162bf10e",
+  "kind": "Linux post-merge check",
+  "published": false,
+  "solver": {
+    "seeds": [
+      {
+        "seed": 563029244,
+        "corpus_sha256": "68453430de876ad41fa2755a73c6d15a4bc597957e1d3c869a70a6bff3821348",
+        "matching_receipts": 24
+      },
+      {
+        "seed": 20261228,
+        "corpus_sha256": "f15e2aea15fe01f1a4b5dd7a67a6da77f782532549c8c997da27e91107905aab",
+        "matching_receipts": 24
+      }
+    ],
+    "totals": {
+      "certified": 26,
+      "correct_decisions": 48,
+      "incorrect_decisions": 0,
+      "independent_replays": 48,
+      "manual_smith_matches": 16,
+      "obstructed": 22,
+      "proof_bytes": 108214,
+      "rejected_mutations": 48,
+      "rejected_substitutions": 48,
+      "unknown": 0
+    },
+    "solver_sha256": "c04d136b04196033aeb07f6a5a9ec170447d02b35d411dbc2a35b08abcff3820",
+    "linear_sha256": "17c458cc40d61ff31bfca29a58da9a852565b622ec9ac7c2fb6e4b441b238c08"
+  },
+  "challenge": {
+    "bounded_reference": {
+      "invalid": 1,
+      "obstruction": 6,
+      "proof": 10,
+      "unknown": 2,
+      "withheld": 2
+    },
+    "completion_first": {
+      "invalid": 1,
+      "obstruction": 6,
+      "proof": 10,
+      "unknown": 2,
+      "withheld": 2
+    },
+    "direct_when_available": {
+      "invalid": 1,
+      "obstruction": 6,
+      "proof": 10,
+      "unknown": 2,
+      "withheld": 2
+    },
+    "incumbent": {
+      "invalid": 1,
+      "obstruction": 4,
+      "proof": 7,
+      "unknown": 7,
+      "withheld": 2
+    }
+  },
+  "scope_changes": 0,
+  "false_claims": 0,
+  "clients": {
+    "full": {
+      "total": 156,
+      "passed": 156,
+      "unavailable": 0,
+      "ready": true
+    },
+    "formal": {
+      "total": 18,
+      "passed": 18,
+      "unavailable": 0,
+      "ready": true
+    },
+    "laws": {
+      "total": 30,
+      "passed": 30,
+      "unavailable": 0,
+      "ready": true
+    },
+    "linear": {
+      "total": 27,
+      "passed": 27,
+      "unavailable": 0,
+      "ready": true
+    },
+    "analysis": {
+      "total": 27,
+      "passed": 27,
+      "unavailable": 0,
+      "ready": true
+    },
+    "solver": {
+      "total": 8,
+      "passed": 8,
+      "unavailable": 0,
+      "ready": true
+    },
+    "solver-composition": {
+      "total": 10,
+      "passed": 10,
+      "unavailable": 0,
+      "ready": true,
+      "actions": {
+        "solve": true,
+        "check": true
+      }
+    }
+  },
+  "installation_drift": {},
+  "base_stdio_identical": true
+}

@@ -1,0 +1,55 @@
+{
+  "commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "tree": "be9af6146a78922eb96568423131875a162bf10e",
+  "version": "0.8.0",
+  "archives": {
+    "mcp": "1f667b7fac49f5a6ed779b5c74cd725a07a9c4c7b080fd36cccaf1a5ae537562",
+    "full": "c01abd461efce9d130a571aaa33a03180b193d2b07ecb438e30c3217d26ff084"
+  },
+  "files": {
+    "riemann_encabulator_mcp-0.8.0-py3-none-any.whl": "6e547611a65d6d6d1c9b57ed6a425992b8e5adbb2c11a1e14cdf806273a8e2dd",
+    "riemann_encabulator_mcp-0.8.0.tar.gz": "9cb2c04c1cf91f3c5186508ff5fe0b41e10510b581d2edd8b2e6ed1a0a2dada2",
+    "install.py": "b38fbb127ccacf91ff114318dff6f89287771ed39517028bd430bfd91e75402d"
+  },
+  "wheel_files_hashed": 420,
+  "wheel_source_files": 414,
+  "sdist_source_files": 419,
+  "bundle": {
+    "bin/accumulate": "de0fddd348e4694f908971f4c4690e768f769e586bfe1d3c1f7367b113d8c451",
+    "bin/encabulator-linear": "ddbdd0537cf14e0e672231455a08c1b7b2c70891f2b6c91d80f481f816efd671",
+    "bin/encabulator-mcp-native": "8827ae565f24b7a97aae1973935f773be8edd60a3b6e9166aae46afad08c9453",
+    "bin/encabulator-proof-verifier": "a729f60f82c370ac3efb86dd14031e2cbea9dab567b7e173122e6ae60fb1f7ab",
+    "bin/encabulator-solver": "6dde920689113b843853820dd603428b47c37945907471bba13b0948555babb7",
+    "bin/reference": "0c6ccc452770c16aa7c52f4d4f8a08e2c76da72b2544c82bc0bf6d4c32eed0c0",
+    "bin/sparse": "59f034b00093bc49e229100eb03d4a97d455bac6fbeb6394176a2e0172d7500e",
+    "install.py": "b38fbb127ccacf91ff114318dff6f89287771ed39517028bd430bfd91e75402d",
+    "source.zip": "6cdc02862b4630cb5216ce3877ac6c9e249e9549216c9b7e2cd55cf74f32dad8"
+  },
+  "bundle_source_files": 3576,
+  "workflow_run": 52353815371,
+  "workflow_attempt": 1,
+  "installer_checked": true,
+  "installation_exercised": true,
+  "wheel_replay": {
+    "certified": 26,
+    "obstructed": 22,
+    "unknown": 0,
+    "matching_mcp_receipts": 48
+  },
+  "full_self_test": {
+    "tools": 156,
+    "passed": 156,
+    "unavailable": {}
+  },
+  "solver_self_test": {
+    "tools": 8,
+    "passed": 8,
+    "unavailable": {}
+  },
+  "solver_composition_self_test": {
+    "tools": 10,
+    "passed": 10,
+    "unavailable": {}
+  },
+  "installed_client_passed": true
+}
