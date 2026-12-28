@@ -1,0 +1,191 @@
+[
+  {
+    "name": "production-proposal-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee-52353815383-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815383",
+    "attempt": "1",
+    "artifact_id": "18073808609",
+    "sha256": "ec4110176e2a73c04b0cd5612de885e4129cf33930f562c20cae989fbf3bf8c9",
+    "expires_at": "2027-01-04T18:04:22Z"
+  },
+  {
+    "name": "optional-profile-summary-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee-52353815553-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815553",
+    "attempt": "1",
+    "artifact_id": "18076775188",
+    "sha256": "a59d08f022520d7dce31549e28471414889c452f5f7ca042c15ab1a90a3f5f69",
+    "expires_at": "2027-03-28T18:03:27Z"
+  },
+  {
+    "name": "optional-profile-packages-macos-15-intel-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee-52353815553-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815553",
+    "attempt": "1",
+    "artifact_id": "18074264915",
+    "sha256": "cb7468614430e3f984c3bb049e31bb47ddfebebac690fe20eacd66cb7f54c7fb",
+    "expires_at": "2027-03-28T18:03:27Z"
+  },
+  {
+    "name": "optional-profile-packages-ubuntu-latest-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee-52353815553-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815553",
+    "attempt": "1",
+    "artifact_id": "18074088424",
+    "sha256": "e1c6bf667d963561116a35f51cdecd5ec2ce748d55ee98c21031cb4c70ec55d1",
+    "expires_at": "2027-03-28T18:03:27Z"
+  },
+  {
+    "name": "optional-profile-packages-windows-latest-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee-52353815553-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815553",
+    "attempt": "1",
+    "artifact_id": "18073972919",
+    "sha256": "b68408c64dc645135208714d3360a61e994896d6cb1853006f7336585fddb192",
+    "expires_at": "2027-03-28T18:03:27Z"
+  },
+  {
+    "name": "production-v1-linux-52355276915-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52355276915",
+    "attempt": "1",
+    "artifact_id": "18076315323",
+    "sha256": "a2e730b70b7b97d3aee6ba863213f849e773ea132faa0d1a83b5f29757d12b02",
+    "expires_at": "2027-03-28T18:11:40Z"
+  },
+  {
+    "name": "production-v1-macos-52355276915-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52355276915",
+    "attempt": "1",
+    "artifact_id": "18075737671",
+    "sha256": "cacfe560042c66f9c9f582ab31a12bf9ace652f0fe38d3f2773888d87bb0bd83",
+    "expires_at": "2027-03-28T18:11:40Z"
+  },
+  {
+    "name": "production-v1-windows-52355276915-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52355276915",
+    "attempt": "1",
+    "artifact_id": "18075088104",
+    "sha256": "3951a6fd3e75238c4fd4c81ac344bab830ce7adbfb51c8a5b64f9c1c3ab39af3",
+    "expires_at": "2027-03-28T18:11:40Z"
+  },
+  {
+    "name": "production-v1-final-52355276915-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52355276915",
+    "attempt": "1",
+    "artifact_id": "18073769813",
+    "sha256": "c48547e015ae5a6c11cf45efeae6d5fcb305cd0e81d0c057dc4a1fe0b5779c2f",
+    "expires_at": "2027-03-28T18:11:40Z"
+  },
+  {
+    "name": "research-integration-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee-52356550633-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18076980045",
+    "sha256": "1158d627dddafcda7875e69091b9c1976851eee80ced336547e911182db1fcab",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "research-lane-52356550633-1-spectral-ubuntu-latest",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18076335834",
+    "sha256": "d3c422689c07d4b8d5c96161298619a97d19238fd7a1e5ef22994cce3f1671d8",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "paired-samples-52356550633-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18076306182",
+    "sha256": "460d0c560c6a42bad7c422db4fe8115a249aebbf79f568dcc8df69e9e2495939",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "research-lane-52356550633-1-quick-ubuntu-latest",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18076246727",
+    "sha256": "ef27a6b58dee9816dafc2cfafdb357ae37ee8e319e1082b38ad46b983c70c805",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "research-lane-52356550633-1-delivery-ubuntu-latest",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18075587448",
+    "sha256": "bdbe9038432da782caf2fecca7a455e96c76266c63cf57fbafc622b8b9f37f1b",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "research-lane-52356550633-1-finite-ubuntu-latest",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18074738813",
+    "sha256": "a28c720b635aaa8a1781fcd6d27459f9bc8abbc462153f2d2cbf0138ea22b44b",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "filter-panels-52356550633-1",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18074134519",
+    "sha256": "248f2172dee9f782b0814ab3969f562e21cd15ad0898045f4dba8c1934fa7039",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "research-lane-52356550633-1-quick-windows-latest",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18073844690",
+    "sha256": "9da52c10347294bab4c360e28e3a6457961ee3721573fb9490f862b8931a84f5",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "research-lane-52356550633-1-quick-macos-15-intel",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52356550633",
+    "attempt": "1",
+    "artifact_id": "18073524876",
+    "sha256": "bce8283f3033d06f2290ab61822f060a024391944056bcd20e83c41818e14596",
+    "expires_at": "2027-03-28T18:18:51Z"
+  },
+  {
+    "name": "encabulator-full-linux-x86_64-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815371",
+    "attempt": "1",
+    "artifact_id": "18076350782",
+    "sha256": "c01abd461efce9d130a571aaa33a03180b193d2b07ecb438e30c3217d26ff084",
+    "expires_at": "2027-03-28T18:03:27Z"
+  },
+  {
+    "name": "encabulator-mcp-ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "workflow_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+    "run": "52353815371",
+    "attempt": "1",
+    "artifact_id": "18075152817",
+    "sha256": "1f667b7fac49f5a6ed779b5c74cd725a07a9c4c7b080fd36cccaf1a5ae537562",
+    "expires_at": "2027-03-28T18:03:27Z"
+  },
+  {
+    "name": "verified-alpha10-52355276915-1",
+    "workflow_commit": "e156ab4a058eb6b1e12bf7abd81a9bb037f23155",
+    "run": "52357254612",
+    "attempt": "1",
+    "artifact_id": "18076521056",
+    "sha256": "83b5fbd35c8b275f9e6572d21dddce3a44f45b37e46438ddc64194def3f036cd",
+    "expires_at": "2027-03-28T18:22:50Z"
+  }
+]
