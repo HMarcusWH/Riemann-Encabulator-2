@@ -69,9 +69,10 @@ class WorkflowCoverage(unittest.TestCase):
         self.assert_filters("profile-packages.yml", {
             "verification/publish_crates.py", "verification/test_publish_crates.py",
             ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
-            "verification/rehearse_alpha2.py", "verification/release-packages-alpha9.json",
+            "verification/rehearse_alpha2.py", "verification/release-packages-alpha10.json",
             "verification/review_bundle.py", "verification/qualification_support.py",
             "verification/native_analytic_reference/Cargo.lock", "companions/discovery/native/Cargo.lock",
+            "companions/solver/Cargo.lock", "companions/mcp/native/Cargo.lock",
             "verification/release_scope.json", "verification/epochs/production-selection.json",
             "verification/replay_integration.py", "verification/test_integration.py",
             "verification/research/**", "qa/integration/**", ".github/workflows/research-integration.yml",

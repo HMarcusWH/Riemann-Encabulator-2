@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import hashlib
 import json
+import re
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -18,6 +19,7 @@ class ReleaseDryRun(unittest.TestCase):
             root = Path(work)
             copies = []
             for name in ("companions/discovery/native/Cargo.lock", "verification/native_analytic_reference/Cargo.lock",
+                         "companions/solver/Cargo.lock", "companions/mcp/native/Cargo.lock",
                          "verification/epochs/production-selection.json", "verification/release_scope.json"):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -26,9 +28,14 @@ class ReleaseDryRun(unittest.TestCase):
             check_consumer_pins(VERSION, root)
             for target in copies:
                 original = target.read_bytes()
-                target.write_bytes(original.replace(VERSION.encode(), b"2.0.0-alpha.0"))
-                with self.subTest(path=target.name), self.assertRaisesRegex(ValueError, "stale"):
-                    check_consumer_pins(VERSION, root)
+                # Exercise each dependency separately. A current core can mask a stale profile.
+                matches = list(re.finditer(re.escape(VERSION.encode()), original))
+                self.assertTrue(matches, target)
+                for match in matches:
+                    target.write_bytes(original[:match.start()] + b"2.0.0-alpha.0" + original[match.end():])
+                    with self.subTest(path=target.relative_to(root), offset=match.start()):
+                        with self.assertRaisesRegex(ValueError, "stale"):
+                            check_consumer_pins(VERSION, root)
                 target.write_bytes(original)
 
     def setUp(self):
@@ -51,7 +58,7 @@ class ReleaseDryRun(unittest.TestCase):
             with patch("rehearse_alpha2.check_host", return_value=({}, {})) as checker, \
                     patch("rehearse_alpha2.inspect_archives", return_value={"publicationAuthorized": False}):
                 report = audit_local(folder, "a" * 40)
-                self.assertEqual(report["format"], "encabulator-alpha9-local-audit-v1")
+                self.assertEqual(report["format"], "encabulator-alpha10-local-audit-v1")
                 self.assertNotIn("run", report)
                 self.assertFalse(report["publicationAuthorized"])
                 self.assertEqual(checker.call_args.args[1], "ubuntu-latest")

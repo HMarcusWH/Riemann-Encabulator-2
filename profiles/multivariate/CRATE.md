@@ -1,15 +1,15 @@
 # Sparse and modular polynomials
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.9) · [API](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.9/riemann_encabulator_multivariate/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/profiles/multivariate/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.10/riemann_encabulator_multivariate/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/profiles/multivariate/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use `sparse` for rational polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer.
 
 ## Install
 
-Add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
+For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-multivariate = "=2.0.0-alpha.9"
+riemann-encabulator-2-multivariate = "=2.0.0-alpha.10"
 ```
 
 ## Multiply modulo eight
@@ -30,4 +30,4 @@ The output starts with the coefficients `[1, 6]` in ascending degree order.
 
 The caller supplies output storage. Use the returned length to identify the coefficients written.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)

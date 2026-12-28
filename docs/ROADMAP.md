@@ -1,10 +1,10 @@
 # Roadmap
 
-The [alpha.9 release](RELEASE_STATUS.md#current-source-checkout) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.9 release](RELEASE_STATUS.md#alpha9-release-evidence) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
-The current selection has 206 bounded-core contracts. It adds [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 52 methods for 39 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.9 procedure](ALPHA9_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+The current selection has 206 bounded-core contracts. It adds [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 52 methods for 39 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.10 procedure](ALPHA10_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Available in the checkout
 
@@ -12,7 +12,7 @@ The [research continuity plan](research-continuity.md) has runnable acceptance c
 
 The [composition planner](SOLVER_COMPOSITION.md) joins compatible premises and supports [independent integral blocks](INTEGRAL-COMPRESSION.md) and [causal interactions](CAUSAL-COMPRESSION.md) with finite lag. The [integral programme](INTEGRAL-COMPRESSION-PLAN.md) also covers maps between presented abelian groups and periodic cyclic towers. The [Boardman proofs](BOARDMAN-LEAN.md) cover the stated convergence criteria. Open extensions include arbitrary nonperiodic coupling, broader residual target calculations and further translation of convergence results into per-input Lean proofs. See the [executable limits](BOARDMAN-LIMITATIONS.md).
 
-The [current comparison](PERFORMANCE.md#recurrence-search-and-replay) verified all 1,400 models with direct methods and with fallback. On the separate 50-target planner panel, batching cut transfer-first time including replay from 2.998 to 2.650 s. Direct fitting took 2.634 s. A new policy for choosing transfer still needs an independent mixed workload with source checks, fallback and replay included.
+The [alpha.9 comparison](PERFORMANCE.md#recurrence-search-and-replay) verified all 1,400 models with direct methods and with fallback. On the separate 50-target planner panel, batching cut transfer-first time including replay from 2.998 to 2.650 s. Direct fitting took 2.634 s. A new policy for choosing transfer still needs an independent mixed workload with source checks, fallback and replay included.
 
 The [coverage-first discovery option](EXACT_UPGRADES.md#coverage-in-the-current-checkout) verified 216 additional held-out goals at 600 search units. Check its cost on new families before considering a default change. The [23 remaining filter intervals](PERFORMANCE.md#proof-construction-and-filter-bounds) exclude rational endpoints within the current denominator limit as exact answers. Resolving their optima requires a different exact representation or argument.
 
@@ -20,7 +20,7 @@ The [post-merge repeats](../verification/measurements/2026-12-27/README.md) conf
 
 ## Questions raised by the recurrence benchmarks
 
-The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. These questions remain open in alpha.9.
+The [solver comparison](RECURRENCE_SOLVERS.md) suggests the following experiments. The alpha.9 benchmarks leave these questions open.
 
 | Question | Evidence a future change should provide |
 | --- | --- |

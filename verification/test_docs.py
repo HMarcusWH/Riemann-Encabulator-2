@@ -298,7 +298,7 @@ class DocsControls(unittest.TestCase):
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
-    target = "2.0.0-alpha.9"
+    target = "2.0.0-alpha.10"
     release_tag = "v" + target
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
@@ -338,7 +338,7 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.target, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha9.json"))
+        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha10.json"))
         self.assertEqual(released["version"], self.target)
         names = [d.code(row["name"]) for row in released["packages"]]
         self.assertEqual(len(names), 12)
@@ -414,11 +414,29 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertIn(f"[Guide]({prefix}{guide})", page)
                 self.assertIn(f"https://crates.io/crates/{name}/{self.version}",
                               snapshot.read(guide).decode("utf-8"))
+        companion = "docs/MATHEMATICAL_COMPANIONS.md"
+        self.assertIn(f"{prefix}{companion}#build-your-own-rust-application",
+                      d.read(d.ROOT, "companions/discovery/rust/README.md"))
+        self.assertIn(f'riemann-encabulator-2-discovery@={self.version}',
+                      snapshot.read(companion).decode("utf-8"))
         verifier = "companions/proof-verifier/README.md"
         self.assertIn(f"{prefix}{verifier}#reproduce-the-published-verifier",
                       d.read(d.ROOT, "companions/python-sdk/README.md"))
         self.assertIn(f'--version "={self.version}" {self.core["name"]}-proof-verifier',
                       snapshot.read(verifier).decode("utf-8"))
+
+    def test_mcp_installation_commands_match_the_distribution(self):
+        version = toml(d.ROOT / "pyproject.toml")["project"]["version"]
+        guide = d.ROOT / "companions/mcp/README.md"
+        wheel = f"riemann_encabulator_mcp-{version}-py3-none-any.whl"
+        for language in ("sh", "powershell"):
+            with self.subTest(language=language):
+                commands = blocks(guide, language, "### Install the wheel")
+                installs = [line for line in commands.splitlines() if "--wheel " in line]
+                self.assertEqual(len(installs), 1)
+                self.assertTrue(installs[0].endswith(wheel), installs)
+                self.assertTrue(all(wheel in line for line in commands.splitlines() if ".whl" in line))
+        self.assertIn(f"encabulator-full-linux-x86_64-{version}.zip", guide.read_text(encoding="utf-8"))
 
     def test_current_installation_guides(self):
         import re

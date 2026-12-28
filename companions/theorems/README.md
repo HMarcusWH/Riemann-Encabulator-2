@@ -1,6 +1,8 @@
 # Riemann Encabulator 2.0 · Recurrence conjectures and proofs
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.9/riemann_encabulator_theorems/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md)
+
+After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.10/riemann_encabulator_theorems/).
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
@@ -8,7 +10,9 @@ Fit an integer recurrence to a finite sequence, then check whether the law holds
 
 <a id="screen-stored-laws-in-alpha4"></a>
 
-## Screen stored laws in alpha.9
+<a id="screen-stored-laws-in-alpha9"></a>
+
+## Screen stored laws in alpha.10
 
 Call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
 
@@ -16,13 +20,13 @@ The first qualified match returns `Route::Stored(i)` with the zero-based iterato
 
 ## Add the library
 
-Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_theorems`.
+For a sibling application, put `riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_theorems`.
 
 ```toml
-riemann-encabulator-2-theorems = "=2.0.0-alpha.9"
+riemann-encabulator-2-theorems = "=2.0.0-alpha.10"
 ```
 
-The [alpha.9 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Prove the shortest law for a given orbit
 

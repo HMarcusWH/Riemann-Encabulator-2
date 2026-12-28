@@ -4,7 +4,7 @@ Start here when the question fixes a mathematical object and several results mus
 
 For independent integer cochains, the [integral workflow](INTEGRAL-COMPRESSION.md) checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof. For interacting periods, presented abelian groups or cyclic towers, start with the [three integral examples](#compare-three-integral-questions) and the [causal compression guide](CAUSAL-COMPRESSION.md).
 
-This is a development feature. Use a matching checkout and wheel. The default development MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
+Use the matching alpha.10 checkout and MCP 0.8.0 wheel. The default MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
 ## One witness for two panels
 

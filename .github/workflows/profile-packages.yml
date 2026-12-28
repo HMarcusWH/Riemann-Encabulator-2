@@ -62,9 +62,11 @@ on:
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
-      - 'verification/release-packages-alpha9.json'
+      - 'verification/release-packages-alpha10.json'
       - 'verification/native_analytic_reference/Cargo.lock'
       - 'companions/discovery/native/Cargo.lock'
+      - 'companions/solver/Cargo.lock'
+      - 'companions/mcp/native/Cargo.lock'
       - 'verification/epochs/production-selection.json'
       - 'verification/release_scope.json'
       - 'verification/preview_preflight.py'
@@ -131,9 +133,11 @@ on:
       - 'verification/profile_package_consumer.rs'
       - 'verification/replay_profile_packages.py'
       - 'verification/reconcile_profile_packages.py'
-      - 'verification/release-packages-alpha9.json'
+      - 'verification/release-packages-alpha10.json'
       - 'verification/native_analytic_reference/Cargo.lock'
       - 'companions/discovery/native/Cargo.lock'
+      - 'companions/solver/Cargo.lock'
+      - 'companions/mcp/native/Cargo.lock'
       - 'verification/epochs/production-selection.json'
       - 'verification/release_scope.json'
       - 'verification/preview_preflight.py'
@@ -191,7 +195,7 @@ jobs:
         run: |
           python3 -B - <<'PYTHON'
           import json, pathlib, subprocess
-          manifest = pathlib.Path("verification/release-packages-alpha9.json")
+          manifest = pathlib.Path("verification/release-packages-alpha10.json")
           for package in json.loads(manifest.read_bytes())["packages"]:
               subprocess.run(["cargo", "+1.100.1", "doc", "--locked", "--offline",
                               "--no-deps", "--manifest-path", package["manifest"]], check=True)
@@ -229,12 +233,12 @@ jobs:
             --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --out "$RUNNER_TEMP/reconciled-release"
-      - name: Rehearse the twelve-package alpha.9 release offline
+      - name: Rehearse the twelve-package alpha.10 release offline
         run: |
           python3 -B verification/rehearse_alpha2.py \
             --artifacts "$RUNNER_TEMP/reconciled-release" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            > "$RUNNER_TEMP/reconciled-release/alpha9-dry-run.json"
+            > "$RUNNER_TEMP/reconciled-release/alpha10-dry-run.json"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

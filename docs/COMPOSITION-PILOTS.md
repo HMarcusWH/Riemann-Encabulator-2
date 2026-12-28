@@ -12,7 +12,7 @@ Each [request](../companions/solver/examples/composition/) specifies an ordered 
 
 ## Run and replay
 
-From the repository root, use a matching development build and a fresh output directory. Save the original request independently of the returned proof.
+From the repository root, use a matching alpha.10 build and a fresh output directory. Save the original request independently of the returned proof.
 
 ```sh
 solver=/absolute/path/to/encabulator-solver

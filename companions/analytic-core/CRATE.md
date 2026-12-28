@@ -1,15 +1,15 @@
 # Finite analytical decisions
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.9) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.9/analytic_core/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/companions/analytic-core/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.10/analytic_core/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/companions/analytic-core/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Check Fourier constraints and rank bounds without constructing the full matrix. Use the Rust library or install the `analytic-core` command.
 
 ## Install
 
-Add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
+For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-analytic-core = "=2.0.0-alpha.9"
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.10"
 ```
 
 ## Find the boundary of a Fourier constraint
@@ -32,11 +32,13 @@ The library distinguishes infeasibility from errors. Conditional inequalities re
 
 ## Install the command
 
+Use the locked dependencies from the crates.io release.
+
 ```sh
-cargo install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-analytic-core
+cargo install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
 The command prints `999900`, the minimum rank under these constraints.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)

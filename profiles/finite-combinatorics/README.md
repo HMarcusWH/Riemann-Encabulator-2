@@ -1,15 +1,17 @@
 # Finite determinants, sphere counts and signed Möbius sums
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.9/riemann_encabulator_finite_combinatorics/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+
+After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10/riemann_encabulator_finite_combinatorics/).
 
 Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The library also computes signed Möbius sums.
 
 ## Test an interlacing boundary
 
-Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_finite_combinatorics`.
+For a sibling application, put `riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_finite_combinatorics`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.9"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.10"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

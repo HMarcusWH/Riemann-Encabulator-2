@@ -1,15 +1,17 @@
 # Exact complex arithmetic and Hermitian forms
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.9/riemann_encabulator_exact_complex/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+
+After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.10/riemann_encabulator_exact_complex/).
 
 Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
 ## Check the squared modulus
 
-Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_exact_complex`.
+For a sibling application, put `riemann-encabulator-2-exact-complex = { path = "../Riemann-Encabulator-2/profiles/exact-complex" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_exact_complex`.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.9"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.10"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

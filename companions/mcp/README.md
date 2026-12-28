@@ -1,12 +1,99 @@
 # Riemann Encabulator 2 over MCP
 
-**Development checkout · published baseline MCP 0.7.0 and Rust alpha.9** · [Current MCP timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks) · [Published benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Check distribution status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The full catalog includes 156 tools. Use `engine_status` to check which backends are available locally.
+Use an AI client to ask a mathematical question, try a method and check the returned evidence. **MCP 0.8.0** pairs with the **Rust 2.0.0-alpha.10** checkout. [Check release availability](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) before using downloads.
 
-The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.7.0 is a separate companion to Rust 2.0.0-alpha.9.
+| What you need | Start here | Check |
+| --- | --- | --- |
+| Construct and replay proofs on Linux x86-64 or WSL2 | [Full installation](#install-from-source) | All 156 default tools pass their examples. |
+| Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 59 tools run with Python alone. Ask `engine_status` which backends are available. |
+| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` for the two extra composition calls. |
 
-[Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
+[Connect a client](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Workflow guide](#get-guidance-inside-a-client) · [Tool reference](#tool-reference) · [Troubleshooting](#troubleshooting)
 
-The [installed-client benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) produced 48 checked answers through the ten-tool `solver-composition` profile. A separate base-only installation reproduced all 48 receipts. Each stored pair supplies the original `request` and the complete `proof` for `composition_solve` with `action="check"`.
+## Install from source
+
+Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
+
+From the repository root at the revision you want to test, run the installer. It builds the worker and server from the same source.
+
+```sh
+python3 -I companions/mcp/install.py --full
+```
+
+<details>
+<summary>Install from GitHub without a checkout</summary>
+
+This [uv](https://docs.astral.sh/uv/getting-started/installation/) command runs the installer and source from the current public branch. To pin both downloads, replace `main` in the URL with a reviewed full commit hash and append `--revision` followed by that same hash.
+
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/main/companions/mcp/install.py --full --from-main
+```
+
+</details>
+
+Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
+
+The installer copies the engine and research inputs, provisions Python packages, builds seven executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every full-profile example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
+
+**Check success.** For this checkout expect **156 tools listed. 156 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+
+```sh
+./.mcp-local/venv/bin/encabulator-mcp --check-full
+./.mcp-local/venv/bin/encabulator-mcp --example core_replay
+```
+
+### Use the tested Linux bundle
+
+Use the [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) when available. Choose `encabulator-full-linux-x86_64-0.8.0.zip` and check its published SHA-256. The alpha.9 bundle is for reproducing MCP 0.7.0 only and lacks the solver.
+
+During preparation, use [the source installer](#install-from-source) or download `encabulator-full-linux-x86_64-<commit>` from a successful **main** run for the candidate commit in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Use a compatible x86-64 Linux system. Extract the artifact and open the directory containing `bundle.json`. Compare its revision and checksums with the workflow log. Keep `source.zip` compressed. Run the following command.
+
+```sh
+python3 -I install.py --bundle .
+```
+
+Use the installer included in the selected bundle. The bundle contains the tested native binaries and source. Python dependencies and missing Node and Lean runtimes still need an initial download. Use `--dest /path/to/a/new/folder` to put the installation elsewhere. Start the client in the Linux environment that owns the installation.
+
+To reproduce the 154-tool alpha.9 environment, download the [MCP 0.7.0 Linux x86-64 bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-full-linux-x86_64-0.7.0.zip). Compare its SHA-256 with the [distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json) and extract the ZIP. From the extracted 0.7.0 directory run `python3 -I install.py --bundle .`.
+
+### Base installation on Windows, macOS or Linux
+
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 59 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
+
+## Connect a client
+
+If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
+
+To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The ten-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
+
+For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
+
+| Client | Generated file | Where to put the entry |
+| --- | --- | --- |
+| [Codex CLI or IDE](https://developers.openai.com/codex/mcp) | `codex.toml` | Add the `[mcp_servers.encabulator]` block to `~/.codex/config.toml` or the trusted project's `.codex/config.toml`. On Windows the default user directory is `$HOME\.codex`. Check with `codex mcp list`. |
+| [VS Code with Copilot](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) | `copilot.json` | Add the entry to `mcpServers` in `~/.copilot/mcp-config.json` or in the workspace root's `.mcp.json`. Use the Copilot home override if configured. |
+| Other clients with an `mcpServers` object | `mcp.json` | Add the entry under `mcpServers` in the client's local MCP configuration. |
+| VS Code editor-managed Local configuration | `vscode.json` | Use the `servers` object in `.vscode/mcp.json` only if your existing setup uses that format. |
+
+Restart the client or reload its MCP servers. Approve the local command after reviewing it. Select the **encabulator** tools in your session. Install in the same operating system or remote workspace as the client process. A web-only chat cannot read a local configuration file.
+
+For a **manual configuration**, the generated command is the absolute path to `.mcp-local/venv/bin/python` on macOS and Linux, or `.mcp-local\venv\Scripts\python.exe` on Windows. Set the arguments to `["-IB", "-m", "encabulator_mcp"]`. Keep the command and each argument separate, including when a path contains spaces. Leave off `--check` and `--example` because both exit after a single run.
+
+### Streamable HTTP on the same machine
+
+For a client that accepts a URL, start the server yourself from the directory where you installed it. Leave that terminal open. Stop with Ctrl+C.
+
+```powershell
+.\.mcp-local\venv\Scripts\encabulator-mcp.exe --transport http --port 8765
+```
+
+```sh
+./.mcp-local/venv/bin/encabulator-mcp --transport http --port 8765
+```
+
+Choose Streamable HTTP and enter `http://127.0.0.1:8765/mcp`. Test with the same calculation below. The listener binds to IPv4 loopback. A cloud service cannot reach it. This package provides no hosted endpoint, OAuth provider or legacy SSE endpoint.
+
+On a shared machine, prefer stdio or set `ENCABULATOR_MCP_TOKEN` to a random secret of at least 32 visible non-space ASCII characters **before** launching HTTP. Supply the same secret as a bearer token in the client. Keep it out of project files, URLs and tool arguments. A client without the required token receives HTTP 401. An authenticated or unprotected browser GET returns 405. A Streamable HTTP client sends POST requests accepting both JSON and event-stream media types.
 
 ## Get guidance inside a client
 
@@ -28,6 +115,8 @@ The catalog distinguishes installed executables from tested results. For example
 On a tool error inspect `recovery`. A suggested alternative still needs the applicable inputs and its own check against the original question. If the tool is outside the profile, reconnect with the suggested profile. If its backend is missing, use a supported independent checker with existing evidence or the listed offline command. A rejected proof requires investigation. Changing the objective or dropping a premise cannot validate it.
 
 ## Solver workflow in this checkout
+
+The [installed-client benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) produced 48 checked answers through the ten-tool `solver-composition` profile. A separate base-only installation reproduced all 48 receipts. Each stored pair supplies the original `request` and the complete `proof` for `composition_solve` with `action="check"`. [Compare transport timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks).
 
 Build the matching server and native executable from the same commit. The published 0.7.0 artifacts predate this workflow. The new `solver` profile advertises eight tools. A client with no native binary can still inspect the goals and independently replay another installation's evidence.
 
@@ -83,84 +172,6 @@ python -IB companions/discovery/composition.py check --request REQUEST.json --pr
 ```
 
 For a formal request supply the trusted `--lean /installed/lean` option to both Python commands. Check the named theorem and its scope before drawing a conclusion about another presentation.
-
-## Install from source
-
-Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
-
-**Without a checkout**, use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the public installer in one command.
-
-```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/main/companions/mcp/install.py --full --from-main
-```
-
-This runs code from the current public branch and downloads its source archive. To pin both downloads, replace `main` in the URL with a reviewed full commit hash and append `--revision` followed by that same hash. You can also review and extract the [repository](https://github.com/HMarcusWH/Riemann-Encabulator-2) at the commit you trust. From its root run the following command instead.
-
-```sh
-python3 -I companions/mcp/install.py --full
-```
-
-Add **`--codex`** to either command for automatic registration with an installed Codex CLI. It checks for an existing server named `encabulator` and refuses to replace it. Otherwise the installer leaves client settings alone and prints paths to four [configuration snippets](#connect-a-client).
-
-The installer copies the engine and research inputs, provisions Python packages, builds seven executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every full-profile example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
-
-**Check success.** For this checkout expect **156 tools listed. 156 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
-
-```sh
-./.mcp-local/venv/bin/encabulator-mcp --check-full
-./.mcp-local/venv/bin/encabulator-mcp --example core_replay
-```
-
-### Use the tested Linux bundle
-
-Download the [MCP 0.7.0 Linux x86-64 bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-full-linux-x86_64-0.7.0.zip). Compare its SHA-256 with the [distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json) and extract the ZIP before running the command below.
-
-For a more recent build, download `encabulator-full-linux-x86_64-<commit>` from a successful **main** run of the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Use a compatible x86-64 Linux system. Extract the artifact and open the directory containing `bundle.json`. Compare its revision and checksums with the workflow log. Keep `source.zip` compressed. Run the following command.
-
-```sh
-python3 -I install.py --bundle .
-```
-
-The same runtime checks apply. The bundle contains the tested native binaries and source. Python dependencies and missing Node and Lean runtimes still need an initial download. Use `--dest /path/to/a/new/folder` to put the installation elsewhere. Start the client in the Linux environment that owns the installation.
-
-### Base installation on Windows, macOS or Linux
-
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 59 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
-
-## Connect a client
-
-If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
-
-To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The ten-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
-
-For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
-
-| Client | Generated file | Where to put the entry |
-| --- | --- | --- |
-| [Codex CLI or IDE](https://developers.openai.com/codex/mcp) | `codex.toml` | Add the `[mcp_servers.encabulator]` block to `~/.codex/config.toml` or the trusted project's `.codex/config.toml`. On Windows the default user directory is `$HOME\.codex`. Check with `codex mcp list`. |
-| [VS Code with Copilot](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) | `copilot.json` | Add the entry to `mcpServers` in `~/.copilot/mcp-config.json` or in the workspace root's `.mcp.json`. Use the Copilot home override if configured. |
-| Other clients with an `mcpServers` object | `mcp.json` | Add the entry under `mcpServers` in the client's local MCP configuration. |
-| VS Code editor-managed Local configuration | `vscode.json` | Use the `servers` object in `.vscode/mcp.json` only if your existing setup uses that format. |
-
-Restart the client or reload its MCP servers. Approve the local command after reviewing it. Select the **encabulator** tools in your session. Install in the same operating system or remote workspace as the client process. A web-only chat cannot read a local configuration file.
-
-For a **manual configuration**, the generated command is the absolute path to `.mcp-local/venv/bin/python` on macOS and Linux, or `.mcp-local\venv\Scripts\python.exe` on Windows. Set the arguments to `["-IB", "-m", "encabulator_mcp"]`. Keep the command and each argument separate, including when a path contains spaces. Leave off `--check` and `--example` because both exit after a single run.
-
-### Streamable HTTP on the same machine
-
-For a client that accepts a URL, start the server yourself from the directory where you installed it. Leave that terminal open. Stop with Ctrl+C.
-
-```powershell
-.\.mcp-local\venv\Scripts\encabulator-mcp.exe --transport http --port 8765
-```
-
-```sh
-./.mcp-local/venv/bin/encabulator-mcp --transport http --port 8765
-```
-
-Choose Streamable HTTP and enter `http://127.0.0.1:8765/mcp`. Test with the same calculation below. The listener binds to IPv4 loopback. A cloud service cannot reach it. This package provides no hosted endpoint, OAuth provider or legacy SSE endpoint.
-
-On a shared machine, prefer stdio or set `ENCABULATOR_MCP_TOKEN` to a random secret of at least 32 visible non-space ASCII characters **before** launching HTTP. Supply the same secret as a bearer token in the client. Keep it out of project files, URLs and tool arguments. A client without the required token receives HTTP 401. An authenticated or unprotected browser GET returns 405. A Streamable HTTP client sends POST requests accepting both JSON and event-stream media types.
 
 ## Try a mathematical workflow
 
@@ -320,20 +331,24 @@ uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.
 
 ### Install the wheel
 
-Download the [0.7.0 wheel and installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). For newer builds, sign in to GitHub and open a successful **main** run in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Under **Artifacts**, download `encabulator-mcp-<commit>` for the revision you trust. Extract the archive and open its folder. Compare the files with [the 0.7.0 hashes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json) or with the Linux job log for the selected build. Use the included `install.py` with the wheel from the same run.
+For MCP 0.8.0, get `encabulator-mcp-0.8.0.zip` from the [release page](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) when available. It includes the installer, wheel, source distribution and `SHA256SUMS`.
+
+For a candidate build, sign in to GitHub and open a successful **main** run for the candidate commit in the [MCP workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/workflows/mcp.yml). Under **Artifacts**, download `encabulator-mcp-<commit>` for the revision you trust. Extract the archive and open its folder. Compare the installer and wheel hashes with the Linux job log for that commit before running the installer. Use the included `install.py` with the wheel from the same run.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.7.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.7.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.8.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.8.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.7.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.7.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.8.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.8.0-py3-none-any.whl
 ```
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.7.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+To reproduce the previous release, download the [0.7.0 wheel and installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). Compare its contents with [the 0.7.0 hashes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json). For that ZIP, replace `0.8.0` with `0.7.0` in the commands above.
+
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.8.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -385,7 +400,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.7.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.8.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

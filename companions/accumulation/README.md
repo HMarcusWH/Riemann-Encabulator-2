@@ -1,6 +1,8 @@
 # Riemann Encabulator 2.0 · Recurrence memory
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.9) · [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [API 2.0.0-alpha.9](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.9/riemann_encabulator_accumulation/) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md)
+
+After publication, use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.10/riemann_encabulator_accumulation/).
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -8,13 +10,13 @@ Save a verified integer recurrence, recheck it on load and reuse it to simplify 
 
 ## Add the library
 
-Add this dependency to `Cargo.toml` under `[dependencies]`. Import the library as `riemann_encabulator_accumulation`.
+For a sibling application, put `riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation" }` under `[dependencies]` in `Cargo.toml`. After publication, you can use the crates.io dependency below. Import the library as `riemann_encabulator_accumulation`.
 
 ```toml
-riemann-encabulator-2-accumulation = "=2.0.0-alpha.9"
+riemann-encabulator-2-accumulation = "=2.0.0-alpha.10"
 ```
 
-The [alpha.9 three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Reuse a law on a second problem
 

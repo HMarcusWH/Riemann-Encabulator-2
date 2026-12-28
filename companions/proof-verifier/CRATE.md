@@ -1,15 +1,15 @@
 # Portable proof verifier
 
-[crates.io · 2.0.0-alpha.9](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.9/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/PERFORMANCE.md#rust-benchmarks)
 
 Replay a portable mathematical certificate in Rust. Supply a goal and rule policy independently of the proof. The verifier checks each step with exact arithmetic.
 
 ## Install
 
-Add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
+For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.9"
+riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.10"
 ```
 
 ## Select the exact filter policy
@@ -28,17 +28,19 @@ fn main() {
 }
 ```
 
-The policy permits just the problem and optimum rules. Select `bounds_policy()` for an interval instead. Select `linear_policy()` to accept closed linear certificates with up to 1,024 variables. It is policy version 2, which allows only the four linear rules; version 1 policies verify exactly as before. New in alpha.8, `verify_sparse` with `sparse_policy()` checks sparse linear statements. It is an opt-in pilot.
+The policy permits just the problem and optimum rules. Select `bounds_policy()` for an interval instead. Select `linear_policy()` to accept closed linear certificates with up to 1,024 variables. It is policy version 2, which allows only the four linear rules; version 1 policies verify exactly as before. Since alpha.8, `verify_sparse` with `sparse_policy()` checks sparse linear statements. It is an opt-in pilot.
 
 Selecting a policy alone establishes no result. Call `verify` with the proof, expected goal and policy. Keep a separate copy of the input and check the returned receipt.
 
 ## Install the command
 
+Use the locked dependencies from the crates.io release.
+
 ```sh
-cargo install --locked --version "=2.0.0-alpha.9" riemann-encabulator-2-proof-verifier
+cargo install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-proof-verifier
 encabulator-proof-verifier optimum-policy
 ```
 
 The command prints the two allowed rules and the resource limits as JSON. `encabulator-proof-verifier linear-policy` prints policy version 2.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.9) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/accf712e3babead94e7b8b9121791d78f92fa6d3/docs/API.md#rust-packages-and-entry-points)
