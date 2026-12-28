@@ -1,5 +1,13 @@
 # Closing the two generated panels
 
+## Outcome
+
+[Implementation `694bffb8`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49) decided all 48 requests. Each seed produced 13 positive certificates and 11 obstructions. All 16 finite controls agreed with alpha.9. The original cases and [proofs](../verification/measurements/pr64/results/proofs.json) can be [checked offline](../verification/measurements/pr64/README.md#replay-the-48-proofs).
+
+## Local regression checks
+
+The Linux run passed 805 Rust tests in each of debug and release across 16 manifests, both opt-in release stress tests, 787 verification tests and 432 tests on the installed MCP wheel. All seven profiles passed their full-install probes. The separate base installation reported construction unavailable and replayed all 48 stored proofs. The solver workflow also passed the historical catalogue checks, Lean translations, elliptic and Zeta replays, resume and offline delivery. These checks cover development source and local packages. Release qualification is separate.
+
 ## Acceptance plan
 
 Start from the [original measurements](../verification/measurements/pr64/README.md) at `10757671`. Keep both sets of 24 request hashes, the names, the expected answers, the alpha.9 finite controls and the earlier 40 decisions. The two seeds vary the same templates. The eight diagnostic rewrites are separate questions and earn no credit.

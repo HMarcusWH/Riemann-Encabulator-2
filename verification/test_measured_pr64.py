@@ -21,6 +21,30 @@ def read(name):
 
 
 class Measurements(unittest.TestCase):
+    def test_closed_panels(self):
+        closure = runpy.run_path(str(HERE / "closure.py"))
+        report, pairs = read("closure"), read("proofs")
+        original = read("solver")
+        self.assertEqual(closure["verify"](report, pairs),
+                         dict(certified=26, obstructed=22, unknown=0))
+        revision = "694bffb8a6d5a306c66a2c114a19982b545a2e49"
+        environment = report["composition"]["environment"]
+        self.assertEqual(environment["revision"], revision)
+        self.assertIs(environment["dirty"], False)
+        generator = ROOT / "companions/solver/tests/new_problem_campaign.py"
+        for tag in ("primary", "control"):
+            panel = report[tag]
+            self.assertEqual(panel["revision"], revision)
+            self.assertEqual(panel["campaign_sha256"], sha256(generator.read_bytes()).hexdigest())
+            self.assertEqual(panel["by_kind"]["causal_complex"], dict(certified=6, obstructed=6))
+            self.assertEqual(panel["totals"]["correct_decisions"], 24)
+            for key, value in (("oracle", {"answer": False}), ("status", "unknown"),
+                               ("request_sha256", "0"*64)):
+                altered = deepcopy(panel)
+                altered["cases"][0][key] = value
+                with self.assertRaises(ValueError):
+                    closure["audit"]["check_decisions"](original[tag], altered)
+
     def test_rust_report(self):
         folder = MEASURE / "pr64-rust"
         text = subprocess.check_output([sys.executable, "-IB", "-X", "utf8", folder / "report.py"],

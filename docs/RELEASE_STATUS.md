@@ -2,6 +2,8 @@
 
 ## Current source checkout
 
+The [subsequent solver run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) checked all 48 original requests on [`694bffb8`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49). Use the matching development wheel and native producer, or replay the stored proofs with Python alone. This is a source improvement since alpha.9.
+
 The [28 December pre-release replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) covers the merged solver and an updated development wheel. The Linux preview checked 5,275 exact cases and 65 staged recipes per mode. It recorded `release_admission=BLOCKED` as expected for a technical preview. No new version, publication approval or release artifacts are implied.
 
 **[Rust 2.0.0-alpha.9 and MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) shipped on 27 December 2026.** [Install a crate](GETTING_STARTED.md#install-from-cratesio), [build from the tag](GETTING_STARTED.md#install-from-a-local-checkout) or [connect an MCP client](../companions/mcp/README.md#install-from-source). The [release manifest](../verification/release-packages-alpha9.json) lists all twelve Rust packages.

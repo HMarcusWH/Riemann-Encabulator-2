@@ -1,8 +1,60 @@
 # End-to-end replay after PR 64
 
-**28 December 2026** · [Rust timings](../pr64-rust/RESULTS.md) · [Solver samples](results/solver.json) · [Reproduce](#reproduce) · [Published alpha.9 measurements](../alpha9/README.md)
+**28 December 2026** · [Rust timings](../pr64-rust/RESULTS.md) · [Current samples](results/closure.json) · [Earlier samples](results/solver.json) · [Reproduce](#reproduce) · [Published alpha.9 measurements](../alpha9/README.md)
 
-The automatic planner decided **40 of 48** generated requests. Of those, 22 met the positive objective and 18 had a checked obstruction. Eight remained open. Every decision agreed with the independent calculation. The two seeds vary the same 24 problem templates. This experiment measures transfer within the supported domains. It cannot estimate a general success rate or establish a new theorem.
+The automatic planner now decides **48 of 48** original requests. The [implementation](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49) returns 26 positive certificates and 22 checked obstructions. All 40 earlier decisions hold. Both parameter sets use the same 24 designed templates. This regression panel tests transfer within those families. It does not estimate a general success rate.
+
+| Original inputs, both seeds | Certified | Obstructed | Unknown |
+| --- | ---: | ---: | ---: |
+| Maps of presented groups | 8 | 8 | 0 |
+| Cyclic towers | 6 | 2 | 0 |
+| Interacting periodic complexes | 12 | 12 | 0 |
+| Total | 26 | 22 | 0 |
+
+## Replay the 48 proofs
+
+Run this from the checkout root with Python 3.11 or later. No Rust worker, MCP server, Lean installation or third-party Python package is required for this step.
+
+~~~sh
+python -IBS verification/measurements/pr64/closure.py
+~~~
+
+The [proof bundle](results/proofs.json) contains 48 pairs of a request and its full proof, primary seed first. [Replay](closure.py) regenerates the requests and checks them against the original request hashes and oracles. It verifies the proofs and compares the resulting receipts with the [new observations](results/closure.json). For an MCP check of one pair `[q, p]`, send `request=q`, `proof=p` and `action="check"` to `composition_solve` in the matching `solver-composition` profile. Each proof pins its checker. Use this checkout's verifier when replaying the bundle.
+
+The [causal changes](../../../docs/CAUSAL-COMPRESSION.md) decided the four formerly open templates for both seeds without an external rewrite.
+
+| Template | Decision on each original request | Evidence |
+| --- | --- | --- |
+| `no_scalar_unit` | Certified compression | The selected rows and columns are both `[0,1]`. The leading minor has determinant −1 at zero. |
+| `sheared_product` | Certified strong convergence | Subtract the previous period's second residual row from the first. The resulting target is complete on the product. |
+| `sheared_sum` | Obstructed strong convergence | The same reversible operation exposes repeating torsion on finite support. |
+| `sum_after_failed_pivot` | Obstructed strong convergence | A polynomial projection detects a repeated cokernel. The pivot still fails and `convergence` stays null. The Smith numbers describe the quotient only. |
+
+On each of the last three templates the torsion orders are 7 and 42 in the primary panel, 3 and 12 in the control. The original 16 finite comparisons still match the alpha.9 Smith certificates. Independent Python and installed MCP review each rejected 48 resealed proof changes and 48 wrong-request substitutions. The base wheel reproduced the 48 receipts without native workers. These are exact computational checks. No request in this panel asked for a formal Lean proof.
+
+### Additional parameter checks
+
+The [variation runner](variations.py) exercised the same 24 templates with 16 more seeds using the offline planner and independent checker. All 384 attempts matched their oracles. Deduplicating by request digest left 335 distinct inputs, eight of which were already in the two fixed panels. The other **327 inputs** yielded 176 positive certificates and 151 obstructions. They include 192 interacting complexes, 88 presented maps and 47 towers. These counts stay separate from the 48 MCP replays.
+
+~~~sh
+python -IBS verification/measurements/pr64/variations.py "$ENCABULATOR_SOLVER"
+~~~
+
+### Current solver and transport clocks
+
+| Clock | Primary | Parameter control |
+| --- | ---: | ---: |
+| Offline plan, CLI construction and acceptance | 12.28 ms | 15.96 ms |
+| Separate Python checker | 2.26 ms | 3.21 ms |
+| MCP plan | 247.14 ms | 262.99 ms |
+| MCP solve | 244.93 ms | 257.71 ms |
+| MCP checker without producer | 241.59 ms | 228.93 ms |
+
+The clean checkout at `694bffb8` ran on a shared Linux x86-64 host with other regression jobs active. The primary panel pools three solves per case, the control one. Python replay excludes interpreter startup. Each MCP time is one stdio round trip per case including isolated worker startup. Schema validation by the client is outside the timer. On the separate 52-method panel the median CLI solve took 4.36 ms, MCP solve 296.53 ms and MCP replay 287.21 ms. These timings do not establish a speed change. See [Rust measurements](../../../docs/SOLVER_PERFORMANCE.md) for the separate 32-trial comparisons.
+
+## Earlier PR 64 run
+
+The automatic planner originally decided **40 of 48** generated requests. Of those, 22 met the positive objective and 18 had a checked obstruction. Eight remained open. Every decision agreed with the independent calculation. The two seeds vary the same 24 problem templates. This experiment measures transfer within the supported domains. It cannot estimate a general success rate or establish a new theorem.
 
 The Rust binaries, historical replays and package preview used [the merged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/218f24fc949f421376c631931d7b3d8cd486a3a7). The installed-client audit used a wheel rebuilt from the source distribution with the guidance and recovery changes in this branch. Its version string still reads 0.7.0. The tagged package predates the solver. The composition campaign records a dirty checkout because the tests, guidance and documentation were being edited. The report binds the generator, binaries, corpus, plans' registry and individual receipts by digest.
 
@@ -38,9 +90,11 @@ Each of four templates stayed unknown for both seeds. The diagnostic section of 
 | `sheared_sum` | The same shear with finite support | Undo the shear and verify the incomplete target obstruction |
 | `sum_after_failed_pivot` | The chosen inverse needs infinite support | Verify the polynomial projection to the residual target and test that target for incompleteness |
 
-For the last row, the harness checks `C − LA = 0` and `F − LB = S` coefficient by coefficient. Lifting the partial sums through the lower coordinates explains the obstruction. The reported Smith data belong to `S`. The next solver work is to produce checkable evidence for block selection, reversible polynomial operations and one-way projections while preserving the original assembly and objective.
+For the last row, the harness checks `C − LA = 0` and `F − LB = S` coefficient by coefficient. Lifting the partial sums through the lower coordinates explains the obstruction. The reported Smith data belong to `S`. The [follow-up](#replay-the-48-proofs) now supplies those certificates within the original objectives.
 
 ## Installed workflows
+
+The counts here belong to the initial PR 64 run. The [later development build](../../../docs/CAUSAL-CLOSURE.md#local-regression-checks) passed 432 MCP tests and reproduced every profile's availability table, including checker-only review in the base environment.
 
 [Profile results](results/profiles.json) · [Updated wheel timings](results/updated-mcp.json) · [Connection guide](../../../docs/END_TO_END.md#check-a-solver-connection)
 
@@ -62,6 +116,8 @@ The profiles overlap. The two composition calls are opt-in. The base install has
 - All 16 Rust manifests passed 793 tests in each mode. The two opt-in stress tests passed in release. The proof runtime passed 300 Node tests plus two verifier artifact tests. WASI matched all 88 native Zeta-23 receipts and rejected all 88 changed goals. No release or independent approval follows from these results.
 
 ## What the renewed measurements say
+
+These comparison rows and the clocks below are the original observations from `218f24fc`. Use the [current solver run](#current-solver-and-transport-clocks) for the causal extensions.
 
 The host was Linux x86-64, CPython 3.12.16 and Node 24.24.0. Other jobs ran concurrently on the same host. Compare within paired experiments and use absolute clocks for planning only.
 
@@ -105,9 +161,13 @@ git worktree add --detach "$work/alpha9" d6bd63f748196c6728807f4a00d954a2ed86b5f
 cargo build --locked --release --manifest-path "$work/alpha9/companions/mcp/native/Cargo.toml" \
     --target-dir "$work/old" --bin encabulator-linear
 bash "$audit/solver.sh" "$work/old/release/encabulator-linear" "$work/solver"
+python -IBS "$audit/closure.py" --solver "$ENCABULATOR_SOLVER" \
+    --report "$work/solver/solver.json" --proofs "$work/new-proofs.json"
 python -IB "$audit/profiles.py" "$work/profiles" --base-python "$BASE_PYTHON"
 python -IB verification/test_measured_pr64.py
 ~~~
+
+To reproduce the earlier 40-decision run, use the [first audit checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/107576714ba465306c48e5e7393e067efc4e650b) and its harness with the original Rust binaries from `218f24fc`. The archived [results](results/solver.json) retain the separate diagnostic requests.
 
 For the earlier workloads use the [environment and controls](../alpha9/README.md#repeat-a-suite) and the [Rust driver](../pr64-rust/README.md#reproduce). Use a clean worktree for the merged benchmark subject. Keep the driver from this audit checkout. The proof driver enables NumPy when constructing the separation data, then verifies them with `-IBS`. Install the pinned CLUE checkout's requirements for the ODE comparison.
 
