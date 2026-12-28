@@ -112,7 +112,7 @@ class Workflows(unittest.TestCase):
         def read(path):
             return json.loads((ROOT/path).read_bytes())
         db = workflows.catalogue()
-        self.assertEqual(len(db["workflows"]), 71)
+        self.assertEqual(len(db["workflows"]), 78)
         self.assertEqual(len(db["sequences"]), 8)
         engine = research_math._engine()
         analysis = read("companions/discovery/analysis/checker_dependencies.json")["rules"]
@@ -149,7 +149,7 @@ class Workflows(unittest.TestCase):
     def test_every_profile(self):
         for profile in registry.PROFILES:
             index = guidance.lookup(profile, "workflows")
-            self.assertEqual(len(index["workflows"]) + len(index["other_profiles"]), 71)
+            self.assertEqual(len(index["workflows"]) + len(index["other_profiles"]), 78)
             for key in index["workflows"]:
                 result = guidance.lookup(profile, "workflow:"+key)
                 self.assertEqual(set(result["tools"]), set(result["calls"]))

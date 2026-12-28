@@ -72,7 +72,7 @@ impl<'a> Minors<'a> {
     fn block(&mut self, finite: bool) -> Option<(Vec<usize>, Vec<usize>)> {
         let (x, y) = (self.matrix.width, self.matrix.rows.len());
         let polynomial = finite && self.matrix.length() > 1;
-        for p in 2..=x.min(y).min(6) {
+        for p in 2..=x.min(y).min(7) {
             let columns = combinations(x, p);
             for rows in combinations(y, p) {
                 for cols in &columns {

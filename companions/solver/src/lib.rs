@@ -30,6 +30,7 @@ impl Meter {
 }
 mod api;
 mod boardman;
+mod lifts;
 mod relation;
 pub use api::*;
 pub mod composition;

@@ -19,7 +19,8 @@ CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
 IC = {"causal_complex":"check_ic", "integral_tower":"check_ic", "presented_map":"check_ic_presented"}
-NATIVE = set(IC) | {"parametric", "integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
+LINEAR = {"joint_tensor_lift","tower_section","k0_comparison"}
+NATIVE = set(IC) | LINEAR | {"contracted_convergence", "parametric", "integral_schur", "rational_panels", "indexed_couple", "filtered_family"}
 
 
 @lru_cache(maxsize=20)
@@ -117,7 +118,20 @@ def validate(req, *, _derive=None):
          "unapproved rule policy")
     need(names(p["allowed_operations"]) <= {k for r in rules for k in r["requires"]} and
          names(p.get("preferred_strategies",[])) <= {r["strategy"] for r in rules}, "unknown operation or hint")
-    if kind in IC:
+    if kind in LINEAR:
+        load("check_composition_lift").compile_system(s)
+    elif kind=="contracted_convergence":
+        fields(s,"kind source target grading")
+        src=s["source"]
+        need(p["version"]==2 and s["target"]=="colimit" and s["grading"]=="cohomological"
+             and type(src)==dict,"source target or grading")
+        if src.get("kind")=="integral_schur":
+            load("check_integral_schur").validate(src)
+            need(src["index"] is None,"indexed target needs comparison")
+        else:
+            need(src.get("kind")=="causal_complex" and src.get("objective")=="strong","expected strong causal objective")
+            load("check_ic").read_causal(src)
+    elif kind in IC:
         api = load(IC[kind])
         if kind == "causal_complex":
             api.read_causal(s)
@@ -200,9 +214,12 @@ def options(req,s):
     for r in REGISTRY["rules"]:
         if r["kind"] != s["kind"]:
             continue
-        need(r["predicate"] == o["predicate"] and r["binding"] == "identical_subject"
+        derived=s["kind"]=="contracted_convergence"
+        need(r["predicate"] == o["predicate"] and r["binding"] == ("derived_from_source" if derived else "identical_subject")
              and set(r["projections"]) == {item[0] for item in r["slots"][:-1]}, "invalid rule signature")
         missing = []
+        if derived and r["strategy"]=="projected_refutation" and s["source"].get("assembly")!="direct_sum":
+            missing.append("direct_sum")
         if r["strategy"] == "whole_limit" and s["target"] != "limit":
             missing.append("limit_target")
         if o["required_rule"] not in (None,r["rule"]):
@@ -211,7 +228,7 @@ def options(req,s):
         causal = (s["kind"] == "causal_complex" and s["assembly"] != "direct_sum"
                   and s["objective"] == "compression" and any(c[0] for c in s["cells"]))
         translated = s["kind"] == "parametric" and s["law"]["type"] in ("shift", "shear")
-        if o.get("formal") and not (causal or translated or s["kind"] in ("filtered_family","integral_schur")):
+        if o.get("formal") and not (s["kind"] in LINEAR or derived or causal or translated or s["kind"] in ("filtered_family","integral_schur")):
             missing.append("formal_instance")
         slots, depths = [], {}
         for name,method,parents in r["slots"]:
@@ -243,6 +260,8 @@ def options(req,s):
             reserve = sum(4096+4*(len(raw(g["data"]))-1) if "data" in g else 1 for g in goals.values())
         if s["kind"] in IC:
             reserve = 32768
+        if derived and s["source"]["kind"]=="causal_complex":
+            reserve += 32768
         choice["estimate"] = dict(min_attempts=len(slots),goal_bytes=size,min_replay_work=reserve)
         result.append(choice)
     hints = p.get("preferred_strategies",[])
@@ -260,7 +279,15 @@ def checker_identity(kind):
     """Pin checker sources and the data they interpret, excluding producers."""
     paths = [HERE/"check_composition.py", DATA/"composition.json", DATA/"catalogue.json",
              HERE/"check_case_contract.py", HERE/"check_solver.py", HERE/"check_linear.py"]
-    if kind in IC:
+    if kind in LINEAR:
+        paths.extend(HERE/name for name in ("check_composition_lift.py","check_integral_schur.py",
+                     "check_composition_schur.py","check_composition_formal.py"))
+    elif kind=="contracted_convergence":
+        paths.extend(HERE/name for name in ("check_contracted_convergence.py","check_composition_contracted.py",
+            "check_ic.py","check_integral_schur.py","check_composition_schur.py","check_composition_formal.py",
+            "check_composition_causal.py"))
+        paths.extend(ROOT/"companions/boardman/lean"/(n+".lean") for n in load("check_composition_contracted").PINS)
+    elif kind in IC:
         paths.append(HERE / (IC[kind]+".py"))
         if kind == "causal_complex":
             paths.extend(HERE/name for name in ("check_composition_causal.py", "check_composition_schur.py",
@@ -309,7 +336,10 @@ def questions(req,s,choice):
     # Project onto detached objects so exported goals cannot edit either
     # the caller's question or the installed filtered-family presentation.
     s = deepcopy(s)
-    if s["kind"] in IC or s["kind"] in ("integral_schur", "parametric"):
+    if s["kind"]=="contracted_convergence":
+        return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"],
+                request_sha256=digest(req),source_sha256=digest(s["source"])) for slot in choice["slots"]}
+    if s["kind"] in LINEAR or s["kind"] in IC or s["kind"] in ("integral_schur", "parametric"):
         return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"]) for slot in choice["slots"]}
     if choice["engine"] == "python":
         q = load("check_composition_pilots").goals(s)
@@ -433,7 +463,11 @@ def _verify(req, proof, lean, derive):
     structural = choice["nodes"]+len(raw(proof))//64
     if structural + choice["estimate"]["min_replay_work"] > l["replay_work"]:
         raise OverflowError("insufficient structural or provider work")
-    if s["kind"] in IC:
+    if s["kind"] in LINEAR:
+        claim,met=load("check_composition_lift").check(req,s,proofs,load,digest,raw,structural)
+    elif s["kind"]=="contracted_convergence":
+        claim,met,ctx=load("check_contracted_convergence").check(req,s,choice,proofs,load,digest,raw,structural)
+    elif s["kind"] in IC:
         kind = s["kind"]
         if l["max_bits"] < (65536 if kind == "presented_map" else 4096):
             raise OverflowError("integral arithmetic allocation")
@@ -459,7 +493,15 @@ def _verify(req, proof, lean, derive):
     else:
         claim,met = native_check(req,s,choice,goals,proofs,structural)
     formal = req["objective"].get("formal",False)
-    if formal and s["kind"] == "parametric":
+    if formal and s["kind"] in LINEAR:
+        need(lean is not None,"formal checker unavailable")
+        receipt=load("check_composition_lift").certify(s,proofs,lean,load,digest,proof["formal_receipt"])
+        need(raw(receipt)==raw(proof["formal_receipt"]),"changed simultaneous receipt")
+    elif formal and s["kind"]=="contracted_convergence":
+        need(lean is not None,"formal checker unavailable")
+        receipt=load("check_composition_contracted").certify(req,candidate,ctx,lean,proof["formal_receipt"])
+        need(raw(receipt)==raw(proof["formal_receipt"]),"changed source theorem")
+    elif formal and s["kind"] == "parametric":
         need(lean is not None, "formal checker unavailable")
         receipt = load("check_composition_conditions").certify(s, proofs["root"]["conditions"], lean, load)
         need(raw(receipt) == raw(proof["formal_receipt"]), "changed family formal receipt")

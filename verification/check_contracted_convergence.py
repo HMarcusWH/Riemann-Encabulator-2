@@ -1,0 +1,105 @@
+"""Independent arithmetic and topology of the source-derived graph."""
+def need(ok,why):
+    if not ok:
+        raise ValueError(why)
+
+
+def sections(api, x, submitted, a):
+    """For every differential D check U D V = S. The last columns of V
+    generate ker D freely. V^-1 maps boundaries to their relations there.
+    The inclusions, quotient and connecting map are obtained by restricting
+    the identity, the coordinate restriction and the unreduced differential.
+    """
+    w=x["weights"]
+    dims=list(map(len,w))
+    d=[a.matrix(f,dims[j+1],dims[j]) for j,f in enumerate(x["differentials"])]
+    levels=sorted({t for ws in w for t in ws})
+    api.size(submitted,len(levels))
+    total=[]
+    for level,record in zip(levels,submitted,strict=True):
+        api.fields(record,"level A E")
+        need(api.same(record["level"],level),"filtration break")
+        for key in ("A","E"):
+            part=record[key]
+            api.fields(part,"coordinates smith")
+            keep=[[i for i,t in enumerate(ws) if t==level or key=="A" and t>level] for ws in w]
+            need(api.same(keep,part["coordinates"]),"changed filtered basis")
+            maps=[f.take(keep[j+1],keep[j]) for j,f in enumerate(d)]
+            last=a.zeros(len(keep[0]),0)
+            for j,(f,ev) in enumerate(zip(maps,api.size(part["smith"],len(d)),strict=True)):
+                if f.m and f.n:
+                    diag,_,basis,_,inv=api.smith(f,ev)
+                    rank=len(diag)
+                else:
+                    need(ev is None,"nonempty zero map")
+                    basis=inv=a.eye(f.n)
+                    rank=0
+                rel=inv @ last
+                need(not any(any(row) for row in rel.rows[:rank]),"boundary outside kernel")
+                cols=list(range(rank,f.n))
+                cycles=basis.take(range(f.n),cols)
+                coords=inv.take(cols,range(f.n))
+                need(f @ cycles==a.zeros(f.m,len(cols)) and
+                     cycles @ coords @ last==last,"cycle generators or boundary descent")
+                if key=="A" and level==levels[0]:
+                    total.append((cycles @ coords).rows)
+                last=f
+    return total+[a.eye(dims[-1]).rows]
+
+
+def check(req,s,choice,proofs,load,digest,raw,structural=0):
+    limits=req["limits"]
+    source=s["source"]
+    projected=choice["strategy"]=="projected_refutation"
+    work=limits["replay_work"]-structural
+    bits=limits["max_bits"]
+    cert=proofs["projection" if projected else "reduction"]
+    root=dict(source_sha256=digest(source),target=s["target"])
+    context={}
+    if source["kind"]=="integral_schur":
+        api=load("check_integral_schur")
+        api.fields(cert,"response contraction root")
+        a=api.Arithmetic(bits,work)
+        claim,_=api.check(source,cert,bits,work,arithmetic=a)
+        reduced=claim["reduced"]
+        coupled=proofs["couples"]
+        api.fields(coupled,"source reduced connecting_degree page_origin")
+        need(raw([coupled["connecting_degree"],coupled["page_origin"]])==b"[1,0]\n","page convention")
+        for key,x in (("source",source),("reduced",reduced)):
+            context[key]=sections(api,x,coupled[key],a)
+        weights=[t for ws in source["weights"] for t in ws]
+        torsion=[t for t in claim["smith_diagonal"] if t!="1"]
+        degree=source["degree"]+1
+        root.update(image_member=claim["image_member"],torsion=torsion,torsion_degree=degree)
+        w=reduced["weights"]
+        if len(w)==2 and len(w[0])==len(w[1])==1 and w[0][0]+1==w[1][0]:
+            root["first_differential"]=reduced["differentials"][0][0][0]
+        need(raw(proofs["target"])==raw(dict(model="cycles_mod_boundaries",degree=degree,torsion=torsion)),
+             "changed cohomology presentation")
+        expected=dict(criterion="exiting",low=min(weights),high=max(weights)+1)
+        strong=True
+    else:
+        if bits<4096 or work<32768+len(proofs):
+            raise OverflowError("causal replay budget")
+        c=load("check_ic").check(source,cert)
+        need(("projection" in cert["witness"])==projected,"wrong projection rule")
+        if projected:
+            need(not c["compression"] and c["obstruction"]=="incomplete_target","missing source obstruction")
+            t=c["projected_target"]
+            need(raw(t)==raw(proofs["cokernel"]),"changed projected quotient")
+        else:
+            t=c["convergence"]
+            need(c["compression"] and t and raw(t)==raw(proofs["target"]),"missing target")
+            need(raw(proofs["couples"])==raw(dict(assembly=source["assembly"],delay=t["delay"],
+                 connecting_degree=1,pivot=cert["witness"].get("selected"))),"changed causal couple")
+        strong=t["strong"]
+        expected=dict(criterion="delayed" if strong else "incomplete_target",support=source["assembly"])
+        root.update({k:t[k] for k in ("head_free","delay","torsion")})
+        if not strong:
+            root.update(reason="incomplete_target")
+    need(raw(expected)==raw(proofs["incomplete" if projected else "premises"]),"changed criterion")
+    scope="source_strong" if strong else "source_refutation"
+    root.update(status="certified" if strong else "obstructed",strong_convergence=strong,
+                formal_scope=scope if req["objective"].get("formal") else "computational")
+    need(raw(root)==raw(proofs["root"]),"changed source verdict")
+    return root,strong,context

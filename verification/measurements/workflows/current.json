@@ -2,10 +2,10 @@
   "format": "encabulator/discovery-evaluation-v1",
   "method": "deterministic_no_model",
   "search_source_sha256": "a060034efbc8d2b84106c8fcceedeb8bc4a4b76d46d127a97094366f84a83d7b",
-  "registry_sha256": "1517065a59921a46949fb9c8985433541f3f76f923da712cd63a483272636336",
+  "registry_sha256": "b6909e70aadfa6af1888bf14d5418c092b6e59042e5190b9bfc8a79d115932ed",
   "guide_bytes": {
     "max": 3528,
-    "median": 2053
+    "median": 2069.5
   },
   "splits": {
     "development": {
@@ -23,7 +23,7 @@
           "ids": [
             "W42",
             "W01",
-            "W22"
+            "W70"
           ],
           "expected": [
             "W42"
@@ -32,7 +32,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 815
+          "search_bytes": 782
         },
         {
           "index": 2,
@@ -139,7 +139,7 @@
           "ids": [
             "W52",
             "F01",
-            "W04"
+            "W51"
           ],
           "expected": [
             "W52"
@@ -148,7 +148,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 795
+          "search_bytes": 754
         },
         {
           "index": 10,
@@ -201,7 +201,8 @@
         {
           "index": 13,
           "ids": [
-            "W02"
+            "W02",
+            "W07"
           ],
           "expected": [
             "W02"
@@ -210,14 +211,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 301
+          "search_bytes": 599
         },
         {
           "index": 14,
           "ids": [
             "W59",
             "W55",
-            "W58"
+            "W68"
           ],
           "expected": [
             "W59"
@@ -226,14 +227,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 778
+          "search_bytes": 744
         },
         {
           "index": 15,
           "ids": [
             "W62",
-            "W63",
-            "F08"
+            "W64",
+            "W63"
           ],
           "expected": [
             "W62"
@@ -242,14 +243,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 786
+          "search_bytes": 816
         },
         {
           "index": 16,
           "ids": [
             "W17",
             "F06",
-            "W12"
+            "W70"
           ],
           "expected": [
             "W17",
@@ -259,14 +260,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 896
+          "search_bytes": 900
         },
         {
           "index": 17,
           "ids": [
             "W61",
             "W60",
-            "W34"
+            "W65"
           ],
           "expected": [
             "W61"
@@ -275,14 +276,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 956
+          "search_bytes": 850
         },
         {
           "index": 18,
           "ids": [
             "W56",
-            "W05",
-            "W57"
+            "W69",
+            "W05"
           ],
           "expected": [
             "W56"
@@ -291,14 +292,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 717
+          "search_bytes": 738
         },
         {
           "index": 19,
           "ids": [
             "W13",
             "W21",
-            "W10"
+            "W70"
           ],
           "expected": [
             "W13"
@@ -307,14 +308,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 863
+          "search_bytes": 877
         },
         {
           "index": 20,
           "ids": [
             "W16",
             "W58",
-            "W33"
+            "W68"
           ],
           "expected": [
             "W16",
@@ -324,7 +325,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 940
+          "search_bytes": 843
         },
         {
           "index": 21,
@@ -383,7 +384,7 @@
           "ids": [
             "W57",
             "W51",
-            "F04"
+            "W64"
           ],
           "expected": [
             "W57"
@@ -392,14 +393,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 680
+          "search_bytes": 686
         },
         {
           "index": 26,
           "ids": [
             "W60",
-            "W27",
-            "W24"
+            "W14",
+            "W27"
           ],
           "expected": [
             "W60"
@@ -408,7 +409,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 815
+          "search_bytes": 790
         },
         {
           "index": 27,
@@ -440,13 +441,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 882
+          "search_bytes": 893
         },
         {
           "index": 29,
           "ids": [
             "W12",
-            "W17"
+            "W17",
+            "W22"
           ],
           "expected": [
             "W12"
@@ -455,7 +457,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 549
+          "search_bytes": 840
         },
         {
           "index": 30,
@@ -494,7 +496,7 @@
           "ids": [
             "W18",
             "W41",
-            "W10"
+            "W69"
           ],
           "expected": [
             "W18"
@@ -503,7 +505,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 810
+          "search_bytes": 783
         }
       ]
     },
@@ -536,7 +538,8 @@
           "index": 2,
           "ids": [
             "W02",
-            "W05"
+            "W05",
+            "W33"
           ],
           "expected": [
             "W02"
@@ -545,7 +548,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 575
+          "search_bytes": 905
         },
         {
           "index": 3,
@@ -561,7 +564,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 897
+          "search_bytes": 908
         },
         {
           "index": 4,
@@ -609,13 +612,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 975
+          "search_bytes": 989
         },
         {
           "index": 7,
           "ids": [
             "W07",
-            "W02"
+            "W02",
+            "W69"
           ],
           "expected": [
             "W07"
@@ -624,7 +628,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 599
+          "search_bytes": 805
         },
         {
           "index": 8,
@@ -643,7 +647,8 @@
         {
           "index": 9,
           "ids": [
-            "W09"
+            "W09",
+            "W63"
           ],
           "expected": [
             "W09"
@@ -652,7 +657,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 354
+          "search_bytes": 600
         },
         {
           "index": 10,
@@ -735,8 +740,8 @@
           "index": 15,
           "ids": [
             "W15",
-            "W05",
-            "W06"
+            "W66",
+            "W05"
           ],
           "expected": [
             "W15"
@@ -745,12 +750,13 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 955
+          "search_bytes": 849
         },
         {
           "index": 16,
           "ids": [
-            "W16"
+            "W16",
+            "W21"
           ],
           "expected": [
             "W16"
@@ -759,14 +765,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 343
+          "search_bytes": 640
         },
         {
           "index": 17,
           "ids": [
             "W17",
-            "W12",
-            "W49"
+            "W69",
+            "W12"
           ],
           "expected": [
             "W17"
@@ -775,12 +781,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 923
+          "search_bytes": 866
         },
         {
           "index": 18,
           "ids": [
-            "W18"
+            "W18",
+            "W70",
+            "W13"
           ],
           "expected": [
             "W18"
@@ -789,7 +797,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 359
+          "search_bytes": 887
         },
         {
           "index": 19,
@@ -805,7 +813,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 882
+          "search_bytes": 893
         },
         {
           "index": 20,
@@ -837,7 +845,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 827
+          "search_bytes": 838
         },
         {
           "index": 22,
@@ -853,7 +861,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 882
+          "search_bytes": 893
         },
         {
           "index": 23,
@@ -876,7 +884,7 @@
           "ids": [
             "W24",
             "W14",
-            "W01"
+            "W13"
           ],
           "expected": [
             "W24"
@@ -885,14 +893,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 827
+          "search_bytes": 862
         },
         {
           "index": 25,
           "ids": [
             "W25",
             "F03",
-            "W51"
+            "W30"
           ],
           "expected": [
             "W25"
@@ -901,7 +909,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 728
+          "search_bytes": 853
         },
         {
           "index": 26,
@@ -947,7 +955,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 1009
+          "search_bytes": 1024
         },
         {
           "index": 29,
@@ -969,8 +977,8 @@
           "index": 30,
           "ids": [
             "W30",
-            "W09",
-            "W36"
+            "W36",
+            "W09"
           ],
           "expected": [
             "W30"
@@ -1093,6 +1101,7 @@
           "index": 38,
           "ids": [
             "W38",
+            "W66",
             "W15"
           ],
           "expected": [
@@ -1102,7 +1111,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 621
+          "search_bytes": 847
         },
         {
           "index": 39,
@@ -1156,7 +1165,7 @@
           "ids": [
             "W51",
             "W42",
-            "W57"
+            "W70"
           ],
           "expected": [
             "W42"
@@ -1165,7 +1174,7 @@
           "first": false,
           "top3": true,
           "stop": false,
-          "search_bytes": 713
+          "search_bytes": 775
         },
         {
           "index": 43,
@@ -1203,8 +1212,8 @@
           "index": 45,
           "ids": [
             "W45",
-            "F07",
-            "W51"
+            "W70",
+            "F07"
           ],
           "expected": [
             "W45"
@@ -1213,7 +1222,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 757
+          "search_bytes": 765
         },
         {
           "index": 46,
@@ -1298,7 +1307,7 @@
           "ids": [
             "W51",
             "F07",
-            "W57"
+            "W43"
           ],
           "expected": [
             "W51"
@@ -1307,7 +1316,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 701
+          "search_bytes": 764
         },
         {
           "index": 52,
@@ -1378,7 +1387,7 @@
           "ids": [
             "W56",
             "W15",
-            "F07"
+            "F05"
           ],
           "expected": [
             "W56"
@@ -1387,14 +1396,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 780
+          "search_bytes": 764
         },
         {
           "index": 57,
           "ids": [
             "W57",
-            "F05",
-            "W51"
+            "W65",
+            "F05"
           ],
           "expected": [
             "W57"
@@ -1403,7 +1412,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 685
+          "search_bytes": 658
         },
         {
           "index": 58,
@@ -1438,7 +1447,8 @@
         {
           "index": 60,
           "ids": [
-            "W60"
+            "W60",
+            "W52"
           ],
           "expected": [
             "W60"
@@ -1447,7 +1457,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 320
+          "search_bytes": 585
         },
         {
           "index": 61,
@@ -1463,13 +1473,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 922
+          "search_bytes": 946
         },
         {
           "index": 62,
           "ids": [
             "W62",
-            "F08"
+            "F08",
+            "W61"
           ],
           "expected": [
             "W62"
@@ -1478,13 +1489,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 551
+          "search_bytes": 882
         },
         {
           "index": 63,
           "ids": [
             "W63",
-            "W56"
+            "W56",
+            "W61"
           ],
           "expected": [
             "W63"
@@ -1493,7 +1505,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 493
+          "search_bytes": 822
         },
         {
           "index": 64,
@@ -1596,7 +1608,7 @@
           "ids": [
             "F07",
             "W56",
-            "W51"
+            "W64"
           ],
           "expected": [
             "F07"
@@ -1605,7 +1617,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 722
+          "search_bytes": 693
         },
         {
           "index": 71,
@@ -1621,7 +1633,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 788
+          "search_bytes": 799
         },
         {
           "index": 72,

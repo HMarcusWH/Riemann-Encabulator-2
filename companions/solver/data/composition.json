@@ -95,6 +95,37 @@
         "for_all_parameters",
         "for_all_levels"
       ]
+    },
+    "contracted_convergence": {
+      "predicate": "strong_convergence",
+      "scope": "original_filtered_complex",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ]
+    },
+    "joint_tensor_lift": {
+      "predicate": "common_tensor_exists",
+      "scope": "graded_cyclic_presentations",
+      "quantifiers": [
+        "one_tensor",
+        "all_panels"
+      ]
+    },
+    "tower_section": {
+      "predicate": "coefficientwise_right_section",
+      "scope": "polynomial_cyclic_tower",
+      "quantifiers": [
+        "all_levels",
+        "all_generators"
+      ]
+    },
+    "k0_comparison": {
+      "predicate": "class_equality",
+      "scope": "split_rational_presentation",
+      "quantifiers": [
+        "given_comparison"
+      ]
     }
   },
   "rules": [
@@ -995,6 +1026,269 @@
       "binding": "identical_subject",
       "projections": {},
       "checker": "check_composition_conditions",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "contracted_convergence",
+      "rule": "contraction_to_couple_v1",
+      "strategy": "derived_source",
+      "requires": [
+        "source_reduction_v1",
+        "contraction_to_couple_v1",
+        "residual_target_compare_v1",
+        "boardman_premises_v1",
+        "source_verdict_v1"
+      ],
+      "slots": [
+        [
+          "reduction",
+          "source_reduction_v1",
+          []
+        ],
+        [
+          "couples",
+          "contraction_to_couple_v1",
+          [
+            "reduction"
+          ]
+        ],
+        [
+          "target",
+          "residual_target_compare_v1",
+          [
+            "reduction",
+            "couples"
+          ]
+        ],
+        [
+          "premises",
+          "boardman_premises_v1",
+          [
+            "couples",
+            "target"
+          ]
+        ],
+        [
+          "root",
+          "source_verdict_v1",
+          [
+            "reduction",
+            "couples",
+            "target",
+            "premises"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "derived_from_source",
+      "projections": {
+        "reduction": "source_reduction_v1",
+        "couples": "contraction_to_couple_v1",
+        "target": "residual_target_compare_v1",
+        "premises": "boardman_premises_v1"
+      },
+      "checker": "check_contracted_convergence",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "contracted_convergence",
+      "rule": "projected_cokernel_v1",
+      "strategy": "projected_refutation",
+      "requires": [
+        "polynomial_projection_v1",
+        "repeated_cokernel_v1",
+        "lifted_incompleteness_v1",
+        "projected_refutation_v1"
+      ],
+      "slots": [
+        [
+          "projection",
+          "polynomial_projection_v1",
+          []
+        ],
+        [
+          "cokernel",
+          "repeated_cokernel_v1",
+          [
+            "projection"
+          ]
+        ],
+        [
+          "incomplete",
+          "lifted_incompleteness_v1",
+          [
+            "projection",
+            "cokernel"
+          ]
+        ],
+        [
+          "root",
+          "projected_refutation_v1",
+          [
+            "projection",
+            "cokernel",
+            "incomplete"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "derived_from_source",
+      "projections": {
+        "projection": "polynomial_projection_v1",
+        "cokernel": "repeated_cokernel_v1",
+        "incomplete": "lifted_incompleteness_v1"
+      },
+      "checker": "check_contracted_convergence",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "joint_tensor_lift",
+      "rule": "joint_tensor_lift_v1",
+      "strategy": "joint_tensor",
+      "requires": [
+        "joint_tensor_system_v1",
+        "simultaneous_response_v1",
+        "joint_tensor_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "joint_tensor_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "joint_tensor_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "common_tensor_exists",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "tower_section",
+      "rule": "tower_section_v1",
+      "strategy": "tower",
+      "requires": [
+        "tower_system_v1",
+        "simultaneous_response_v1",
+        "tower_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "tower_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "tower_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "coefficientwise_right_section",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "k0_comparison",
+      "rule": "k0_comparison_v1",
+      "strategy": "split_class",
+      "requires": [
+        "split_class_system_v1",
+        "simultaneous_response_v1",
+        "split_class_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "split_class_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "split_class_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "class_equality",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
       "cost_model": "shared_work"
     }
   ],

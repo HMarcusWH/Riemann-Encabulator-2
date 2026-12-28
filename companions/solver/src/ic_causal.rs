@@ -140,6 +140,9 @@ impl Matrix {
         let mut out = Self::zero(self.rows.len(), right.width);
         for (row, result) in self.rows.iter().zip(&mut out.rows) {
             for (a, rhs) in row.iter().zip(&right.rows) {
+                if a.0.is_empty() {
+                    continue;
+                }
                 for (value, b) in result.iter_mut().zip(rhs) {
                     value.add_product(a, b, false);
                 }
@@ -189,6 +192,40 @@ impl Matrix {
 
     fn det_adj(&self) -> (Polynomial, Self) {
         let n = self.width;
+        // Newton identities over Z[t]. Each division is exact coefficient by
+        // coefficient, including at a singular pivot. Keep only the previous
+        // iterate. In particular a supplied block never enumerates minors.
+        if n >= 4 {
+            let mut b = Self::zero(n, n);
+            for (i, row) in b.rows.iter_mut().enumerate() {
+                row[i] = Polynomial::one();
+            }
+            for k in 1..=n {
+                let mut t = self.product(&b);
+                let mut ck = Polynomial::default();
+                for (i, row) in t.rows.iter().enumerate() {
+                    ck.add_product(&row[i], &Polynomial::one(), true);
+                }
+                for z in &mut ck.0 {
+                    debug_assert!((&*z % k).is_zero());
+                    *z /= k;
+                }
+                if k == n {
+                    if n % 2 == 1 {
+                        ck.negate();
+                    } else {
+                        for entry in b.rows.iter_mut().flatten() {
+                            entry.negate();
+                        }
+                    }
+                    return (ck, b);
+                }
+                for (i, row) in t.rows.iter_mut().enumerate() {
+                    row[i].add_product(&ck, &Polynomial::one(), false);
+                }
+                b = t;
+            }
+        }
         let mask = (1 << n) - 1;
         let mut adj = Self::zero(n, n);
         for (i, row) in adj.rows.iter_mut().enumerate() {
@@ -347,7 +384,7 @@ impl Input {
             for (width, field) in dimensions.iter_mut().zip(shape) {
                 let v = field
                     .as_u64()
-                    .filter(|k| *k <= 6)
+                    .filter(|k| *k <= 16)
                     .ok_or("invalid cell width")? as usize;
                 *width += v;
                 total += v;
@@ -359,7 +396,7 @@ impl Input {
             if p == 0 && allow_automatic {
                 (1..=7).contains(&x) && (1..=7).contains(&y)
             } else {
-                p > 0 && p <= 6 && x <= 6 && y <= 6
+                p > 0 && p <= 16 && x <= 6 && y <= 6
             },
             "invalid aggregate widths",
         )?;
@@ -367,6 +404,11 @@ impl Input {
         require(
             (1..=7).contains(&bands.len()),
             "expected one to seven causal bands",
+        )?;
+        // Bound convolution work before allocating the large-block iteration.
+        require(
+            p.pow(4) * bands.len().pow(2) <= 3_211_264,
+            "causal block work",
         )?;
         let mut d = Matrix::zero(p + y, p + x);
         for (lag, band) in bands.iter().enumerate() {
@@ -825,7 +867,7 @@ mod tests {
             json!([[0, 0, 0]]),
             json!([[true, 0, 0]]),
             json!([[1, 0]]),
-            json!([[7, 0, 0]]),
+            json!([[17, 0, 0]]),
             json!([[1.0, 0, 0]]),
         ] {
             let mut bad = q.clone();

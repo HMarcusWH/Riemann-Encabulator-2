@@ -347,7 +347,7 @@ def audit(compiler, work, name, source):
     env = dict(os.environ, LEAN_PATH=str(work))
     env.pop("LEAN_SYSROOT", None)
     run = subprocess.run(
-        [compiler, "-DwarningAsError=true", "-o", name + ".olean", path.name],
+        [compiler, "-j1", "-s32768", "-DwarningAsError=true", "-o", name + ".olean", path.name],
         cwd=work,
         env=env,
         encoding="utf-8",
@@ -356,6 +356,9 @@ def audit(compiler, work, name, source):
         timeout=120,
     )
     if run.returncode:
+        if run.returncode < 0 or any(reason in run.stdout for reason in
+                ("failed to create thread", "out of memory", "Stack overflow", "Resource temporarily unavailable")):
+            raise OverflowError(f"{name} exceeded the Lean worker allocation")
         raise ValueError(f"{name} rejected by Lean\n{run.stdout[:4096]}")
     checked, axioms = set(), set()
     for line in run.stdout.splitlines():

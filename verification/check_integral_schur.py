@@ -264,8 +264,8 @@ def pivot(d, keys, src, dst, pools, c):
     )
 
 
-def check(s, proofs, bits, work):
-    a = Arithmetic(bits, work)
+def check(s, proofs, bits, work, *, arithmetic=None):
+    a = arithmetic or Arithmetic(bits, work)
     w, r, d, j, pools, rhs = validate(s, bits, a)
     resp, c = proofs["response"], proofs["contraction"]
     fields(resp, "smith response")

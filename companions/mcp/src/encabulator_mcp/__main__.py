@@ -16,6 +16,8 @@ PROBES = json.loads(Path(__file__).with_name("probes.json").read_bytes())
 
 
 OPT_IN_PROBES = {
+    "linked_review": {"format":"encabulator/linked-review-v2", "journey":"J06","status":"stopped",
+                      "records.0.id":"reduction","pending":["couples","target","premises","root"]},
     "composition_plan": {"format": "encabulator/composition-plan-v1", "status": "planned",
                          "alternatives.0.strategy": "joint", "alternatives.0.nodes": 3,
                          "alternatives.0.slots.2.parents": ["row_0", "row_1"]},

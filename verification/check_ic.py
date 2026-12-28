@@ -1,6 +1,6 @@
 """Independent arithmetic for the bounded integral composition providers.
 
-Rust uses polynomial subset determinants. Here we verify polynomial identities by
+Rust uses polynomial minors and Newton identities. Here we verify polynomial identities by
 a degree bound and enough exact integer evaluations, including singular points.
 No observed prefix stands in for the tail.
 """
@@ -81,9 +81,9 @@ def read_causal(s):
     cells = s["cells"]
     need(type(cells) is list and 1 <= len(cells) <= 8 and
          all(type(t) is list and len(t) == 3 and
-             all(type(n) is int and 0 <= n <= 6 for n in t) and any(t) for t in cells), "cell ranks")
+             all(type(n) is int and 0 <= n <= 16 for n in t) and any(t) for t in cells), "cell ranks")
     p, x, y = map(sum, zip(*cells))
-    need(1 <= p <= 6 and max(x, y) <= 6 if p else 1 <= min(x, y) <= max(x, y) <= 7,
+    need(1 <= p <= 16 and max(x, y) <= 6 if p else 1 <= min(x, y) <= max(x, y) <= 7,
          "aggregate ranks")
     need(type(s["bands"]) is list and 1 <= len(s["bands"]) <= 7, "band count")
     return p, x, y, [matrix(b, p+y, p+x, 64) for b in s["bands"]]
@@ -149,7 +149,7 @@ def automatic_pivot(bands, x, y, finite):
     # A size-k minor has degree at most k*r. Cache the nonzero evaluation
     # points for the direct-sum constancy test across all row/column choices.
     r = len(bands)-1
-    bound = min(6, x, y)
+    bound = min(7, x, y)
     samples = [evaluate(bands, z) for z in range(1, bound*r+1)] if finite else []
     for k in range(2, bound+1):
         for rows in combinations(range(y), k):
@@ -172,7 +172,7 @@ def pivot_order(selected, size):
 
 def matrix_series(value, height, width, degree):
     need(type(value) is list and 1 <= len(value) <= degree+1, "matrix degree")
-    ms = [matrix(b, height, width, 512) for b in value]
+    ms = [matrix(b, height, width, 2048) for b in value]
     need(len(ms) == 1 or nonzero(ms[-1]), "matrix tail")
     return ms
 
@@ -181,7 +181,7 @@ def verify_polynomials(w, p, x, y, bands):
     fields(w, "det adj numerator")
     r = len(bands)-1
     need(type(w["det"]) is list and 1 <= len(w["det"]) <= 1+p*r, "determinant degree")
-    d = [integer(v, 512) for v in w["det"]]
+    d = [integer(v, 2048) for v in w["det"]]
     need(len(d) == 1 or d[-1], "determinant tail")
 
     h = matrix_series(w["adj"], p, p, (p-1)*r)
@@ -196,8 +196,14 @@ def verify_polynomials(w, p, x, y, bands):
         adj = evaluate(h, z)
         for i in range(p):
             for j in range(p):
-                need(adj[i][j] == (-1)**(i+j)*determinant(
-                    [row[:i]+row[i+1:] for row in a[:j]+a[j+1:]]), "adjugate identity")
+                if any(d):
+                    # A H = d I determines H uniquely over Q(t) when d is
+                    # nonzero as a polynomial, even at a singular sample.
+                    need(sum(a[i][l]*adj[l][j] for l in range(p)) == (det if i == j else 0),
+                         "adjugate identity")
+                else:
+                    need(adj[i][j] == (-1)**(i+j)*determinant(
+                        [row[:i]+row[i+1:] for row in a[:j]+a[j+1:]]), "adjugate identity")
         for i, row in enumerate(evaluate(n, z)):
             for j, t in enumerate(row):
                 # A bordered determinant equals det(A) F_ij - C_i adj(A) B_j.

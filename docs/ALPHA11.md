@@ -1,0 +1,66 @@
+# Alpha.11 development
+
+Alpha.10 and MCP 0.8.0 remain the released artifacts. Build the solver, native worker and wheel together from the same commit to use these additions. A request digest binds the policy, evidence level and resource limits.
+
+## Start with one complex
+
+[The finite example](../companions/solver/tests/alpha11/F2.request.json) uses the differential
+\(\begin{pmatrix}1&1\\1&3\end{pmatrix}\). The first coordinate cancels integrally. The remaining differential is multiplication by two, and the original right side has no integral preimage. The complex nevertheless converges strongly to the colimit. A negative image answer and a positive convergence answer belong to different predicates.
+
+From the checkout, set `LEAN` to the absolute path of the pinned 4.37.1 executable. Use a new destination for each solve.
+
+```sh
+cargo build --locked --release --manifest-path companions/mcp/native/Cargo.toml
+cli="$(cd companions/mcp/native/target/release && pwd)/encabulator-solver"
+q=companions/solver/tests/alpha11/F2.request.json
+"$cli" compose-plan --request "$q"
+python -IB companions/discovery/composition.py solve --request "$q" \
+  --solver "$cli" --lean "$LEAN" --out F2
+python -IB companions/discovery/composition.py check --request "$q" \
+  --proof F2/proof.json --lean "$LEAN"
+```
+
+When setting `CARGO_TARGET_DIR`, take both executables from its `release` directory. The native checker reports `requires_lean` for a formal request. The independent coordinator reconstructs the claim, regenerates the source, runs the pinned compiler and audits the declarations.
+
+## Installed workflow
+
+Use `--profile solver-composition`. Point `ENCABULATOR_NATIVE` at the matching native executable for planning and solving. Set `ENCABULATOR_LEAN` for formal review. A reviewer needs the installed checkers and pinned compiler and can leave the native executable unset.
+
+1. Call `engine_status` with `guide="composition:contracted_convergence"`. Inspect `request_actions` for this example and retain the original request.
+2. Call `composition_plan`. The five obligations are reduction, couples, target, premises and root. Planning has no verdict.
+3. Call `composition_solve`. If a budget stop returns a checkpoint, retain it verbatim. Pass `action="resume"` with the checkpoint and a request that changes only the limits. The solver charges prior work and checks the saved evidence.
+4. Send the original request and complete proof to `composition_solve` with `action="check"` on the reviewer. Compare the full verification. Check `formal`, `objective_met`, scope, assumptions and the conclusion separately.
+5. For [J06 v2](../companions/solver/tests/alpha11/J06-v2.question.json), use `linked_review` with the question and `proof={"reduction": first_node}`. Retain the stopped receipt as `prefix` when submitting the full proof. The first node alone leaves four obligations.
+6. For [J07 v2](../companions/solver/examples/linked/J07.json), verify a signed feasibility program and its portable proof. The positive coordinates precede the negative coordinates. The checker recomputes the signed difference, kernel, label order and pairing one. A nontrivial minimum needs exclusion evidence.
+
+The archived independent J06 and J07 v1 controls remain separate questions. J05 retains quotient comparison, overlap and global vanishing.
+
+## Scope of the examples
+
+| Entry | Checked result | Boundary |
+|---|---|---|
+| W64 | Degreewise finite cohomology, colimit and filtered transfer | The source and reduction must be derived together |
+| W65 | Causal products, completions and direct sums in the registered models | Finite support is a separate condition. Product inversion alone cannot justify cancellation on a sum |
+| W66 | One integral or rational tensor satisfying every signed panel | Factors, if supplied, fix a pure representative. No general factor search |
+| W67 | Finite head and coefficientwise polynomial section on a cyclic tower | Failure of this ansatz leaves general product-difference surjectivity undecided |
+| W68 | Signed LP to support with optional minimality | The optimum of the zero-cost program only certifies feasibility |
+| W69 | Classes modulo named split relations, or rational vector-space dimension | These two comparisons may differ. No higher K-theory identification |
+| W70 | Normalized Barratt–Eccles cells through arity four and degree one, three and two, or two and three | Bounded action only. Page products use rational coefficients |
+
+The [tower lemmas](../companions/boardman/lean/TowerSections.lean) prove the product-difference recursion with varying coordinate groups and the alternating obstruction for multiplication by two. The linear instance translator checks the explicit integer equations after both compilers agree. Rational solutions use a positive common denominator. The generic tower implication is separate from the instance decision.
+
+## Reproduce the gates
+
+[The installed runner](../companions/solver/tests/alpha11/stdio_gate.py) requires two fresh installations of the same wheel. It starts subprocesses outside the checkout, with a producer-free reviewer. `--out` retains the statements, receipts, budgets, candidate and original request. The expected fixed-rule split is nine positive, one negative and two open. The additional IF2-P control refutes convergence by a separate projected cokernel rule. It has the same source as IF2 and a different objective.
+
+```sh
+python -IBS companions/solver/tests/alpha11/stdio_gate.py \
+  --producer "$PRODUCER_PYTHON" --reviewer "$REVIEWER_PYTHON" \
+  --native "$NATIVE" --lean "$LEAN" --out alpha11-evidence
+python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$LEAN"
+python -IBS companions/solver/tests/test_ic_causal.py "$cli"
+python -IB companions/solver/tests/test_linked_workflow.py "$cli"
+python -IB verification/measurements/pr64/closure.py --mcp
+```
+
+The historical 48-proof replay measures preservation. Keep it separate from fresh solves, the launch examples and any future sealed evaluation. This branch is development work. Publication requires independent qualification of the final tree, scope and release workflows.

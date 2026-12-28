@@ -4,7 +4,7 @@ Start here when the question fixes a mathematical object and several results mus
 
 For independent integer cochains, the [integral workflow](INTEGRAL-COMPRESSION.md) checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof. For interacting periods, presented abelian groups or cyclic towers, start with the [three integral examples](#compare-three-integral-questions) and the [causal compression guide](CAUSAL-COMPRESSION.md).
 
-Use the matching alpha.10 checkout and MCP 0.8.0 wheel. The default MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has ten. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
+For this checkout build the [matching development wheel and native worker](ALPHA11.md). The published alpha.10 examples use MCP 0.8.0. The default MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has eleven in this checkout. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
 ## One witness for two panels
 
@@ -55,7 +55,7 @@ Without `--lean`, the formal request reports `formal_checker`. A separately requ
 
 ## Registered questions
 
-The registry lists 13 subject kinds and 19 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
+The registry lists 17 subject kinds and 24 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
 
 | Subject and example | Authorized conclusion and evidence | A reason to stop |
 |---|---|---|
@@ -112,7 +112,7 @@ seven positive and four negative answers. Version 2 checked ten positive and six
 matching the reference, with two open, two withheld and one invalid. These are distinct from the
 [48 original questions](CAUSAL-CLOSURE.md). Neither panel demonstrates global optimality.
 
-[Evidence contracts and handoff](COMPOSITION-HANDOFF.md) covers all 19 strategies. Only six
+[Evidence contracts and handoff](COMPOSITION-HANDOFF.md) covers the original 19 strategies. Only six
 complete tuples have a v1 research-case bridge. Keep the original proof and formal level for every route.
 
 ## What gets checked
@@ -140,7 +140,7 @@ A native checkpoint contains the spent ledger and reusable leaf evidence. The re
 
 ### Limits and delivery
 
-The [opt-in MCP profile](../companions/mcp/README.md#compose-several-checked-steps) publishes its registry at `encabulator://composition/v1`. Use `composition_plan` to inspect alternatives. Use `composition_solve` to construct and independently verify, or pass `action="check"` with the original request and proof to replay with native tools disabled. Formal instances require offline Lean. An offline delivery summary contains identifiers and recovery instructions. Verification requires the full proof.
+The [opt-in MCP profile](../companions/mcp/README.md#compose-several-checked-steps) publishes its registry at `encabulator://composition/v1`. Use `composition_plan` to inspect alternatives. Use `composition_solve` to construct and independently verify, or pass `action="check"` with the original request and proof to replay with native tools disabled. Supported formal instances require the pinned Lean compiler on the reviewer. An offline delivery summary contains identifiers and recovery instructions. Verification requires the full proof.
 
 | Budget | MCP | Offline |
 |---|---:|---:|

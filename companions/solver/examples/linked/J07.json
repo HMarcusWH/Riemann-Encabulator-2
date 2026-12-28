@@ -1,0 +1,210 @@
+{
+  "question": {
+    "format": "encabulator/linked-question-v2",
+    "journey": "J07",
+    "goals": {
+      "support": {
+        "matrix": {
+          "rows": 2,
+          "columns": 3,
+          "entries": [
+            [
+              0,
+              0,
+              "1"
+            ],
+            [
+              0,
+              1,
+              "-1"
+            ],
+            [
+              1,
+              1,
+              "1"
+            ],
+            [
+              1,
+              2,
+              "-1"
+            ]
+          ]
+        },
+        "labels": [
+          "first",
+          "second",
+          "third"
+        ],
+        "target": [
+          "1",
+          "0",
+          "0"
+        ],
+        "max_visits": 30
+      }
+    },
+    "max_evidence_bytes": 131072,
+    "requested_link": "lp_to_support"
+  },
+  "proof": {
+    "labels": [
+      "first",
+      "second",
+      "third"
+    ],
+    "lp": {
+      "format": "encabulator/linear-certificate-v1",
+      "kind": "lp",
+      "matrix_sha256": "ac744930af97dfb2c0f9a88eb7da4dc27ab4be77a210a8f99443c6397b079b63",
+      "rhs_sha256": "5a34e8390fd86c52d746ce9a87879090776a4c1d549dbbb127d8a684132a557d",
+      "objective_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "certificate": {
+        "kind": "optimal",
+        "primal": [
+          [
+            0,
+            "1"
+          ],
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "1"
+          ]
+        ],
+        "dual": [],
+        "value": "0"
+      }
+    },
+    "export": {
+      "format": "riemann-encabulator/proof-v1",
+      "statement": {
+        "type": "linearProgramOptimal",
+        "problem": {
+          "objective": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "constraints": [
+            [
+              "1",
+              "-1",
+              "0",
+              "-1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "-1",
+              "0",
+              "-1",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "-1",
+              "0",
+              "0"
+            ]
+          ],
+          "rhs": [
+            "0",
+            "0",
+            "1"
+          ]
+        },
+        "point": [
+          "1",
+          "1",
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        "value": "0"
+      },
+      "conclusion": "certificate",
+      "steps": [
+        {
+          "id": "problem",
+          "rule": "linearProgramProblem",
+          "premises": [],
+          "witness": {
+            "objective": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "constraints": [
+              [
+                "1",
+                "-1",
+                "0",
+                "-1",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "1",
+                "-1",
+                "0",
+                "-1",
+                "1"
+              ],
+              [
+                "1",
+                "0",
+                "0",
+                "-1",
+                "0",
+                "0"
+              ]
+            ],
+            "rhs": [
+              "0",
+              "0",
+              "1"
+            ]
+          }
+        },
+        {
+          "id": "certificate",
+          "rule": "linearProgramCertificate",
+          "premises": [
+            "problem"
+          ],
+          "witness": {
+            "kind": "optimal",
+            "primal": [
+              "1",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            "dual": [
+              "0",
+              "0",
+              "0"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -43,8 +43,8 @@ def route(row):
         reviewer="check_composition.check", provider=row["checker"], limits=v.CAPS,
         case_eligible=identity(row) in CASES,
         fallback=dict(computational="original_request_and_proof",
-                      formal="original_request_proof_and_lean" if kind in
-                      ("filtered_family", "causal_complex", "integral_schur", "parametric")
+                      formal="original_request_proof_and_lean" if kind in v.LINEAR or kind in
+                      ("filtered_family", "causal_complex", "integral_schur", "parametric", "contracted_convergence")
                       else "unavailable")))
 
 

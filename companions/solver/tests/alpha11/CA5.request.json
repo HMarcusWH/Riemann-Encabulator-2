@@ -1,0 +1,77 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "problem": {
+      "kind": "contracted_convergence",
+      "source": {
+        "kind": "causal_complex",
+        "assembly": "product",
+        "cells": [
+          [
+            0,
+            2,
+            2
+          ]
+        ],
+        "bands": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "5"
+            ]
+          ]
+        ],
+        "objective": "strong"
+      },
+      "target": "colimit",
+      "grading": "cohomological"
+    }
+  },
+  "subject": "problem",
+  "objective": {
+    "predicate": "strong_convergence",
+    "scope": "original_filtered_complex",
+    "quantifiers": [
+      "all_filtration_levels",
+      "all_total_degrees"
+    ],
+    "required_rule": "contraction_to_couple_v1",
+    "allowed_assumptions": [],
+    "formal": true
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "source_reduction_v1",
+      "contraction_to_couple_v1",
+      "residual_target_compare_v1",
+      "boardman_premises_v1",
+      "source_verdict_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_bits": 4096,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

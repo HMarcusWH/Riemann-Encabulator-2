@@ -12,7 +12,7 @@ ROUTES = (
     ("One finite goal or a presented family", ("goal_plan", "goal_solve", "case_replay"),
      "Retain the goal and objective before planning. For inline evidence check objectives.complete."),
     ("Several linked premises or integral compression", ("composition_plan", "composition_solve"),
-     "Inspect missing obligations. Check the full proof against the retained request. Formal replay is offline."),
+     "Inspect missing obligations. Check the full proof against the retained request. Formal replay requires pinned Lean."),
     ("Generate evidence for a research case", ("case_adapters", "case_propose", "case_replay"),
      "Check generator_access. Reuse the original goal and review assumptions before replay."),
     ("Review supplied evidence", ("case_adapters", "case_replay"),
@@ -261,7 +261,7 @@ def lookup(profile, guide):
                       "For offline delivery regenerate the full answer and compare digests before replay.",
             objective="The example objective belongs to the example inputs. Set your own success criterion in advance.")
     if name in {"composition_plan", "composition_solve"}:
-        from .solver_composition import supports_formal
+        from .solver_composition import supports_formal, lean_runtime
         request = args["request"]
         formal = bool(request["objective"].get("formal"))
         translated = supports_formal(request)
@@ -272,12 +272,12 @@ def lookup(profile, guide):
             "action='check', the retained request and full proof. Check verification.status and objective_met "
             "independently. For offline delivery regenerate the full proof before checking."
         )
-        if formal:
-            follow_up = ("Use composition_plan only on MCP. Check for missing formal_instance. Preserve formal=true "
-                         "and use the offline commands with the pinned Lean compiler for solve and check.")
+        ready = bool(translated and lean_runtime())
+        if formal and not ready:
+            follow_up = "Keep formal=true. Check formal_instance and install the matching compiler and modules before solve or review."
         detail.update(
             actions=runtime["actions"],
-            request_actions={op: enabled and not formal for op, enabled in runtime["actions"].items()},
+            request_actions={op: enabled and (not formal or ready) for op, enabled in runtime["actions"].items()},
             formal=formal, formal_translator=translated, follow_up=follow_up,
             offline_plan=caps["composition_plan"]["offline_route"],
             offline_solve=runtime["offline_route"] + lean,

@@ -50,7 +50,7 @@ class Contracts(unittest.TestCase):
         self.assertEqual(full, set(PROBES))
         self.assertEqual(len(full), 156)
         self.assertEqual(len(registry.advertised("solver")), 8)
-        self.assertEqual(extra, set(registry.advertised("solver")) | {PLAN, SOLVE})
+        self.assertEqual(extra, set(registry.advertised("solver")) | {PLAN, SOLVE, "linked_review"})
         self.assertEqual(extra - full, set(OPT_IN_PROBES))
         uri = "encabulator://composition/v1"
         index = json.loads(service.read_resource(uri, PROFILE)["text"])

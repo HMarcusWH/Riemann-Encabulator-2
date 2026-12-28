@@ -870,8 +870,8 @@ def filtered(g, p, return_page=False):
 def operad(g, p):
     degrees, d = complex_data(g["complex"])
     n = len(d)
-    top = index(g["arity"], 3, 2)
-    cap = index(g["degree"], 2)
+    top = index(g["arity"], 4, 2)
+    cap = index(g["degree"], 5-top)
     levels = [degree(i) for i in arr(g["filtration"])]
     need(1 <= n <= 4 and len(levels) == n)
     binary = g["ring"] == "F2"
@@ -948,40 +948,41 @@ def operad(g, p):
                 equal(apply(d, y, n), target)
     sentinel = object()
     need(next(ops, sentinel) is sentinel)
-    if top == 3:
-        for t, u in product(tuples(2), repeat=2):
-            steps = len(t) + len(u) - 2
-            if steps > cap:
-                continue
-            for slot in (0, 1):
-                shuffles = []
-                for first in combinations(range(steps), len(t) - 1):
-                    sign = (-1) ** sum(x - i for i, x in enumerate(first))
-                    seq = []
-                    for j in range(steps + 1):
-                        l = sum(i < j for i in first)
-                        block = tuple(slot + r for r in u[j - l])
-                        other = (2 if slot == 0 else 0,)
-                        seq.append(block + other if t[l][0] == slot else other + block)
-                    shuffles.append((sign, tuple(seq)))
-                for x in product(range(n), repeat=3):
-                    cc += 1
-                    h = evaluate(u, x[slot : slot + 2])
-                    sign = (-1) ** (
-                        (sum(degrees[j] for j in x[:slot]) * (len(u) - 1)) % 2
-                    )
-                    left = apply(
-                        [
-                            evaluate(t, x[:slot] + (j,) + x[slot + 2 :])
-                            for j in range(n)
-                        ],
-                        h,
-                        n,
-                    )
-                    rhs = [Q()] * n
-                    for s, v in shuffles:
-                        rhs = [a + s * b for a, b in zip(rhs, evaluate(v, x))]
-                    equal([v * sign for v in left], rhs)
+    for outer in range(2, top):
+        for inner in range(2, top+2-outer):
+            for t,u in product(tuples(outer),tuples(inner)):
+                steps = len(t) + len(u) - 2
+                if steps > cap:
+                    continue
+                for slot in range(outer):
+                    shuffles = []
+                    for first in combinations(range(steps), len(t) - 1):
+                        sign = (-1) ** sum(x - i for i, x in enumerate(first))
+                        seq = []
+                        for j in range(steps + 1):
+                            l = sum(i < j for i in first)
+                            block = tuple(slot + r for r in u[j - l])
+                            expanded = [block if i == slot else (i if i < slot else i + inner - 1,) for i in t[l]]
+                            seq.append(tuple(y for chunk in expanded for y in chunk))
+                        shuffles.append((sign, tuple(seq)))
+                    for x in product(range(n), repeat=inner+outer-1):
+                        cc += 1
+                        h = evaluate(u, x[slot : slot + inner])
+                        sign = (-1) ** (
+                            (sum(degrees[j] for j in x[:slot]) * (len(u) - 1)) % 2
+                        )
+                        left = apply(
+                            [
+                                evaluate(t, x[:slot] + (j,) + x[slot + inner :])
+                                for j in range(n)
+                            ],
+                            h,
+                            n,
+                        )
+                        rhs = [Q()] * n
+                        for s, v in shuffles:
+                            rhs = [a + s * b for a, b in zip(rhs, evaluate(v, x))]
+                        equal([v * sign for v in left], rhs)
     proof = dict(
         cells=cells,
         positive_arity_orbits=1 + len(data),

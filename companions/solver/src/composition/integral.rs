@@ -96,7 +96,7 @@ pub(super) fn normalize(s: &V) -> Res<V> {
     Ok(input)
 }
 
-fn conclusion(s: &V, c: &V) -> Res<V> {
+pub(super) fn conclusion(s: &V, c: &V) -> Res<V> {
     let old = levels(s)?;
     let order: Vec<Level> = old
         .iter()

@@ -146,7 +146,36 @@ impl<'a> Search<'a> {
             let candidate = condition_node(&self.req, a, answer)?;
             return Ok(Ok(candidate));
         }
-        if self.req.kind == "integral_schur" || crate::ic::KINDS.contains(&self.req.kind) {
+        if self.req.kind == "contracted_convergence" {
+            let key = digest(&json!({"subject":self.req.subject,"operation":"integral_source"}));
+            let saved = self.cache.get(&key).cloned();
+            if saved.is_none() {
+                self.reserve()?;
+            }
+            let src = &self.req.subject["source"];
+            let cert = if let Some(value) = saved {
+                let replay = contracted::reduction(src, Some(&value), &mut self.replay)?;
+                need(replay == value, "changed source prefix")?;
+                replay
+            } else {
+                let value = contracted::reduction(src, None, &mut self.build)?;
+                self.cache.insert(key, value.clone());
+                value
+            };
+            for _ in 1..a.slots.len() {
+                self.reserve()?;
+            }
+            let candidate = match contracted::derive(&self.req, a, &cert, None, &mut self.build)? {
+                Ok(v) => v,
+                Err(missing) => return Ok(Err(missing)),
+            };
+            contracted::verify(&self.req, a, &candidate, &mut self.replay)?;
+            return Ok(Ok(candidate));
+        }
+        if crate::lifts::KINDS.contains(&self.req.kind)
+            || self.req.kind == "integral_schur"
+            || crate::ic::KINDS.contains(&self.req.kind)
+        {
             // The three witnesses are one transaction. Interrupting before
             // construction has spent no attempts and may be resumed.
             need(
@@ -155,6 +184,11 @@ impl<'a> Search<'a> {
             )?;
             for _ in &a.slots {
                 self.reserve()?;
+            }
+            if crate::lifts::KINDS.contains(&self.req.kind) {
+                let candidate = lift::derive(&self.req, a, None, &mut self.build)?;
+                lift::derive(&self.req, a, Some(&candidate), &mut self.replay)?;
+                return Ok(Ok(candidate));
             }
             if crate::ic::KINDS.contains(&self.req.kind) {
                 let candidate = indexed::build(&mut self.req, a, &mut self.build)?;

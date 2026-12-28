@@ -244,6 +244,26 @@ def run(cli, folder):
     counts["prefixes"] += 1
     for levels in (0, 65, True):
         prefix(auto, levels, invalid=True)
+    # I + u 1^T with sum(u)=0, every u_i a nonzero multiple of 3.
+    # All proper principal minors have det=1+sum(u_S) != +/-1.
+    # Nonprincipal minors vanish or equal a signed entry of u.
+    for n in (7, 16):
+        block=[[int(i==j)+(3 if i<n-1 else -3*(n-1)) for j in range(n)] for i in range(n)]
+        for sign in (1, -1):
+            d=[block[0],*block[1:]]
+            d[0]=[sign*k for k in d[0]]
+            q=problem([[n,0,0]], [d])
+            proof=solve(q)
+            require(proof["witness"]["det"]==[str(sign)], "large unit")
+            prefix(q,2)
+            altered=deepcopy(proof)
+            altered["witness"]["adj"][0][0][0]="123"
+            refuse(q,altered)
+            if n==7:
+                auto=solve(problem([[0,n,n]], [d]))
+                require(auto["witness"]["selected"]==dict(rows=list(range(n)),columns=list(range(n))),"rank seven")
+        block[0]=[2*k for k in block[0]]
+        require(not solve(problem([[n,0,0]],[block]))["conclusion"]["compression"],"nonunit")
     print("Causal grid", dict(grid))
     print("Causal CLI", dict(counts))
 

@@ -22,6 +22,8 @@ def question(contract):
     kind, strategy = contract["kind"], contract["strategy"]
     q = c.read(BASE / "composition.json" if kind == "rational_panels" else
                BASE / "composition" / (kind+".json"))
+    if strategy=="projected_refutation":
+        q = c.read(BASE.parent / "tests/alpha11/IF2-P.request.json")
     q["objective"]["required_rule"] = contract["rule"]
     q["policy"]["allowed_operations"] = contract["requires"]
     q["policy"]["preferred_strategies"] = [strategy]
@@ -92,7 +94,7 @@ def roundtrip(tmp, solver, lean):
     assert index == review.contracts()
     routes = index["routes"]
     assert {review.identity(row) for row in routes} == {review.identity(r) for r in v.REGISTRY["rules"]}
-    assert len(routes) == 19
+    assert len(routes) == 24
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     exported = set()
     for i, contract in enumerate(routes):
@@ -103,7 +105,7 @@ def roundtrip(tmp, solver, lean):
                           "--strategy", contract["strategy"])
         expected_path = put(tmp / f"{i}.expected", expected)
         receipt = invoke("solve", "--request", path, "--solver", solver, "--out", dest, *flags)
-        assert receipt.get("objective_met"), (contract, receipt)
+        assert receipt.get("objective_met") is (contract["strategy"] != "projected_refutation"), (contract, receipt)
         proof = c.read(dest/"proof.json")
         files = documents(dest)
         manifest = files["handoff"]

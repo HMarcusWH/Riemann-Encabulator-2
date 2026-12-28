@@ -2,8 +2,10 @@
 //! verifier re-instantiates the selected recipe from the original question.
 mod budget;
 mod check;
+mod contracted;
 mod indexed;
 mod integral;
+mod lift;
 mod search;
 mod types;
 use crate::{array, digest, exact, Res};

@@ -1,5 +1,8 @@
 """Opt-in cross-goal planning, checked execution and producer-free proof replay."""
 from hashlib import sha256
+import os
+from pathlib import Path
+import subprocess
 import importlib.util
 import json
 from typing import Annotated, Any, Literal
@@ -24,6 +27,9 @@ REGISTRY = ROOT / "companions/solver/data/composition.json"
 CAUSAL_EVIDENCE = ["block_pivot", "shears", "projection"]
 _SAMPLE = ROOT / "companions/solver/examples/composition.json"
 EXAMPLES = {name: {"request": json.loads(_SAMPLE.read_bytes())} for name in OPTIONAL if _SAMPLE.is_file()}
+_LINKED = _SAMPLE.parent / "linked/J06.json"
+if _LINKED.is_file():
+    EXAMPLES["linked_review"] = json.loads(_LINKED.read_bytes())
 _STRICT = ConfigDict(strict=True, extra="forbid")
 Digest = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
 Object = dict[str, Any]
@@ -131,6 +137,7 @@ class Result(TypedDict):
     trace: list[Object]
     missing: list[str]
     work: Object
+    checkpoint: NotRequired[Object]
 
 
 def _load(path):
@@ -242,7 +249,7 @@ def describe():
                 "finite": "set index to null",
                 "response": "image_member concerns rhs in the original differential",
                 "objective": "objective_met requires at least one cancelled pair"
-            }, "formal_delivery": "offline"}
+            }, "formal_delivery": "installed Lean or offline"}
 
 
 def _validate(schema, value, code):
@@ -253,6 +260,19 @@ def _validate(schema, value, code):
         raise ToolFailure(code, f"Invalid composition {error['loc']}: {error['msg']}") from exc
 
 
+def lean_runtime():
+    """Only operator configuration can select the installed compiler."""
+    path = Path(os.environ.get("ENCABULATOR_LEAN", ""))
+    if path.is_absolute() and path.is_file():
+        try:
+            api = _load(CHECKER).load("check_composition_contracted")
+            if all(sha256((api.formal.ROOT/(k+".lean")).read_bytes()).hexdigest()==v for k,v in api.PINS.items()):
+                return api.formal._compiler(path)
+        except (ValueError, OSError, ImportError, subprocess.SubprocessError):
+            pass
+    return None
+
+
 def supports_formal(request):
     """Is there a per-request translator for this type of question?"""
     objects = request.get("objects")
@@ -260,7 +280,7 @@ def supports_formal(request):
     subject = objects.get(name) if isinstance(objects, dict) and isinstance(name, str) else None
     if not isinstance(subject, dict):
         return False
-    if subject.get("kind") in ("integral_schur", "filtered_family"):
+    if subject.get("kind") in ("integral_schur", "filtered_family", "contracted_convergence","joint_tensor_lift","tower_section","k0_comparison"):
         return True
     if subject.get("kind") == "parametric":
         law = subject.get("law")
@@ -294,7 +314,8 @@ def _precheck(args, action):
         if not supports_formal(request):
             raise ToolFailure(Code.UNAVAILABLE, "No per-request Lean translator for this objective. "
                               "Inspect formal_instance in composition_plan. Keep the requested evidence level.")
-        raise ToolFailure(Code.UNAVAILABLE, "Formal replay requires the offline CLI. " + route + " --lean /installed/lean")
+        if lean_runtime() is None:
+            raise ToolFailure(Code.UNAVAILABLE, "Configure the pinned Lean compiler and matching modules. " + route + " --lean /installed/lean")
     # Older producers share the same requests, rules and registry digest.
     # Check direct calls too, without making review depend on a worker.
     if (action != "check" and (indexed.get("kind") in ("causal_complex", "parametric")
@@ -311,7 +332,7 @@ def _leaf(module, op, args):
     try:
         if (module, op) == ("solver", "solve"):
             solver_preflight(args["goal"])
-        elif module != "composition" or op not in ("capabilities", "plan", "solve", "check"):
+        elif module != "composition" or op not in ("capabilities", "plan", "solve", "check", "continue"):
             raise ToolFailure(Code.INVALID, "Unsupported composition operation")
         return native(module, op, args)
     except _CaseLimit as exc:
@@ -327,7 +348,7 @@ def _leaf(module, op, args):
 def _bound(value, request_digest, proof_digest, objective):
     if value["request_sha256"] != request_digest or value["proof_sha256"] != proof_digest:
         raise ToolFailure(Code.REJECTED, "Composition check did not bind the requested subject and proof")
-    if value["scope"] != objective["scope"] or value["assumptions"] or value["formal"]:
+    if value["scope"] != objective["scope"] or value["assumptions"] or value["formal"] is not objective.get("formal", False):
         raise ToolFailure(Code.REJECTED, "Unexpected composition scope, assumptions or formal claim")
     if objective["required_rule"] is not None and value["rule"] != objective["required_rule"]:
         raise ToolFailure(Code.REJECTED, "Composition changed the required rule")
@@ -371,7 +392,12 @@ def _deliver(request, result, *, include_transport=False):
     return summary
 
 
-def _execute(action, request, proof=None, *, include_transport=False):
+def _execute(action, request, proof=None, *, include_transport=False, checkpoint=None):
+    if (action=="resume") != (checkpoint is not None):
+        raise ToolFailure(Code.INVALID, "Only resume takes a retained checkpoint")
+    resuming=action=="resume"
+    if resuming:
+        action="solve"
     if (action == "check") != (proof is not None) or action not in ("plan", "solve", "check"):
         raise ToolFailure(Code.INVALID, "Provide proof only for action check, which requires it")
     args = {"request": request}
@@ -385,13 +411,16 @@ def _execute(action, request, proof=None, *, include_transport=False):
         if not isinstance(proof, dict):
             raise ToolFailure(Code.INVALID, "Expected a full proof object")
         args["proof"] = proof
+    if resuming:
+        args.update(action="resume",checkpoint=checkpoint)
     request = _precheck(args, action)
+    lean = os.environ.get("ENCABULATOR_LEAN") if request["objective"].get("formal") else None
     pin = _digest(request)
     try:
         if action == "check":
             # Never import the coordinator or call a native producer in this path.
             proof_pin = _digest(proof)
-            value = _validate(Verification, _load(CHECKER).check(request, proof), Code.REJECTED)
+            value = _validate(Verification, _load(CHECKER).check(request, proof, lean=lean), Code.REJECTED)
             _bound(value, pin, proof_pin, request["objective"])
         else:
             coordinator = _load(COORDINATOR)
@@ -405,7 +434,20 @@ def _execute(action, request, proof=None, *, include_transport=False):
                 if not CHECKER.is_file():
                     raise ToolFailure(Code.UNAVAILABLE, "Independent composition checker unavailable")
                 try:
-                    proposal = coordinator.solve(request, _leaf)
+                    prior=None
+                    if resuming:
+                        api=coordinator.v
+                        api.fields(checkpoint,"question state receipt")
+                        old,prior=checkpoint["question"],checkpoint["state"]
+                        api.need(api.raw(checkpoint["receipt"])==api.raw(coordinator.stop(old,prior))
+                                 and api.raw(dict(old,limits=request["limits"]))==api.raw(request),
+                                 "changed request or checkpoint")
+                    proposal,state = coordinator.run(request, _leaf, lean, prior)
+                    if state and state.get("leaves") and proposal["status"]=="open":
+                        retained=dict(question=request,state=state,receipt=coordinator.stop(request,state))
+                        follow=dict(action="resume",request=request,checkpoint=retained)
+                        if replay_budget("composition_solve",follow,request["limits"]["max_request_bytes"])[1] is None:
+                            proposal["checkpoint"]=retained
                 except coordinator.InvalidEvidence as exc:
                     raise ToolFailure(Code.REJECTED, str(exc)) from exc
                 result = _validate(Result, proposal, Code.REJECTED)
@@ -431,7 +473,7 @@ def _execute(action, request, proof=None, *, include_transport=False):
     except OverflowError as exc:
         raise ToolFailure(Code.LIMIT, str(exc)) from exc
     except (ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
-        raise ToolFailure(Code.REJECTED if action == "check" else Code.INVALID, str(exc)) from exc
+        raise ToolFailure(Code.REJECTED if action=="check" or resuming else Code.INVALID, str(exc)) from exc
 
 
 @tool
@@ -447,11 +489,13 @@ def composition_plan(request: Request) -> dict:
 
 
 @tool
-def composition_solve(request: Request, action: Literal["solve", "check"] = "solve",
-                      proof: Object | None = None, include_transport: bool = False) -> dict:
+def composition_solve(request: Request, action: Literal["solve", "check", "resume"] = "solve",
+                      proof: Object | None = None, include_transport: bool = False,
+                      checkpoint: Object | None = None) -> dict:
     """Compose and replay a bounded proof or independently check it against the retained request.
 
-    Use action check with proof for Python-only verification, even when the solve backend is unavailable.
+    Use resume with the retained checkpoint after a budget stop. Only limits can change.
+    Check the retained request and proof without a producer. Formal review needs the pinned Lean compiler.
     For a stored computational example call engine_status with guide='review:<kind>', e.g. 'review:parametric'.
     Inspect objective_met separately. Read verification.conclusion for a checked solve and
     conclusion for a check. On causal, presented-map and cyclic-tower questions inspect its
@@ -461,4 +505,34 @@ def composition_solve(request: Request, action: Literal["solve", "check"] = "sol
     proves the stated obstruction. A delivery receipt requires the full proof for replay.
     Set include_transport=true on solve for next-call bytes, headroom and the offline route.
     """
-    return _execute(action, request, proof, include_transport=include_transport)
+    return _execute(action, request, proof, include_transport=include_transport,checkpoint=checkpoint)
+
+
+@tool
+def linked_review(question: Object, proof: Object, prefix: Object | None = None) -> dict:
+    """Replay J06 or J07 v2 against the retained question without running a producer.
+
+    Supply the exact composition proof or {"reduction": first_node} for a stopped prefix.
+    Retain the prefix receipt to compare during full review. Full review requires pinned Lean.
+    A verified refutation has verification.objective_met=false.
+    For J07 provide lp, export and ordered labels. A primal establishes feasibility.
+    Include exclusion for smaller supports. Report conclusion.minimum_proved separately.
+    """
+    if question.get("format") != "encabulator/linked-question-v2":
+        raise ToolFailure(Code.INVALID, "Use a linked-question-v2 envelope with the original goal.")
+    try:
+        linked = _load(CHECKER.with_name("check_linked_workflow.py"))
+        linked.manifest(question)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise ToolFailure(Code.INVALID, str(exc)) from exc
+    lean = None
+    if proof.get("format") == "encabulator/composition-proof-v1":
+        lean = lean_runtime()
+        if not lean:
+            raise ToolFailure(Code.UNAVAILABLE, "Full linked review requires pinned Lean.")
+    try:
+        return linked.review(question,proof,lean=lean,prefix=prefix)
+    except OverflowError as exc:
+        raise ToolFailure(Code.LIMIT, str(exc)) from exc
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+        raise ToolFailure(Code.REJECTED, str(exc)) from exc

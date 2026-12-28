@@ -1,0 +1,172 @@
+//! Source-bound inference. The two routes have different premises.
+//! A one-way quotient witness must never be treated as an equivalence.
+use super::*;
+use crate::{ic, schur, Meter};
+
+pub(super) fn validate(s: &V) -> Res<()> {
+    exact(s, &["kind", "target", "grading", "source"])?;
+    need(
+        s["target"] == "colimit" && s["grading"] == "cohomological",
+        "source target or grading",
+    )?;
+    let x = &s["source"];
+    match x["kind"].as_str() {
+        Some("integral_schur") => {
+            integral::normalize(x)?;
+            need(x["index"].is_null(), "indexed target needs comparison")
+        }
+        Some("causal_complex") => {
+            ic::prepare(x)?;
+            need(
+                x["objective"] == "strong",
+                "expected strong causal objective",
+            )
+        }
+        _ => Err("unsupported filtered source".into()),
+    }
+}
+pub(super) fn reduction(s: &V, prior: Option<&V>, m: &mut Meter) -> Res<V> {
+    if s["kind"] == "integral_schur" {
+        let q = integral::normalize(s)?;
+        let mut c = if let Some(value) = prior {
+            let mut cert = value["contraction"].clone();
+            let obj = cert.as_object_mut().ok_or("missing contraction")?;
+            for k in ["smith", "response"] {
+                need(
+                    obj.insert(k.to_owned(), value["response"][k].clone())
+                        .is_none(),
+                    "repeated response",
+                )?;
+            }
+            schur::check(&q, &cert, m)?;
+            cert
+        } else {
+            schur::solve(&q, m)?
+        };
+        let root = integral::conclusion(s, &c)?;
+        let obj = c.as_object_mut().ok_or("missing contraction")?;
+        let response = json!({"smith":obj.remove("smith"),"response":obj.remove("response")});
+        Ok(json!({"response":response,"contraction":c,"root":root}))
+    } else {
+        need(m.max_bits >= 4096, "budget")?;
+        m.charge(indexed::reserve())?;
+        ic::solve(s)
+    }
+}
+fn verdict(req: &CompositionRequest, positive: bool) -> V {
+    json!({"status":if positive{"certified"}else{"obstructed"},"strong_convergence":positive,
+      "source_sha256":digest(&req.subject["source"]),"target":req.subject["target"],
+      "formal_scope":if req.input["objective"]["formal"]!=true{"computational"}else if positive{"source_strong"}else{"source_refutation"}})
+}
+
+pub(super) fn derive(
+    req: &CompositionRequest,
+    choice: &Choice,
+    cert: &V,
+    prior: Option<&V>,
+    meter: &mut Meter,
+) -> Res<Result<V, String>> {
+    let s = &req.subject["source"];
+    let mut facts = vec![cert.clone()];
+    let projection = choice.strategy == "projected_refutation";
+    if s["kind"] == "integral_schur" {
+        need(!projection, "invalid projection")?;
+        let r = &cert["root"];
+        let d = &r["reduced"];
+        let levels = |p: &V| {
+            array(&p["weights"]).and_then(|w| {
+                w.iter()
+                    .flat_map(|x| x.as_array().into_iter().flatten())
+                    .map(|x| x.as_i64().ok_or("weight".into()))
+                    .collect::<Res<BTreeSet<_>>>()
+            })
+        };
+        let w = levels(s)?;
+        let sections = |key: &str| prior.map(|p| &p["nodes"][1]["evidence"][key]);
+        let a = schur::sections(s, sections("source"), meter)?;
+        let b = schur::sections(d, sections("reduced"), meter)?;
+        facts.push(json!({"source":a,"reduced":b,"connecting_degree":1,"page_origin":0}));
+        let mut root = verdict(req, true);
+        let torsion = array(&r["smith_diagonal"])?
+            .iter()
+            .filter(|x| *x != "1")
+            .collect::<Vec<_>>();
+        root["torsion"] = json!(torsion);
+        root["torsion_degree"] = json!(s["degree"].as_u64().ok_or("degree")? + 1);
+        root["image_member"] = r["image_member"].clone();
+        if let [a, b] = array(&d["weights"])? {
+            if array(a)?.len() == 1
+                && array(b)?.len() == 1
+                && a[0].as_i64().map(|x| x + 1) == b[0].as_i64()
+            {
+                root["first_differential"] = d["differentials"][0][0][0].clone();
+            }
+        }
+        facts.push(json!({"model":"cycles_mod_boundaries","torsion":torsion,"degree":root["torsion_degree"]}));
+        facts.push(json!({"criterion":"exiting","low":w.first(),"high":w.last().map(|x|x+1)}));
+        facts.push(root);
+    } else {
+        let c = &cert["conclusion"];
+        let projected = cert["witness"].get("projection").is_some();
+        if projection && !projected {
+            return Ok(Err("polynomial_projection".into()));
+        }
+        if !projection && c["compression"] != true {
+            return Ok(Err(c["pivot_obstruction"]
+                .as_str()
+                .or(c["obstruction"].as_str())
+                .unwrap_or("pivot")
+                .into()));
+        }
+        let t = if projection {
+            &c["projected_target"]
+        } else {
+            &c["convergence"]
+        };
+        let Some(strong) = t["strong"].as_bool() else {
+            return Ok(Err("residual_model".into()));
+        };
+        if projection && strong {
+            return Err("invalid projected refutation".into());
+        }
+        if !projection {
+            facts.push(json!({"assembly":s["assembly"],"delay":t["delay"],"connecting_degree":1,"pivot":cert["witness"]["selected"]}));
+        }
+        facts.push(t.clone());
+        facts.push(json!({"criterion":if strong{"delayed"}else{"incomplete_target"},"support":s["assembly"]}));
+        let mut root = verdict(req, strong);
+        for k in ["delay", "torsion", "head_free"] {
+            root[k] = t[k].clone();
+        }
+        if !strong {
+            root["reason"] = json!("incomplete_target");
+        }
+        facts.push(root);
+    }
+    need(facts.len() == choice.slots.len(), "wrong inference arity")?;
+    let mut pins = BTreeMap::new();
+    let mut nodes = vec![];
+    for (slot, value) in choice.slots.iter().zip(facts) {
+        let item = node(slot, &req.goal(choice, slot)?, value, &pins)?;
+        meter.charge(1 + size(&item)? / 64)?;
+        pins.insert(slot.id.clone(), digest(&item));
+        nodes.push(item);
+    }
+    Ok(Ok(
+        json!({"rule":choice.rule,"strategy":choice.strategy,"nodes":nodes}),
+    ))
+}
+pub(super) fn verify(
+    req: &CompositionRequest,
+    choice: &Choice,
+    candidate: &V,
+    meter: &mut Meter,
+) -> Res<V> {
+    let supplied = &candidate["nodes"][0]["evidence"];
+    let cert = reduction(&req.subject["source"], Some(supplied), meter)?;
+    need(
+        derive(req, choice, &cert, Some(candidate), meter)?? == *candidate,
+        "source evidence mismatch",
+    )?;
+    Ok(candidate["nodes"][choice.slots.len() - 1]["evidence"].clone())
+}

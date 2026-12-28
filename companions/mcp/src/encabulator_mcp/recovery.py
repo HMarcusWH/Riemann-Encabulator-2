@@ -22,6 +22,7 @@ ACTIONS = {
 # Keep these explicit. A new tool needs a reviewed postcondition even if
 # there is no independent engine for it. No client data goes in this table.
 CHECKS = {
+    "linked_review": "Supply the original linked question and checked proof. A stopped prefix certifies no final claim.",
     "composition_plan": "Retain the original request and policy. A planned alternative proves no mathematical claim.",
     "composition_solve": "Use action check with the original request and full proof. Check the rule, assumptions and objective_met.",
     "goal_plan": "Compare the immutable goal and objective digests. A plan alone proves nothing.",

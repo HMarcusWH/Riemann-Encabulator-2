@@ -50,9 +50,23 @@ jobs:
           import json, sys
           with open(sys.argv[1]) as source:
               profile = json.load(source)
-          if not profile["ready"] or len(profile["passed"]) != 10:
+          if not profile["ready"] or len(profile["passed"]) != 11:
               raise SystemExit(f'Incomplete composition profile probes: {profile["unavailable"]}')
           PY
+      - name: Review alpha.11 source proofs on a second installation
+        run: |
+          cli="$CARGO_TARGET_DIR/release/encabulator-solver"
+          lean="$(cat "$RUNNER_TEMP/compiler")"
+          python -m venv "$RUNNER_TEMP/reviewer"
+          reviewer="$RUNNER_TEMP/reviewer/bin/python"
+          "$reviewer" -m pip install "$RUNNER_TEMP"/wheel/*.whl
+          python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/stdio_gate.py \
+            --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \
+            --native "$CARGO_TARGET_DIR/release/encabulator-mcp-native" --out "$RUNNER_TEMP/alpha11"
+          cd companions/boardman/lean
+          LEAN_PATH="$RUNNER_TEMP" "$lean" -j1 -DwarningAsError=true -o "$RUNNER_TEMP/Boardman.olean" Boardman.lean
+          LEAN_PATH="$RUNNER_TEMP" "$lean" -j1 -DwarningAsError=true TowerSections.lean
       - name: Exercise the composition planner and independent checkers
         run: |
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
