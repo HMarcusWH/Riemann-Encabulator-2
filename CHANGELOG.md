@@ -4,6 +4,7 @@ The [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/release
 
 ## Unreleased · Solver, composition and integral compression
 
+- Resolved all eight previously open requests in the [48-question benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs). A second MCP installation reproduced the 26 positive and 22 negative decisions without a native producer.
 - Extended causal compression with automatic block pivots, bounded polynomial shears and checked projection obstructions. Added independent replay and installed MCP checks for both original benchmark seeds.
 - Corrected MCP recovery for oversized goals, formal-only requests and checked proposal delivery. Exposed the automatic second attempt, both Boardman strategies and the inline linear certificate option.
 - Added [generated solver challenges and renewed benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md). The solver workflow now compares the installed MCP against independent answers and checks that altered evidence and substituted requests fail.

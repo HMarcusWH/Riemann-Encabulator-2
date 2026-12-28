@@ -58,15 +58,36 @@ def verify(report, pairs):
     return dict(counts)
 
 
+def review_installed(report, pairs):
+    """Run after verify() using the base wheel's interpreter, without any native workers."""
+    client = runpy.run_path(str(HERE.parents[2] / "companions/mcp/tests/test_solver_composition.py"))
+    rows = [row for tag in TAGS for row in report[tag]["cases"]]
+    with client["installed_server"](False) as server:
+        def call(name, **arguments):
+            reply = server("tools/call", {"name": name, "arguments": arguments})
+            need(not reply["isError"], (name, str(reply)[:300]))
+            return reply["structuredContent"]
+
+        guide = call("engine_status", guide="composition_solve")
+        need(guide["actions"] == {"solve": False, "check": True}, "expected checker-only MCP")
+        for row, (q, proof) in zip(rows, pairs, strict=True):
+            receipt = call("composition_solve", action="check", request=q, proof=proof)
+            need(digest(receipt) == row["receipt_sha256"], row["name"])
+    return len(rows)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, default=DATA / "closure.json")
     parser.add_argument("--proofs", type=Path, default=DATA / "proofs.json")
     parser.add_argument("--solver", type=Path, help="rebuild into a new --proofs path")
+    parser.add_argument("--mcp", action="store_true", help="also review with the installed wheel over stdio")
     args = parser.parse_args()
     report = read(args.report)
     pairs = list(bundle(report, args.solver)) if args.solver else read(args.proofs)
     summary = verify(report, pairs)
+    if args.mcp:
+        summary["matching_mcp_receipts"] = review_installed(report, pairs)
     if args.solver:
         with args.proofs.open("xb") as target:
             target.write(campaign["wire"](pairs))

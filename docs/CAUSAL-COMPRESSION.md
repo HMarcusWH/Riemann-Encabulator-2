@@ -16,7 +16,7 @@ At the outer level `checked` means independent replay succeeded. Read `verificat
 
 ## Why assembly matters
 
-The [generated challenges](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#what-stayed-open) exercise this distinction. RE2 can now find a block when there is no scalar unit, undo reversible polynomial shears and use a one-way projection to certify incompleteness. The [implementation plan](CAUSAL-CLOSURE.md) explains how the original requests are scored.
+The [48 checked requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) exercise this distinction. RE2 can now find a block when there is no scalar unit, undo reversible polynomial shears and use a one-way projection to certify incompleteness. The [implementation plan](CAUSAL-CLOSURE.md) explains how the original requests are scored.
 
 Write $z$ for the right shift, inserting a zero at the origin. The first example has two different cells in each period and two coefficient matrices. Its differential and reduced differential are
 

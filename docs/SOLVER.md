@@ -1,6 +1,6 @@
 # Solve a finite question and replay the evidence
 
-[Replay all 52 method guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#reproduce) · [Inspect the measured limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#what-stayed-open)
+[Replay all 52 method guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#reproduce) · [Check all 48 original requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs)
 
 This development checkout implements the bounded workflows from [issue #63](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/63). Use a matching checkout, wheel and native executable. The published Rust alpha.9 and MCP 0.7.0 artifacts predate these additions. The [core proposal](../verification/scope_fragments/solver-bounded-core.json) adds four contracts. The solver remains a private Rust library. The package and release identifiers have not been advanced.
 

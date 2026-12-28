@@ -10,7 +10,7 @@ The Linux run passed 805 Rust tests in each of debug and release across 16 manif
 
 ## Acceptance plan
 
-Start from the [original measurements](../verification/measurements/pr64/README.md) at `10757671`. Keep both sets of 24 request hashes, the names, the expected answers, the alpha.9 finite controls and the earlier 40 decisions. The two seeds vary the same templates. The eight diagnostic rewrites are separate questions and earn no credit.
+Start from the [original measurements](../verification/measurements/pr64/README.md#earlier-pr-64-run) at `10757671`. Keep both sets of 24 request hashes, the names, the expected answers, the alpha.9 finite controls and the earlier 40 decisions. The two seeds vary the same templates. The eight diagnostic rewrites are separate questions and earn no credit.
 
 | Step | Implementation | Required evidence |
 | --- | --- | --- |

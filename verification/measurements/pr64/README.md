@@ -34,7 +34,7 @@ On each of the last three templates the torsion orders are 7 and 42 in the prima
 
 ### Additional parameter checks
 
-The [variation runner](variations.py) exercised the same 24 templates with 16 more seeds using the offline planner and independent checker. All 384 attempts matched their oracles. Deduplicating by request digest left 335 distinct inputs, eight of which were already in the two fixed panels. The other **327 inputs** yielded 176 positive certificates and 151 obstructions. They include 192 interacting complexes, 88 presented maps and 47 towers. These counts stay separate from the 48 MCP replays.
+Build both `encabulator-solver` and `encabulator-linear` into the same directory and set `ENCABULATOR_SOLVER` to the absolute path of the former. The [variation runner](variations.py) exercised the same 24 templates with 16 more seeds using the offline planner and independent checker. All 384 attempts matched their oracles. Deduplicating by request digest left 335 distinct inputs, eight of which were already in the two fixed panels. The other **327 inputs** yielded 176 positive certificates and 151 obstructions. They include 192 interacting complexes, 88 presented maps and 47 towers. These counts stay separate from the 48 MCP replays.
 
 ~~~sh
 python -IBS verification/measurements/pr64/variations.py "$ENCABULATOR_SOLVER"
@@ -58,7 +58,9 @@ The automatic planner originally decided **40 of 48** generated requests. Of tho
 
 The Rust binaries, historical replays and package preview used [the merged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/218f24fc949f421376c631931d7b3d8cd486a3a7). The installed-client audit used a wheel rebuilt from the source distribution with the guidance and recovery changes in this branch. Its version string still reads 0.7.0. The tagged package predates the solver. The composition campaign records a dirty checkout because the tests, guidance and documentation were being edited. The report binds the generator, binaries, corpus, plans' registry and individual receipts by digest.
 
-## Can it solve a different problem?
+### Can it solve a different problem?
+
+This table records the earlier solver at `218f24fc`. For the eight subsequent decisions see [the current results](#replay-the-48-proofs).
 
 We generated questions from coordinate changes, finite group presentations, periodic integer differentials and cyclic inverse systems. The [generator and oracles](../../../companions/solver/tests/new_problem_campaign.py) use finite enumeration, prescribed Smith factors and exact identities. They are separate from the solver. Each row below counts the two parameter sets together.
 
@@ -151,7 +153,7 @@ In the four-question composition comparison, all four approaches closed both pos
 
 ## Reproduce
 
-Use the repository root, an isolated virtual environment with the [installed full wheel and test dependencies](../../../companions/mcp/README.md), and the matching release workers. Set `ENCABULATOR_NATIVE` and `ENCABULATOR_SOLVER` to absolute paths. Build the alpha.9 linear control with a separate target directory. The base interpreter must be from a second virtual environment containing only the wheel and its mandatory dependencies.
+Use the repository root, an isolated virtual environment with the [installed full wheel and test dependencies](../../../companions/mcp/README.md), and the matching release workers. Set `ENCABULATOR_NATIVE` and `ENCABULATOR_SOLVER` to absolute paths. Keep the matching `encabulator-linear` beside `encabulator-solver`. Build the alpha.9 linear control with a separate target directory. The base interpreter must be from a second virtual environment containing only the wheel and its mandatory dependencies.
 
 ~~~bash
 set -eu
@@ -164,6 +166,7 @@ bash "$audit/solver.sh" "$work/old/release/encabulator-linear" "$work/solver"
 python -IBS "$audit/closure.py" --solver "$ENCABULATOR_SOLVER" \
     --report "$work/solver/solver.json" --proofs "$work/new-proofs.json"
 python -IB "$audit/profiles.py" "$work/profiles" --base-python "$BASE_PYTHON"
+"$BASE_PYTHON" -IB "$audit/closure.py" --mcp
 python -IB verification/test_measured_pr64.py
 ~~~
 

@@ -1,10 +1,12 @@
 # Riemann Encabulator 2 over MCP
 
-**Development checkout · published baseline MCP 0.7.0 and Rust alpha.9** · [Replay the benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Check distribution status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The full catalog includes 156 tools. Use `engine_status` to check which backends are available locally.
+**Development checkout · published baseline MCP 0.7.0 and Rust alpha.9** · [Current MCP timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks) · [Published benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) · [Check distribution status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md). The full catalog includes 156 tools. Use `engine_status` to check which backends are available locally.
 
 The full installation gives a local Model Context Protocol client the finite Rust core, six mathematical profiles, discovery, proof planning and checking, Lean and the research archive. It runs offline after setup. MCP 0.7.0 is a separate companion to Rust 2.0.0-alpha.9.
 
 [Install](#install-from-source) · [Connect](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Tools](#tool-reference) · [Troubleshooting](#troubleshooting)
+
+The [installed-client benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) produced 48 checked answers through the ten-tool `solver-composition` profile. A separate base-only installation reproduced all 48 receipts. Each stored pair supplies the original `request` and the complete `proof` for `composition_solve` with `action="check"`.
 
 ## Get guidance inside a client
 

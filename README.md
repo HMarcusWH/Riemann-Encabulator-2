@@ -254,7 +254,20 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 
-The [alpha.9 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) runs the earlier workloads against Rust `2.0.0-alpha.9` and MCP `0.7.0`. The [tables](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) give the timings, denominators and controls. The [replay guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran) pairs each original study with the current run. All times come from a shared Linux host.
+### Current solver
+
+| Question | Measured result |
+| --- | --- |
+| [Did the solver decide the original questions?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) | **48/48** across 24 templates. The 26 positive certificates and 22 obstructions matched the independent answers. The earlier run decided 40. |
+| [Did the methods work with different parameters?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#additional-parameter-checks) | **327/327** additional distinct inputs, including 192 interacting complexes. These use the same templates and are counted separately. |
+| [Could a second MCP client check the answers?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) | **48/48** receipts matched without native workers. The reviewer rejected all 48 modified proofs and all 48 substitutions onto other requests. |
+| [What did a solve cost?](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks) | On the primary panel the median was 12.28 ms offline and 244.93 ms over MCP. Independent review took 2.26 ms offline and 241.59 ms over MCP. |
+
+From the repository root, run `python -IBS verification/measurements/pr64/closure.py` to check the original requests and their stored proofs with the Python standard library. The results are computational certificates. The [Lean workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md) covers a narrower set of objectives.
+
+### Published alpha.9 benchmarks
+
+The [alpha.9 replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md) runs the earlier workloads against Rust `2.0.0-alpha.9` and MCP `0.7.0`. The [tables](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) give the timings, denominators and controls. The [replay guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran) pairs each original study with its alpha.9 replay. All times come from a shared Linux host.
 
 | Question | Alpha.9 result | Comparison |
 | --- | --- | --- |
