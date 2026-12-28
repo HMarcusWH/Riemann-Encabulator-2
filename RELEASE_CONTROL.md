@@ -1,5 +1,9 @@
 # Rust 2.0.0-alpha.10 and MCP 0.8.0 release control
 
+**[Published 28 December 2026](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10).** The [protected publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52365185722/attempts/1) verified all twelve registry checksums, the registry-only consumer, both installed commands and the hosted Rust documentation. The [download check](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52365736825/attempts/1) fetched all twelve public crate archives and four MCP downloads without credentials and matched their SHA-256 digests to the reviewed files.
+
+[Owner decision](release-control/PUBLICATION_AUTHORIZATION.md) · [Verified downloads](release-control/published-downloads.json) · [Checksums and release notes](release-control/RELEASE_NOTES.md) · [Tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10)
+
 This branch holds review evidence outside the candidate. [PR #66](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/66) merged at [ad6b7a45](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee) with the tested tree. A new revision requires a new review. See the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee/docs/ALPHA10_RELEASE_CHECKLIST.md).
 
 ## Technical review

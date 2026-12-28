@@ -1,0 +1,134 @@
+{
+  "commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "version": "2.0.0-alpha.10",
+  "archives": [
+    {
+      "name": "riemann-encabulator-2",
+      "sha256": "cb08d4480f98e28174ef0f567b29cf687d9ddc29a39b5b7a1b554667ee923b79",
+      "bytes": 617408,
+      "index_checksum": "cb08d4480f98e28174ef0f567b29cf687d9ddc29a39b5b7a1b554667ee923b79",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2/2.0.0-alpha.10/riemann_encabulator/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-integer-lattice",
+      "sha256": "04034d86e5b27487b07df6c2d8188b3f33858f90305ec84535280d8d207f026c",
+      "bytes": 123000,
+      "index_checksum": "04034d86e5b27487b07df6c2d8188b3f33858f90305ec84535280d8d207f026c",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.10/riemann_encabulator_integer_lattice/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-arbitrary-precision",
+      "sha256": "b57105302e86a20af105b0520d0a02968c751df9c1b0412c27c2722e2b4fbd8f",
+      "bytes": 76416,
+      "index_checksum": "b57105302e86a20af105b0520d0a02968c751df9c1b0412c27c2722e2b4fbd8f",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.10/riemann_encabulator_arbitrary_precision/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-exact-complex",
+      "sha256": "18603d9211837d597eb0d77753d72a3e082420853947bbcbb7e666db55f450bf",
+      "bytes": 29896,
+      "index_checksum": "18603d9211837d597eb0d77753d72a3e082420853947bbcbb7e666db55f450bf",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.10/riemann_encabulator_exact_complex/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-finite-combinatorics",
+      "sha256": "831f0c8e49b0f42ca2e2c3e023d0a080cb70c41d2e2316974db403a66768294f",
+      "bytes": 27804,
+      "index_checksum": "831f0c8e49b0f42ca2e2c3e023d0a080cb70c41d2e2316974db403a66768294f",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10/riemann_encabulator_finite_combinatorics/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-multivariate",
+      "sha256": "387f869308bb183ed4491b0950cc4d832f1baef90fd480bee15d3c0bb9d9c8b6",
+      "bytes": 26179,
+      "index_checksum": "387f869308bb183ed4491b0950cc4d832f1baef90fd480bee15d3c0bb9d9c8b6",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.10/riemann_encabulator_multivariate/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-validated-real",
+      "sha256": "fadb175ea3043a1ce898a755c46d2428d079d34030ca77a0963c2dffb430cc41",
+      "bytes": 33550,
+      "index_checksum": "fadb175ea3043a1ce898a755c46d2428d079d34030ca77a0963c2dffb430cc41",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.10/riemann_encabulator_validated_real/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-proof-verifier",
+      "sha256": "ffed6e9ecab86792c965abc3b6b9731ce0c81a1c099eccc2546df13a45faea48",
+      "bytes": 67526,
+      "index_checksum": "ffed6e9ecab86792c965abc3b6b9731ce0c81a1c099eccc2546df13a45faea48",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.10/encabulator_proof_verifier/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-analytic-core",
+      "sha256": "0b9a793035da16f2dc0f4b9ca741dc191d4ac123dd6599bc4063de9abb6ba558",
+      "bytes": 17040,
+      "index_checksum": "0b9a793035da16f2dc0f4b9ca741dc191d4ac123dd6599bc4063de9abb6ba558",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.10/analytic_core/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-discovery",
+      "sha256": "0263d34cba208076b3c9a0254f420bc82cdfa696896dec05ddf63b32251ad487",
+      "bytes": 12161,
+      "index_checksum": "0263d34cba208076b3c9a0254f420bc82cdfa696896dec05ddf63b32251ad487",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.10/riemann_encabulator_discovery/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-theorems",
+      "sha256": "0174afe884b246a6ff146a50106e699fd2a8ba2d804e908a0d8f188a48d57207",
+      "bytes": 17736,
+      "index_checksum": "0174afe884b246a6ff146a50106e699fd2a8ba2d804e908a0d8f188a48d57207",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.10/riemann_encabulator_theorems/index.html"
+    },
+    {
+      "name": "riemann-encabulator-2-accumulation",
+      "sha256": "fd35edfc26ce874429d36b2c28daa06895b7c4b82e0205e001fe9e4cf672ecaf",
+      "bytes": 13616,
+      "index_checksum": "fd35edfc26ce874429d36b2c28daa06895b7c4b82e0205e001fe9e4cf672ecaf",
+      "yanked": false,
+      "rustdoc": "https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.10/riemann_encabulator_accumulation/index.html"
+    }
+  ],
+  "published_at": "2026-12-28T19:10:45Z",
+  "tag": "v2.0.0-alpha.10",
+  "mcp_assets": [
+    {
+      "name": "encabulator-full-linux-x86_64-0.8.0.zip",
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-full-linux-x86_64-0.8.0.zip",
+      "size": 24301210,
+      "digest": "sha256:c01abd461efce9d130a571aaa33a03180b193d2b07ecb438e30c3217d26ff084"
+    },
+    {
+      "name": "encabulator-mcp-0.8.0.zip",
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-mcp-0.8.0.zip",
+      "size": 3032417,
+      "digest": "sha256:1f667b7fac49f5a6ed779b5c74cd725a07a9c4c7b080fd36cccaf1a5ae537562"
+    },
+    {
+      "name": "riemann_encabulator_mcp-0.8.0-py3-none-any.whl",
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/riemann_encabulator_mcp-0.8.0-py3-none-any.whl",
+      "size": 1638493,
+      "digest": "sha256:6e547611a65d6d6d1c9b57ed6a425992b8e5adbb2c11a1e14cdf806273a8e2dd"
+    },
+    {
+      "name": "riemann_encabulator_mcp-0.8.0.tar.gz",
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/riemann_encabulator_mcp-0.8.0.tar.gz",
+      "size": 1465529,
+      "digest": "sha256:9cb2c04c1cf91f3c5186508ff5fe0b41e10510b581d2edd8b2e6ed1a0a2dada2"
+    }
+  ],
+  "publisher_run": 52365185722,
+  "mcp_upload_run": 52365736825,
+  "verification_artifact_id": 18078912841,
+  "verification_artifact_digest": "sha256:0ebc802b024f3ef92bec434606fcbb7086721962c10870dd8fa616139e303e1d"
+}
