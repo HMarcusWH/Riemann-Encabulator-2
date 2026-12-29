@@ -1,0 +1,82 @@
+name: Alpha.11 installed source distribution replay
+on:
+  push:
+    branches: ['release-control/alpha11-qualify-33286cb3']
+    paths: ['.github/workflows/alpha11-installed.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [solve, check, controls]
+    env:
+      CANDIDATE: '33286cb36dc2f90e27dacb76e0f907ab80747d94'
+      PHASE: ${{ matrix.phase }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Fetch and verify the exact main distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse HEAD^{tree})" = c62c3a30247f20aa191a14a5df2fab054f6a47f9
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18107903798/zip" > mcp.zip
+          echo '6e0c562bedf11a5abfc68da413a5cc34813fb28d33341e12c9e90fc910d331fe  mcp.zip' | sha256sum -c
+          unzip -q mcp.zip -d dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          if [[ "$PHASE" == solve ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18109431333/zip" > full.zip
+            echo 'a34b2cb2a11cf9316078002d7133ae1271c8d44b1f0f0b0da574be20c01ba706  full.zip' | sha256sum -c
+            unzip -q full.zip bin/encabulator-mcp-native
+            echo '3b92a39d79ce7f446f492cdd3eb0d3fda0791b04b1a51e4ca2d30d5bc645aa90  bin/encabulator-mcp-native' | sha256sum -c
+            chmod +x bin/encabulator-mcp-native
+          fi
+      - name: Rebuild the wheel from the source distribution and compare all installed sources
+        run: |
+          set -euo pipefail
+          python -IB companions/mcp/formal_setup.py "$RUNNER_TEMP/lean" > "$RUNNER_TEMP/compiler"
+          cd "$RUNNER_TEMP"
+          python -m pip wheel --no-deps --no-cache-dir --wheel-dir rebuilt dist/*.tar.gz
+          python -I - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          def contents(path):
+              with ZipFile(next(Path(path).glob('*.whl'))) as z:
+                  assert len(z.namelist()) == len(set(z.namelist())) == 451
+                  return {k:z.read(k) for k in z.namelist()}
+          assert contents('dist') == contents('rebuilt')
+          print('The rebuilt wheel matches all 451 entries of the staged distribution.')
+          PY
+          python -m venv clients
+          clients/bin/python -m pip install rebuilt/*.whl
+          clients/bin/python -m pip check
+      - name: Test both 120-question panels on isolated installations
+        run: |
+          set -euo pipefail
+          lean="$(cat "$RUNNER_TEMP/compiler")"
+          flags=()
+          if [[ "$PHASE" == solve ]]; then flags+=(--native "$RUNNER_TEMP/bin/encabulator-mcp-native"); fi
+          python -IBS verification/measurements/alpha11/installed.py \
+            --phase "$PHASE" --python "$RUNNER_TEMP/clients/bin/python" --lean "$lean" "${flags[@]}" \
+            > "$RUNNER_TEMP/$PHASE.jsonl"
+          test "$(wc -l < "$RUNNER_TEMP/$PHASE.jsonl")" = 240
+          sha256sum "$RUNNER_TEMP/$PHASE.jsonl"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: installed-${{ matrix.phase }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ matrix.phase }}.jsonl
+          if-no-files-found: error
