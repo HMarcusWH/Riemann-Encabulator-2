@@ -1,6 +1,6 @@
 # Integrated finite shtuka build
 
-This is the implementation index for the 48-item audit. The development wheel is 0.10.0.dev0. Build it and the Rust worker from the same commit. The tree-bound CI artifact records the checkout used for testing. The alpha.11 download remains historical.
+This is the implementation index for the 48-item audit. The development wheel is 0.10.0.dev0. Build it and the Rust worker from the same commit. The tree-bound CI artifact records the checkout used for testing. The alpha.11 download remains historical. After the solver coverage gate, the Actions artifact contains `paired-build.tar.gz` with the wheel, Linux executables, revision, coverage and checksums. Extract it and run `sha256sum -c SHA256SUMS`. Python dependencies and Lean still come from the normal installation process.
 
 ## Running a joined calculation
 
@@ -21,7 +21,7 @@ For `select_candidates`, add `"partial":true,"start":0,"limit":8` to the input d
 
 ## Proof boundary
 
-The Lean modules [Advanced](../research/kits/shtuka/Advanced.lean) and [Integrated](../research/kits/shtuka/Integrated.lean) contain model-specific results and the bounded chart implication. Source parsing, rational elimination, chart construction and the join are checked by explicit programs. The kernel checks the schedule implication for the supplied chart. A finite result alone leaves assembly convergence open. Read the scope and formal flag for each premise, the outstanding obligations, and the mathematical decision separately.
+The Lean modules [Advanced](../research/kits/shtuka/Advanced.lean) and [Integrated](../research/kits/shtuka/Integrated.lean) contain model-specific results and the bounded chart implication. The indexed family path instantiates the head events, strict delay and degree injectivity on both rays. The translated path checks the event of each pair and invariance under translation. The sparse path checks the least stable page. The indexed Boardman child is computational. Source parsing, rational elimination, chart construction and the join are checked by explicit programs. The kernel checks the schedule implication for the supplied chart. A finite result alone leaves assembly convergence open. Read the scope and formal flag for each premise, the outstanding obligations, and the mathematical decision separately.
 
 ## Implementation index
 
@@ -90,3 +90,15 @@ python -IBS companions/solver/tests/adaptive_holdout.py "$CARGO_TARGET_DIR/relea
 ```
 
 The opt-in `composition_solve` action `adaptive` is limited to version 2 rational panels. On the [frozen 72-case comparison](../companions/solver/tests/adaptive_holdout.json) the adaptive route solved 45 versus 36. It gained nine decisions, lost none and shared 27 refusals. Total replay work rose from 8,264 to 10,070 units. On common decisions replay increased by 213 units while proof size fell by 1,697 bytes. The [trace routing measurements](../verification/measurements/trace-routing/README.md) likewise show the cost of unsuccessful hints. These experiments do not establish a general speed advantage.
+
+## Local comparison
+
+The [three-round Linux comparison](../verification/measurements/integrated-48.json) checks equality of expanded witnesses before reporting timings. All twelve routes matched. These are medians from one shared host with other tests running. The response sizes include replay information.
+
+| 24-block route | Response bytes | Isolated worker time |
+| --- | ---: | ---: |
+| Separate requests | 402,120 | 3,996 ms |
+| Ordinary batches | 404,643 | 921 ms |
+| Shared block windows | 293,105 | 820 ms |
+
+The window reduced bytes by 27.1% against separate calls. The ordinary batch was faster than selection on the two-distinct and wide-rational panels. The measured route depends on the workload.

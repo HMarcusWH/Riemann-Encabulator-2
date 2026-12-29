@@ -56,7 +56,10 @@ class Installation(unittest.IsolatedAsyncioTestCase):
                 tools = (await client.list_tools()).tools
                 self.assertEqual(len(tools), report["tools"])
                 resources = (await client.list_resources()).resources
-                self.assertEqual(len(resources), 10)
+                self.assertEqual(len(resources), 11)
+                self.assertIn("encabulator://kits/shtuka", {str(r.uri) for r in resources})
+                kit = await client.read_resource("encabulator://kits/shtuka")
+                self.assertIn("Finite absolute shtukas", kit.contents[0].text)
                 self.assertIn("encabulator://guide", {str(r.uri) for r in resources})
                 self.assertIn("encabulator://capabilities", {str(r.uri) for r in resources})
                 doc = await client.read_resource("encabulator://capabilities")

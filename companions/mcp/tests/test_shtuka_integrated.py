@@ -182,6 +182,20 @@ class Integrated(unittest.TestCase):
         self.assertEqual(composition_solve(request,action="check",proof=answer["proof"]),answer["verification"])
 
     @unittest.skipUnless(os.environ.get("ENCABULATOR_LEAN"), "requires Lean 4.37.1")
+    def test_translation_proofs(self):
+        for op in ("translated_couple","indexed_family_pages","sparse_family_pages"):
+            d=sample(op)
+            ev=api.shtuka("compose",op,d)["evidence"]
+            self.assertIn("translation_check",ev["conclusion"])
+            if op!="sparse_family_pages":
+                self.assertFalse(ev["conclusion"]["premises"]["indexed_couple"]["formal"])
+            with patch.dict(os.environ,ENCABULATOR_NATIVE=""):
+                self.assertTrue(api.shtuka("review",op,d,ev)["verified"])
+            ev["conclusion"]["translation_check"]["question_sha256"]="0"*64
+            with self.assertRaises(ToolFailure):
+                api.shtuka("review",op,d,ev)
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_LEAN"), "requires Lean 4.37.1")
     def test_installed_join_and_substitution(self):
         def invoke(server,q):
             reply=server("tools/call",dict(name="shtuka",arguments=q))

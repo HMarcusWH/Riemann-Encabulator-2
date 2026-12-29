@@ -101,6 +101,19 @@ def _handoffs(operation, data, result):
                 add(field+"_target","filtered_pages",subject,formal=False)
     if operation in ("schur_pages", "compressed_tower", "block_window", "transport_page", "integral_pages"):
         add("integral_schur", "integral_schur", data["source"])
+    if operation in ("translated_couple","indexed_family_pages"):
+        bridge = result["boardman"]
+        fact = bridge["evidence"]["result"]["conclusion"]
+        if fact["theorem"] == "8.2":
+            add("indexed_couple","indexed_couple",
+                dict(kind="indexed_couple",couple=bridge["goal"]["data"]["couple"],target="colimit"),
+                fact["obstruction_route"],formal=False)
+    elif operation == "integral_pages":
+        from copy import deepcopy
+        request = deepcopy(result["finite_proof"]["request"])
+        request["objective"]["formal"] = True
+        request["limits"]["replay_work"] = 100_000
+        requests["finite_convergence"]={"request":request}
     elif operation == "pivot_plan":
         add("integral_schur","integral_schur",result["selected_source"])
     elif operation == "symbolic_conditions":

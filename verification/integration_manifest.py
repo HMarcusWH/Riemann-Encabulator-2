@@ -111,7 +111,15 @@ def installed(cases):
         need("result" in item and item["result"]["verified"] is True, str(item)[:400])
         return item["result"]
 
+    from encabulator_mcp import registry
+    from encabulator_mcp.research_math import case_adapters
     ids = shtuka.identities()
+    ids["inventory"] = dict(tools=len(registry.catalogue("full")),
+                            adapters=case_adapters()["count"], operations=len(cases))
+    guide = (ROOT / "INTEGRATED-BUILD.md").read_text(encoding="utf-8")
+    for key,label in (("tools","MCP tools"), ("adapters","case adapters"),
+                      ("operations","finite shtuka operations")):
+        need(f'{ids["inventory"][key]} {label}' in guide, "stale build inventory for " + label)
     cap = shtuka.native("shtuka", "capabilities", {})
     ids["adapter_sha256"] = cap["adapter_sha256"]
     need(cap["catalogue_sha256"] == ids["catalogue_sha256"], "producer catalogue mismatch")

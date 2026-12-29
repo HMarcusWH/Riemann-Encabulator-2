@@ -92,11 +92,23 @@ jobs:
             --rust-log boardman/release "$RUNNER_TEMP/boardman-rust.log" \
             --lean-log "$RUNNER_TEMP/solver-lean.log" --out "$RUNNER_TEMP/integration-coverage.json"
           python -IBS verification/integration_manifest.py --check "$RUNNER_TEMP/integration-coverage.json"
+      - name: Stage matched Linux development artifacts
+        run: |
+          set -euo pipefail
+          pair="$RUNNER_TEMP/paired-build"
+          mkdir "$pair"
+          cp "$RUNNER_TEMP"/wheel/*.whl "$pair/"
+          cp "$CARGO_TARGET_DIR"/release/encabulator-{mcp-native,solver,linear} "$pair/"
+          cp "$RUNNER_TEMP/integration-coverage.json" "$pair/"
+          git rev-parse HEAD 'HEAD^{tree}' > "$pair/revision.txt"
+          (cd "$pair" && sha256sum *.whl encabulator-* revision.txt integration-coverage.json > SHA256SUMS)
+          tar -czf "$RUNNER_TEMP/paired-build.tar.gz" -C "$pair" .
       - name: Retain installed integration measurements
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: encabulator-integration-${{ github.sha }}
           path: |
+            ${{ runner.temp }}/paired-build.tar.gz
             ${{ runner.temp }}/integration-coverage.json
             ${{ runner.temp }}/solver-rust.log
             ${{ runner.temp }}/boardman-rust.log

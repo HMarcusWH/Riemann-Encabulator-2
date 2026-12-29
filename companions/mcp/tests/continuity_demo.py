@@ -58,13 +58,17 @@ def demo(reviewer):
         base("method", "--case", "moved", "--id", "orbit", "--out", "method.json")
         hint = json.loads((root / "method.json").read_bytes())
         changed = dict(original, initial=["0", "1"])
-        second = plan(changed, 8, handoff=hint)
+        automatic = plan(changed, 8, handoff=hint)
+        expect(automatic["route"] == "hankel" and automatic["taps"] == ["-3", "1"],
+               "expected direct fitting to resolve a sufficient sample")
+        # Force the transfer path to exercise the stored miss and its fallback.
+        second = plan(changed, 8, handoff=hint, routing="transfer_first")
         expect(second["attempts"][0]["outcome"] == "nonminimal", "expected a nonminimal product")
         expect(second["taps"] == ["-3", "1"], "expected the shorter law")
         expect(second["goal"] == dict(question, model=changed), "target changed")
         replay = asyncio.run(execute("case_replay", {"nodes": [dict(second["node"], objective=objective)]}))
         expect(replay["objectives"]["complete"], "changed law did not replay")
-        third = plan(changed, 8, handoff=second["handoff"])
+        third = plan(changed, 8, handoff=second["handoff"], routing="transfer_first")
         expect(third["selection"] == "prior_miss_on_same_input" and third["taps"] == second["taps"],
                "failed to reuse the negative result")
         return {"three_terms": first["comparison"]["outcome"], "method": first["route"],

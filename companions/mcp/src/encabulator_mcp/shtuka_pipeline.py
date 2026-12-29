@@ -49,7 +49,66 @@ def _schedule_checks(pairs, checker):
     return checked
 
 
+
+ADVANCED_PIN = "40d7a90e224eb3c5766f4919706f1c6c3c7f62ba19dfb3e357a853d4a0aedf0d"
+
+
+def _family_checks(op, data, result, checker):
+    """Instantiate only affine laws and event coordinates from independent replay."""
+    if op not in ("indexed_family_pages", "translated_couple", "sparse_family_pages"):
+        return None
+    formal = checker.load("check_composition_formal")
+    path = os.environ.get("ENCABULATOR_LEAN")
+    if not path:
+        raise ToolFailure(Code.UNAVAILABLE, "Translation replay requires the pinned Lean compiler")
+    compiler = formal._compiler(path)
+    body = (ROOT / "research/kits/shtuka/Advanced.lean").read_bytes().replace(b"\r\n", b"\n")
+    checker.need(sha256(body).hexdigest() == ADVANCED_PIN, "translation source mismatch")
+    lines = [line for line in body.decode().splitlines() if not line.startswith("#print ")]
+    lines.append("namespace RE2.Advanced")
+    def integer(v):
+        return f"({checker.integer(v,-1_000_000,1_000_000)})"
+    def event(i, p, q):
+        r = checker.integer(q-p,0,20_000)
+        lines.append(f"theorem event{i} : active {integer(p)} {integer(q)} {r} := "
+                     f"(active_iff {r}).mpr (by decide)")
+    if op == "indexed_family_pages":
+        source = data["source"]
+        for i, block in enumerate(source["head"]):
+            event(i,block["x"],block["y"])
+        for i,name in enumerate(("positive","negative")):
+            ray = source[name]
+            x,b = map(integer,ray["x"])
+            y,c = map(integer,ray["y"])
+            a,d = map(integer,ray["degree"])
+            lines.append(f"theorem delay{i} (k : Nat) : {x}+{b}*(k : Int) < {y}+{c}*(k : Int) := "
+                         f"tailBound {x} {y} {b} {c} (by decide) (by decide) k")
+            lines.append(f"theorem finite{i} (k l : Int) (h : {a}+{d}*k = {a}+{d}*l) : k=l := "
+                         f"injectiveDegree {a} {d} k l (by decide) h")
+        scope = "head_events_and_degreewise_finite_delayed_rays"
+    elif op == "translated_couple":
+        levels = result["local"]["pages"]["evidence"]["result"]["proof"]["filtration"]
+        for i,(u,v) in enumerate(result["pairs"]):
+            p,q = levels[u],levels[v]
+            event(i,p,q)
+            lines.append(f"theorem translate{i} (s : Int) (r : Nat) : "
+                         f"active ({integer(p)}+s) ({integer(q)}+s) r ↔ "
+                         f"active {integer(p)} {integer(q)} r := shiftedEvent s r")
+        scope = "paired_events_and_translation"
+    else:
+        n = integer(data["block"])
+        r = checker.integer(result["stable_from"],2,1_000_002)
+        lines.append(f"theorem cutoff : stable {n} {r} ∧ ¬stable {n} {r-1} := by "
+                     f"simp only [firstStable]; decide")
+        scope = "least_stable_page"
+    lines.append("end RE2.Advanced")
+    with tempfile.TemporaryDirectory() as work:
+        formal._compile(compiler,Path(work),"Translation","\n".join(lines)+"\n")
+    return dict(scope=scope,source_sha256=ADVANCED_PIN,question_sha256=checker.digest(data))
+
 def _pairs(op,r):
+    if op == "translated_couple":
+        return [r["local"]["pages"]]
     if op == "select_candidates":
         return [w[k] for candidate in r["witnesses"] for w in [candidate.get("subject",candidate)]
                 for k in ("pages","reduced_pages") if isinstance(w,dict) and k in w]
@@ -139,6 +198,11 @@ def _joined(op, data, evidence, reviewing, checker):
             outer = result.get("subject",result.get("schur_pages",result))
             if "schur" in outer:
                 checker.same(conclusion,outer["schur"]["root"])
+        if name == "indexed_couple":
+            checker.same(conclusion,result["boardman"]["evidence"]["result"]["conclusion"])
+        if name == "finite_convergence":
+            checker.same([conclusion["image_member"],conclusion["torsion"],conclusion["strong_convergence"]],
+                         [result["summary"]["integral_member"],result["summary"]["h1"]["torsion"],True])
         if name == "filtered_family":
             checker.need(conclusion["obstruction_route"] == data.get("route",data.get("data",{}).get("route"))
                          and conclusion["boardman_applied"] and conclusion["strong_convergence"],
@@ -149,6 +213,9 @@ def _joined(op, data, evidence, reviewing, checker):
                       schedule_pin=PIN, schedules=schedule, premises=facts,
                       premises_met=all(x["objective_met"] for x in facts.values()),
                       outstanding=_obligations(op,result))
+    translation = _family_checks(op,data,result,checker)
+    if translation:
+        conclusion["translation_check"] = translation
     bundle = dict(format=FORMAT,finite=base["evidence"],links=links,children=proofs,conclusion=conclusion)
     if reviewing:
         checker.same(bundle,evidence)
@@ -158,7 +225,7 @@ def _joined(op, data, evidence, reviewing, checker):
     return dict(status="composed",verified=True,evidence=bundle,conclusion=conclusion)
 
 def _metrics(r, formal=False):
-    subject = r.get("subject",r)
+    subject = r.get("subject",r.get("schur_pages",r.get("local",r)))
     if "pages" not in subject:
         raise ToolFailure(Code.INVALID, "A page source is required")
     claim = subject["pages"]["evidence"]["result"]["conclusion"]
@@ -197,6 +264,7 @@ def _evaluate(op,d,evidence,objectives,c):
             metrics[row.get("index",i)] = (_metrics(result["witnesses"][row["witness"]],formal)
                                           if "witness" in row else {})
     elif op in ("discover_conditions","compressed_tower","transport_page","schur_pages",
+                "integral_pages","translated_couple",
                 "family_pages","boardman_pages","filtered_page_ranks"):
         metrics[0] = _metrics(result,formal)
     else:
