@@ -68,25 +68,6 @@ impl<'a> Minors<'a> {
         self.values[index] = Some(det.clone());
         det
     }
-
-    fn block(&mut self, finite: bool) -> Option<(Vec<usize>, Vec<usize>)> {
-        let (x, y) = (self.matrix.width, self.matrix.rows.len());
-        let polynomial = finite && self.matrix.length() > 1;
-        for p in 2..=x.min(y).min(7) {
-            let columns = combinations(x, p);
-            for rows in combinations(y, p) {
-                for cols in &columns {
-                    let (r, c) = (mask(&rows), mask(cols));
-                    if self.at_zero(r, c).abs().is_one()
-                        && (!polynomial || self.matrix.minor(r, c).0.len() == 1)
-                    {
-                        return Some((rows, cols.clone()));
-                    }
-                }
-            }
-        }
-        None
-    }
 }
 
 impl Input {
@@ -134,32 +115,60 @@ impl Input {
         Ok(())
     }
 
+    /// In source proofs a legal minor can still leave an unrecognized
+    /// residual. Resume after that minor, in the same order as select().
+    /// Return at most one more proposal than can fit in the attempt budget.
+    pub(crate) fn alternatives(&self, after: Option<&Value>, limit: usize) -> Vec<Value> {
+        if self.p != 0 || limit == 0 {
+            return vec![];
+        }
+        let mut out = Vec::new();
+        let mut passed = after.is_none();
+        let mut visit = |candidate: Value| {
+            if passed {
+                out.push(candidate);
+            } else {
+                passed = after == Some(&candidate);
+            }
+            out.len() == limit
+        };
+        let (x, y) = (self.d.width, self.d.rows.len());
+        for (i, row) in self.d.rows.iter().enumerate() {
+            for (j, a) in row.iter().enumerate() {
+                if a.coefficient(0).abs().is_one()
+                    && (!self.finite_support || a.0.len() == 1)
+                    && visit(json!([i, j]))
+                {
+                    return out;
+                }
+            }
+        }
+        let mut minors = Minors::new(&self.d);
+        let polynomial = self.finite_support && self.d.length() > 1;
+        for p in 2..=x.min(y) {
+            let columns = combinations(x, p);
+            for rows in combinations(y, p) {
+                for cols in &columns {
+                    let (r, c) = (mask(&rows), mask(cols));
+                    if minors.at_zero(r, c).abs().is_one()
+                        && (!polynomial || self.d.minor(r, c).0.len() == 1)
+                        && visit(json!({"rows":rows,"columns":cols}))
+                    {
+                        return out;
+                    }
+                }
+            }
+        }
+        out
+    }
+
     /// Preserve the v1 scalar swaps and the stable order outside a block.
     /// No selected pivot is trusted across a construction/replay boundary.
     pub(super) fn select(&mut self) -> Option<Value> {
         #[cfg(test)]
         crate::ic::measurements::SEARCHES.set(crate::ic::measurements::SEARCHES.get() + 1);
-        let (x, y) = (self.d.width, self.d.rows.len());
-        for i in 0..y {
-            for j in 0..x {
-                let a = &self.d.rows[i][j];
-                if a.coefficient(0).abs().is_one() && (!self.finite_support || a.0.len() == 1) {
-                    self.d.rows.swap(0, i);
-                    for row in &mut self.d.rows {
-                        row.swap(0, j);
-                    }
-                    self.p = 1;
-                    return Some(json!([i, j]));
-                }
-            }
-        }
-        let (rows, cols) = Minors::new(&self.d).block(self.finite_support)?;
-        self.p = rows.len();
-        let order = pivot_first(&cols, x);
-        self.d.rows = pivot_first(&rows, y)
-            .into_iter()
-            .map(|r| order.iter().map(|&c| self.d.rows[r][c].clone()).collect())
-            .collect();
-        Some(json!({"rows":rows,"columns":cols}))
+        let pick = self.alternatives(None, 1).pop()?;
+        self.choose(&pick).ok()?;
+        Some(pick)
     }
 }

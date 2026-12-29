@@ -48,6 +48,11 @@ def cases():
         else:
             obj.update(head=["0","2","3"],square_sign=True)
         yield name+"-squares",q,True
+    q=h["request"]("CA5")
+    q["objects"]["problem"]["source"]["bands"]=[
+        [["1","1"],["1","1"]],[["17","0"],["0","0"]]]
+    q["limits"]["max_attempts"]=6
+    yield "second-pivot",q,True
     q=h["request"]("CM3")
     q["objects"]["problem"]["target"]="limit"
     yield "infinite-limit",q,False
@@ -97,6 +102,11 @@ def run(args):
                 need(plan["status"]=="planned" and not plan["alternatives"][0]["missing"],plan)
                 out=producer.call(q)
                 need(out["status"]=="checked" and out["objective_met"] is positive,out)
+                if name=="second-pivot":
+                    transition=out["trace"][0]
+                    need(transition["event"]=="backtrack" and transition["discarded"]==[0,0]
+                         and transition["selected"]==[0,1] and out["work"]["attempts"]==6,transition)
+                    need(out["verification"]["conclusion"]["torsion"]==["17"],out)
                 proof=out["proof"]
                 need(out["verification"]["formal"],out)
                 stopped=None
@@ -117,6 +127,9 @@ def run(args):
                 else:
                     final=fresh.call(q)
                 need(wire(final["proof"])==wire(proof),"restart mismatch")
+                if name=="second-pivot":
+                    need([t["event"] for t in final["trace"]]==["restored","backtrack","selected"],final)
+                    need(final["work"]["attempts"]==6,"reset search budget")
             (args.out/(name+".json")).write_bytes(wire(dict(request=q,plan=plan,result=out,
                 independent=reviewed,stop=stopped,restarted=final)))
             print(name,"OK",flush=True)

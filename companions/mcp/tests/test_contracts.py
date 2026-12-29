@@ -106,5 +106,6 @@ class Contracts(TestCase):
     @skipUnless(os.environ.get("ENCABULATOR_REFERENCE"), "reference suite not installed")
     def test_all_references(self):
         results = contracts.core_replay("all")
+        check_result("core_replay", results)
         self.assertEqual((results["contracts"], results["tests_passed"]), (207, 110))
         self.assertEqual(contracts.core_replay("ctr:ERROR-TYPE")["tests_passed"], 1)

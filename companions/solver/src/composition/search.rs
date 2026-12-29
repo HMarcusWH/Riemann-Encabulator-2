@@ -153,7 +153,7 @@ impl<'a> Search<'a> {
                 self.reserve()?;
             }
             let src = &self.req.subject["source"];
-            let cert = if let Some(value) = saved {
+            let mut cert = if let Some(value) = saved {
                 let from_checkpoint = self.restored.remove(&key);
                 if from_checkpoint {
                     let replay = contracted::reduction(src, Some(&value), &mut self.replay)?;
@@ -165,9 +165,39 @@ impl<'a> Search<'a> {
                 value
             } else {
                 let value = contracted::reduction(src, None, &mut self.build)?;
-                self.cache.insert(key, value.clone());
+                self.cache.insert(key.clone(), value.clone());
                 value
             };
+            // Only automatic coordinates are proposals. A supplied pivot is
+            // part of the mathematical question. Never switch it on failure.
+            if a.strategy == "derived_source"
+                && cert["conclusion"]["compression"] == true
+                && cert["conclusion"]["convergence"].is_null()
+                && !cert["witness"]["selected"].is_null()
+            {
+                self.build.charge(indexed::reserve(src))?;
+                let input = crate::ic_causal::Input::parse(src, true)?;
+                let choices = input.alternatives(
+                    Some(&cert["witness"]["selected"]),
+                    self.req.attempts - self.attempts + 1,
+                );
+                for pick in choices {
+                    self.reserve()?;
+                    self.build.charge(indexed::reserve(src))?;
+                    let next = crate::ic_causal::replay_choice(src, &pick)?;
+                    self.trace
+                        .push(json!({"event":"backtrack","goal_sha256":key,
+                        "reason":"residual_model","discarded":cert["witness"]["selected"],
+                        "selected":pick,"attempts_remaining":self.req.attempts-self.attempts,
+                        "construct_remaining":self.build.remaining(),
+                        "replay_remaining":self.replay.remaining()}));
+                    self.cache.insert(key.clone(), next.clone());
+                    cert = next;
+                    if !cert["conclusion"]["convergence"].is_null() {
+                        break;
+                    }
+                }
+            }
             if let Some(reason) = contracted::blocked(a, &cert) {
                 return Ok(Err(reason));
             }

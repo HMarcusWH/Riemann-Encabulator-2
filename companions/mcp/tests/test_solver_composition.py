@@ -121,6 +121,7 @@ class Contracts(unittest.TestCase):
                 cp.composition_solve(request)
             self.assertEqual(error.exception.code, Code.UNAVAILABLE)
 
+    @patch.dict(os.environ, ENCABULATOR_LEAN="")
     def test_preflight_happens_before_dispatch(self):
         with patch.object(cp, "native", side_effect=AssertionError("premature execution")):
             for field, value in (("max_nodes", 17), ("max_depth", 17), ("max_attempts", 33),

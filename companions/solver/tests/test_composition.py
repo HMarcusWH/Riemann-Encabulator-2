@@ -189,8 +189,22 @@ def deliver(tmp, solver, lean):
         if formal:
             rejects(invoke, *check)
             bad = deepcopy(proof)
-            bad["formal_receipt"]["proof"] += "\n#check True"
-            rejects(v.check, req, bad)
+            formal_record = bad["formal_receipt"]
+            if "proof" in formal_record:
+                formal_record["proof"] += "\n#check True"
+            else:
+                # The simultaneous and source translators regenerate their proof.
+                # Alter the binding while keeping the digest well formed.
+                key = "proof_sha256" if "proof_sha256" in formal_record else "declaration"
+                assert key in formal_record
+                formal_record[key] = ("0" * 64 if key == "proof_sha256" else "RE2.Foreign.other")
+            assert bad != proof
+            try:
+                v.check(req, bad, lean=lean)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"altered formal receipt accepted for {path.name}")
         else:
             bad = deepcopy(proof)
             bad["candidate"]["nodes"][-1]["evidence"]["extra"] = True
