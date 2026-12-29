@@ -5,6 +5,7 @@ PAGES = ("filtered_page_ranks", "schur_pages", "boardman_pages", "family_pages")
 
 
 def _block(c, pair, record, stable, chain, step):
+    c.need(type(record) is dict, "expected block report")
     goal = pair["goal"]
     source = goal["complex"]
     answer = pair["evidence"]["result"]["conclusion"]
@@ -86,6 +87,7 @@ def _select(c, data, result):
     for item in candidates:
         key = c.digest(item)
         if key not in ids:
+            c.need(len(ids) < len(witnesses), "missing candidate witness")
             ids[key] = len(ids)
             c.replay(op, item, witnesses[ids[key]])
         i = ids[key]

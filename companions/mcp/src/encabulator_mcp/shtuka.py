@@ -38,6 +38,34 @@ def describe(operation=None):
                 replay="Retain operation and data. Pass both with action=check and the returned evidence.")
 
 
+def _handoffs(operation, data, result):
+    """Build fresh formal requests from checked sources, never from client-supplied policy."""
+    requests = {}
+
+    def add(name, kind, subject, route=None):
+        # The installed composition templates own the predicates, scopes and budgets.
+        path = ROOT / "companions/solver/examples/composition" / (kind + ".json")
+        request = decode(path.read_bytes())
+        request["objects"] = {request["subject"]: subject}
+        request["objective"]["formal"] = True
+        if route is not None:
+            request["policy"]["allowed_operations"] = ["boardman_8_2_v1", "whole_w_" + route + "_v1"]
+        requests[name] = {"request": request}
+
+    if operation in ("discover_conditions", "compressed_tower"):
+        for side in ("original", "reduced"):
+            if side in result and result[side]["scope"] == "selected_block":
+                add(side + "_conditions", "parametric", result[side]["subject"])
+        if operation == "discover_conditions":
+            operation, data = data["operation"], data["data"]
+    if operation in ("schur_pages", "compressed_tower"):
+        add("integral_schur", "integral_schur", data["source"])
+    elif operation == "family_pages":
+        add("filtered_family", "filtered_family",
+            dict(kind="filtered_family", source=data["source"], target="colimit"), data["route"])
+    return requests
+
+
 @tool
 @batched
 def shtuka(action: Literal["catalogue", "solve", "check"], operation: str | None = None,
@@ -48,7 +76,8 @@ def shtuka(action: Literal["catalogue", "solve", "check"], operation: str | None
     columns of reduced rational strings unless a source contract specifies rows. Keep operation
     and data fixed for check, which needs only Python. Read evidence.result for mathematical
     scope, obstructions and open obligations. A checked result can be negative.
-    Or pass batch with 1–8 independent requests.
+    Pass a returned handoffs entry to composition_plan and composition_solve on the
+    solver-composition profile for a separate Lean check. Or pass batch with 1–8 requests.
     """
     if action == "catalogue":
         if data is not None or evidence is not None:
@@ -74,7 +103,8 @@ def shtuka(action: Literal["catalogue", "solve", "check"], operation: str | None
                 raise ToolFailure(Code.UNAVAILABLE, "Rebuild the native executable with shtuka support") from exc
             raise
     try:
-        checker.check(operation, data, evidence)
+        result = checker.check(operation, data, evidence)
+        handoffs = _handoffs(operation, data, result)
     except (FileNotFoundError, ImportError) as exc:
         raise ToolFailure(Code.UNAVAILABLE, "Missing independent shtuka checker") from exc
     except (ValueError, TypeError, KeyError, IndexError, ArithmeticError, AttributeError, AssertionError) as exc:
@@ -84,4 +114,4 @@ def shtuka(action: Literal["catalogue", "solve", "check"], operation: str | None
         raise ToolFailure(Code.LIMIT, "Evidence exceeds MCP replay budget")
     if cache is not None and saved is None:
         cache[key] = encode(evidence)
-    return dict(status="checked", verified=True, evidence=evidence)
+    return dict(status="checked", verified=True, evidence=evidence, handoffs=handoffs)

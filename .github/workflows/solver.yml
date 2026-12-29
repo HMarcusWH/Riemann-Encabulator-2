@@ -69,7 +69,7 @@ jobs:
           for test in companions/solver/tests/test_shtuka_*.py; do
             python -IBS "$test" --native "$ENCABULATOR_NATIVE"
           done
-          python -IB -m unittest discover -s companions/mcp/tests -p test_shtuka.py
+          ENCABULATOR_LEAN="$(cat "$RUNNER_TEMP/compiler")" python -IB -m unittest discover -s companions/mcp/tests -p test_shtuka.py
           python -IB companions/mcp/tests/test_solver_composition.py
           python -IB companions/mcp/tests/test_schur_mcp.py
           python -IB companions/mcp/tests/test_ic_mcp.py

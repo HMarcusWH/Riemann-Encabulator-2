@@ -65,6 +65,11 @@ def text(cols):
 
 def rank(cols):
     """Eliminate only the independent leading columns, bounding intermediates."""
+    def bounded(values):
+        need(all(max(x.numerator.bit_length(), x.denominator.bit_length()) <= 16384
+                 for x in values), "rank arithmetic limit")
+        return values
+
     pivots = {}
     for c in cols:
         need(len(c) == len(cols[0]), "rank ambient dimension")
@@ -73,11 +78,9 @@ def rank(cols):
             if not v[i]:
                 continue
             if i not in pivots:
-                pivots[i] = [x / v[i] for x in v[i:]]
+                pivots[i] = bounded([x / v[i] for x in v[i:]])
                 break
-            v[i:] = [x - v[i] * y for x, y in zip(v[i:], pivots[i], strict=True)]
-            need(all(max(x.numerator.bit_length(), x.denominator.bit_length()) <= 16384
-                     for x in v[i:]), "rank arithmetic limit")
+            v[i:] = bounded([x - v[i] * y for x, y in zip(v[i:], pivots[i], strict=True)])
     return len(pivots)
 
 
@@ -134,5 +137,8 @@ def check(op, data, evidence):
          evidence["input_sha256"] == digest(source), "wrong operation, format or source")
     result = evidence["result"]
     need(type(result) is dict, "expected result object")
-    replay(op, data, result)
+    try:
+        replay(op, data, result)
+    except (KeyError, TypeError, IndexError, AttributeError, ArithmeticError, AssertionError) as exc:
+        raise ValueError("malformed shtuka evidence") from exc
     return result

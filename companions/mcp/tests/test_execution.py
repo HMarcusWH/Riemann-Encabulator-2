@@ -125,6 +125,9 @@ class Execution(unittest.IsolatedAsyncioTestCase):
 
         with patch.dict(os.environ, {k: "operator-configured" for k in KEYS}), \
                 patch("subprocess.Popen", inspect):
+            for args in ({"action":"check"}, {"action":"catalogue"}, {"batch":[{"action":"check"}]}):
+                with self.assertRaisesRegex(OSError, "isolated"):
+                    await worker.execute("shtuka", args)
             for name in ("verify_proof", "case_replay", "verify_sparse_linear", "composition_solve"):
                 with self.subTest(name=name), self.assertRaisesRegex(OSError, "isolated"):
                     await worker.execute(name, {"action": "check"} if name == "composition_solve" else {})
@@ -148,9 +151,15 @@ class Execution(unittest.IsolatedAsyncioTestCase):
                   "available_tools": names, "unavailable": {}}
         calls = []
         reviews = []
+        tower = []
         real_execute = worker.execute
 
         async def execute(name, args, *, profile="full"):
+            if name == "shtuka" and args["action"] != "catalogue":
+                self.assertEqual(profile, "solver-composition")
+                self.assertEqual(args["operation"], "compressed_tower")
+                tower.append(args)
+                return {"evidence": {"probe": True}}
             if name == "composition_solve" and args.get("action") == "check":
                 self.assertEqual(profile, "solver-composition")
                 reviews.append(name)
@@ -161,6 +170,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
             return report if name == "engine_status" else {"profile": profile}
 
         with patch.object(cli, "runtime", return_value=report) as runtime, \
+                patch("encabulator_mcp.shtuka.producer_available", return_value=True), \
                 patch.object(cli, "check_result"), patch.object(worker, "execute", execute):
             for full in (False, True):
                 out = StringIO()
@@ -174,9 +184,12 @@ class Execution(unittest.IsolatedAsyncioTestCase):
                 self.assertLessEqual(set(calls), set(names))
                 if full:
                     self.assertCountEqual(calls, names)
+                    self.assertEqual([x["action"] for x in tower], ["solve", "check"])
+                    self.assertEqual(tower[1], dict(tower[0], action="check", evidence={"probe": True}))
                     self.assertEqual(reviews, ["composition_solve"])
                     self.assertEqual(result["reviewed_actions"], ["composition_solve.check.rational_panels"])
                 else:
+                    self.assertFalse(tower)
                     self.assertFalse(reviews)
                     self.assertEqual(len(calls), 4)
                     self.assertTrue(all(registry.backend_for(tool) == "base" for tool in calls))

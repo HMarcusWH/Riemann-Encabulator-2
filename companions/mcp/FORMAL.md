@@ -122,7 +122,8 @@ support.
   Check the installation paths and the compiler's `--version` output.
 - **Timeout or resource failure** can indicate an insufficient process limit.
   Allow up to 180 seconds for a kernel call. Linux workers permit up to
-  8 GiB of virtual address space for these tools. A lower host limit can
+  8 GiB of virtual address space for these tools. Composition and linked review
+  set a 64 MiB Lean thread stack so auxiliary threads fit inside that limit. A lower host limit can
   prevent Lean from starting.
 - **Adapter error** can mean the proof rule lacks an adapter or the selected
   checker is for another family. Run `verify_proof` first and check that

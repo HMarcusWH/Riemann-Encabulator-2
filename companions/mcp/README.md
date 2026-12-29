@@ -150,7 +150,9 @@ Build the Python wheel and native executable from this checkout. The published 0
 2. Keep the returned `arguments`. Pass them to `shtuka` and read `evidence.result`. The example cancels one integral pair. The original rational block has differentials on pages 0 and 3. The reduced block has one on page 3. Both stabilize at page 4 and the original integral image test fails.
 3. Pass the original `operation` and `data`, the complete returned `evidence` and `"action":"check"` to a separate installation. The reviewer reconstructs the source, the compression, both schedules, both crossing potentials and the translated tower checks. Each tower retains its theorem 8.2 obligation.
 
-Use `{"batch":[... ]}` for up to eight independent calls. Results keep their input order, including per-item failures. The [finite model guide](../../research/kits/shtuka/KIT.md#run-through-mcp) covers candidate selection, data limits, the registered indexed family and the distinction between page schedules and actual lifts.
+For a formal follow-up, take each entry in `handoffs` from the independent check. Pass it unchanged to `composition_plan` and `composition_solve` under `solver-composition` with the pinned Lean compiler. The original and reduced differential laws and the integral contraction have separate proof requests. The `family_pages` request binds the chosen direct or crossing route to the registered filtered source. Verify the returned proof with `composition_solve` using `action="check"` and the retained request. Look for both `formal=true` and `objective_met=true`. These proofs have their own scopes.
+
+Use a `batch` array for up to eight independent calls. Results keep their input order, including per-item failures. The [finite model guide](../../research/kits/shtuka/KIT.md#run-through-mcp) covers candidate selection, data limits, the registered indexed family and the distinction between page schedules and actual lifts.
 
 ## Solver workflow in this checkout
 

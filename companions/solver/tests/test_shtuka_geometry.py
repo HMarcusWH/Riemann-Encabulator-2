@@ -122,6 +122,19 @@ def run(native):
         old = deepcopy(solve(op, source))
         old["input_sha256"] = CHECK.digest(dict(operation=op, data=changed))
         reject(op, changed, old)
+    # The ratio is just 2, but the first (unnormalized) leg alone has
+    # a denominator of 2^5760. Both engines enforce the leg product limit.
+    eye = [[str(int(i == j)) for i in range(12)] for j in range(12)]
+    wide = dict(bands=dict(n=12, cuts=[str(2**30), str(2**31)],
+                           states=[dict(levels=[16]*12, basis=eye)]))
+    CHECK.need("error" in call("bands_profile", wide), "oversized leg accepted")
+    try:
+        CHECK.replay("bands_profile", wide, {})
+    except ValueError as exc:
+        CHECK.need("profile bit limit" in str(exc), "leg product was not bounded")
+    else:
+        raise AssertionError("accepted oversized leg")
+    passed["bad_inputs_rejected"] += 1
     return passed
 
 

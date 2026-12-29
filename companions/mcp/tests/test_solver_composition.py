@@ -190,9 +190,11 @@ class Contracts(unittest.TestCase):
 
 
 @contextmanager
-def installed_server(producer):
+def installed_server(producer, *, lean=False):
     # No source checkout, inherited provider paths or caller working directory.
     env = {k: v for k, v in os.environ.items() if not k.startswith("ENCABULATOR_")}
+    if lean:
+        env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if producer:
         env["ENCABULATOR_NATIVE"] = os.environ["ENCABULATOR_NATIVE"]
     with tempfile.TemporaryDirectory() as cwd, subprocess.Popen(

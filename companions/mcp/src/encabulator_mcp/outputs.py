@@ -176,6 +176,7 @@ SCHEMAS.update({
                 limits=_object(input_bytes=NATURAL, evidence_bytes=NATURAL, batch=NATURAL),
                 replay={"type": "string"}),
         _object(status={"const": "checked"}, verified={"const": True},
+                handoffs={"type": "object", "additionalProperties": _object(request={"type": "object"})},
                 evidence=_object(format={"const": "encabulator/shtuka-v1"},
                                  operation={"type": "string", "minLength": 1},
                                  input_sha256=HEX, result={"type": "object"}))]},

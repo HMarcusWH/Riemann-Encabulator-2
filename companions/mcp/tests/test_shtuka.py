@@ -22,6 +22,12 @@ def review(request, evidence):
 
 
 class Portable(unittest.TestCase):
+    def test_rank_limit_covers_pivot_normalization(self):
+        from fractions import Fraction
+        q = Fraction(1, 2**9000)
+        with self.assertRaisesRegex(ValueError, "rank arithmetic limit"):
+            api._checker().rank([[q, 1/q]])
+
     def test_inventory_and_profiles(self):
         for profile in ("full", "solver", "solver-composition"):
             self.assertIn("shtuka", registry.advertised(profile))
@@ -72,6 +78,50 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(batch[0]["failure"]["code"], Code.REJECTED)
             self.assertTrue(batch[1]["result"]["verified"])
             self.assertEqual(batch[2]["failure"]["code"], Code.UNAVAILABLE)
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_LEAN"), "requires the pinned Lean compiler")
+    def test_installed_formal_composition_handoffs(self):
+        def call(server, name, args):
+            reply = server("tools/call", dict(name=name, arguments=args))
+            self.assertFalse(reply["isError"], str(reply)[:500])
+            return reply["structuredContent"]
+
+        with installed_server(True, lean=True) as producer, installed_server(False, lean=True) as reviewer:
+            for op, route in (("compressed_tower", None), ("family_pages", "direct"),
+                              ("family_pages", "crossing")):
+                args = sample(op)
+                if route:
+                    args["data"]["route"] = route
+                answer = call(producer, "shtuka", args)
+                checked = call(reviewer, "shtuka", dict(args, action="check", evidence=answer["evidence"]))
+                self.assertEqual(checked["handoffs"], answer["handoffs"])
+                expected = {"filtered_family"} if route else {
+                    "original_conditions", "reduced_conditions", "integral_schur"}
+                self.assertEqual(set(checked["handoffs"]), expected)
+                for name, request in checked["handoffs"].items():
+                    with self.subTest(name=name, route=route):
+                        self.assertTrue(request["request"]["objective"]["formal"])
+                        plan = call(producer, "composition_plan", request)
+                        self.assertEqual(plan["missing"], [])
+                        proof = call(producer, "composition_solve", request)
+                        self.assertTrue(proof["objective_met"])
+                        replay = call(reviewer, "composition_solve",
+                                      dict(request, action="check", proof=proof["proof"]))
+                        self.assertEqual(replay, proof["verification"])
+                        self.assertTrue(replay["formal"])
+                        result = answer["evidence"]["result"]
+                        claim = replay["conclusion"]
+                        if route:
+                            self.assertEqual(claim["obstruction_route"], route)
+                            self.assertTrue(claim["boardman_applied"])
+                            self.assertTrue(claim["strong_convergence"])
+                        elif name == "integral_schur":
+                            self.assertEqual(claim["image_member"], result["subject"]["summary"]["integral_member"])
+                            self.assertEqual(claim["cancelled"], result["subject"]["summary"]["cancelled"])
+                        else:
+                            original = result[name.removesuffix("_conditions")]["root"]
+                            self.assertEqual(claim["family_sha256"], original["family_sha256"])
+                            self.assertEqual(claim["certificate"], original["conditions"]["certificate"])
 
     def test_reuse_proposals_never_verdicts(self):
         request = sample("filtered_defect")
@@ -127,6 +177,16 @@ class EndToEnd(unittest.TestCase):
             with self.assertRaises(ToolFailure):
                 review(moved, forged)
 
+    def test_empty_reduction_has_no_tower_obligation(self):
+        source = dict(kind="integral_schur", ring="Z", weights=[[0], [0]], differentials=[[["1"]]],
+                      degree=0, pivot=None, index=None, rhs=["1"])
+        answer = solve("compressed_tower", source=source, block=0, step=3, chain_at_most=1, stable_by=0)
+        reduced = answer["result"]["reduced"]
+        self.assertEqual(reduced["translation"], {"status": "empty_block"})
+        self.assertEqual(reduced["stable_from"], 0)
+        self.assertTrue(reduced["stable_by_met"])
+        self.assertFalse(answer["result"]["original"]["stable_by_met"])
+
     def test_all_page_sources_and_differential_scaling(self):
         for name in ("schur_pages", "family_pages", "boardman_pages", "filtered_page_ranks"):
             data = sample(name)["data"]
@@ -148,6 +208,10 @@ class EndToEnd(unittest.TestCase):
         request = sample("select_candidates")
         proof = api.shtuka(**request)["evidence"]
         self.assertEqual(len(proof["result"]["witnesses"]), 2)
+        truncated = deepcopy(proof)
+        truncated["result"]["witnesses"].pop()
+        with self.assertRaisesRegex(ValueError, "missing candidate"):
+            api._checker().check("select_candidates", request["data"], truncated)
         decisions = proof["result"]["decisions"]
         self.assertEqual([x["status"] for x in decisions], ["fail", "pass", "fail"])
         decisions[2]["witness"] = 1

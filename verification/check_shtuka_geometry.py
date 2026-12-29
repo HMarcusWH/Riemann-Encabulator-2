@@ -143,13 +143,21 @@ class _Review:
                              pairing=sum(i*j for i, j in pairs)))
             before = after
         self.need(len(points) <= 13, "too many essential cuts")
+        def bounded(q):
+            self.need(max(q.numerator.bit_length(), q.denominator.bit_length()) <= 4096,
+                      "profile bit limit")
+            return q
+
         exp_rank, weight = Q(1), Q(0)
         for x, y, state in zip(cuts, cuts[1:], states):
-            exp_rank *= (y/x)**sum(state[0])
-            weight += (y-x)*sum(state[0])
-            for q in (exp_rank, weight):
-                self.need(max(q.numerator.bit_length(), q.denominator.bit_length()) <= 4096,
-                          "profile bit limit")
+            exp_rank = bounded(exp_rank * bounded((y/x)**sum(state[0])))
+            weight = bounded(weight + (y-x)*sum(state[0]))
+        # Leg products can exceed the arithmetic limit even when ratios cancel.
+        product, moment = Q(1), Q(0)
+        for point, leg in zip(points, legs, strict=True):
+            product = bounded(product * bounded(point**(-leg["degree"])))
+            moment = bounded(moment - point*leg["degree"])
+        self.need((product, moment) == (exp_rank, weight), "inconsistent leg profile")
         epsilon = min((b/a - 1 for a, b in zip(points, points[1:])), default=Q(1))
         simple = len(legs) == 2 and legs[0]["shifts"] == [0] * (n - 1) + [1]
         summary = dict(bands=dict(n=n, cuts=list(map(str, points)),

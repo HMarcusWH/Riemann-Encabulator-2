@@ -137,7 +137,10 @@ async def execute(name, arguments, *, profile="full"):
         reviewer = not (isinstance(items, list) and any(
             isinstance(item, dict) and item.get("action") == "solve" for item in items))
     if name in {"composition_solve","linked_review"}:
-        env.update(LEAN_NUM_THREADS="1", MALLOC_ARENA_MAX="2")
+        # Lean may create auxiliary threads even with a single task worker.
+        # Bound each stack to 64 MiB inside the unchanged 8 GiB address limit.
+        env.update(LEAN_NUM_THREADS="1", LEAN_IMPORT_WORKERS="1",
+                   LEAN_STACK_SIZE_KB="65536", MALLOC_ARENA_MAX="2")
     if reviewer and "ENCABULATOR_LEAN" in os.environ and isinstance(arguments,dict):
         question = arguments.get("request")
         objective = question.get("objective") if isinstance(question,dict) else None

@@ -36,6 +36,8 @@ The condition engine derives the support potential from a degree-normalized squa
 
 For candidate selection, `jets_erasure` and `filtered_defect` use a minimum common dimension and a minimum shift respectively. The four page routes use a maximum first stable page. For `realize_legs` and `division_inclusion` set the threshold to 1. Vacuous inclusion is reported separately. Use the zero-based witness index on each decision.
 
+For a kernel check, pass the matching entry of `handoffs` to `composition_solve` in the `solver-composition` profile. The reviewer regenerates these requests from the retained data and checked subjects. The entries request formal proofs for the original and reduced coverage laws, the integral contraction or the registered source-family comparison as applicable. Empty blocks have no differential-law handoff. A translated block never receives the registered source-family theorem.
+
 Each operation and data pair has a 64 KiB canonical JSON limit. Evidence is bounded to 160 KiB for replay. A shared native ledger covers nested computations. A batch can reuse an identical native proposal but independently reviews every item. The 512 KiB worker response budget is divided between items. Retry an item individually if it exceeds its share.
 
 ## Native finite operations
@@ -85,7 +87,12 @@ cargo test --locked --release --manifest-path companions/solver/Cargo.toml
 cargo test --locked --release --manifest-path companions/mcp/native/Cargo.toml
 python3 -IBS companions/solver/tests/test_flag_ranks.py --solver "$SOLVER"
 python3 -IB companions/mcp/build_review_examples.py "$SOLVER" --check
+export ENCABULATOR_NATIVE="$(realpath target/release/encabulator-mcp-native)"
+python3 -IB -m unittest discover -s companions/mcp/tests -p test_shtuka.py
+python3 -IB companions/mcp/tests/benchmark_shtuka.py
 ```
+
+Use the matching wheel and set `ENCABULATOR_LEAN` to the pinned compiler to include installed formal handoffs. The worker benchmark rotates three modes over the same eight erasure requests (two distinct inputs), discards one warm-up and reports seven-trial medians. It checks every expanded witness against separate calls.
 
 The Python checker recomputes ranks directly. The native reviewer checks fresh minor and kernel certificates. Work and intermediate coefficient growth depend on the algorithm. Exhaustion in one reviewer leaves that review incomplete. A successful result elsewhere cannot override a failed check.
 
