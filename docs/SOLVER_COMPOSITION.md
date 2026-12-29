@@ -1,12 +1,12 @@
 # Automatic mathematical composition
 
-For a [worked source proof](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md), start with the alpha.11 development guides.
+For a [worked source proof](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md), start with the alpha.11 guides.
 
 Start here when the question fixes a mathematical object and several results must fit together. A [composition request](../companions/solver/examples/composition.json) fixes the object, the quantifiers in order, the allowed operations, any required rule, and the budget. The planner selects a proof within the [installed rules](../companions/solver/data/composition.json). The reviewer uses the original question and the full proof. The two parties can work on different machines.
 
 For independent integer cochains, the [integral workflow](INTEGRAL-COMPRESSION.md) checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof. For interacting periods, presented abelian groups or cyclic towers, start with the [three integral examples](#compare-three-integral-questions) and the [causal compression guide](CAUSAL-COMPRESSION.md).
 
-For this checkout build the [matching development wheel and native worker](ALPHA11.md). The published alpha.10 examples use MCP 0.8.0. The default MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has eleven in this checkout. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
+Use the [alpha.11 downloads](RELEASE_STATUS.md#alpha11-release-evidence) or build the [matching wheel and native worker](ALPHA11.md) together. The default MCP inventory has 156 tools and the `solver` profile has eight. The opt-in `solver-composition` profile has eleven in this checkout. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
 ## One witness for two panels
 

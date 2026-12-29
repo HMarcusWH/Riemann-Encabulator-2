@@ -14,11 +14,13 @@ The full checkout exposes 156 MCP tools. Its [80 case adapters](companions/disco
 
 <a id="alpha10-candidate-build"></a>
 
-## Alpha.10 release build
+<a id="alpha10-release-build"></a>
 
-Start with the [alpha.10 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+## Alpha.11 release build
 
-[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha10-release-evidence)
+Start with the [alpha.11 packages](docs/GETTING_STARTED.md#install-from-cratesio) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/RELEASE_STATUS.md#alpha11-release-evidence)
 
 | Goal | Start here |
 | --- | --- |
@@ -54,7 +56,7 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha10.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha11.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
@@ -67,7 +69,7 @@ import json
 from pathlib import Path
 import subprocess
 
-packages = json.loads(Path("verification/release-packages-alpha10.json").read_bytes())["packages"]
+packages = json.loads(Path("verification/release-packages-alpha11.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
         subprocess.run(["cargo", "+1.100.1", "test", "--offline", "--locked",
@@ -209,6 +211,10 @@ python3 -B "$analysis/qualify.py" "$run_dir/new-run"
 Match samples by `input_sha256` in `samples.csv` because numbering changes. The hidden-rank examples are 29–31 in the archive and 32–34 in a fresh run. The old receipts remain valid. Fresh proofs can differ, as they did for the two signed combs, the additional Volterra bound and the upper bound for uncertain jets. See the [analytical guide](companions/discovery/analysis/README.md) for limits and [the Rust checker](companions/analytic-core/README.md) for the subset that checks scalar inequalities using caller-supplied premises.
 
 <a id="what-is-new-in-this-candidate"></a>
+
+## What changes in alpha.11
+
+The [release manifest](verification/release-packages-alpha11.json) covers twelve crates. Use the [standalone solver SDK](docs/ALPHA11.md#external-rust-client) with MCP 0.9.0 to check F2 in Lean. The [measurement guide](verification/measurements/alpha11/README.md) covers the 240 questions and the separate installed replay.
 
 ## What changes in alpha.10
 

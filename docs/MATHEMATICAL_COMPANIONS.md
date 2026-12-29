@@ -1,7 +1,5 @@
 # Learn a recurrence and reuse it on another problem
 
-**Source candidate · Rust 2.0.0-alpha.11.** Use the checkout now. The versioned registry and tag examples apply after publication.
-
 Suppose you know that one component of a signal doubles at each step. Can you use that knowledge to explain the sequence **2, 5, 13, 35, 97, 275**?
 
 The program saves the doubling law from one model, reloads it and applies it to the new observations. Subtracting twice each term from the next gives **1, 3, 9, 27, 81**. That sequence triples. The two laws combine to give $y_{k+2}=5y_{k+1}-6y_k$. The program checks this identity against the original model and proves that a lower-order law cannot describe this sequence.
@@ -170,7 +168,7 @@ The common workflow supports up to 64 state coordinates, 4,096 observations and 
 
 ## Reuse a method on a changed model
 
-The MCP 0.8.0 source build includes [`native_plan_recurrence`](../companions/mcp/PLANNER.md). Its saved handoff carries the verified source, the filter and recent failures. Supply the target model again on every call. Try the [installed demonstration](../companions/mcp/tests/continuity_demo.py) with the native bridge and compare these two targets.
+The MCP 0.9.0 source build includes [`native_plan_recurrence`](../companions/mcp/PLANNER.md). Its saved handoff carries the verified source, the filter and recent failures. Supply the target model again on every call. Try the [installed demonstration](../companions/mcp/tests/continuity_demo.py) with the native bridge and compare these two targets.
 
 | Initial state for the diagonal model | What the doubling filter suggests | Verified minimal taps |
 | --- | --- | --- |

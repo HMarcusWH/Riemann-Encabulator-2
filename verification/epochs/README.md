@@ -1,6 +1,6 @@
 # Qualification epochs
 
-The [production-3 selection](production-selection.json) proposes 207 bounded contracts for alpha.11. It inherits the 206 contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) and adds [the kernel projection check](../scope_fragments/kernel-projection.json). The [mathematical justification](../../docs/adr/kernel-projection.md) covers two rational matrix identities. Solver, stream, formal replay and MCP checks are separate. No previous approval applies to the proposal.
+The [production-3 selection](production-selection.json) covers 207 bounded contracts for [alpha.11](../../docs/RELEASE_STATUS.md#alpha11-release-evidence). It inherits the 206 contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) and adds [the kernel projection check](../scope_fragments/kernel-projection.json). The [mathematical justification](../../docs/adr/kernel-projection.md) covers two rational matrix identities. Solver, stream, formal replay and MCP checks are separate. The [protected qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52434098386/attempts/1) applies to the approved alpha.11 tree.
 Independent E6 review remains pending.
 
 [Reconstruct the proposal](#additive-production-epochs), compare the

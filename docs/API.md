@@ -1,7 +1,5 @@
 # Public API reference and resource contracts
 
-**Source candidate · Rust 2.0.0-alpha.11.** Use the checkout now. The versioned registry and tag examples apply after publication.
-
 [Core operations](#core-operations) · [Recurrences](#working-with-recurrences) · [Proof verification](#checking-a-portable-proof-in-rust) · [Generate Rustdoc](#generate-rustdoc) · [Inherited contracts](#inherited-1x-contracts)
 
 ## Graded complexes in the current checkout

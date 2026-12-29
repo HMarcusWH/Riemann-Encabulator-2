@@ -14,7 +14,7 @@ The [example request](../companions/solver/examples/composition/integral_schur.j
 
 ## Run and replay
 
-Use the alpha.10 checkout with matching Rust and Python sources. This workflow needs no server.
+Use the alpha.11 checkout with matching Rust and Python sources. This workflow needs no server.
 
 ```sh
 export CARGO_TARGET_DIR="$PWD/target"

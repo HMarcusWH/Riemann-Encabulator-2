@@ -19,6 +19,10 @@ Use `--obstructions` to list failed implications and conditions for reopening th
 
 The numerical field tests run in the delivery job, which can pass all fresh packets directly to installed consumers. For local reproduction in a virtual environment follow [Try both signs](../../docs/RESEARCH_METHODS.md#try-both-signs) and run `python -B qa/integration/filter/test_discover.py`. The remaining suites can run without NumPy or SciPy.
 
+## Release replay on alpha.11
+
+The [six lanes](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52434377424/attempts/1) replayed the [twelve staged packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254859/attempts/1). Compare the [release record](../../docs/RELEASE_STATUS.md#alpha11-release-evidence) with the [solver and MCP panels](../../verification/measurements/alpha11/README.md) for their distinct scopes.
+
 ## Release replay on alpha.10
 
 The [release record](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) links the alpha.10 integration run to the staging run for the same twelve Rust packages. Review `integration.json` alongside the [host and shard requirements](../../docs/ALPHA10_RELEASE_CHECKLIST.md#review-a-single-protected-main-revision). The [MCP 0.8.0 workflow experiments](../../verification/measurements/workflows/README.md) record separate solver and client checks.

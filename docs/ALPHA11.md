@@ -1,6 +1,8 @@
-# Alpha.11 development
+# Alpha.11 and MCP 0.9.0
 
-Alpha.10 and MCP 0.8.0 remain the released artifacts. Build the solver, native worker and wheel together from the same commit to use these additions. A request digest binds the policy, evidence level and resource limits.
+<a id="alpha11-development"></a>
+
+Use the [published downloads](RELEASE_STATUS.md#alpha11-release-evidence) or build the solver, native worker and wheel together from the [alpha.11 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.11). A request digest binds the policy, evidence level and resource limits.
 
 The [coverage table](ALPHA11-COVERAGE.md) maps 24 subjects to 31 strategies. Select the mathematical objective before selecting a proof route. In particular, changing the requested target changes the theorem.
 
@@ -95,7 +97,16 @@ Inspect `trace` for `backtrack` and remaining work. Only the chosen minor belong
 
 ## External Rust client
 
-The [SDK builder](../verification/measurements/alpha11/sdk.py) packages the [typed client](../companions/solver/src/client.rs), the private solver and its local dependencies with a locked example application. Use the Python executable from a clean installation of the matching MCP 0.9.0 wheel. The SDK stays separate from the twelve registry crates. Cargo needs its third-party dependency cache for offline builds.
+Download [solver-sdk.zip](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip) and [solver-sdk.zip.sha256](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip.sha256) to an empty directory. Point `REVIEWER_PYTHON` at a separate environment with the [MCP 0.9.0 wheel](../companions/mcp/README.md#install-the-wheel) installed and `LEAN` at Lean 4.37.1. With the locked Cargo dependencies cached, run the following on Linux.
+
+```sh
+sha256sum --check solver-sdk.zip.sha256
+unzip solver-sdk.zip -d sdk
+cd sdk/application
+cargo run --release --locked --offline -- "$REVIEWER_PYTHON" "$LEAN"
+```
+
+To build a new archive instead, start at the tagged repository root. The [SDK builder](../verification/measurements/alpha11/sdk.py) packages the [typed client](../companions/solver/src/client.rs), the private solver and its local dependencies with a locked example application. Use the Python executable from a clean installation of the matching MCP 0.9.0 wheel. The SDK stays separate from the twelve registry crates. Cargo needs its third-party dependency cache for offline builds.
 
 ```sh
 python -IBS verification/measurements/alpha11/sdk.py --out solver-sdk.zip \
@@ -126,4 +137,4 @@ python -IB companions/solver/tests/test_linked_workflow.py "$cli"
 python -IB verification/measurements/pr64/closure.py --mcp
 ```
 
-The [measurement guide](../verification/measurements/alpha11/README.md) separates historical replay, fresh solves, altered proofs, client trials and timings. The [implementation record](ALPHA11-IMPLEMENTATION.md) maps each package to its tests and limits. This branch is development work. Publication requires independent qualification of the final tree, scope and release workflows.
+The [measurement guide](../verification/measurements/alpha11/README.md) separates historical replay, fresh solves, altered proofs, client trials and timings. The [implementation record](ALPHA11-IMPLEMENTATION.md) maps each package to its tests and limits. The [release record](RELEASE_STATUS.md#alpha11-release-evidence) identifies the published source and successful qualification attempts.

@@ -1,10 +1,8 @@
 # Getting started
 
-**Source candidate · Rust 2.0.0-alpha.11.** Use the checkout now. The versioned registry and tag examples apply after publication.
+**[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Install from crates.io](#install-from-cratesio), [build from the release tag](#install-from-a-local-checkout) or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md). See the [release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha11-release-evidence) for downloads and checksums.
 
-The last release is **[Rust 2.0.0-alpha.10 and MCP 0.8.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)**. For the candidate, [install from crates.io after publication](#install-from-cratesio), [build from the release tag](#install-from-a-local-checkout) or [connect an MCP client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md). See the [release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence) for downloads and checksums.
-
-For the previous [Rust 2.0.0-alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) and MCP 0.7.0, use the [earlier installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.9/docs/GETTING_STARTED.md) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha9-release-evidence).
+For the previous [Rust 2.0.0-alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) and MCP 0.8.0, use the [earlier installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.10/docs/GETTING_STARTED.md) and [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence).
 
 | Goal | Start here | Expected result |
 | --- | --- | --- |
@@ -22,7 +20,7 @@ For the previous [Rust 2.0.0-alpha.9 release](https://github.com/HMarcusWH/Riema
 
 ## Replay a case from current source
 
-Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. For the release revision, use `--branch v2.0.0-alpha.10` in place of `--branch main`. If you already have the checkout, skip the first two lines. Save the commit from `git rev-parse` with your results.
+Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. For the release revision, use `--branch v2.0.0-alpha.11` in place of `--branch main`. If you already have the checkout, skip the first two lines. Save the commit from `git rev-parse` with your results.
 
 ```sh
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
@@ -42,9 +40,9 @@ For a local client, choose a [server installation](https://github.com/HMarcusWH/
 
 ## Check a composed answer
 
-The [alpha.10 solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can ask whether one vector satisfies two panels. Here the equations are $u+v=1$ and $v=1$. The first panel alone admits $(1,0)$. Only $(0,1)$ works for both.
+The [alpha.11 solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can ask whether one vector satisfies two panels. Here the equations are $u+v=1$ and $v=1$. The first panel alone admits $(1,0)$. Only $(0,1)$ works for both.
 
-Use the [full installation from the alpha.10 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
+Use the [full installation from the alpha.11 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
 
 ```sh
 set -eu
@@ -141,7 +139,7 @@ git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-For a tagged build, compare both identifiers with the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.11`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+For a tagged build, compare both identifiers with the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha11-release-evidence). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.11`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
 To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.11` in the fetch command and `v2.0.0-alpha.11` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
