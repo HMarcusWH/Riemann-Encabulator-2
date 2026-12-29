@@ -13,6 +13,7 @@ use serde_json::{json, Value as V};
 use std::collections::BTreeSet;
 
 mod algebra;
+mod flag_ranks;
 mod operad;
 mod pages;
 type R<T> = Result<T, String>;
@@ -159,14 +160,14 @@ fn cols(a: &[Col], idx: &[usize]) -> Mat {
 
 /// Incremental column reduction. Each pivot stores its expression in the
 /// original columns so computed lifts and kernel vectors share coordinates.
-struct Reduction {
+pub(crate) struct Reduction {
     basis: Vec<(usize, Col, Col)>,
     free: Mat,
     independent: Vec<usize>,
     n: usize,
 }
 impl Reduction {
-    fn new(a: &[Col], b: &mut Meter) -> R<Self> {
+    pub(crate) fn new(a: &[Col], b: &mut Meter) -> R<Self> {
         let mut r = Self {
             basis: vec![],
             free: vec![],
@@ -204,7 +205,13 @@ impl Reduction {
         }
         Ok((c, t))
     }
-    fn lift(&self, v: &[Q], b: &mut Meter) -> R<Col> {
+    pub(crate) fn pivots(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.independent
+            .iter()
+            .zip(&self.basis)
+            .map(|(&j, (i, _, _))| (j, *i))
+    }
+    pub(crate) fn lift(&self, v: &[Q], b: &mut Meter) -> R<Col> {
         let (r, x) = self.reduce(v.iter().map(|q| -q).collect(), vec![Q::zero(); self.n], b)?;
         need(r.iter().all(Zero::is_zero), "failed lift")?;
         Ok(x)
@@ -600,6 +607,7 @@ pub(crate) fn propose(g: &V, b: &mut Meter) -> R<Construction> {
         "field_classes" | "grothendieck_smith" | "symbol_derivation" | "higher_interface" => {
             algebra::solve(g, b)
         }
+        "flag_joint" | "filtered_page_ranks" => flag_ranks::solve(g, b),
         "filtered_lifts" | "derived_couple" | "bounded_filtration" | "boardman_half"
         | "boardman_whole" => pages::solve(g, b),
         "bounded_barratt_eccles" => operad::solve(g, b),
@@ -611,5 +619,11 @@ pub(crate) fn propose(g: &V, b: &mut Meter) -> R<Construction> {
 /// Canonical Rust reconstruction from the caller's original question. The
 /// independent semantic checker is verification/check_solver_homological.py.
 pub fn check(g: &V, result: &V, b: &mut Meter) -> R<()> {
+    if matches!(
+        g["method"].as_str(),
+        Some("flag_joint" | "filtered_page_ranks")
+    ) {
+        return flag_ranks::check(g, result, b);
+    }
     need(&solve(g, b)? == result, "homological evidence rejected")
 }

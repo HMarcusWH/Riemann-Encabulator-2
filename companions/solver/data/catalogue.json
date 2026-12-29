@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 39,
-  "route_count": 52,
+  "goal_count": 41,
+  "route_count": 54,
   "routes": [
     {
       "phase": "P02",
@@ -679,6 +679,32 @@
       "scope": "presented_comparison",
       "adapter": "convergence_compare",
       "family": "boardman"
+    },
+    {
+      "phase": "AS01",
+      "goal": "flag.joint",
+      "id": "flag_joint",
+      "carrier": "Q",
+      "prerequisites": "Two decreasing dual filtrations on one ordered rational space",
+      "proposed_method": "Match grades and verify the full quadrant table by rational ranks",
+      "maximum_conclusion": "Joint multiplicities and signed relative position of the specified pair",
+      "negative_control": "Transpose the joint table and retain the original signed exponents",
+      "scope": "finite_flags",
+      "adapter": "flag_joint",
+      "family": "homological"
+    },
+    {
+      "phase": "AS05",
+      "goal": "spectral.page_ranks",
+      "id": "filtered_page_ranks",
+      "carrier": "Q",
+      "prerequisites": "Finite degree-one differential with square zero and decreasing filtration after normalization",
+      "proposed_method": "Match grades on the image by source degree and recover every finite page rank",
+      "maximum_conclusion": "Normalized bidegree dimensions, differential ranks and first stable page",
+      "negative_control": "Suppress the delayed rank-one third differential",
+      "scope": "finite_page_ranks",
+      "adapter": "spectral_page_ranks",
+      "family": "homological"
     }
   ]
 }

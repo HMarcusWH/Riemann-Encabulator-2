@@ -41,11 +41,13 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def expected_checkers(family):
+def expected_checkers(family, goal):
     files = COMMON.copy()
     if family != "relation":
         files.add(f"verification/check_solver_{family}.py")
-    if family == "homological":
+    if goal in ("flag.joint", "spectral.page_ranks"):
+        files.add("verification/check_solver_shtuka.py")
+    elif family == "homological":
         files.update(
             {
                 "companions/solver/lean/FilteredTowers.lean",
@@ -61,6 +63,8 @@ def expected_checkers(family):
 def observe(row, goal, answer, moved):
     """Call only after actual CLI, installed native MCP and base MCP checks."""
     assert check_solver.provider(goal) == row
+    if row["id"] in ("flag_joint", "filtered_page_ranks"):
+        assert moved, row["id"]
     evidence = answer["evidence"]
     verified, _ = check_solver.check(goal, evidence)
     assert check_solver.raw(verified) == check_solver.raw(answer["conclusion"])
@@ -120,7 +124,9 @@ def dependencies(rows, producer, reviewer):
             }
             checkers = set(entry["checkers"])
             assert len(checkers) == len(entry["checkers"])
-            assert checkers == set.union(*(expected_checkers(r["family"]) for r in rows if r["adapter"] == name))
+            assert checkers == set.union(*(
+                expected_checkers(r["family"], r["goal"]) for r in rows if r["adapter"] == name
+            ))
             assert manifest.setdefault(name, checkers) == checkers
     return manifest
 
@@ -268,6 +274,12 @@ def audit_inventory(binary, rows, manifest):
     verifier = "verification/check_solver_zeta.py"
     affected = {k for k, r in by_id.items() if r["family"] == "zeta"}
     mutation("missing-verifier", manifest, {verifier}, affected)
+    mutation(
+        "missing-flag-verifier",
+        manifest,
+        {"verification/check_solver_shtuka.py"},
+        {"flag_joint", "filtered_page_ranks"},
+    )
     # An unexpected cross-family verifier edge must increase the affected set.
     shared = deepcopy(manifest)
     shared["relation_member"].add(verifier)

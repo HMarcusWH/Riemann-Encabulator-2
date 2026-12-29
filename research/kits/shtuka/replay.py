@@ -116,7 +116,7 @@ def dilation(g, result):
     return checks
 
 
-def run(root):
+def run(root, *, on_complex=None):
     counts = Counter()
     rng = Random(417)
     audit = Audit(root) if root else None
@@ -124,6 +124,8 @@ def run(root):
     def trial(g, tag, external=True):
         doc = solve(g)
         result = check(g, doc)
+        if on_complex is not None and "complex" in g:
+            on_complex(g, result)
         if audit and external:
             audit.verify(g, doc)
         if g["kind"] == "bands" and external:

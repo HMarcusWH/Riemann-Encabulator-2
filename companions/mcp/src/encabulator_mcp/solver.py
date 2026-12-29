@@ -117,7 +117,11 @@ def _verify(checker, args, reply, op, *, include_transport=False):
     evidence = reply["evidence"]
     if entry["family"] != "relation":
         need(route == evidence["result"]["route"], "route differs from evidence")
-    conclusion, cost = checker.check(goal, evidence, limits["max_bits"])
+    try:
+        conclusion, cost = checker.check(goal, evidence, limits["max_bits"],
+                                         max_work=limits["replay_work"])
+    except checker.ReplayLimit as exc:
+        raise ToolFailure(Code.LIMIT, str(exc)) from exc
     need(checker.raw(conclusion) == checker.raw(reply["conclusion"]), "claimed answer differs from replay")
     met = all(k in conclusion and checker.raw(conclusion[k]) == checker.raw(v)
               for k,v in objective["conclusion"].items())

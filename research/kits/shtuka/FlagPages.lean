@@ -220,4 +220,164 @@ theorem conservation {legs} (p : Path 0 0 legs) : (legs.map charge).sum = 0 := t
 #print axioms denZero
 #print axioms secondDifference
 #print axioms conservation
+/-! The only modularity instances used by a page are the two local
+    decompositions below. Each row of a split chart represents one basis
+    vector. A row is tagged by its membership in the two subspaces. -/
+abbrev Mask := Bool × Bool
+
+def size (tags : List Mask) (f : Mask → Bool) : Int :=
+  match tags with
+  | [] => 0
+  | t::ts => (if f t then 1 else 0) + size ts f
+
+theorem maskDimension (ts : List Mask) :
+    size ts (fun x => x.1 || x.2) + size ts (fun x => x.1 && x.2) =
+    size ts Prod.fst + size ts Prod.snd := by
+  induction ts with
+  | nil => rfl
+  | cons h t ih =>
+    rcases h with ⟨a,b⟩
+    cases a <;> cases b <;> simp only [size, Bool.false_or, Bool.true_or,
+      Bool.false_and, Bool.true_and, Bool.false_eq_true, ite_false, ite_true] <;> omega
+
+structure Split (A B : Region V) where
+  rows : List Mask
+  leftDim : S.dim A = size rows Prod.fst
+  rightDim : S.dim B = size rows Prod.snd
+  unionDim : S.dim (join S A B) = size rows (fun x => x.1 || x.2)
+  interDim : S.dim (cap A B) = size rows (fun x => x.1 && x.2)
+
+theorem splitDimension {A B : Region V} (c : Split S A B) :
+    S.dim (join S A B) + S.dim (cap A B) = S.dim A + S.dim B := by
+  rw [c.leftDim,c.rightDim,c.unionDim,c.interDim,maskDimension]
+
+/-- Count source pivots before and after projection onto the low rows.
+    The grade comparison is weak at the source and strict on the projected rows. -/
+def full (xs : List Atom) (i : Int) : Int :=
+  match xs with
+  | [] => 0
+  | (x,_)::t => (if i ≤ x then 1 else 0) + full t i
+
+def low (xs : List Atom) (i j : Int) : Int :=
+  match xs with
+  | [] => 0
+  | (x,y)::t => (if i ≤ x ∧ y < j then 1 else 0) + low t i j
+
+theorem projectedPivots (xs : List Atom) (i j : Int) :
+    full xs i - low xs i j = tail xs i j := by
+  induction xs with
+  | nil => rfl
+  | cons h t ih =>
+    rcases h with ⟨x,y⟩
+    simp only [full,low,tail]
+    split <;> split <;> split <;> omega
+
+/-- A rank row can be enlarged by one pivot or by a dependent column. -/
+inductive Ordered : List (Option Atom) → List Atom → Prop where
+  | empty : Ordered [] []
+  | skip {t v} : Ordered t v → Ordered (none::t) v
+  | pivot {t v} (a : Atom) : Ordered t v → Ordered (some a::t) (a::v)
+
+theorem orderedPrefix {t v} (h : Ordered t v) (i j : Int) :
+    full (t.filterMap id) i - low (t.filterMap id) i j = tail v i j := by
+  have eq : t.filterMap id = v := by
+    induction h with
+    | empty => rfl
+    | skip _ ih => simp [ih]
+    | pivot a _ ih => simp [ih]
+  rw [eq,projectedPivots]
+
+/-- Full and projected ranks are checked independently for every queried cut.
+    The proof only needs four adjacent entries and two local dimension charts.
+    In particular the caller need not supply modularity for arbitrary regions. -/
+theorem rankFromRows (v : List Atom) (i j : Int)
+    (first : Split S (I S D i j) (den S D i j))
+    (second : Split S (I S D i (j+1)) (I S D (i+1) j))
+    (checked : ∀ a b, (a = i ∨ a = i+1) → (b = j ∨ b = j+1) →
+      R S D a b = full v a - low v a b) :
+    imageRank S D i j = count v i j := by
+  have a := splitDimension S first
+  rw [overlap] at a
+  have b := splitDimension S second
+  rw [corner] at b
+  have e : imageRank S D i j = mixed (R S D) i j := by
+    unfold imageRank mixed R
+    omega
+  rw [e]
+  have entry (x y : Int) (hx : x = i ∨ x = i+1) (hy : y = j ∨ y = j+1) :
+      R S D x y = tail v x y := by rw [checked x y hx hy,projectedPivots]
+  unfold mixed
+  rw [entry i j (.inl rfl) (.inl rfl),entry (i+1) j (.inr rfl) (.inl rfl),
+      entry i (j+1) (.inl rfl) (.inr rfl),entry (i+1) (j+1) (.inr rfl) (.inr rfl)]
+  exact inversion v i j
+
+def crosses (xs : List Atom) (s t : Int) : Int :=
+  match xs with
+  | [] => 0
+  | (i,j)::rest => (if i < s ∧ t ≤ j then 1 else 0) + crosses rest s t
+
+def above (v : List Atom) (t : Int) : Int :=
+  match v with
+  | [] => 0
+  | (_,j)::rest => (if t ≤ j then 1 else 0) + above rest t
+
+theorem blockIntersection (xs : List Atom) (s t : Int) :
+    crosses xs s t = above xs t - tail xs s t := by
+  induction xs with
+  | nil => rfl
+  | cons h rest ih =>
+    rcases h with ⟨i,j⟩
+    simp only [crosses,above,tail]
+    split <;> split <;> split <;> omega
+
+/-- Each event removes one dimension from each endpoint after its page.
+    This accounts for a cell used as both a source and a target. -/
+abbrev Event := Int × Int × Int
+abbrev Cell := Int × Int
+def useAt (x : Event) (c : Cell) : Int :=
+  (if (x.2.1, x.1-x.2.1) = c then 1 else 0) +
+  (if (x.2.2, x.1+1-x.2.2) = c then 1 else 0)
+
+def used (xs : List Event) (c : Cell) (r : Int) : Int :=
+  match xs with
+  | [] => 0
+  | x::rest => (if x.2.2-x.2.1 < r then useAt x c else 0) + used rest c r
+
+def now (xs : List Event) (c : Cell) (r : Int) : Int :=
+  match xs with
+  | [] => 0
+  | x::rest => (if x.2.2-x.2.1 = r then useAt x c else 0) + now rest c r
+
+theorem cellRecurrence (xs : List Event) (c : Cell) (r start : Int) :
+    start - used xs c (r+1) = start - used xs c r - now xs c r := by
+  induction xs with
+  | nil => simp [used,now]
+  | cons h rest ih =>
+    simp only [used,now]
+    split <;> split <;> split <;> omega
+
+def stable (xs : List Event) : Int :=
+  match xs with
+  | [] => 0
+  | x::rest => max (1 + x.2.2 - x.2.1) (stable rest)
+
+theorem firstStable (xs : List Event) (r : Int) :
+    stable xs ≤ r ↔ 0 ≤ r ∧ ∀ x ∈ xs, x.2.2-x.2.1 < r := by
+  induction xs with
+  | nil => simp [stable]
+  | cons h rest ih =>
+    rw [stable, Int.max_le, ih, List.forall_mem_cons]
+    constructor
+    · rintro ⟨step, lo, hs⟩
+      exact ⟨lo, by omega, hs⟩
+    · rintro ⟨lo, step, hs⟩
+      exact ⟨by omega, lo, hs⟩
+
+#print axioms splitDimension
+#print axioms projectedPivots
+#print axioms orderedPrefix
+#print axioms rankFromRows
+#print axioms blockIntersection
+#print axioms cellRecurrence
+#print axioms firstStable
 end RE2.FlagPages

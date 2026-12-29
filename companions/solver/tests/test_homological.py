@@ -358,3 +358,5 @@ def run(cli):
 
 if __name__ == "__main__":
     run(str(Path(sys.argv[1]).resolve()))
+    subprocess.run([sys.executable, "-IBS", str(Path(__file__).with_name("test_flag_ranks.py")),
+                    "--solver", str(Path(sys.argv[1]).resolve())], check=True)

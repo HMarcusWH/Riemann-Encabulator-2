@@ -1019,7 +1019,7 @@ def operad(g, p):
     return conclusion
 
 
-def check(goal, result):
+def check(goal, result, bits=65536, *, max_work=100_000, limit_error=ValueError):
     """Derive the conclusion from the submitted question and proof."""
     try:
         g = goal
@@ -1028,6 +1028,16 @@ def check(goal, result):
         method = g["method"]
         same(g["format"], "encabulator/solver-goal-v1")
         same(result["route"], method)
+        if method in ("flag_joint", "filtered_page_ranks"):
+            # Keep the pre-existing routes independently portable. Only a
+            # finite flag or rank request needs this additional checker.
+            from importlib.util import module_from_spec, spec_from_file_location
+            from pathlib import Path
+            path = Path(__file__).with_name("check_solver_shtuka.py")
+            spec = spec_from_file_location("check_solver_shtuka", path)
+            reviewer = module_from_spec(spec)
+            spec.loader.exec_module(reviewer)
+            return reviewer.check(g, result, bits, max_work, limit_error)
         scope = "finite_complex"
         entry = {
             "based_homology": ("chain.homology", "complex", homology),

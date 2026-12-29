@@ -169,8 +169,11 @@ def probe_manifest(api, revision, enabled, source, historical):
     current = api.case_adapters()
     entries = {item["adapter"]: item for item in current["adapters"]}
     assert len(entries) == current["count"] == len(current["adapters"])
-    if historical:
-        assert current["count"] == expected["count"]
+    assert current["count"] == expected["count"] + (0 if historical else 2)
+    if not historical:
+        assert set(entries) - {x["adapter"] for x in expected["adapters"]} == {
+            "flag_joint", "spectral_page_ranks"
+        }
     for entry in expected["adapters"]:
         name = entry["adapter"]
         actual = deepcopy(entries[name])
@@ -223,7 +226,13 @@ def evaluate(revision, checkout, historical):
 
     inventory = fixture(revision, "inventory")
     rows = [{k: r[k] for k in ("goal", "id", "family", "scope", "adapter")} for r in solver.ROUTES]
-    assert rows == inventory["solver"]
+    additions = [] if historical else [
+        dict(goal="flag.joint", id="flag_joint", family="homological",
+             scope="finite_flags", adapter="flag_joint"),
+        dict(goal="spectral.page_ranks", id="filtered_page_ranks", family="homological",
+             scope="finite_page_ranks", adapter="spectral_page_ranks"),
+    ]
+    assert rows == inventory["solver"] + additions
     assert sorted(get_args(Adapter)) == inventory["direct"]
     assert proof_graph.RULES == inventory["analytical_graph_rules"]
     active = {k: list(v[:2]) for k, v in rules.RULES.items()}

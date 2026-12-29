@@ -17,13 +17,13 @@ impl Page {
         json!({"bidegrees":self.positions,"lifts":pack(&self.columns),"denominators":pack(&self.denominators),"d":pack(&self.d)})
     }
 }
-struct Filtered {
-    c: Complex,
-    p: Vec<i32>,
+pub(super) struct Filtered {
+    pub(super) c: Complex,
+    pub(super) p: Vec<i32>,
     levels: BTreeSet<i32>,
 }
 impl Filtered {
-    fn read(g: &V, b: &mut Meter) -> R<Self> {
+    pub(super) fn read(g: &V, b: &mut Meter) -> R<Self> {
         let c = Complex::read(&g["complex"], b)?;
         let raw = &g["filtration"];
         let (levels, sign) = if let Some(v) = raw.get("increasing") {

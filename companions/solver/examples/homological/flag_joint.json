@@ -1,0 +1,39 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "flag.joint",
+  "ring": "Q",
+  "n": 2,
+  "left": {
+    "basis": [
+      [
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "1"
+      ]
+    ],
+    "levels": [
+      2,
+      0
+    ]
+  },
+  "right": {
+    "basis": [
+      [
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "1"
+      ]
+    ],
+    "levels": [
+      0,
+      1
+    ]
+  },
+  "method": "flag_joint"
+}

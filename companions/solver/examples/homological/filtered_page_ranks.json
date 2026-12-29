@@ -1,0 +1,47 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "spectral.page_ranks",
+  "method": "filtered_page_ranks",
+  "ring": "Q",
+  "filtration": [
+    0,
+    1,
+    1,
+    3
+  ],
+  "complex": {
+    "grading": "cochain",
+    "degrees": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "d": [
+      [
+        "0",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1",
+        "1"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  }
+}

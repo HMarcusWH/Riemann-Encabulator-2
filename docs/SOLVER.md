@@ -69,7 +69,7 @@ Resume runs the single unresolved root again using the caller's revised limits. 
 
 Use the [Rust entry points](../companions/solver/README.md) directly or run `encabulator-solver catalogue`. The native bridge provides `plan`, `solve`, `check` and `capabilities`, each with a fixed dispatch path. The file CLI also provides `expect`. It refuses to overwrite a case directory.
 
-For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 52 routes for 39 new goal kinds. The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
+For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 54 routes for 41 goal kinds, including [finite flag and page ranks](SOLVER_HOMOLOGICAL.md#finite-flag-and-page-ranks). The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
 
 | Call | What to keep | What the response establishes |
 | --- | --- | --- |

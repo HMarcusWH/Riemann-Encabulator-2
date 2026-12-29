@@ -21,7 +21,7 @@ def qualify(lean):
     kit = HERE.parents[1] / "research/kits/shtuka"
     subprocess.run([sys.executable, "-IBS", str(kit / "run.py"), "--re2", str(HERE.parents[1])],
                    check=True)
-    sources = {**LEAN_SOURCES, "FlagPages": "4b4fab78e2add88dd93632f05bc23e678ceb0816a4a4683ecce06910470b5a6e"}
+    sources = {**LEAN_SOURCES, "FlagPages": "1be9da7c0d5291c4b7b2606dd0c7c1e859eeb55321f4a06a9200148dfa7c1eaa"}
     for mod, expected in sources.items():
         path = (kit if mod == "FlagPages" else HERE / "lean") / f"{mod}.lean"
         if sha256(path.read_bytes()).hexdigest() != expected:

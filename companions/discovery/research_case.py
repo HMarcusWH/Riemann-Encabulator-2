@@ -787,19 +787,29 @@ class SolverAdapter:
                           "companions/boardman/lean/Boardman.lean"):
                 if check not in self.checkers:
                     self.checkers.append(check)
-        if family == "homological" or kind == "convergence.strong":
+        if kind in ("flag.joint", "spectral.page_ranks"):
+            # Rational replay uses no transfer theorem or native producer.
+            self.checkers.append("verification/check_solver_shtuka.py")
+        elif family == "homological" or kind == "convergence.strong":
             if "verification/check_solver_homological.py" not in self.checkers:
                 self.checkers.append("verification/check_solver_homological.py")
             self.checkers.extend(("companions/solver/lean/FilteredTowers.lean",
                                   "companions/solver/lean/KCoordinates.lean"))
 
-    def check(self, goal, evidence, parents, params, policy):
+    def check(self, goal, evidence, parents, params, policy, *, max_work=None):
         exact(params, (), what="solver parameters")
         exact(policy, (), what="solver policy")
         need(goal.get("kind") == self.kind, "wrong solver adapter")
         checker = load_module("_solver_checker", ROOT / "verification/check_solver.py")
         try:
-            conclusion, cost = checker.check(goal, evidence)
+            if max_work is not None and self.kind in ("flag.joint", "spectral.page_ranks"):
+                conclusion, cost = checker.check(goal, evidence, max_work=max_work)
+            else:
+                conclusion, cost = checker.check(goal, evidence)
+        except checker.ReplayLimit as exc:
+            if max_work is not None:
+                raise _Budget(str(exc)) from exc
+            raise Unavailable(str(exc)) from exc
         except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, AssertionError) as exc:
             raise Rejected(f"solver replay: {exc}") from exc
         return conclusion, [], cost
@@ -1389,8 +1399,11 @@ def _check_loaded(manifest, order, loaded, expected):
             parents = {p["id"]: retained[p["id"]] for p in node["parents"]
                        if p["id"] not in blocked and p.get("role", "inference") == "inference"}
             def check_with(premises):
+                limits = {}
+                if isinstance(adapter, SolverAdapter) and adapter.kind in ("flag.joint", "spectral.page_ranks"):
+                    limits["max_work"] = 100_000 if budget is None else budget - spent
                 return adapter.check(loaded[nid]["goal"], loaded[nid]["evidence"], premises,
-                                     node["parameters"], loaded[nid]["policy"])
+                                     node["parameters"], loaded[nid]["policy"], **limits)
 
             failed_bridge = None
             try:
