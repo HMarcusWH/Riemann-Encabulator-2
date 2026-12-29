@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "TECHNICAL_REVIEW_INPUTS",
+  "candidate_commit": "33286cb36dc2f90e27dacb76e0f907ab80747d94",
+  "candidate_tree": "c62c3a30247f20aa191a14a5df2fab054f6a47f9",
+  "predecessor_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "proposed_trusted_commit": "33286cb36dc2f90e27dacb76e0f907ab80747d94",
+  "proposal_sha256": "7e5818284aa015c5ffae481520a331ee43ebcc986eb5533a36c624a00c3deccb",
+  "graph_sha256": "9a5ed0db576c5204c596cb92fc6c1f302bec23fc3e9cbd976173220cc0c8a94e",
+  "version": "2.0.0-alpha.11",
+  "zeta_commits": [
+    "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "d649f57310bb05a306d3d488ba019e4ab45b0b20"
+  ],
+  "source_counts": {
+    "PINNED_GIT_SOURCE_BLOB_MATCH": 146,
+    "CANDIDATE_SOURCE_BLOB_MATCH": 91
+  },
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "review_file_sha256": {
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/production_qualification.py": "95e2a25a8081c92dfd9d794ea9ac9cea8e5a9dcc8e01e736ff9e5b4b51cd0449",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    ".github/workflows/production-qualification.yml": "e520609006ab069a87f19e4521fe95702e2f8808ca1a27b25dd600c6b15a7acf",
+    ".github/workflows/publish-crates.yml": "295328209d2e2ce177de8d0a8bd3eb1a26b3f7cefa0ca9f16856581d8ac975ec",
+    "verification/publish_crates.py": "15e9ed1b745150b726976f05f402f93c5e8fd60b78d773fb8e3d9fdd0f66796a",
+    "verification/rehearse_alpha2.py": "40d08b32d9c16058e53c83c67818f18f4405749fa5a6d20dff5a72ee5c932362",
+    "verification/release-packages-alpha11.json": "97f4ace582e281c433d6c58566a96a9db6dd1176ad6944d18d56657b045322fe",
+    "verification/theorem_map.json": "4e160f4348b542e463891c7f35bbf10fd59cd7a1d52f70bf86ca7983ca9c6bce",
+    ".github/workflows/research-integration.yml": "09538bf7438a34c16b0491e69a7365109bf61b11e67e46aaa3c21ce7b2ab951c",
+    "verification/replay_integration.py": "8bc533e19c92548eb8827f6a4e8b23006f68fca7c48fe361d1b624b66ecb068c",
+    ".github/workflows/profile-packages.yml": "f74224626348736cc1f8a32e55ed4025ecf2460ef94276c510dc194f5f883057",
+    "verification/replay_profile_packages.py": "fcef23293de3645571827183cd4c1308ef6727c92051ebd28ac79822d579cc12",
+    "verification/epochs/production-selection.json": "02ace3929e4e55d60af356f01ff6166bdbc664d743f2412ee41c0ae928371f3a",
+    "verification/scope_fragments/registry-readme.json": "a6f8d2c317ef3838887c19ca55051d09ac0e2f4df54d62b865df8af545f1a4c4",
+    "verification/check_policy.py": "8082293997a2c992b28b5dd25f27fb85d86abf76a26eb09f71d40e06abd6de95",
+    "verification/run_production_preview.py": "be83a0ba30755f88fbf3721e081906f259006299baae2901c523d80da681e8f4",
+    "verification/test_docs.py": "2bab4cb8374e2bfde635790396047147d9b9a11e90e1737d2d3d89eb4d4510c1",
+    "verification/scope_fragments/kernel-projection.json": "d608707e6591e92edd54f6ff4be6161fe09db714405735ad0879ed2233423540",
+    ".github/workflows/mcp.yml": "b1ac005ca87636215cdef373fedfb8b10eef4763e12d2dbddefcc967d33d2f9e",
+    "docs/ALPHA11_RELEASE_CHECKLIST.md": "8f4b4e4f298a9266107eb6319d1c0a1a6e12b0320ad2c8775df26b874d5e4f05",
+    ".github/workflows/solver.yml": "b0eda590d0f44413d006d53f447ffd00a0cd7cd82d253463a97cf1eeb5b1da24",
+    "verification/measurements/alpha11/manifest.json": "c474705dacb5d53ef1dd2ebe9ebbc8f866167f86072ae2f8dc73badf46792053",
+    "verification/measurements/alpha11/sdk.py": "6bd7afe4cb9cc87f2490ab0ff21971ffe7562b7a9e515d596182850653964d86",
+    "verification/release_scope.json": "520139b5912497618e2c626047d945a098d5f5523f9a0ec4ddeeecb6ee30b0e8",
+    "verification/measurements/alpha11/installed.py": "f9dea08a3c2872b1dda20f7734b818188bc5446845962a61d15ea33f110b26af",
+    "companions/mcp/tests/test_guidance.py": "78d716aaa16bbfab217da27af8b00a75bed0c503e23a3fb75463a83e90af24d5"
+  },
+  "qualification_run": null,
+  "independent_e6": "PENDING",
+  "publication_authorized": false,
+  "review_input_run": 52433254791,
+  "review_input_attempt": 1,
+  "review_artifact_digest": "sha256:8308a008cb10f4711fbc115d488ab1fcf89d2d42cf184322015d26f771ecbe74"
+}
