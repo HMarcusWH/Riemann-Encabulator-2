@@ -765,13 +765,13 @@ data-family="05 / Homology, K-theory and elliptic problems">
 data-family="06 / Towers and spectral sequences">
 <p class="eyebrow">W51 · 06 / Towers and spectral sequences · ready</p>
 <h2><a href="#W51">Derive and compare spectral pages</a></h2>
-<p>Supply the filtered complex or indexed exact couple. Check lifts and derived maps at the specified indices. Compare successive representatives to an independently computed target when the registered pilot applies.</p><p class="review">The page comparison requires actual maps. Equal ranks, a long plateau or a finite prefix cannot establish convergence of an infinite family.</p>
+<p>Use flag_joint to compare two dual flags or filtered_page_ranks to locate nonzero differentials on a finite filtered complex. Request lifts for representatives. For an indexed exact couple, derive the specified maps and check the target separately.</p><p class="review">The page comparison requires actual maps. Equal ranks, a long plateau or a finite prefix cannot establish convergence of an infinite family.</p>
 <details><summary>Calls and evidence</summary>
 <dl><dt>engine_status guide</dt><dd><code>workflow:W51</code></dd>
 <dt>Inputs</dt><dd>filtered maps, degrees and page representatives</dd>
 
 <dt>Profiles</dt><dd><code>solver</code><code>solver-composition</code><code>full</code></dd>
-<dt>Tools</dt><dd><code>goal_plan</code><code>goal_solve</code><code>case_replay</code></dd><dt>methods</dt><dd><code>filtered_lifts</code><code>derived_couple</code><code>exact_couple_verify</code><code>spectral_derive</code><code>spectral_infinity</code></dd><dt>compositions</dt><dd><code>filtered_pages</code></dd><dt>core</dt><dd><code>SOLVER-FILTERED-MAP</code></dd><dt>adapters</dt><dd><code>spectral_page</code><code>couple_unrolled</code><code>spectral_infinity</code></dd>
+<dt>Tools</dt><dd><code>goal_plan</code><code>goal_solve</code><code>case_replay</code></dd><dt>methods</dt><dd><code>filtered_lifts</code><code>derived_couple</code><code>exact_couple_verify</code><code>spectral_derive</code><code>spectral_infinity</code><code>flag_joint</code><code>filtered_page_ranks</code></dd><dt>compositions</dt><dd><code>filtered_pages</code></dd><dt>core</dt><dd><code>SOLVER-FILTERED-MAP</code></dd><dt>adapters</dt><dd><code>spectral_page</code><code>couple_unrolled</code><code>spectral_infinity</code><code>flag_joint</code><code>spectral_page_ranks</code></dd>
 <dt>Protocols</dt><dd><code>goal</code><code>composition</code><code>case</code></dd></dl>
 <p>Preserve goal, original objective, mode and limits. Use the specified adapter. Recheck the retained expected statement and require objectives.complete. If evidence is omitted, use the offline checker.</p><p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p><p>Inspect generator_access. Propose only for an adapter listing case_propose. Otherwise use the listed producer or supplied evidence. Verify against original expectations, authorized assumptions and parents.</p>
 </details></article>
