@@ -1,6 +1,6 @@
 # Store and reuse recurrence laws
 
-[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.12/riemann_encabulator_accumulation/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/companions/accumulation/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.12/riemann_encabulator_accumulation/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/companions/accumulation/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/PERFORMANCE.md#rust-benchmarks)
 
 Save a verified integer recurrence, check it again on load and reuse it to simplify another problem. Your application supplies the verifier and storage.
 
@@ -43,4 +43,4 @@ The first filter gives `[1, 2, 4, 8]`. Combining the constant and doubling laws 
 
 The admission check is specific to the source. Recheck a reused law on the new model before treating it as established.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/API.md#rust-packages-and-entry-points)

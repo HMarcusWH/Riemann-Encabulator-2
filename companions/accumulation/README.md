@@ -2,13 +2,13 @@
 
 **Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/MATHEMATICAL_COMPANIONS.md)
 
 Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.12/riemann_encabulator_accumulation/).
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
-**What is stored?** A record contains an identifier and the coefficients of a monic integer law. The [screened search worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/RESEARCH_METHODS.md#screened-recurrence-search) is a separate checkout tool that selects candidate methods and can fall back to a full Hankel solve. The Rust library leaves search and model verification to your application.
+**What is stored?** A record contains an identifier and the coefficients of a monic integer law. The [screened search worker](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/RESEARCH_METHODS.md#screened-recurrence-search) is a separate checkout tool that selects candidate methods and can fall back to a full Hankel solve. The Rust library leaves search and model verification to your application.
 
 ## Add the library
 
@@ -18,7 +18,7 @@ For a sibling application, put `riemann-encabulator-2-accumulation = { path = ".
 riemann-encabulator-2-accumulation = "=2.0.0-alpha.12"
 ```
 
-The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Reuse a law on a second problem
 
@@ -51,7 +51,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The program prints `[2, -3, 1]`. Multiplying the two filter polynomials gives `2x[k] - 3x[k+1] + x[k+2] = 0`. The last assertion checks the three available windows. Check the law against the complete target model before admitting it as a new record.
 
-To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
+To reuse just the pattern of nonzero powers, pass the result of `support` to `riemann_encabulator_theorems::conjecture_on_support` and fit fresh coefficients. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/MATHEMATICAL_COMPANIONS.md) shows verification against a matrix model and a full save and reload across two program runs.
 
 ## Persistence and bounds
 
