@@ -291,6 +291,21 @@ def supports_formal(request):
             any(isinstance(c, list) and c and type(c[0]) is int and c[0] > 0 for c in cells))
 
 
+def _composition_preflight(args):
+    """Treat the generated Lean module as text, never as a numeric token.
+
+    The transport caps still include all bytes. Only the two original Schur
+    formats carry a complete module. Review regenerates it from checked data.
+    """
+    proof = args.get("proof")
+    receipt = proof.get("formal_receipt") if isinstance(proof, dict) else None
+    if isinstance(receipt, dict) and receipt.get("format") in (
+        "encabulator/integral-schur-lean-v1", "encabulator/causal-schur-lean-v1"
+    ) and isinstance(receipt.get("proof"), str):
+        args = dict(args, proof=dict(proof, formal_receipt=dict(receipt, proof="")))
+    _preflight(args)
+
+
 def _precheck(args, action):
     route = {"plan": OFFLINE_PLAN, "solve": OFFLINE_SOLVE, "check": OFFLINE_CHECK}[action]
     name = "composition_plan" if action == "plan" else "composition_solve"
@@ -300,7 +315,7 @@ def _precheck(args, action):
     if call_bytes(name, args) > request["limits"]["max_request_bytes"]:
         raise ToolFailure(Code.LIMIT, "Composition request with envelope exceeds the byte limit. " + route)
     try:
-        _preflight(args)
+        _composition_preflight(args)
     except (TypeError, KeyError) as exc:
         raise ToolFailure(Code.INVALID, "Malformed input during allocation preflight") from exc
     except _CaseLimit as exc:
@@ -364,7 +379,7 @@ def _deliver(request, result, *, include_transport=False):
         sizes, blocked = replay_budget("composition_solve", replay, limits["max_request_bytes"])
         if blocked is None:
             try:
-                _preflight(replay)
+                _composition_preflight(replay)
             except ToolFailure:
                 raise ToolFailure(Code.LIMIT, "The complete proof requires offline replay. " + OFFLINE_SOLVE) from None
         if include_transport:

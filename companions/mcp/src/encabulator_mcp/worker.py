@@ -140,7 +140,9 @@ async def execute(name, arguments, *, profile="full"):
         proof = arguments.get("proof")
         if ((name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
                 or (name=="linked_review" and isinstance(proof,dict)
-                    and proof.get("format")=="encabulator/composition-proof-v1")):
+                    and (proof.get("format")=="encabulator/composition-proof-v1"
+                         or (isinstance(arguments.get("question"),dict)
+                             and arguments["question"].get("journey")=="J05")))):
             env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if not reviewer:
         env.update({k: os.environ[k] for k in KEYS if k in os.environ})

@@ -1,0 +1,2 @@
+The original unopened seed was lost on workspace reset. Its SHA-256 was ca11f1d8be5e1a343d288eb94c6697a80dea71746c59a2452393352462a2e82b.
+The successor was drawn once before any holdout evaluation. The generator, oracles and budgets are unchanged.

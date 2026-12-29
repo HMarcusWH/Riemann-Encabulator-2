@@ -215,7 +215,7 @@ Requested in [issue 48](https://github.com/HMarcusWH/Riemann-Encabulator-2/issue
 
 - Derive a formal convergence claim from the original filtered complex and check it on a second installation. The finite limit and colimit questions can have different answers.
 - Reuse verified reductions on restart, retain the original graph through J06, and check signed support feasibility through J07.
-- Add polynomial filtration tails, triangular stream inversion, stable elimination, tower differences, common tensor lifts and explicit comparison scopes. See [coverage and limitations](docs/ALPHA11-COVERAGE.md).
+- Add polynomial filtration tails, triangular stream inversion, stable elimination, tower differences, common tensor lifts and explicit comparison scopes. See [coverage and limitations](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md).
 - Extend normalized operad tables and keep strict positive-arity augmentation separate from general table verification. Finite-field orders retain their comparison premise.
 
 - Added [six research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md) with original inputs, worked examples, proofs, counterexamples and a common replay command. The finite stability replay corrects cache invalidation while preserving the original study.

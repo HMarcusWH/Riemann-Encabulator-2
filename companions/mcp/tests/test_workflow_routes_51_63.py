@@ -149,9 +149,14 @@ async def formal_boundary(server, request, *, supported):
     args = {"request":formal}
     plan = await call(server, "composition_plan", args)
     need(("formal_instance" not in plan["missing"]) is supported, plan["missing"])
+    if supported:
+        result = await call(server, "composition_solve", args)
+        need(result["status"]=="checked" and result["verification"]["formal"],result)
+        replay=await call(server,"composition_solve",dict(request=formal,action="check",proof=result["proof"]))
+        need(result["verification"]==replay, "formal receipt changed on review")
+        return
     result = await call(server, "composition_solve", args, refuse=Code.UNAVAILABLE)
-    reason = "Formal replay requires the offline CLI" if supported else "No per-request Lean translator"
-    need(reason in result["message"], result["message"])
+    need("No per-request Lean translator" in result["message"], result["message"])
 
 
 async def composition(server, number):

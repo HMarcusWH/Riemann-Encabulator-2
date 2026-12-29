@@ -83,7 +83,7 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 
 ## New in this checkout
 
-**[Alpha.11 development](docs/ALPHA11.md)** adds a source-to-convergence proof, independent installed Lean review, signed tensor lifts, polynomial tower sections, split class comparisons and bounded arity-four operations. Build the matching wheel and native worker from this checkout for these features. Alpha.10 and MCP 0.8.0 remain the published versions.
+**[Alpha.11 development](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md)** adds a source-to-convergence proof, independent installed Lean review, signed tensor lifts, polynomial tower sections, split class comparisons and bounded arity-four operations. Build the matching wheel and native worker from this checkout for these features. Alpha.10 and MCP 0.8.0 remain the published versions.
 
 **One question can constrain several calculations.** In [this example](docs/GETTING_STARTED.md#check-a-composed-answer), solving $u+v=1$ gives one possible answer, $(1,0)$. Add $v=1$ and only $(0,1)$ works for both. The planner finds a common witness and the checker tests it against both equations.
 
