@@ -1,5 +1,7 @@
 # Riemann Encabulator 2 over MCP
 
+**MCP 0.10.0 candidate.** Use the [source build](#install-from-source) or [a matching wheel](#install-the-wheel). The planned Linux archive is named `encabulator-full-linux-x86_64-0.10.0.zip`. The published 0.9.0 bundle uses the earlier catalogue.
+
 **[MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Release evidence](../../docs/RELEASE_STATUS.md#alpha11-release-evidence) · [SHA-256 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS)
 
 See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool `solver-composition` profile, formal replay, checkpoints and linked review.
@@ -20,7 +22,7 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
-For the release build, [select the alpha.11 tag](../../docs/END_TO_END.md#select-the-twelve-package-revision). From the repository root, run the installer. It builds the worker and server from the same source.
+For MCP 0.10.0, use the [candidate checkout](../../docs/ALPHA12_RELEASE_CHECKLIST.md). From the repository root, run the installer. It builds the worker and server from the same source.
 
 ```sh
 python3 -I companions/mcp/install.py --full
@@ -144,13 +146,13 @@ On a tool error inspect `recovery`. A suggested alternative still needs the appl
 
 ## Finite absolute shtukas
 
-Build the Python wheel and native executable from this checkout. The published 0.9.0 bundle predates this tool. The `full`, `solver` and `solver-composition` profiles all expose `shtuka`. Python alone supports catalogue and check. Look up `actions.solve` for the availability of the matching Rust producer.
+Build the Python wheel and native executable from this checkout. The published 0.9.0 bundle predates this tool. The `full`, `solver` and `solver-composition` profiles all expose `shtuka`. Python alone supports catalogue, planning, finite checks and evaluation of supported finite page evidence. A composed bundle goes through review, including the pinned compiler for formal checks. Look up `actions.solve` for the availability of the matching Rust producer.
 
 1. Call `shtuka` with `{"action":"catalogue"}` for all 50 operations, or call `engine_status` with `{"guide":"shtuka:compressed_tower"}` for a runnable example.
 2. Keep the returned `arguments`. Pass them to `shtuka` and read `evidence.result`. The example cancels one integral pair. The original rational block has differentials on pages 0 and 3. The reduced block has one on page 3. Both stabilize at page 4 and the original integral image test fails.
 3. Pass the original `operation` and `data`, the complete returned `evidence` and `"action":"check"` to a separate installation. The reviewer reconstructs the source, the compression, both schedules, both crossing potentials and the translated tower checks. Each tower retains its theorem 8.2 obligation.
 
-For a joined proof use `action="compose"` on the same input. Keep the bundle for `action="review"`. Use `action="evaluate"` for new objective lists and `action="plan"` for size and chunk estimates. The [integration guide](../../docs/INTEGRATED-48.md) covers chunk retries, partial selection, coverage and the exact Lean proof boundary.
+For the selected operation, inspect the guide’s `actions` and `capability.evaluate_composed`. A compatible runtime still needs the applicable handoff or schedule for the actual input. For a joined proof use `action="compose"` on the same input. Keep the bundle for `action="review"`. Use `action="evaluate"` for new objective lists and `action="plan"` for size and chunk estimates. The [integration guide](../../docs/INTEGRATED-48.md) covers chunk retries, partial selection, coverage and the exact Lean proof boundary.
 
 For a separate formal follow-up, take each entry in `handoffs` from the independent check. Pass it unchanged to `composition_plan` and `composition_solve` under `solver-composition` with the pinned Lean compiler. The original and reduced differential laws and the integral contraction have separate proof requests. The `family_pages` request binds the chosen direct or crossing route to the registered filtered source. Verify the returned proof with `composition_solve` using `action="check"` and the retained request. Look for both `formal=true` and `objective_met=true`. These proofs have their own scopes.
 
@@ -396,22 +398,22 @@ uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.
 
 ### Install the wheel
 
-The current checkout builds MCP 0.10.0.dev0. Build the wheel with `python -m build` at the repository root and use its matching installer. The corresponding development bundle name is `encabulator-full-linux-x86_64-0.10.0.dev0.zip`. It is not a published release. The [alpha.11 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) contain the older MCP 0.9.0.
+The current checkout builds MCP 0.10.0. Build the wheel with `python -m build` at the repository root and use its matching installer. The corresponding development bundle name is `encabulator-full-linux-x86_64-0.10.0.zip`. It is not a published release. The [alpha.11 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) contain the older MCP 0.9.0.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.10.0.dev0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.10.0.dev0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.10.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.10.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.10.0.dev0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.10.0.dev0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.10.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.10.0-py3-none-any.whl
 ```
 
 To reproduce MCP 0.8.0, use the [alpha.10 installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee/companions/mcp/README.md#install-the-wheel) and its [release checksums](../../docs/RELEASE_STATUS.md#alpha10-release-evidence).
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.10.0.dev0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.10.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -463,7 +465,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.10.0.dev0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.10.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

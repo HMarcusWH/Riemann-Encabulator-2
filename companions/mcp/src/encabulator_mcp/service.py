@@ -122,11 +122,33 @@ def _availability(profile):
     return status
 
 
-def _shtuka_actions(status, action=None):
-    from .shtuka import producer_available
-    ready = action != "check" and status.get("native", False) and producer_available()
-    return {"catalogue": True, "solve": ready, "check": True,"evaluate":True,"plan":True,
-            "compose":ready and status.get("lean",False),"review":status.get("lean",False)}
+def _shtuka_capability(status, action=None, operation=None, *, data=None, identity=False):
+    """Report scoped readiness. No producer launches for a replay-only request."""
+    from . import shtuka
+    from .shtuka_pipeline import action_scope, formal_ready
+    ids = shtuka.identities() if identity else None
+    producer = None
+    if action in (None, "solve", "compose") and status.get("native"):
+        producer = shtuka.producer_identity(ids)
+        if identity:
+            ids["producer"] = producer
+    solve = bool(producer and producer["compatible"])
+    evaluate, join = action_scope(operation, data)
+    review = compose = False
+    if join and action in (None, "compose", "review", "evaluate") and formal_ready():
+        from .solver_composition import readiness
+        build = solve and action in (None, "compose")
+        checks = status if "composition checker" in status else readiness(status, action=None if build else "check")
+        review = checks["composition checker"]
+        compose = build and checks["composition producer"]
+    result = {"actions": dict(catalogue=True, solve=solve, check=True, plan=True,
+                              evaluate=evaluate, compose=compose, review=review),
+              "evaluate_composed": evaluate and review,
+              "scope_note": "Evaluate uses finite page evidence. Composed evidence requires review. "
+                            "Composition also depends on the checked handoffs and schedules for these inputs."}
+    if identity:
+        result["identity"] = ids
+    return result
 
 
 def runtime(profile="full"):
@@ -148,7 +170,7 @@ def runtime(profile="full"):
         if name == "composition_solve":
             groups[group][-1]["actions"] = {"solve": ready, "check": status["composition checker"]}
         if name == "shtuka":
-            groups[group][-1]["actions"] = _shtuka_actions(status)
+            groups[group][-1].update(_shtuka_capability(status))
         if not ready:
             missing[name] = backend
     return {
@@ -176,31 +198,20 @@ def runtime(profile="full"):
     }
 
 
-def capabilities(profile="full", names=None, *, subject=None, action=None):
+def capabilities(profile="full", names=None, *, subject=None, action=None, shtuka_data=None):
     """A compact summary per advertised tool: backend, scope, limits, its check and offline route."""
     from . import outputs
-    from .case_proposals import OFFLINE
-    from .linear_export import OFFLINE_TOOLS
-    from .research_math import _OFFLINE
-    from .solver import OFFLINE_ROUTES
-    offline = dict.fromkeys(OFFLINE_TOOLS,
-                            "python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR")
-    offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
-    offline.update(
-        case_propose=OFFLINE,
-        **OFFLINE_ROUTES,
-        linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
-        linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
-        verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
-    )
+    offline = recovery.offline_routes()
     if names is None:
         names = advertised(profile)
         status = _availability(profile)
     else:
         names = sorted(set(names).intersection(advertised(profile)))
         selected = {backend_for(n) for n in names}
-        if "shtuka" in names and action != "check":
-            selected.update(("native","lean"))
+        if "shtuka" in names and action in (None, "solve", "compose"):
+            selected.add("native")
+            if action != "solve":
+                selected.add("native solver")
         composition = selected.intersection({"composition planner", "composition producer"})
         if composition and action != "check":
             selected.add("native")
@@ -228,11 +239,7 @@ def capabilities(profile="full", names=None, *, subject=None, action=None):
             tools[name]["actions"] = {"solve": status[backend], "check": status["composition checker"]}
             tools[name]["offline_check"] = OFFLINE_CHECK
         if name == "shtuka":
-            from .shtuka import identities, producer_identity
-            tools[name]["actions"] = _shtuka_actions(status, action)
-            tools[name]["identity"] = identities()
-            if action != "check" and status.get("native"):
-                tools[name]["identity"]["producer"] = producer_identity()
+            tools[name].update(_shtuka_capability(status, action, subject, data=shtuka_data, identity=True))
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "message_bytes": MESSAGE_LIMIT, "client_envelope_reserve": CLIENT_RESERVE,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}
@@ -302,6 +309,10 @@ def read_resource(uri, profile="full"):
     return {"uri": uri, "mimeType": "application/json", "text": json.dumps(data, indent=2)}
 
 
+def _completion(names):
+    return {"completion": {"values": names[:100], "total": len(names), "hasMore": len(names) > 100}}
+
+
 class Service:
     def __init__(self, profile="full"):
         self.slots = asyncio.Semaphore(PARALLEL_WORKERS)
@@ -344,21 +355,21 @@ class Service:
                 index = guidance.lookup(self.profile, "workflows")
                 names = sorted(k for category in ("workflows","journeys","other_profiles")
                                for k in index[category] if k.startswith(arg["value"].upper()))
-                return {"completion": {"values":names, "total":len(names), "hasMore":False}}
+                return _completion(names)
             if ("goal_plan" in self.names and isinstance(ref, dict) and ref.get("type") == "ref/resource"
                     and ref.get("uri") == "encabulator://solver/v1/{kind}" and isinstance(arg, dict)
                     and arg.get("name") == "kind" and isinstance(arg.get("value"), str)):
                 from .solver import BASE
                 names = sorted({row["goal"] for row in json.loads((BASE / "data/catalogue.json").read_bytes())["routes"]
                                 if row["goal"].startswith(arg["value"])})
-                return {"completion": {"values": names, "total": len(names), "hasMore": False}}
+                return _completion(names)
             if (not isinstance(ref, dict) or ref.get("type") != "ref/resource"
                     or ref.get("uri") != "encabulator://examples/{name}"
                     or not isinstance(arg, dict) or arg.get("name") != "name"
                     or not isinstance(arg.get("value"), str)):
                 raise RPCError(-32602, "Expected the example resource and name argument")
             names = [name for name in self.names if name.startswith(arg["value"])]
-            return {"completion": {"values": names[:100], "total": len(names), "hasMore": len(names) > 100}}
+            return _completion(names)
         if method == "resources/read":
             if not isinstance(params.get("uri"), str):
                 raise RPCError(-32602, "Expected resource URI")

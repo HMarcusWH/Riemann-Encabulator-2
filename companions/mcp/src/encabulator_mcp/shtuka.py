@@ -29,14 +29,19 @@ def identities():
                 checker_sha256=checker.digest({p.name:sha256(p.read_bytes()).hexdigest() for p in files}))
 
 
-def producer_identity():
+def producer_identity(ids=None):
     try:
         cap = native("shtuka", "capabilities", {}, timeout=2)
-        ids = identities()
-        compatible = (all(cap[k] == ids[k] for k in ("version","wire","schema_sha256"))
-                and cap["probe"] == dict(greatest_shift=-2,leaks=[[1,1],[2,1]],
-                                         preserves=False,shear_distance=4)
-                and len(cap["adapter_sha256"]) == 64)
+        import re
+        ids = ids or identities()
+        if not isinstance(cap, dict) or any(
+                not isinstance(cap.get(k), str) or not re.fullmatch("[0-9a-f]{64}", cap[k])
+                for k in ("adapter_sha256", "schema_sha256", "catalogue_sha256")):
+            return None
+        probe = dict(greatest_shift=-2, leaks=[[1, 1], [2, 1]], preserves=False, shear_distance=4)
+        compatible = (type(cap["version"]) is int
+                      and all(cap[k] == ids[k] for k in ("version", "wire", "schema_sha256"))
+                      and _checker().digest(cap["probe"]) == _checker().digest(probe))
         from hashlib import sha256
         import os
         with open(os.environ["ENCABULATOR_NATIVE"],"rb") as stream:
@@ -140,7 +145,8 @@ def shtuka(action: Literal["catalogue", "solve", "check", "plan", "compose", "re
 
     Plan checks shape and estimates cost. Compose builds a bundle with checked
     child proofs and Lean schedule checks. Review verifies the bundle. Evaluate
-    tests new objectives against retained solve evidence without a producer.
+    tests page objectives against retained evidence without a producer. Use check for finite
+    evidence and review for a composed bundle. Formal review needs pinned Lean 4.37.1.
     Use action=catalogue for runnable examples. Solve needs the native producer. Matrices use
     columns of reduced rational strings unless a source contract specifies rows. Keep operation
     and data fixed for check, which needs only Python. Read evidence.result for mathematical

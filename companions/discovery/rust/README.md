@@ -1,8 +1,10 @@
 # Riemann Encabulator 2.0 · Observable discovery
 
+**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
+
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md)
 
-Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.11/riemann_encabulator_discovery/).
+Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.12/riemann_encabulator_discovery/).
 
 Find the smallest linear state that preserves one output of an integer matrix for **every initial state** and every time step. Call `discover` once for a fixed matrix and output row, then evaluate the resulting `Reduction` for different starting states. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -13,7 +15,7 @@ Find the smallest linear state that preserves one output of an integer matrix fo
 For a sibling application, put `riemann-encabulator-2-discovery = { path = "../Riemann-Encabulator-2/companions/discovery/rust" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_discovery`.
 
 ```toml
-riemann-encabulator-2-discovery = "=2.0.0-alpha.11"
+riemann-encabulator-2-discovery = "=2.0.0-alpha.12"
 ```
 
 The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.

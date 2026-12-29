@@ -91,7 +91,7 @@ def _batch(fn, items):
             args = model.model_validate(item, strict=True).model_dump()
         except ValidationError as exc:
             issue = exc.errors(include_input=False, include_context=False)[0]
-            row["failure"] = ToolFailure(Code.INVALID, issue["msg"]).result(name)["structuredContent"]
+            row["failure"] = ToolFailure(Code.INVALID, issue["msg"]).result(name, item)["structuredContent"]
             continue
         groups.setdefault(_subject(name, args), []).append((row, args))
 
@@ -125,7 +125,7 @@ def _batch(fn, items):
             old = row.copy()
             size = len(encode(old))
             failure = ToolFailure(Code.LIMIT, f"Batch output limit. Retry index {row['index']} in a smaller batch.",
-                                  stage="batch_output").result(name)["structuredContent"]
+                                  stage="batch_output").result(name, items[row["index"]])["structuredContent"]
             if size <= len(encode(failure)) + 128:
                 continue
             del row["result"]

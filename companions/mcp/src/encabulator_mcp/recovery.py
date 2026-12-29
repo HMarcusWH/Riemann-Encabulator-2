@@ -206,6 +206,25 @@ CHECKS = {
 }
 
 
+def offline_routes():
+    """Shared local commands. Some need a previously checked delivery receipt."""
+    from .case_proposals import OFFLINE
+    from .linear_export import OFFLINE_TOOLS
+    from .research_math import _OFFLINE
+    from .solver import OFFLINE_ROUTES
+    offline = dict.fromkeys(OFFLINE_TOOLS,
+                            "python -m encabulator_mcp.linear_export --request REQUEST.json --out NEW_DIR")
+    offline.update(dict.fromkeys(("case_adapters", "case_replay", "case_summary"), _OFFLINE))
+    offline.update(
+        case_propose=OFFLINE,
+        **OFFLINE_ROUTES,
+        linear_exactness="encabulator-linear exactness M.json S.json --out CERT.json",
+        linear_check="python3 -IB verification/check_linear.py CERT.json OPERANDS...",
+        verify_sparse_linear="python3 -IB verification/check_sparse_linear.py PROOF.json GOAL.json POLICY.json",
+    )
+    return offline
+
+
 def procedure(name, code, arguments=None):
     from .registry import backend_for
 
@@ -213,12 +232,24 @@ def procedure(name, code, arguments=None):
     result = {"action": action, "instruction": instruction, "check": CHECKS[name],
               "automatic_retry": False,
               "requires": backend_for(name), "example": "encabulator://examples/" + name}
-    if name in {"goal_plan", "goal_solve"}:
-        from .solver import OFFLINE_ROUTES
-        result["offline_route"] = OFFLINE_ROUTES[name]
-    if name == "case_replay":
-        from .research_math import _OFFLINE
-        result["offline_route"] = _OFFLINE
+    if name in {"goal_plan", "goal_solve", "case_replay", "linear_exactness", "linear_check",
+                "linear_program", "linear_exclude", "linear_support", "verify_sparse_linear"}:
+        result["offline_route"] = offline_routes()[name]
+    if name == "shtuka" and isinstance(arguments, dict):
+        from .shtuka_pipeline import FORMAT
+        verb = arguments.get("action")
+        evidence = arguments.get("evidence")
+        bundle = isinstance(evidence, dict) and evidence.get("format") == FORMAT
+        if verb == "solve":
+            result["requires"] = "native shtuka producer"
+        if verb in ("compose", "review") or (verb == "evaluate" and bundle):
+            result["requires"] = ("native shtuka and composition producers, " if verb == "compose" else "") + (
+                "composition checker and pinned Lean 4.37.1 for formal premises")
+            result["check"] = ("Use action=review with the original operation, data and complete composed bundle. "
+                               "Inspect conclusion.premises_met and outstanding obligations. "
+                               "A finite check cannot establish a composed claim.")
+        if verb == "evaluate":
+            result["check"] += " Retain all objectives and distinguish unresolved criteria from failures."
     if name == "case_propose":
         result["instruction"] += (" The offline command only recovers a checked proposal with both request "
                                   "and evidence digests. A failed call produces no such receipt.")
@@ -230,7 +261,10 @@ def procedure(name, code, arguments=None):
         route = OFFLINE_CHECK if check else OFFLINE_PLAN if name == "composition_plan" else OFFLINE_SOLVE
         req = arguments.get("request") if isinstance(arguments, dict) else None
         objective = req.get("objective") if isinstance(req, dict) else None
-        if name == "composition_solve" and isinstance(objective, dict) and objective.get("formal") is True:
+        if (name == "composition_solve" and isinstance(objective, dict) and objective.get("formal") is True):
+            if code in (Code.REJECTED, Code.FAILED, Code.INVALID):
+                # A scope diagnosis must never override a terminal verdict or an input error.
+                return result
             if not supports_formal(req):
                 result.update(action="review_formal_scope", offline_route=OFFLINE_PLAN,
                               instruction="Check composition_plan for formal_instance. "

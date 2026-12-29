@@ -1,8 +1,10 @@
 # Validated real intervals and enclosures
 
+**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
+
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.11/riemann_encabulator_validated_real/).
+Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.12/riemann_encabulator_validated_real/).
 
 Use exact rational intervals to bound elementary functions, solve interval systems and check selected integrals. This `no_std` library uses caller-owned storage and the core's `Rational128`. An unrepresentable result or intermediate yields `WideError::Overflow`.
 
@@ -11,7 +13,7 @@ Use exact rational intervals to bound elementary functions, solve interval syste
 For a sibling application, put `riemann-encabulator-2-validated-real = { path = "../Riemann-Encabulator-2/profiles/validated-real" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_validated_real`.
 
 ```toml
-riemann-encabulator-2-validated-real = "=2.0.0-alpha.11"
+riemann-encabulator-2-validated-real = "=2.0.0-alpha.12"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

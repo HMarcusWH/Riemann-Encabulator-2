@@ -1,8 +1,10 @@
 # Riemann Encabulator 2.0 · Recurrence memory
 
+**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
+
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md)
 
-Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.11/riemann_encabulator_accumulation/).
+Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-accumulation/2.0.0-alpha.12/riemann_encabulator_accumulation/).
 
 Save a verified integer recurrence, recheck it on load and reuse it to simplify another problem. Your application chooses the source models, verifier and persistent storage. The library uses Rust 1.85 or later and the standard library, with no external dependencies.
 
@@ -13,7 +15,7 @@ Save a verified integer recurrence, recheck it on load and reuse it to simplify 
 For a sibling application, put `riemann-encabulator-2-accumulation = { path = "../Riemann-Encabulator-2/companions/accumulation" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_accumulation`.
 
 ```toml
-riemann-encabulator-2-accumulation = "=2.0.0-alpha.11"
+riemann-encabulator-2-accumulation = "=2.0.0-alpha.12"
 ```
 
 The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.

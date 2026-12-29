@@ -96,7 +96,8 @@ def _shtuka_match(profile, op, review):
     row = dict(id="shtuka:" + op, guide="shtuka:" + op, operation=op, title=entry["description"],
                profile=target, status="reconnect")
     if profile == target:
-        actions = capabilities(profile, ["shtuka"], action="check" if review else None)["tools"]["shtuka"]["actions"]
+        actions = capabilities(profile, ["shtuka"], subject=op, shtuka_data=entry["example"]["data"],
+                               action="check" if review else None)["tools"]["shtuka"]["actions"]
         check_only = review or not actions["solve"]
         row.update(actions=actions, status="checker_only" if check_only else "ready",
                    tool="shtuka", arguments=entry["example"] if not check_only else
