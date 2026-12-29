@@ -40,6 +40,22 @@ env:
   PYTHONDONTWRITEBYTECODE: '1'
 
 jobs:
+  shtuka:
+    name: Finite flags and page schedules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Replay standalone fixtures and compare with the independent reviewers
+        run: |
+          python -IBS research/kits/shtuka/run.py
+          python -IBS research/kits/shtuka/run.py --re2 .
+
   replay:
     name: Research / ${{ matrix.shard }} / ${{ matrix.host }}
     runs-on: ${{ matrix.host }}
@@ -159,13 +175,14 @@ jobs:
   summary:
     name: Verify staged research candidate
     if: always()
-    needs: replay
+    needs: [replay, shtuka]
     runs-on: ubuntu-latest
     steps:
       - name: Reject incomplete dependencies
         env:
           RESULT: ${{ needs.replay.result }}
-        run: test "$RESULT" = success
+          FLAGS: ${{ needs.shtuka.result }}
+        run: test "$RESULT" = success && test "$FLAGS" = success
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false

@@ -176,14 +176,14 @@ def run(tmp, solver):
     test_goals = {name: read(BASE / "examples/homological" / (name + ".json"))
                   for name in ("flag_joint", "filtered_page_ranks")}
 
-    def verify(g, ev):
-        actual, _ = S.check(g, ev)
+    def verify(g, ev, bits=65536):
+        actual, _ = S.check(g, ev, bits)
         need(actual == ev["result"]["conclusion"], "conclusion")
         if g == test_goals[g["method"]]:
             examples[g["method"]] = g, ev
         if solver:
             obj = dict(scope=S.provider(g)["scope"], conclusion=actual, allowed_assumptions=[])
-            limits = dict(construct_work=10_000_000, replay_work=10_000_000, max_bits=65536, max_attempts=1)
+            limits = dict(construct_work=10_000_000, replay_work=10_000_000, max_bits=bits, max_attempts=1)
             path = tmp / "request.json"
             path.write_bytes(rc.canonical(dict(goal=g, objective=obj, mode="auto", limits=limits)))
             reply = json.loads(subprocess.check_output([solver, "solve", "--request", path], timeout=30))
@@ -224,6 +224,18 @@ def run(tmp, solver):
     need(examples.keys() == test_goals.keys(), "missing catalogue example")
     for g, ev in examples.values():
         negative_controls(g, ev)
+    # Eliminating from the bottom creates 9/2 on this two-bit input.
+    # Top-down reduction needs only 3. Exercise the outer request limit too.
+    small = deepcopy(test_goals["filtered_page_ranks"])
+    small["filtration"] = [0] * 4
+    small["complex"]["d"] = [["0","0","3","2"], ["0","0","3","-1"],
+                              ["0"] * 4, ["0"] * 4]
+    lifted = dict(small, kind="spectral.page", method="filtered_lifts", page=0)
+    _, receipt = page_example(lifted, kit.solve(lifted)["result"], Counter())
+    for bits in (2, 3, 65537, 131072):
+        verify(small, receipt, bits)
+    rejected(S.ReplayLimit, small, receipt, bits=1)
+    rejected(ValueError, small, receipt, bits=131073)
     portable(tmp, examples)
     return counts
 

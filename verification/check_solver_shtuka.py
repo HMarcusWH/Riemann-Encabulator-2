@@ -44,7 +44,7 @@ class Meter:
     """
 
     def __init__(self, bits, work, limit_error):
-        self.bits = min(4096, integer(bits, 1, 65536))
+        self.bits = min(4096, integer(bits, 1, 131072))
         self.remaining = self.limit = integer(work, 1, 100_000)
         self.limit_error = limit_error
 
@@ -74,7 +74,7 @@ class Meter:
 
 
 class Span:
-    """Column rank using the last nonzero coordinate in the original order."""
+    """Column rank using the first nonzero coordinate in the original order."""
 
     def __init__(self, height, meter):
         self.height = height
@@ -84,7 +84,7 @@ class Span:
     def add(self, col):
         self.meter.charge()
         need(len(col) == self.height, "bad projected column")
-        for j in reversed(range(self.height)):
+        for j in range(self.height):
             if not col[j]:
                 continue
             if j not in self.pivots:
