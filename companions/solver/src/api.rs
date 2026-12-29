@@ -425,3 +425,21 @@ pub(crate) fn composition_leaf(
         None => plan.construct(&req, meter)?.require(),
     }
 }
+
+/// Route and replay a fixed leaf against its own source under the caller's ledger.
+pub(crate) fn checked_leaf(goal: &Value, meter: &mut Meter) -> Res<Value> {
+    let provider = array(&catalogue()["routes"])?
+        .iter()
+        .find(|r| r["id"] == goal["method"] && r["goal"] == goal["kind"])
+        .ok_or("unsupported leaf")?;
+    let req = Request::parse(json!({
+        "goal":goal, "mode":"direct",
+        "objective":{"scope":provider["scope"],"conclusion":{"type":goal["method"]},"allowed_assumptions":[]},
+        "limits":{"construct_work":meter.remaining().max(1),"replay_work":meter.remaining().max(1),
+                  "max_bits":meter.max_bits,"max_attempts":1}
+    }))?;
+    let plan = req.start(meter)?;
+    let ev = plan.construct(&req, meter)?.require()?;
+    plan.verify(goal, &ev, meter)?;
+    Ok(ev)
+}

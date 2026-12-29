@@ -14,7 +14,7 @@ if not ROOT.is_dir():
 GROUPS = ("exact", "discovery", "analytic", "proofs", "research", "composition",
           "research_math", "research_linear", "case_proposals",
           "core_ops", "profiles", "linear", "algebra", "laws", "recurrence_planner",
-          "formal", "studies", "contracts", "domains", "solver")
+          "formal", "studies", "contracts", "domains", "solver", "shtuka")
 OPT_IN_GROUPS = ("solver_composition",)
 TOOLS = {}
 
@@ -76,6 +76,20 @@ def specification(name):
     if backend != "base":
         desc += f" Requires {backend}." if name != "composition_solve" else " Solve and resume require a producer."
     schema = model(name).model_json_schema()
+    if name == "shtuka":
+        # Advertise the same three action shapes on a single call and on
+        # every item of a batch. Only a replay carries prior evidence.
+        subject = {"operation": {"type": "string", "minLength": 1}, "data": {"type": "object"}}
+        actions = [
+            {"properties": {"action": {"const": "catalogue"}, "data": {"type": "null"},
+                            "evidence": {"type": "null"}}},
+            {"required": ["operation", "data"], "properties": {
+                **subject, "action": {"const": "solve"}, "evidence": {"type": "null"}}},
+            {"required": ["operation", "data", "evidence"], "properties": {
+                **subject, "action": {"const": "check"}, "evidence": {"type": "object"}}},
+        ]
+        schema["oneOf"][0]["oneOf"] = actions
+        schema["properties"]["batch"]["items"]["oneOf"] = actions
     if name == "composition_solve":
         schema["oneOf"] = [
             {"properties": {"action": {"const": "solve"}, "proof": {"type": "null"}, "checkpoint":{"type":"null"}}},
@@ -98,12 +112,11 @@ def catalogue(profile="full"):
     return {name: specification(name) for name in advertised(profile)}
 
 
-# The stable full inventory and its probes remain unchanged. Opt-in groups
-# have their own probes, exercised by --profile NAME --check-available.
+# Opt-in groups have their own probes, exercised by --profile NAME --check-available.
 PROFILES = {
     "full": GROUPS,
-    "solver-composition": ("solver", "solver_composition"),
-    "solver": ("solver",),
+    "solver-composition": ("solver", "solver_composition", "shtuka"),
+    "solver": ("solver", "shtuka"),
     "linear": ("linear", "algebra"),
     "laws": ("laws", "discovery", "studies", "recurrence_planner"),
     "analysis": ("analytic", "composition"),

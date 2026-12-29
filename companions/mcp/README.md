@@ -10,9 +10,9 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 | What you need | Start here | Check |
 | --- | --- | --- |
-| Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | All 156 default tools pass their examples. |
-| Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 59 tools run with Python alone. Ask `engine_status` which backends are available. |
-| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` to add `composition_plan`, `composition_solve` and `linked_review` in this checkout. |
+| Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | The current checkout has 157 default tools. The tagged bundle has 156. |
+| Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 60 tools run with Python alone. Ask `engine_status` which backends are available. |
+| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has nine tools. Choose `solver-composition` to add `composition_plan`, `composition_solve` and `linked_review` in this checkout. |
 
 [Connect a client](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Workflow guide](#get-guidance-inside-a-client) · [Tool reference](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -41,7 +41,7 @@ Add **`--codex`** to either command for automatic registration with an installed
 
 The installer copies the engine and research inputs, provisions Python packages, builds seven executables, finds or installs Node.js 22+ and Lean 4.37.1, then runs **every full-profile example** and compares the results with [expected values and verdicts](src/encabulator_mcp/probes.json). It reuses Rust 1.100.1 when available or downloads a temporary private toolchain. If Node is missing or fails a check in the worker environment, setup installs a checksum-pinned private Node 24.19.0 wheel for compatible Linux systems. The official Lean ZIP is about 1 GB and is checked against a pinned SHA-256 digest. Keep any reused Node and Lean installations in place. The service needs no API key or running build process.
 
-**Check success.** For this checkout expect **156 tools listed. 156 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
+**Check success.** For this checkout expect **157 tools listed. 157 self-tests passed.** In `.mcp-local/self-test.json`, expect `ready` to be true and `unavailable` to be empty. Use these commands for another complete check and a native regression run.
 
 ```sh
 ./.mcp-local/venv/bin/encabulator-mcp --check-full
@@ -64,13 +64,13 @@ To reproduce the 154-tool alpha.9 environment, download the [MCP 0.7.0 Linux x86
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 59 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
+In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 60 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
 
 ## Connect a client
 
 If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
 
-To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The eleven-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
+To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The twelve-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
 
 For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
 
@@ -142,11 +142,21 @@ The catalog distinguishes installed executables from tested results. For example
 
 On a tool error inspect `recovery`. A suggested alternative still needs the applicable inputs and its own check against the original question. If the tool is outside the profile, reconnect with the suggested profile. If its backend is missing, use a supported independent checker with existing evidence or the listed offline command. A rejected proof requires investigation. Changing the objective or dropping a premise cannot validate it.
 
+## Finite absolute shtukas
+
+Build the Python wheel and native executable from this checkout. The published 0.9.0 bundle predates this tool. The `full`, `solver` and `solver-composition` profiles all expose `shtuka`. Python alone supports catalogue and check. Look up `actions.solve` for the availability of the matching Rust producer.
+
+1. Call `shtuka` with `{"action":"catalogue"}` for all 37 operations, or call `engine_status` with `{"guide":"shtuka:compressed_tower"}` for a runnable example.
+2. Keep the returned `arguments`. Pass them to `shtuka` and read `evidence.result`. The example cancels one integral pair. The original rational block has differentials on pages 0 and 3. The reduced block has one on page 3. Both stabilize at page 4 and the original integral image test fails.
+3. Pass the original `operation` and `data`, the complete returned `evidence` and `"action":"check"` to a separate installation. The reviewer reconstructs the source, the compression, both schedules, both crossing potentials and the translated tower checks. Each tower retains its theorem 8.2 obligation.
+
+Use `{"batch":[... ]}` for up to eight independent calls. Results keep their input order, including per-item failures. The [finite model guide](../../research/kits/shtuka/KIT.md#run-through-mcp) covers candidate selection, data limits, the registered indexed family and the distinction between page schedules and actual lifts.
+
 ## Solver workflow in this checkout
 
 The [installed-client benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) produced 48 checked answers through the ten-tool `solver-composition` profile. A separate base-only installation reproduced all 48 receipts. Each stored pair supplies the original `request` and the complete `proof` for `composition_solve` with `action="check"`. [Compare transport timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks).
 
-Build the matching server and native executable from the same commit. The published 0.7.0 artifacts predate this workflow. The new `solver` profile advertises eight tools. A client with no native binary can still inspect the goals and independently replay another installation's evidence.
+Build the matching server and native executable from the same commit. The published 0.7.0 artifacts predate this workflow. The new `solver` profile advertises nine tools. A client with no native binary can still inspect the goals and independently replay another installation's evidence.
 
 1. Call `case_adapters` with `{"adapter":"relation_member"}` or read `encabulator://solver/v1/relation.member`. Keep the original question and choose a success criterion.
 2. Start with `encabulator://examples/goal_plan`. The two blocks require the same variable to equal both one and zero. Inspect the row and column counts.
@@ -300,6 +310,7 @@ Every name below has a JSON input schema in `tools/list` and runnable arguments 
 
 | Area | Tools | Scope |
 | --- | --- | --- |
+| [Finite flags](#finite-absolute-shtukas) | `shtuka` | Exact flag geometry, jets, division, transport, conditions, tower and compression comparisons. |
 | Installation and coverage | `engine_status`, `core_contracts`, `core_replay` | Availability, scope, mapped references and native tests. |
 | [Finite Rust core](CORE.md) | `core_linear`, `core_schur`, `core_cookbook` and related tools | Parameterized calculations, checked witnesses and compiled examples. |
 | [Six Rust profiles](PROFILES.md) | `arbitrary_*`, `finite_*`, `complex_*`, `multivariate_*`, `validated_*`, `lattice_*` | Large integers, combinatorics, exact complex arithmetic, polynomials, enclosures and integral modules. |
@@ -423,13 +434,13 @@ To **upgrade**, install a reviewed checkout or wheel to a fresh directory, rerun
 The server implements [per-request discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) and [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) with JSON responses. It accepts the legacy initialization handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 over stdio. Modern requests carry version and client capabilities in their metadata. HTTP also checks method, name and version headers. The two transports share the same tool registry. The server advertises only the supported features.
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits of the advertised tools. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
-- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 156 tools. Use `--profile solver-composition` for `composition_plan`, `composition_solve` and `linked_review`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. When you call a tool outside the active profile, the server refuses the call and returns `implemented: true` with a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example`, `--check`, `--check-available` and `--check-full` honor the selected profile. The quick check runs four probes. The available check skips missing engines and lists them. The full check requires every advertised backend.
+- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 157 tools. Use `--profile solver-composition` for `composition_plan`, `composition_solve` and `linked_review`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. When you call a tool outside the active profile, the server refuses the call and returns `implemented: true` with a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example`, `--check`, `--check-available` and `--check-full` honor the selected profile. The quick check runs four probes. The available check skips missing engines and lists them. The full check requires every advertised backend.
 
   | Profile | Advertised tools | Python base | Prompts |
   | --- | ---: | ---: | --- |
-  | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `resume_investigation`, `review_solver` |
-  | `solver` | 8 | 6 | `first_calculation`, `resume_investigation`, `review_solver` |
-  | `solver-composition` | 11 | 7 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
+  | `full` | 157 | 60 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `resume_investigation`, `review_solver` |
+  | `solver` | 9 | 7 | `first_calculation`, `resume_investigation`, `review_solver` |
+  | `solver-composition` | 12 | 8 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
   | `linear` | 27 | 13 | `first_calculation`, `resume_investigation` |
   | `laws` | 30 | 15 | `discover_law`, `first_calculation`, `resume_investigation` |
   | `analysis` | 27 | 27 | `first_calculation`, `resume_investigation` |

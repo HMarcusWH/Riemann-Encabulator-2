@@ -167,6 +167,18 @@ SCHEMAS.update({
         conditional=_IDS, unresolved=_IDS, nodes={"type": "array", "items": {"type": "object"}},
         objectives=_object(met=_IDS, unmet=_IDS, unspecified=_IDS, complete={"type": "boolean"})),
     "case_propose": {"oneOf": [_CHECKED, _OPEN]},
+    "shtuka": {"oneOf": [
+        _object(status={"const": "catalogue"}, count=NATURAL,
+                operations={"type": "object", "additionalProperties": _object(
+                    group={"type": "string"}, description={"type": "string"},
+                    example=_object(action={"const": "solve"}, operation={"type": "string"},
+                                    data={"type": "object"}))},
+                limits=_object(input_bytes=NATURAL, evidence_bytes=NATURAL, batch=NATURAL),
+                replay={"type": "string"}),
+        _object(status={"const": "checked"}, verified={"const": True},
+                evidence=_object(format={"const": "encabulator/shtuka-v1"},
+                                 operation={"type": "string", "minLength": 1},
+                                 input_sha256=HEX, result={"type": "object"}))]},
     "goal_plan": _object(status={"const": "planned"}, goal_sha256=HEX, objective_sha256=HEX,
                          scope={"type": "string"}, routes={"type": "array", "minItems": 1}),
     "goal_solve": {"oneOf": [
@@ -194,7 +206,7 @@ def _batch_output(name):
     return {"oneOf": [single, batch]}
 
 
-for _name in ("goal_solve", "case_replay"):
+for _name in ("goal_solve", "case_replay", "shtuka"):
     SCHEMAS[_name] = _batch_output(_name)
 
 

@@ -7,6 +7,7 @@ pub mod ic;
 pub mod ic_causal;
 pub mod ic_presented;
 pub mod schur;
+pub mod shtuka;
 pub mod zeta;
 #[derive(Clone, Debug)]
 pub struct Meter {

@@ -70,6 +70,8 @@ def _canonical(item):
 def _subject(name, args):
     if name == "goal_solve":
         return _canonical(args["goal"])
+    if name == "shtuka":
+        return _canonical({"operation": args.get("operation"), "data": args.get("data")})
     # Node order is significant even when two cases have the same set of adapters.
     return _canonical([(node["adapter"], node["goal"]) for node in args["nodes"]])
 

@@ -27,6 +27,7 @@ CHECKS = {
     "composition_solve": "Use action check with the original request and full proof. Check the rule, assumptions and objective_met.",
     "goal_plan": "Compare the immutable goal and objective digests. A plan alone proves nothing.",
     "goal_solve": "Match every original row, replay the evidence with case_replay and inspect objectives.complete.",
+    "shtuka": "Use action=check with the original operation, data and complete evidence. Inspect evidence.result for obstructions and remaining obligations.",
     # Portable mathematics
     "linear_program_batch": "Compare each certificate with its own original LP in request order. Inspect proof admission separately.",
     "exact_arithmetic_batch": "Check the ordered results against each original operation. Split a refused batch before resubmitting.",

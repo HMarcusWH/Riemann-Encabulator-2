@@ -66,6 +66,10 @@ jobs:
       - name: Probe the opt-in composition profile and verify installed MCP handoff
         run: |
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+          for test in companions/solver/tests/test_shtuka_*.py; do
+            python -IBS "$test" --native "$ENCABULATOR_NATIVE"
+          done
+          python -IB -m unittest discover -s companions/mcp/tests -p test_shtuka.py
           python -IB companions/mcp/tests/test_solver_composition.py
           python -IB companions/mcp/tests/test_schur_mcp.py
           python -IB companions/mcp/tests/test_ic_mcp.py
@@ -74,7 +78,7 @@ jobs:
           import json, sys
           with open(sys.argv[1]) as source:
               profile = json.load(source)
-          if not profile["ready"] or len(profile["passed"]) != 11:
+          if not profile["ready"] or len(profile["passed"]) != 12:
               raise SystemExit(f'Incomplete composition profile probes: {profile["unavailable"]}')
           PY
       - name: Review alpha.11 source proofs on a second installation

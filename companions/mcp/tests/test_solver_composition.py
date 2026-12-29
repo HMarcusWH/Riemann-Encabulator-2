@@ -48,8 +48,8 @@ class Contracts(unittest.TestCase):
     def test_exact_opt_in(self):
         full, extra = set(registry.advertised()), set(registry.advertised(PROFILE))
         self.assertEqual(full, set(PROBES))
-        self.assertEqual(len(full), 156)
-        self.assertEqual(len(registry.advertised("solver")), 8)
+        self.assertEqual(len(full), 157)
+        self.assertEqual(len(registry.advertised("solver")), 9)
         self.assertEqual(extra, set(registry.advertised("solver")) | {PLAN, SOLVE, "linked_review"})
         self.assertEqual(extra - full, set(OPT_IN_PROBES))
         uri = "encabulator://composition/v1"

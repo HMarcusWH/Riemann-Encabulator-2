@@ -4,7 +4,7 @@ mod budget;
 mod check;
 mod contracted;
 mod indexed;
-mod integral;
+pub(crate) mod integral;
 mod lift;
 mod search;
 mod types;
