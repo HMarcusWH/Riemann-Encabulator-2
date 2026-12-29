@@ -95,8 +95,6 @@ Use Bash (Git Bash on Windows), Git, rustup and a [host linker](GETTING_STARTED.
 ```sh
 set -e
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
-git -C Riemann-Encabulator-2 fetch origin 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
-git -C Riemann-Encabulator-2 checkout --detach 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
 cd Riemann-Encabulator-2
 git rev-parse HEAD 'HEAD^{tree}'
 rustup toolchain install 1.100.1 --profile minimal
@@ -113,7 +111,14 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-Use the candidate checkout now. After publication, select the matching release tag with these two commands.
+For the [measured alpha.12 candidate](../verification/measurements/alpha12/README.md), select this exact revision in the clone above. If you already have the reviewed candidate checked out, skip both selection blocks.
+
+~~~sh
+git fetch origin 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+git checkout --detach 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+~~~
+
+After publication, use the matching release tag in place of the candidate revision.
 
 ```sh
 git fetch origin tag v2.0.0-alpha.12
