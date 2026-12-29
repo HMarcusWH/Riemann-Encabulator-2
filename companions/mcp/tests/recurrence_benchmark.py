@@ -13,7 +13,7 @@ BUDGET = dict(degree_cap=16, count=32, fit_budget=32)
 
 def run(target, source):
     start = perf_counter_ns()
-    report = recurrence_planner.native_plan_recurrence(target, source=source, **BUDGET)
+    report = recurrence_planner.native_plan_recurrence(target, routing="transfer_first", source=source, **BUDGET)
     solve_ns = perf_counter_ns() - start
     if report["checked"]:
         replay = research_math.case_replay([report["node"]])

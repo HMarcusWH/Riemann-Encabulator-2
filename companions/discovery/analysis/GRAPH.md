@@ -73,7 +73,10 @@ A weighted child exports the exact rational shifted matrix with the checked diag
 | inertia-to-positivity | Direct, reducing-sector or automatically routed inertia | Positivity on the requested covered interval, with exact comparisons against checked algebraic transitions |
 | positive-weil-direction | Checked positive directional enclosure | The supplied direction has positive form value under the same channel hypotheses |
 | join-literal-energy | Adjacent certified literal quadratic energy windows from the same source | Sum enclosure on the combined closed window |
+| compare-literal-energy | Literal energy and a checked signed-window solver result at the same level from 2 through 5 | Containment in the full native interval with the cofinal obligations still explicit |
 | energy-to-literal-moment | Literal quadratic energy enclosure | Strict first positive-part moment bound under $dx/x^2$ on the caller's contained interval |
+
+The MCP guide `graph:compare-literal-energy` loads [the level 3 example](../examples/compare-literal-energy.json). The rule binds the literal source and revision, level, full quantity and window $[L^2,L^3]$. It checks the signed-window evidence and compares the literal interval against the native full enclosure divided by one million. The signed-pair contribution and diagonal remain separate. The result retains the cofinal one-sided cross bound, S5 transport and both-parity C1 comparison as open source obligations.
 
 An energy-to-moment certificate uses Cauchy-Schwarz. If the quadratic energy upper bound is $U$ on the parent interval and $[l,r]$ is contained, the first moment squared is at most $U(1/l-1/r)$. The requested positive bound $q$ is accepted only if the latter expression is strictly below $q^2$. The [moment example](examples/graph-moment.goal.json) uses the complete $[25,125]$ window via two pieces. When both endpoints are integers, the [literal ramp moment profile](RAMP.md) can also certify a two-sided enclosure directly.
 

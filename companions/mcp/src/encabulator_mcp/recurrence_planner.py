@@ -394,7 +394,7 @@ def _solve(judge, target, degree_cap, count, fit_budget, recipe, routing, compar
 def native_plan_recurrence(target: laws.Orbit, degree_cap: laws.Order, count: _COUNT = 32,
                            source: SourceLaw | None = None, handoff: Handoff | None = None,
                            fit_budget: _BUDGET = 130, compare: StrictBool = False,
-                           routing: _ROUTING = "transfer_first") -> dict:
+                           routing: _ROUTING = "auto") -> dict:
     """Find a minimal monic recurrence of the supplied initial state. Reserve a direct fit
     and optionally try a checked filter or support first. Give one source or replay its
     returned handoff. Omit both for the direct baseline. routing=auto prefers a full direct

@@ -1,0 +1,11 @@
+{
+  "protocol": "panel-routing-holdout-v1",
+  "seed": 8532431,
+  "dimensions": [5, 8, 13],
+  "strata": ["private", "dependent", "contradiction", "growth", "dense", "wide_direct"],
+  "budgets": ["sparse", "ample", "one_attempt", "refusal"],
+  "policy": "v2 direct preferred, q_sparse and same_coefficients_v1, identical requests",
+  "selection": "Direct if admitted. Additional chart only for a missing or >8-bit solution and available budget. Require exact diagonal minor rank, at most two entries per active row on average or density <=1/3, <=64 new bits per quotient. Replace only with strictly smaller evidence.",
+  "primary": "Wins and regressions are gains and losses of independently replayed decisions. Nonmembership is a decision. A wrong answer fails the campaign.",
+  "cost": "Report native replay for every search and independent replay (structural plus checker work) for each final proof. Also compare costs and bytes for pairs where both decide."
+}

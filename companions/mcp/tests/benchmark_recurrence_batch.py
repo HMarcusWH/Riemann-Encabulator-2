@@ -31,7 +31,7 @@ def trial(arm, source, targets, references):
             raise AssertionError("incomplete batch")
     else:
         hint = None if arm == "direct" else source
-        rows = [planner.native_plan_recurrence(target, source=hint, **BUDGET) for target in models]
+        rows = [planner.native_plan_recurrence(target, routing="transfer_first", source=hint, **BUDGET) for target in models]
         solved = perf_counter_ns()
         work = planner._total_work([r["work"] for r in rows])
     replay_start = perf_counter_ns()

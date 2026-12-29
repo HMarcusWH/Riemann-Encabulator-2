@@ -1,0 +1,98 @@
+{
+  "action": {
+    "conjugator": [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "1",
+        "0"
+      ]
+    ],
+    "source": [
+      [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "target": [
+      [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ]
+    ]
+  },
+  "transport": {
+    "format": "encabulator/shtuka-v1",
+    "input_sha256": "7a376605127092cf2ac342198c67e0febd303a8ab09e1fc2f905b7d656237086",
+    "operation": "trace_transport",
+    "result": {
+      "equivalent": false,
+      "forward": {
+        "map": [
+          [
+            "0"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      "reverse": {
+        "delta": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "probe": 0
+      }
+    }
+  },
+  "generators": [
+    [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "1",
+        "0"
+      ]
+    ]
+  ],
+  "word": [
+    0
+  ],
+  "basis": "row_major_matrix_units",
+  "probe": 0,
+  "scope": "all_states",
+  "degree_cap": 4
+}

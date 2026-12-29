@@ -119,7 +119,7 @@ The [composition registry](companions/solver/data/composition.json) specifies wh
 
 ## Portable research cases
 
-The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **82 replay adapters**. Use `case_propose` for the [19 direct proposals](companions/discovery/CASE-PROPOSALS.md). The [solver catalogue](companions/solver/data/catalogue.json) adds 41 goal types across 54 methods. Use `goal_plan` to inspect prerequisites and `goal_solve` to construct and replay a result. Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
+The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **84 replay adapters**. Use `case_propose` for the [20 direct proposals](companions/discovery/CASE-PROPOSALS.md). The [solver catalogue](companions/solver/data/catalogue.json) adds 41 goal types across 54 methods. Use `goal_plan` to inspect prerequisites and `goal_solve` to construct and replay a result. Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
 
 | Task | Entry point | What to keep |
 | --- | --- | --- |

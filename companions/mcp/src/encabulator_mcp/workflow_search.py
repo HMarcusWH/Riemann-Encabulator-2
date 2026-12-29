@@ -1,4 +1,4 @@
-"""Deterministic intent lookup. No executable expressions, examples or inferred claims."""
+"""Deterministic guide lookup. Examples are operands, never inferred claims."""
 from collections import Counter
 from functools import lru_cache
 import math
@@ -45,6 +45,70 @@ def _index():
     return docs, phrases, {w: math.log((len(docs)+1)/(n+0.5)) for w,n in freq.items()}
 
 
+
+# Only complete intents select a mathematical operation. Keep generic language
+# in the ordinary ranking (e.g. "jet" may mean a kernel moment or Taylor data).
+SHTUKA_TASKS = {
+    "absolute shtuka": "compressed_tower",
+    "shtuka": "compressed_tower",
+    "shtuka schur compression": "schur_pages",
+    "schur compression": "schur_pages",
+    "schur cancellation": "schur_pages",
+    "compare schur pages": "schur_pages",
+    "independent review of shtuka": "compressed_tower",
+    "independent absolute shtuka review": "compressed_tower",
+    "nonuniform convergence of pages": "family_pages",
+    "schur page comparison": "schur_pages",
+    "integral schur pages": "schur_pages",
+    "weighted jets": "jets_lift",
+    "weighted taylor jets": "jets_lift",
+    "jets at infinity": "jets_lift",
+    "recover jets after a known erasure": "jets_erasure",
+    "weighted jet erasure": "jets_erasure",
+    "jet erasure recovery": "jets_erasure",
+    "nonuniform convergence": "family_pages",
+    "nonuniform page convergence": "family_pages",
+    "nonuniform family": "family_pages",
+    "filtration interval intersections": "interval_intersections",
+    "independent shtuka review": "compressed_tower",
+    "independent review of absolute shtuka": "compressed_tower",
+}
+
+
+def _shtuka_task(question):
+    from .shtuka import _checker
+    text = " ".join(question.casefold().replace("-", " ").replace("_", " ").split())
+    review = text.startswith(("independent ", "replay ", "review ", "check "))
+    clean = re.sub(r"^(?:(?:independent )?review(?: of)?|replay|check) ", "", text)
+    clean = clean.removeprefix("shtuka:").strip()
+    op = SHTUKA_TASKS.get(text) or SHTUKA_TASKS.get(clean) or clean.replace(" ", "_")
+    if op in _checker().catalogue():
+        return op, review
+    return None
+
+
+def _shtuka_match(profile, op, review):
+    from .registry import advertised
+    from .service import capabilities
+    from .shtuka import describe
+    target = profile if "shtuka" in advertised(profile) else "solver"
+    entry = describe(op)["operations"][op]
+    row = dict(id="shtuka:" + op, guide="shtuka:" + op, operation=op, title=entry["description"],
+               profile=target, status="reconnect")
+    if profile == target:
+        actions = capabilities(profile, ["shtuka"], action="check" if review else None)["tools"]["shtuka"]["actions"]
+        check_only = review or not actions["solve"]
+        row.update(actions=actions, status="checker_only" if check_only else "ready",
+                   tool="shtuka", arguments=entry["example"] if not check_only else
+                   dict(action="catalogue", operation=op))
+        if check_only:
+            row.update(example=entry["example"], next_action="Keep the original operation and data. "
+                       "Use action=check with those inputs and the complete evidence.")
+    else:
+        row["example"] = entry["example"]
+    return dict(profile=profile, status="matched", candidates=[row])
+
+
 def rank(question):
     """Return possible tasks, never a proof rule. Domain ambiguity may need clarification."""
     from .workflows import _book
@@ -56,6 +120,9 @@ def rank(question):
         return []
     if OUTSIDE.search(question):
         return []
+    task = _shtuka_task(question)
+    if task:
+        return ["shtuka:" + task[0]]
     query = tokens(question)
     # A generic mention of observations, measurements or a model supplies no
     # mathematical task. Require an object or operation specific to a guide.
@@ -86,6 +153,8 @@ def search(profile, question):
         return dict(profile=profile, status="matched", candidates=[
             dict(id=key, title=book["journeys"][key]["title"], guide="journey:"+key)])
     ids = rank(question)
+    if ids and ids[0].startswith("shtuka:"):
+        return _shtuka_match(profile, *_shtuka_task(question))
     rows = book["workflows"]
     example = None
     if re.search(r"\b(review|replay|stored|existing|recheck|check.only)\b", question, re.I):

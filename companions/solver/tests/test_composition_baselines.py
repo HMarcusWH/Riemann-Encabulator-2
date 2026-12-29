@@ -170,10 +170,10 @@ def probe_manifest(api, revision, enabled, source, historical):
     current = api.case_adapters()
     entries = {item["adapter"]: item for item in current["adapters"]}
     assert len(entries) == current["count"] == len(current["adapters"])
-    assert current["count"] == expected["count"] + (0 if historical else 2)
+    assert current["count"] == expected["count"] + (0 if historical else 4)
     if not historical:
         assert set(entries) - {x["adapter"] for x in expected["adapters"]} == {
-            "flag_joint", "spectral_page_ranks"
+            "flag_joint", "spectral_page_ranks", "trace_recurrence", "shtuka"
         }
     for entry in expected["adapters"]:
         name = entry["adapter"]
@@ -234,8 +234,10 @@ def evaluate(revision, checkout, historical):
              scope="finite_page_ranks", adapter="spectral_page_ranks"),
     ]
     assert rows == inventory["solver"] + additions
-    assert sorted(get_args(Adapter)) == inventory["direct"]
-    assert proof_graph.RULES == inventory["analytical_graph_rules"]
+    expected_direct = inventory["direct"] + ([] if historical else ["trace_recurrence"])
+    assert sorted(get_args(Adapter)) == sorted(expected_direct)
+    added_rules = {} if historical else {"compare-literal-energy": 1}
+    assert proof_graph.RULES == {**inventory["analytical_graph_rules"], **added_rules}
     active = {k: list(v[:2]) for k, v in rules.RULES.items()}
     constructors = sorted(k for k, v in rc.ADAPTERS.items() if hasattr(v, "propose"))
     assert inventory["case_rules"].items() <= active.items()

@@ -119,6 +119,7 @@ pub fn filtered_defect(
     let mut distance = 0;
     let first = target.iter().min().copied().unwrap_or(0) - shift + 1;
     let last = source.iter().max().copied().unwrap_or(0);
+    let mut previous = None;
     for p in first..=last {
         b.charge(1 + source.len() * target.len() + pairs.len())?;
         let low: Vec<_> = target
@@ -127,15 +128,25 @@ pub fn filtered_defect(
             .filter(|(_, j)| **j < p + shift)
             .map(|(i, _)| i)
             .collect();
-        let image: Vec<Vec<_>> = columns
-            .iter()
-            .zip(source)
-            .filter(|(_, i)| **i >= p)
-            .map(|(c, _)| low.iter().map(|&j| c[j].clone()).collect())
-            .collect();
-        let rank = super::bands::reduce(low.len(), &[], &image, b)?
-            .selected
-            .len();
+        // The source set only shrinks and the projection set only grows.
+        // Equal sizes at adjacent cuts preserve each ordered index set.
+        let shape = (source.iter().filter(|&&i| i >= p).count(), low.len());
+        let rank = match previous {
+            Some((saved, rank)) if saved == shape => rank,
+            _ => {
+                let image: Vec<Vec<_>> = columns
+                    .iter()
+                    .zip(source)
+                    .filter(|(_, i)| **i >= p)
+                    .map(|(c, _)| low.iter().map(|&j| c[j].clone()).collect())
+                    .collect();
+                let rank = super::bands::reduce(low.len(), &[], &image, b)?
+                    .selected
+                    .len();
+                previous = Some((shape, rank));
+                rank
+            }
+        };
         if rank
             != pairs
                 .iter()

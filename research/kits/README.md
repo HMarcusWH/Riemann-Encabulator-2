@@ -1,4 +1,4 @@
-# Six research kits for exact discovery
+# Seven research kits for exact discovery
 
 Start with two questions. If every pair of rows in Rule 90 shares a live site, do they all share one? **Yes**, for the same single seed on the infinite line. If every pair of permitted connections between cycles gives the required signed count at every height, can we mix three? **No**, already at circumference 11. The two examples show exactly when a local test can certify a global claim.
 
@@ -19,6 +19,7 @@ The first lists four sites, −11, −9, 9 and 11. The second reports a word wit
 
 | Kit | Starting evidence | Follow-up and a way to challenge it |
 | --- | --- | --- |
+| [Absolute shtuka](shtuka/README.md) | Weighted flags, trace probes, elliptic frames and spectral pages | Replay signed dictionary membership and test whether a page schedule survives compression. |
 | [Archive and recurrence](archive/README.md) | 16 inputs from five areas including 384 method judgments | Classify every possible next integer for 250 short prefixes. Try the exceptional missing point in order three. |
 | [Row intersections](overlap/README.md) | 88 supplied two-clock models and four extensions | Check the joint row theorem, attainable fractions and weighted Stern identities. Search for a missing exponent after the first positive one. |
 | [Graph stacks](graphs/README.md) | The seven-cycle calculation | Rebuild the classification at widths 5, 7 and 11. Inspect 51 minimal triples of transfer classes at width 11. |
@@ -27,6 +28,8 @@ The first lists four sites, −11, −9, 9 and 11. The second reports a word wit
 | [All-length stability](stability/README.md) | The same finite records and run-preserving rules | Compare the all-length constants, inspect the dual identities and test Rule 43 at each finite cutoff. |
 
 ## Run the suite
+
+The original six kits use the shared runner below. To reproduce the separate [absolute shtuka checks](shtuka/README.md), run `python3 -IB research/kits/shtuka/run.py` and `python3 -IB research/kits/shtuka/run.py --re2 .` from the checkout root. The first run compares six records. The second runs eleven checks, including independent RE2 replay.
 
 With a clean checkout, four kits run without third-party packages. For all six use Linux, Python 3.12 and the [pinned numerical dependencies](requirements.txt). The numerical proposal step uses SciPy. The proof checks use exact arithmetic. Only installation needs network access.
 

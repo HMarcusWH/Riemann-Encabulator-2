@@ -6,10 +6,12 @@ use num_rational::BigRational as Q;
 use serde_json::{json, Value as V};
 use std::sync::OnceLock;
 
+mod advanced;
 mod applications;
 mod bridges;
 mod discovery;
 mod geometry;
+mod integrated;
 
 fn need(ok: bool, why: &str) -> Res<()> {
     if ok {
@@ -102,7 +104,9 @@ fn bands_json(b: &Bands) -> V {
            "states":b.states.iter().map(frame_json).collect::<Vec<_>>()})
 }
 
-const EXAMPLES: [&str; 4] = [
+const EXAMPLES: [&str; 6] = [
+    include_str!("../../data/shtuka/advanced.json"),
+    include_str!("../../data/shtuka/integrated.json"),
     include_str!("../../data/shtuka/geometry.json"),
     include_str!("../../data/shtuka/applications.json"),
     include_str!("../../data/shtuka/bridges.json"),
@@ -112,9 +116,16 @@ fn catalogue() -> &'static V {
     static DATA: OnceLock<V> = OnceLock::new();
     DATA.get_or_init(|| {
         let mut entries = serde_json::Map::new();
-        for (group, raw) in ["geometry", "applications", "bridges", "discovery"]
-            .into_iter()
-            .zip(EXAMPLES)
+        for (group, raw) in [
+            "advanced",
+            "integrated",
+            "geometry",
+            "applications",
+            "bridges",
+            "discovery",
+        ]
+        .into_iter()
+        .zip(EXAMPLES)
         {
             let group_data: serde_json::Map<String, V> =
                 serde_json::from_str(raw).expect("shtuka catalogue");
@@ -128,6 +139,8 @@ fn catalogue() -> &'static V {
 }
 fn dispatch(op: &str, data: &V, m: &mut Meter) -> Res<V> {
     match catalogue()[op]["group"].as_str() {
+        Some("advanced") => advanced::solve(op, data, m),
+        Some("integrated") => integrated::solve(op, data, m),
         Some("geometry") => geometry::solve(op, data, m),
         Some("applications") => applications::solve(op, data, m),
         Some("bridges") => bridges::solve(op, data, m),
@@ -140,7 +153,43 @@ fn dispatch(op: &str, data: &V, m: &mut Meter) -> Res<V> {
 pub fn run(action: &str, args: &V) -> Res<V> {
     if action == "capabilities" {
         fields(args, "")?;
-        return Ok(json!({"version":1,"catalogue_sha256":crate::digest(catalogue())}));
+        let shapes = catalogue()
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(op, e)| {
+                (
+                    op.clone(),
+                    json!([
+                        e["group"],
+                        e["data"].as_object().unwrap().keys().collect::<Vec<_>>()
+                    ]),
+                )
+            })
+            .collect::<serde_json::Map<String, V>>();
+        let challenge = json!({"columns":[["1"]],"source":[2],"target":[0],"shift":0});
+        let answer = dispatch(
+            "filtered_defect",
+            &challenge,
+            &mut Meter::new(100_000, 4096),
+        )?;
+        let sources = [
+            include_str!("mod.rs"),
+            include_str!("advanced.rs"),
+            include_str!("advanced/intervals.rs"),
+            include_str!("advanced/integral.rs"),
+            include_str!("applications.rs"),
+            include_str!("geometry.rs"),
+            include_str!("bridges.rs"),
+            include_str!("discovery.rs"),
+            include_str!("integrated.rs"),
+            include_str!("integrated/observations.rs"),
+        ];
+        return Ok(
+            json!({"version":2,"wire":"encabulator/shtuka-v1","schema_sha256":crate::digest(&V::Object(shapes)),
+            "catalogue_sha256":crate::digest(catalogue()),"probe":answer,
+            "adapter_sha256":crate::digest(&json!(sources))}),
+        );
     }
     need(action == "solve", "expected solve")?;
     fields(args, "operation data")?;
@@ -163,7 +212,7 @@ mod tests {
     #[test]
     fn run_catalogue_and_bind_each_source() {
         let cases = catalogue().as_object().unwrap();
-        assert_eq!(cases.len(), 37);
+        assert_eq!(cases.len(), 50);
         for (op, example) in cases {
             let args = json!({"operation":op,"data":example["data"]});
             let evidence = run("solve", &args).unwrap_or_else(|e| panic!("{op}: {e}"));

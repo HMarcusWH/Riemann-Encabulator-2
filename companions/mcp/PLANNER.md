@@ -71,7 +71,7 @@ Supply 1–64 targets with at most 16,384 matrix entries in total. Keep the work
 
 ## Selection and cost
 
-`routing="transfer_first"` is the single-target default. `routing="auto"` is the batch default. Let d be the smaller of the target dimension and the degree cap. With at least 2d observations and d+1 candidate systems, automatic routing can scan all allowed degrees directly. It then defers a compatible transfer until a direct miss, provided the transfer also fits. On shorter prefixes it retains transfer first when affordable. Both modes respect exact-input miss history and protect the direct budget. An explicit `source` or `handoff` always incurs validation, even if the answer comes from the direct scan.
+Single-target and batch requests default to `routing="auto"`. Use `routing="transfer_first"` to exercise the earlier transfer policy. Let d be the smaller of the target dimension and the degree cap. With at least 2d observations and d+1 candidate systems, automatic routing can scan all allowed degrees directly. It then defers a compatible transfer until a direct miss, provided the transfer also fits. On shorter prefixes it retains transfer first when affordable. Both modes respect exact-input miss history and protect the direct budget. An explicit `source` or `handoff` always incurs validation, even if the answer comes from the direct scan.
 
 - `filter` tries a factor of the target minimal law. For triangular matrices, synthetic division by the diagonal factors rules out a source polynomial that cannot divide the characteristic polynomial. Passing this screen says nothing about whether those modes are active on the chosen orbit.
 - `support` refits only the nonzero powers of a verified source law. The planner requires enough equations for a unique fit. It checks every candidate against the target, including minimality.
@@ -131,3 +131,5 @@ The [batch comparison](tests/benchmark_recurrence_batch.py) runs the same panel 
 The [four alpha.9 runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) exclude MCP transport. Batching saved about 401 ms of median transfer search and checks. Batched automatic routing had the lowest median including external replay on this host.
 
 The [worker checks](../../verification/measurements/alpha9/samples/mcp.json) also fit all 50 targets and the direct comparison in one request per routing mode. The larger reply was 194,984 bytes. Check the size of your own models and proofs before choosing a batch size.
+
+The [current replay by order and prefix](../../verification/measurements/trace-routing/README.md) includes all 1,400 published models and a separate 50-model short-prefix control. The [trace action case](../discovery/CASES.md#finite-shtuka-evidence-and-trace-recurrences) also supports an all-state quantifier.

@@ -65,7 +65,50 @@ fn block(r: &V) -> Res<V> {
 }
 fn pilot_shape(k: &str, s: &V) -> Res<()> {
     let model = match k {
-        "filtered_pages" => include_str!("../../data/pilots/filtered_pages.json"),
+        "filtered_pages" => {
+            exact(
+                s,
+                &["kind", "ring", "basis", "complex", "filtration", "page"],
+            )?;
+            let c = &s["complex"];
+            exact(c, &["grading", "degrees", "d"])?;
+            let n = array(&c["degrees"])?.len();
+            let labels = array(&s["basis"])?;
+            let distinct: BTreeSet<_> = labels.iter().map(|x| x.as_str()).collect();
+            let filtration = &s["filtration"];
+            let levels = if filtration.is_object() {
+                exact(filtration, &["increasing"])?;
+                &filtration["increasing"]
+            } else {
+                filtration
+            };
+            need(
+                s["ring"] == "Q"
+                    && n <= 12
+                    && labels.len() == n
+                    && distinct.len() == n
+                    && labels.iter().all(|v| {
+                        v.as_str().is_some_and(|x| {
+                            !x.is_empty()
+                                && x.len() <= 64
+                                && x.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        })
+                    })
+                    && s["page"].as_u64().is_some_and(|x| x <= 63)
+                    && array(levels)?.len() == n
+                    && array(levels)?
+                        .iter()
+                        .all(|v| v.as_i64().is_some_and(|v| (-16..=16).contains(&v)))
+                    && array(&c["d"])?.len() == n
+                    && array(&c["d"])?
+                        .iter()
+                        .all(|v| v.as_array().is_some_and(|col| col.len() == n)),
+                "filtered subject shape",
+            )?;
+            // The three checked leaves independently validate the differential,
+            // filtration and representatives before any conclusion is issued.
+            return Ok(());
+        }
         "dual_action" => include_str!("../../data/pilots/dual_action.json"),
         "dual_sequence" => include_str!("../../data/pilots/dual_sequence.json"),
         "weil_export" => include_str!("../../data/pilots/weil_export.json"),
@@ -115,11 +158,7 @@ fn pilot_shape(k: &str, s: &V) -> Res<()> {
     if &a == s {
         return Ok(());
     }
-    if k == "filtered_pages" {
-        a["basis"] = json!(["x", "y", "z"]);
-        a["complex"] = json!({"grading":"cochain","degrees":[0,1,1],"d":[["0","1","0"],["0","0","0"],["0","0","0"]]});
-        a["filtration"] = json!([0, 2, 0]);
-    } else if k == "dual_action" {
+    if k == "dual_action" {
         a["basis"] = json!(["left", "right", "edge"]);
         a["algebra"] = json!("interval_cochains");
         a["filtration"] = json!([0, 0, 0]);

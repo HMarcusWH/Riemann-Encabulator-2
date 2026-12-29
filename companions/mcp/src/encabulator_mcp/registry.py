@@ -77,22 +77,25 @@ def specification(name):
         desc += f" Requires {backend}." if name != "composition_solve" else " Solve and resume require a producer."
     schema = model(name).model_json_schema()
     if name == "shtuka":
-        # Advertise the same three action shapes on a single call and on
+        # Advertise the same action shapes on a single call and on
         # every item of a batch. Only a replay carries prior evidence.
         subject = {"operation": {"type": "string", "minLength": 1}, "data": {"type": "object"}}
         actions = [
             {"properties": {"action": {"const": "catalogue"}, "data": {"type": "null"},
                             "evidence": {"type": "null"}}},
             {"required": ["operation", "data"], "properties": {
-                **subject, "action": {"const": "solve"}, "evidence": {"type": "null"}}},
+                **subject, "action": {"enum": ["solve","plan","compose"]}, "evidence": {"type": "null"}}},
             {"required": ["operation", "data", "evidence"], "properties": {
-                **subject, "action": {"const": "check"}, "evidence": {"type": "object"}}},
+                **subject, "action": {"enum": ["check","review"]}, "evidence": {"type": "object"}}},
+            {"required": ["operation","data","evidence","objectives"],"properties":{
+                **subject,"action":{"const":"evaluate"},"evidence":{"type":"object"},
+                "objectives":{"type":"array","minItems":1,"maxItems":64}}},
         ]
         schema["oneOf"][0]["oneOf"] = actions
         schema["properties"]["batch"]["items"]["oneOf"] = actions
     if name == "composition_solve":
         schema["oneOf"] = [
-            {"properties": {"action": {"const": "solve"}, "proof": {"type": "null"}, "checkpoint":{"type":"null"}}},
+            {"properties": {"action": {"enum": ["solve","adaptive"]}, "proof": {"type": "null"}, "checkpoint":{"type":"null"}}},
             {"required":["action","checkpoint"],"properties":{"action":{"const":"resume"},"checkpoint":{"type":"object"},"proof":{"type":"null"}}},
             {"required": ["action", "proof"], "properties": {"action": {"const": "check"}, "checkpoint":{"type":"null"}, "proof": {"type": "object"},
                                                              "include_transport": {"const": False}}},

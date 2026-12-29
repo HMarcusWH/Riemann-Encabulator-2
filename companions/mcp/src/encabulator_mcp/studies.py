@@ -20,7 +20,8 @@ from .registry import tool
 
 
 _STRICT = ConfigDict(strict=True)
-_KITS = ("archive", "overlap", "graphs", "spectral", "finite", "stability")
+_ORIGINAL_KITS = ("archive", "overlap", "graphs", "spectral", "finite", "stability")
+_KITS = (*_ORIGINAL_KITS, "shtuka")
 _REFERENCES = ("correlation", "covariance", "rounding", "height", "signed-sums",
                "displacement", "minors", "restrictions", "shared-labels",
                "tensors", "comparisons", "spectral")
@@ -29,7 +30,8 @@ _BENCH = "research/recurrence-benchmarks"
 # interpreted as a file, program, command-line switch or environment setting.
 _SCRIPTS = {
     "kits": ("research/kits/replay.py", "--full"),
-    **{name: (f"research/kits/{name}/replay.py",) for name in _KITS},
+    **{name: (f"research/kits/{name}/replay.py",) for name in _ORIGINAL_KITS},
+    "shtuka": ("research/kits/shtuka/run.py",),
     "overlap-discovery": ("research/kits/overlap/replay.py", "--discover"),
     "stability-direct": ("research/kits/stability/replay.py", "--direct"),
     "theorems": ("research/theorems/validate_archive.py",),
@@ -56,6 +58,7 @@ _Suite = Literal[tuple(_SCRIPTS) + ("benchmarks",)]
 _TABLES = {
     "cases": "research/autonomous/cases.csv",
     "orders": "research/autonomous/order-results.json",
+    "shtuka": "research/kits/shtuka/results/elliptic.json",
     "judgments": "research/theorems/data/registry.json",
     "outcomes": "research/theorems/data/outcomes.csv",
     "counterexamples": "research/theorems/data/counterexamples.json",
@@ -134,7 +137,7 @@ def study_records(collection: _Collection,
                   limit: Annotated[StrictInt, Field(ge=1, le=25)] = 10) -> dict[str, Any]:
     """Page through saved studies, filtering by literal case-insensitive text in each row.
     Search judgments for a key to recheck, or obstructions for a failed method.
-    These are historical records. Use replay_study for fresh computation.
+    These are historical records. Use replay_study to check the recorded scope.
     """
     source = _TABLES[collection]
     data = _file(source).read_bytes()
@@ -259,12 +262,32 @@ def _consumer(work):
 @tool
 @validate_call(config=_STRICT)
 def replay_study(suite: _Suite) -> dict[str, Any]:
-    """Run a named local research replay. 'kits' runs all six including discovery and direct probes.
+    """Run a local replay. 'kits' runs the original six. 'shtuka' runs both CI checks.
+    'autonomous' rechecks archived scores. It does not conduct new blind searches.
     'benchmarks' audits stored outcomes and recomputes controls. 'obstructions' checks the
     inventory and four compact countermodels. Review-only rows carry no verdict.
     See STUDIES.md for scopes, dependencies and longer runs.
     """
-    result = {"suite": suite, "status": "replayed"}
+    result = {"suite": suite, "status": "replayed",
+              "study": {"execution": "recorded_replay", "split": "published",
+                        "new_holdout": False, "general_gain_established": False}}
+    if suite == "autonomous":
+        cases = list(csv.DictReader(StringIO(_file(_TABLES["cases"]).read_text(encoding="utf-8"))))
+        orders = json.loads(_file(_TABLES["orders"]).read_bytes())
+        original = [row for row in cases if row["bank"] in ("control", "science")]
+        disagreements = [row["id"] for row in orders if row["bank"] in ("control", "science")
+                         and row["chronological"] != row["written"]]
+        result["study"].update(original_order_disagreements=len(disagreements),
+                               disagreement_ids=disagreements, original_cases=len(original),
+                               strict_successes=sum(int(r["strict_success"]) for r in original),
+                               possible_reductions=sum(int(r["rank"]) < int(r["n"]) for r in original),
+                               reordered_science_is_new_holdout=False,
+                               splits=["original_controls", "original_holdout", "confirmation_controls",
+                                       "reordered_original_holdout"])
+    elif suite in ("shtuka", "overlap-discovery", "stability-direct"):
+        result["study"].update(execution="fresh_solve_and_replay", split="development", kits=[suite.split("-")[0]])
+    elif suite in _ORIGINAL_KITS or suite == "kits":
+        result["study"].update(split="development", kits=list(_ORIGINAL_KITS) if suite == "kits" else [suite])
     with tempfile.TemporaryDirectory() as name:
         work = Path(name)
         if suite == "benchmarks":
@@ -282,7 +305,15 @@ def replay_study(suite: _Suite) -> dict[str, Any]:
                 args.append(_consumer(work))
             elif suite == "screening":
                 env["ACC_BIN"] = str(_installed("ENCABULATOR_ACCUMULATE"))
-            if suite == "autonomous":
+            if suite == "shtuka":
+                root = _installed("ENCABULATOR_SOURCE")
+                outputs = [_python(script), _python(script, "--re2", root)]
+                result["study"]["passes"] = [
+                    dict(mode=mode, checks=sum(line.startswith(b"PASS ") for line in data.splitlines()),
+                         output_sha256=sha256(data).hexdigest())
+                    for mode, data in zip(("standalone", "cross_check"), outputs, strict=True)]
+                output = b"".join(outputs)
+            elif suite == "autonomous":
                 # The CLI also stages alpha.2 native dependencies. Its archived
                 # scoring API checks the pinned banks without a native rebuild.
                 replay = ("import banks, sys\nfrom pathlib import Path\n"

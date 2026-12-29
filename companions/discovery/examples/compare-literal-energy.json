@@ -1,0 +1,47 @@
+{
+  "source": "Zeta23/OPICARound6/PrimeDeficit/Source.lean#literalG",
+  "pin": "f6471f0e2027e2aaaca1315e0768826ee01e5840",
+  "level": 3,
+  "window": [
+    9,
+    27
+  ],
+  "quantity": "literal_full_millionths",
+  "goal": {
+    "format": "encabulator/solver-goal-v1",
+    "kind": "energy.signed_window",
+    "level": 3
+  },
+  "evidence": {
+    "format": "encabulator/solver-evidence-v1",
+    "goal_sha256": "d61575c2f0dbeff835d149a5bba59e8a061d7dca86426541514858bafc851747",
+    "result": {
+      "conclusion": {
+        "cross": "-0.007955",
+        "diagonal": "0.024852",
+        "energy": "0.016897",
+        "level": 3,
+        "literal_full_millionths": [
+          "30038",
+          "684987"
+        ],
+        "literal_positive_millionths": [
+          "30038",
+          "684987"
+        ],
+        "pairs": 60,
+        "positive_signs": "0.074077",
+        "s5_subwindow": "outside",
+        "samples": 18,
+        "type": "signed_window"
+      },
+      "proof": {
+        "bits": 40,
+        "exact_totals_sha256": "41a1d99bd0eec9e9cb72143d9a9694353d5efb53b8cab93fbbd167637f7d3da1",
+        "model": "dyadic-atanh-v1"
+      },
+      "route": "squarefree_sum",
+      "scope": "finite_dyadic_window"
+    }
+  }
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "riemann-encabulator-mcp"
-version = "0.9.0"
+version = "0.10.0.dev0"
 description = "Local Model Context Protocol server for Riemann Encabulator 2"
 readme = "companions/mcp/README.md"
 requires-python = ">=3.11"
@@ -39,13 +39,14 @@ encabulator_mcp = ["*.mjs", "*.json"]
   "verification/module_contracts.json", "verification/theorem_map.json",
   "research/accumulation/bank/data/*.json", "research/accumulation/bank/admission.py",
   "companions/discovery/analysis/checker_dependencies.json",
-  "verification/check_recurrence_route.py", "companions/discovery/recurrence_route.py",
+  "verification/check_recurrence_route.py", "companions/discovery/recurrence_route.py", "companions/discovery/trace_recurrence.py",
   "verification/check_composition*.py", "verification/check_contracted_convergence.py", "verification/check_linked_workflow.py", "verification/check_integral_schur.py", "verification/check_ic*.py", "companions/discovery/composition*.py",
   "companions/solver/data/pilots/*.json", "companions/solver/data/pilots/weil/statement.json",
   "verification/check_shtuka*.py", "companions/solver/data/shtuka/*.json",
   "verification/check_solver*.py", "verification/check_boardman*.py", "companions/boardman/data/*.json", "companions/boardman/lean/*.lean", "companions/solver/data/*.json", "companions/solver/examples/*.json",
   "companions/solver/examples/*/*.json", "companions/solver/lean/*.lean", "verification/check_case_contract.py", "companions/discovery/case_producers.py",
-  "companions/discovery/examples/gain-exclusion.json",
+  "companions/discovery/examples/gain-exclusion.json", "companions/discovery/examples/compare-literal-energy.json",
+  "companions/discovery/examples/trace-recurrence.json",
   "verification/check_tensor_transfer.py", "companions/discovery/tensor_transfer.py", "verification/check_flag_descent.py",
   "verification/check_cubical_lift.py", "companions/discovery/cubical_lift.py",
   "verification/check_prime_transfer.py", "companions/discovery/prime_transfer.py",
@@ -66,7 +67,7 @@ encabulator_mcp = ["*.mjs", "*.json"]
   "companions/discovery/strategy/contract-registry.json",
   "companions/proof-runtime/*.mjs", "companions/proof-runtime/domains/*.mjs",
   "companions/proof-runtime/domains/internal/*.mjs", "companions/proof-runtime/examples/*.json",
-  "research/kits/ca_loader.py", "research/kits/*/README.md", "research/kits/overlap/*.md",
+  "research/kits/shtuka/Integrated.lean", "research/kits/ca_loader.py", "research/kits/*/README.md", "research/kits/overlap/*.md",
   "research/kits/overlap/geometry.py", "research/kits/archive/prefixes.py",
   "research/kits/graphs/census.py", "research/kits/graphs/replay.py",
   "research/kits/spectral/spectrum.py", "research/kits/finite/replay.py",

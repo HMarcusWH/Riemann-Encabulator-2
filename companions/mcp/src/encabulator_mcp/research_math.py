@@ -28,6 +28,8 @@ class Objective(TypedDict):
     scope: str
     conclusion: dict[str, Any]
     allowed_assumptions: list[str]
+    allowed_hypotheses: NotRequired[list[str]]
+    allowed_source_obligations: NotRequired[list[str]]
 
 
 @with_config(ConfigDict(extra="forbid", strict=True))
@@ -61,6 +63,8 @@ _FILES = {
     "relative_image_coverage": ("W.json", "A.json", "A_out.json"),
 }
 _GOALS = {
+    "shtuka": "operation data [parent_digests]. Keep the full original case question and shtuka evidence.",
+    "trace_recurrence": "action transport generators word probe basis scope degree_cap [initial memory parent_digests]",
     "gain_exclusion": "format family origin stride cap_from cap epsilon lanes initial_price final_price charge admissibility",
     "simultaneous_lifts": "format thresholds cells, or format band threshold cells for closed intervals",
     "flag_descent": "format rank columns target",
@@ -110,6 +114,7 @@ _PARAMETERS = {"weil_portable": "slack", "joint_face_cancellation": "reading"}
 # Additional discovery modules imported by the proposer. Their absence must
 # never prevent a client from replaying independently constructed evidence.
 _PROPOSERS = {
+    "trace_recurrence": ("trace_recurrence", "recurrence_route", "law_support"),
     "gain_exclusion": ("tensor_transfer",),
     "simultaneous_lifts": ("tensor_transfer",),
     "flag_descent": ("linear_conflict",),
@@ -189,6 +194,8 @@ def _generation(rc, entry):
         oracle = "verification/check_proof_v1.py"
         if oracle not in missing and not (ROOT / oracle).is_file():
             missing.append(oracle)
+    elif name == "shtuka":
+        entry["generator"] = "shtuka"
     elif isinstance(rc.ADAPTERS[name], rc.SolverAdapter):
         entry["generator"] = "goal_solve"
         entry["methods"] = [r["id"] for r in rc.SOLVER_ROUTES if r["adapter"] == name]
@@ -196,7 +203,7 @@ def _generation(rc, entry):
         entry["generators_by_kind"] = {kind: "linear_" + kind for kind in rc.LinearCertificate.INPUTS}
     else:
         return
-    if name in ("support_enlargement", "cubical_lift", "linear_certificate") or entry["generator"] == "goal_solve":
+    if name in ("support_enlargement", "cubical_lift", "linear_certificate") or entry["generator"] in ("goal_solve", "shtuka"):
         requires.append("ENCABULATOR_NATIVE")
         binary = Path(os.environ.get("ENCABULATOR_NATIVE", ""))
         if not (binary.is_absolute() and binary.is_file() and os.access(binary, os.X_OK)):
@@ -225,6 +232,19 @@ def case_adapters(adapter: str | None = None) -> dict:
                 solver_ready = solver_available()
             if not solver_ready:
                 entry["generator_missing"].append("native solver v1")
+        if entry.get("generator") == "shtuka" and not entry["generator_missing"]:
+            from .shtuka import producer_available
+            if not producer_available():
+                entry["generator_missing"].append("native shtuka schema")
+        if adapter == "trace_recurrence":
+            import json
+            path = ROOT / "companions/discovery/examples/trace-recurrence.json"
+            entry["examples"] = {"swap": json.loads(path.read_bytes())}
+        if adapter == "shtuka":
+            from .shtuka import describe
+            entry["operations"] = sorted(describe()["operations"])
+            entry["examples"] = {"trace_transport": {k:v for k,v in
+                describe("trace_transport")["operations"]["trace_transport"]["example"].items() if k != "action"}}
         if adapter is not None and "methods" in entry:
             entry["providers"] = [r for r in rc.SOLVER_ROUTES if r["adapter"] == adapter]
             entry["examples"] = {}
@@ -406,7 +426,8 @@ def case_replay(nodes: Nodes, requested: list[str] | None = None, max_work: Work
     Use allowed_assumptions to admit stated premises and expected_conclusion to enforce specific fields.
     For an objective supply scope, conclusion and allowed_assumptions. Inspect objectives.complete.
     For inference parents specify role, rule and separately supply expected_parents.
-    The report separates unconditional, conditional and unresolved outputs. Replay validates the
+    A local objective may be met while a stronger claim has source_obligations
+    or external_hypotheses. Inspect evidence_level and dependency_provenance. Replay validates the
     reported status, including negative findings. It never authorizes a stronger conclusion.
 
     Or pass only batch, a list of 1–8 complete requests. Inspect each ordered item for result or

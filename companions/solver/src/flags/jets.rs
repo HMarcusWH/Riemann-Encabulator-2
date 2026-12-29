@@ -209,6 +209,33 @@ fn batch(a: &[Vec<Q>], t: &[Vec<Q>]) -> Value {
 /// retained span is its annihilator. Summing those annihilators and
 /// dualizing again yields the common recoverable subspace.
 pub fn erasure_recovery(src: &JetSource, lifted: &Lift, level: i32, m: &mut Meter) -> R<Recovery> {
+    recovery(src, lifted, level, Targets::All, m)
+}
+
+enum Targets {
+    All,
+    Erased { export: Option<usize> },
+}
+
+/// Wire-only reduction: target zero in each certificate is the erased
+/// measurement. Every other target is itself a retained generator.
+pub(crate) fn compact_recovery(
+    src: &JetSource,
+    lifted: &Lift,
+    level: i32,
+    export: Option<usize>,
+    m: &mut Meter,
+) -> R<Recovery> {
+    recovery(src, lifted, level, Targets::Erased { export }, m)
+}
+
+fn recovery(
+    src: &JetSource,
+    lifted: &Lift,
+    level: i32,
+    mode: Targets,
+    m: &mut Meter,
+) -> R<Recovery> {
     verify(src, lifted, m)?;
     if !(0..=17).contains(&level) {
         return Err("invalid jet cutoff".into());
@@ -221,22 +248,50 @@ pub fn erasure_recovery(src: &JetSource, lifted: &Lift, level: i32, m: &mut Mete
         if !inv.selected.is_empty() {
             return Err("singular lift".into());
         }
-        for (u, &k) in unit.iter().zip(&f.levels) {
-            if k < level {
-                measurements.push(inv.coefficients.apply_left(u));
-            }
+        let mut rows = vec![vec![q(0); n]; n];
+        m.charge(n * n + inv.coefficients.nonzeros())?;
+        for (i, j, x) in inv.coefficients.entries() {
+            rows[*i][*j] = x.clone();
         }
+        measurements.extend(
+            rows.into_iter()
+                .zip(&f.levels)
+                .filter_map(|(row, &k)| (k < level).then_some(row)),
+        );
+    }
+    if matches!(mode, Targets::Erased { export: Some(i) } if i >= measurements.len()) {
+        return Err("unknown erasure index".into());
     }
     let mut panels = Vec::new();
-    let mut blind = Vec::new();
+    // A one-column loss either preserves the span or adds exactly one
+    // annihilating direction. In the latter case the checked separator
+    // evaluates to one on the lost column, so is independent modulo the
+    // original annihilator. Summing these spaces needs only one kernel.
+    let mut blind = annihilator(n, &measurements, m)?;
     for lost in 0..measurements.len() {
         m.charge(1 + n * measurements.len())?;
         let mut a = measurements.clone();
         a.remove(lost);
-        let reduction = reduce(n, &a, &measurements, m)?;
-        blind.extend(annihilator(n, &a, m)?);
+        let (targets, export) = match mode {
+            Targets::All => (&measurements[..], true),
+            Targets::Erased { export } => {
+                (&measurements[lost..=lost], export.is_none_or(|i| i == lost))
+            }
+        };
+        let reduction = reduce(n, &a, targets, m)?;
+        if !reduction.selected.is_empty() {
+            let expected = if matches!(mode, Targets::All) {
+                lost
+            } else {
+                0
+            };
+            if reduction.selected != [expected] {
+                return Err("unexpected residual target".into());
+            }
+            blind.push(reduction.duals.apply_left(&[q(1)]));
+        }
         let mut goals = Vec::new();
-        if !a.is_empty() {
+        if export && !a.is_empty() {
             for targets in measurements.chunks(64) {
                 let v = batch(&a, targets);
                 m.charge(serde_json::to_vec(&v).map_err(|e| e.to_string())?.len())?;
@@ -302,6 +357,25 @@ mod tests {
             let r = erasure_recovery(&src, &l, 2, &mut m).unwrap();
             assert_eq!(r.common.len(), if crossed { 0 } else { 3 });
             assert_eq!(r.panels.len(), 4);
+            for index in 0..4 {
+                let compact = compact_recovery(&src, &l, 2, Some(index), &mut meter()).unwrap();
+                assert_eq!(r.measurements, compact.measurements);
+                assert_eq!(r.common, compact.common);
+                for (j, p) in compact.panels.iter().enumerate() {
+                    if j == index {
+                        assert_eq!(p.goals, r.panels[j].goals);
+                    } else {
+                        assert!(p.goals.is_empty());
+                    }
+                    let mut unit = vec![q(0); 4];
+                    unit[j] = q(1);
+                    assert_eq!(
+                        p.reduction.coefficients.apply(&[q(1)]),
+                        r.panels[j].reduction.coefficients.apply(&unit)
+                    );
+                    assert_eq!(p.reduction.duals, r.panels[j].reduction.duals);
+                }
+            }
             for panel in r.panels {
                 assert_eq!(panel.reduction.selected.len(), usize::from(crossed));
                 assert_eq!(panel.goals.len(), 1);
@@ -361,6 +435,29 @@ mod tests {
         };
         let lifted = lift(&src, &mut meter()).unwrap();
         let r = erasure_recovery(&src, &lifted, 1, &mut Meter::new(100_000_000, 4096)).unwrap();
+        for count in [64, 65] {
+            let mut probe = src.clone();
+            if count == 64 {
+                probe.sites[10].frame.levels[3] = 1;
+            }
+            let receipt = lift(&probe, &mut meter()).unwrap();
+            for export in [0, count / 2, count - 1] {
+                let compact =
+                    compact_recovery(&probe, &receipt, 1, Some(export), &mut meter()).unwrap();
+                assert_eq!(compact.panels.len(), count);
+                assert_eq!(compact.common, r.common);
+                assert_eq!(compact.panels[count - 1].reduction.selected, [0]);
+                for (i, p) in compact.panels.iter().enumerate() {
+                    assert_eq!(
+                        p.goals.len(),
+                        if export == i { count.div_ceil(64) } else { 0 }
+                    );
+                    if export == i && count == 65 {
+                        assert_eq!(p.goals, r.panels[i].goals);
+                    }
+                }
+            }
+        }
         assert_eq!(r.common.len(), 6);
         assert_eq!(r.panels.len(), 65);
         let last = &r.panels[64];

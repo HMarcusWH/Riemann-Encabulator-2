@@ -26,7 +26,13 @@ def _graph(rule):
             graph["nodes"].pop()
             graph["target"] = graph["nodes"][-1]["id"]
         return graph
-    if rule == "inertia-to-positivity":
+    if rule == "compare-literal-energy":
+        import json
+        from .registry import ROOT
+        path = ROOT / "companions/discovery/examples/compare-literal-energy.json"
+        parameters = json.loads(path.read_bytes())
+        source = dict(kind="literal-ramp-energy", lower=9, upper=27)
+    elif rule == "inertia-to-positivity":
         # The pencil crosses zero. Only the chosen subinterval is strictly positive.
         source = dict(kind="spectral-inertia", interval=["-1", "1"], coefficients=[[["0"]], [["1"]]])
         parameters = dict(interval=["1/2", "1"], strict=True)

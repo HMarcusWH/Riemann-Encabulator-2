@@ -56,12 +56,13 @@ jobs:
           python -IB companions/mcp/formal_setup.py "$RUNNER_TEMP/lean" > "$RUNNER_TEMP/compiler"
       - name: Test the Rust clients and core
         run: |
+          set -euo pipefail
           cargo check --offline --locked --target thumbv7em-none-eabihf
           cargo test --offline --locked --test graded_core --test graded_reference --test kernel_projection
           python -IBS verification/kernel_projection_reference.py
-          cargo test --offline --locked --release --manifest-path companions/boardman/Cargo.toml
+          cargo test --offline --locked --release --manifest-path companions/boardman/Cargo.toml 2>&1 | tee "$RUNNER_TEMP/boardman-rust.log"
           cargo package --locked --offline --manifest-path companions/boardman/Cargo.toml
-          cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml
+          cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml 2>&1 | tee "$RUNNER_TEMP/solver-rust.log"
           cargo build --offline --locked --release --manifest-path companions/mcp/native/Cargo.toml
       - name: Probe the opt-in composition profile and verify installed MCP handoff
         run: |
@@ -69,7 +70,6 @@ jobs:
           for test in companions/solver/tests/test_shtuka_*.py; do
             python -IBS "$test" --native "$ENCABULATOR_NATIVE"
           done
-          ENCABULATOR_LEAN="$(cat "$RUNNER_TEMP/compiler")" python -IB -m unittest discover -s companions/mcp/tests -p test_shtuka.py
           python -IB companions/mcp/tests/test_solver_composition.py
           python -IB companions/mcp/tests/test_schur_mcp.py
           python -IB companions/mcp/tests/test_ic_mcp.py
@@ -81,6 +81,27 @@ jobs:
           if not profile["ready"] or len(profile["passed"]) != 12:
               raise SystemExit(f'Incomplete composition profile probes: {profile["unavailable"]}')
           PY
+      - name: Check Lean pins and run installed test_shtuka.py with tree-bound coverage
+        run: |
+          set -euo pipefail
+          export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
+          export ENCABULATOR_LEAN="$(cat "$RUNNER_TEMP/compiler")"
+          python -IB companions/solver/tests/test_lean.py "$ENCABULATOR_LEAN" | tee "$RUNNER_TEMP/solver-lean.log"
+          python -IB verification/integration_manifest.py --suite --self-test \
+            --rust-log solver/release "$RUNNER_TEMP/solver-rust.log" \
+            --rust-log boardman/release "$RUNNER_TEMP/boardman-rust.log" \
+            --lean-log "$RUNNER_TEMP/solver-lean.log" --out "$RUNNER_TEMP/integration-coverage.json"
+          python -IBS verification/integration_manifest.py --check "$RUNNER_TEMP/integration-coverage.json"
+      - name: Retain installed integration measurements
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: encabulator-integration-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/integration-coverage.json
+            ${{ runner.temp }}/solver-rust.log
+            ${{ runner.temp }}/boardman-rust.log
+            ${{ runner.temp }}/solver-lean.log
+          if-no-files-found: error
       - name: Review alpha.11 source proofs on a second installation
         run: |
           cli="$CARGO_TARGET_DIR/release/encabulator-solver"
@@ -151,7 +172,6 @@ jobs:
           tests=companions/solver/tests
           python -IB companions/boardman/tests/test_lean.py "$(cat "$RUNNER_TEMP/compiler")"
           python -IB "$tests/test_boardman.py" "$cli"
-          python -IB "$tests/test_lean.py" "$(cat "$RUNNER_TEMP/compiler")"
           python -IB "$tests/test_homological.py" "$cli"
           python -IB "$tests/test_elliptic.py" "$cli"
           python -IB "$tests/elliptic_replay.py" "$cli"

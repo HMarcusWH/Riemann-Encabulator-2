@@ -34,10 +34,12 @@ class Portable(unittest.TestCase):
         self.assertNotIn("shtuka", registry.advertised("analysis"))
         with patch.dict(os.environ, ENCABULATOR_NATIVE=""), patch.object(api, "native", side_effect=AssertionError):
             book = api.shtuka("catalogue")
-            self.assertEqual(len(book["operations"]), 37)
+            self.assertEqual(set(book["operations"]),set(api._checker().catalogue()))
+            self.assertTrue({"compressed_tower","select_candidates","family_pages","block_window","transport_page"} <= book["operations"].keys())
             validate("shtuka", book)
             status = service.capabilities("solver", ["shtuka"])["tools"]["shtuka"]
-            self.assertEqual(status["actions"], dict(solve=False, check=True, catalogue=True))
+            self.assertEqual({k:v for k,v in status["actions"].items() if k != "review"},
+                             dict(solve=False, check=True, catalogue=True, evaluate=True, plan=True,compose=False))
             for bad in (dict(action="check"), dict(action="catalogue", data={}),
                         dict(action="solve", data={}, operation="unknown"), dict(action="solve", evidence={})):
                 with self.assertRaises(ToolFailure) as ctx:

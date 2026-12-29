@@ -1,5 +1,6 @@
 """Rebuild the support law, witnesses and finite decision list from retained input."""
-from math import lcm
+from math import gcd, lcm
+from fractions import Fraction
 
 PAGES = ("filtered_page_ranks", "schur_pages", "boardman_pages", "family_pages")
 
@@ -20,6 +21,9 @@ def _block(c, pair, record, stable, chain, step):
     d = c.columns(source["d"], 12, 12)
     factor = lcm(*(x.denominator for col in d for x in col))
     c.need(factor.bit_length() <= 4096, "denominator scale too large")
+    values = [int(x * factor) for col in d for x in col]
+    if any(abs(x) > 1_000_000 for x in values):
+        factor = Fraction(factor, gcd(*values))
     sign = -1 if source["grading"] == "chain" else 1
     law = dict(type="differential", degrees=[sign * k for k in source["degrees"]],
                matrix=[[int(x * factor) for x in row] for row in zip(*d, strict=True)])
@@ -60,11 +64,14 @@ def _conditions(c, op, data, result):
 
 
 def _select(c, data, result):
-    c.fields(data, "operation candidates threshold")
-    c.fields(result, "metric scope decisions witnesses")
+    partial = "partial" in data
+    c.fields(data, "operation candidates threshold" + (" partial start limit" if partial else ""))
+    c.fields(result, "metric scope decisions witnesses" + (" covered complete next" if partial else ""))
+    if partial:
+        c.need(data["partial"] is True, "partial mode must be enabled")
     op = data["operation"]
     candidates, witnesses = data["candidates"], result["witnesses"]
-    c.need(type(candidates) is list and 1 <= len(candidates) <= 16 and type(witnesses) is list,
+    c.need(type(candidates) is list and 1 <= len(candidates) <= (256 if partial else 16) and type(witnesses) is list,
            "expected a bounded candidate list")
     rules = {
         "jets_erasure": ("common_dimension_at_least", 0, 12, lambda w: w["common_dimension"] >= t),
@@ -73,10 +80,12 @@ def _select(c, data, result):
         "division_inclusion": ("nonvacuous_inclusion", 1, 1, lambda w: w["status"] == "included"),
         "realize_legs": ("realizable", 1, 1, lambda w: w["status"] == "realized"),
     }
-    if op in PAGES:
+    if op in PAGES + ("transport_page","discover_conditions","compressed_tower"):
         metric, lo, hi = "stable_by", 0, 33
 
         def test(w):
+            if op in ("discover_conditions","compressed_tower"):
+                w = w["subject"]
             return w["pages"]["evidence"]["result"]["conclusion"]["stable_from"] <= t
     else:
         c.need(op in rules, "unsupported candidate family")
@@ -84,7 +93,19 @@ def _select(c, data, result):
     t = c.integer(data["threshold"], lo, hi)
     c.same([result["scope"], result["metric"]], ["listed_candidates", metric])
     ids, decisions = {}, []
-    for item in candidates:
+    start = c.integer(data["start"],0,len(candidates)-1) if partial else 0
+    end = min(len(candidates),start+c.integer(data["limit"],1,16)) if partial else len(candidates)
+    covered = 0
+    for index in range(start,end):
+        item = candidates[index]
+        if partial:
+            row = result["decisions"][index-start]
+            if row["status"] == "unresolved":
+                # A refusal certifies nothing about the candidate, including why it failed.
+                c.need(row["reason"] in ("capacity","outside_contract"), "unknown producer refusal")
+                decisions.append(dict(index=index,status="unresolved",reason=row["reason"]))
+                continue
+        covered += 1
         key = c.digest(item)
         if key not in ids:
             c.need(len(ids) < len(witnesses), "missing candidate witness")
@@ -96,6 +117,11 @@ def _select(c, data, result):
         if op == "division_inclusion" and witness["status"] == "vacuous":
             status = "vacuous"
         decisions.append(dict(witness=i, status=status))
+        if partial:
+            decisions[-1]["index"]=index
+    if partial:
+        c.same([result["covered"],result["complete"],result["next"]],
+               [covered,covered==len(candidates),end if end<len(candidates) else None])
     c.need(len(ids) == len(witnesses), "unbound candidate witness")
     c.same(result["decisions"], decisions)
 

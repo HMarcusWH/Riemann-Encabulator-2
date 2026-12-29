@@ -2,7 +2,7 @@
 //! ordered columns. A polynomial is a sorted list of nonzero [i,j,c] terms.
 use super::*;
 use crate::flags::{bands as band_ops, division as poly, jets, transport as tr};
-use num_traits::{One, Zero};
+use num_traits::One;
 
 fn vector(values: &[Q]) -> V {
     json!(values.iter().map(ToString::to_string).collect::<Vec<_>>())
@@ -65,11 +65,7 @@ fn jet_result(data: &V, with_loss: bool, m: &mut Meter) -> Res<V> {
     let Some(level) = level else {
         return Ok(json!({"source":raw,"bands":bands_json(&lift.bands)}));
     };
-    let recovery = jets::erasure_recovery(&source, &lift, level, m)?;
-    need(
-        export.is_none_or(|i| i < recovery.panels.len()),
-        "unknown erasure index",
-    )?;
+    let recovery = jets::compact_recovery(&source, &lift, level, export, m)?;
     let rank = if recovery.measurements.is_empty() {
         0
     } else {
@@ -81,25 +77,19 @@ fn jet_result(data: &V, with_loss: bool, m: &mut Meter) -> Res<V> {
     for p in recovery.panels {
         // Only the erased target needs a nontrivial witness. All other
         // targets are already columns of the retained measurement matrix.
-        let mut unit = vec![Q::zero(); recovery.measurements.len()];
-        unit[p.lost] = Q::one();
         let (decoder, separator) = if p.reduction.selected.is_empty() {
-            (vector(&p.reduction.coefficients.apply(&unit)), V::Null)
+            (
+                vector(&p.reduction.coefficients.apply(&[Q::one()])),
+                V::Null,
+            )
         } else {
-            need(
-                p.reduction.selected == [p.lost],
-                "unexpected residual target",
-            )?;
+            need(p.reduction.selected == [0], "unexpected residual target")?;
             (V::Null, vector(&p.reduction.duals.apply_left(&[Q::one()])))
         };
         let retained = rank
             .checked_sub(p.reduction.selected.len())
             .ok_or("residual rank")?;
-        let goals = if export.is_none_or(|i| i == p.lost) {
-            p.goals
-        } else {
-            vec![]
-        };
+        let goals = p.goals;
         panels.push(json!({"lost":p.lost,"rank":retained,"decoder":decoder,
                            "separator":separator,"goals":goals}));
     }

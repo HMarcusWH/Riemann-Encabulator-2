@@ -38,6 +38,28 @@ def dense(m):
 
 @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "needs the native executable")
 class Linear(unittest.TestCase):
+    def test_kernel_dimension_boundaries_and_original_input_replay(self):
+        for rows, cols, entries, rank in (
+            (0, 0, [], 0), (2, 0, [], 0), (0, 3, [], 0),
+            (2, 2, [[0, 0, 1], [1, 1, 1]], 2),
+            (2, 2, [[0, 0, 1], [1, 0, 2]], 1),
+        ):
+            matrix = dict(rows=rows, columns=cols, entries=entries)
+            for args in ({}, {"modulus": 5}):
+                with self.subTest(matrix=matrix, field=args):
+                    result = call("linear_kernel", matrix=matrix, detail=True, **args)
+                    self.assertEqual((result["rank"], result["kernel_dimension"]),
+                                     (rank, cols - rank))
+                    cert = result["certificate"]
+                    self.assertEqual(independent.check(cert, matrix=matrix)["rank"], rank)
+                    self.assertEqual(call("linear_check", certificate=cert,
+                                          matrix=matrix)["replay"]["rank"], rank)
+                    if not args:
+                        self.assertEqual(len(cert["certificate"]["kernel"]["vectors"]), cols - rank)
+                        cert["certificate"]["kernel"] = None
+                        with self.assertRaises(ToolFailure):
+                            call("linear_check", certificate=cert, matrix=matrix)
+
     def test_pilot_fixtures_reproduce_the_research_numbers(self):
         manifest = load("manifest.json")
         self.assertEqual(len(manifest["cases"]), 6)

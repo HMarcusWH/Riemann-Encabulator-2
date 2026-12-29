@@ -54,6 +54,7 @@ Use `study_records` with a `collection` from the table. It needs only the saved 
 | `dependencies`, `theorem-graph`, `spectral-claims` | Primary and integrated node lists with parent links, plus spectral claims and their premises |
 | `predictions`, `mutations`, `followup`, `bm` | Algorithm proposals, rejection cases, refinements and Berlekamp–Massey results |
 | `controls`, `growth`, `decisions`, `transfers`, `earned` | Accumulation controls, snapshots, decisions, transfers, registered facts and proposal methods |
+| `shtuka` | Signed elliptic frame counts, independent rank certificates and outer membership |
 | `cellular`, `overlap`, `graphs` | Cellular-automaton classifications, overlap laws and graph census |
 | `short`, `polynomial`, `universal`, `dense`, `learning` | Ambiguous prefixes, polynomial fits, universal tests, dense and learning benchmark summaries |
 | `integration`, `obstructions` | Acceptance procedures and failure modes with conditions for reopening |
@@ -64,7 +65,8 @@ Call `replay_study` with one suite, for example `{"suite":"kits"}`. Allow the cl
 
 | Suite | What the run checks |
 | --- | --- |
-| `kits` | [All six kits](../../research/kits/README.md), including overlap discovery and direct stability probes |
+| `shtuka` | [Finite absolute shtuka](../../research/kits/shtuka/README.md) with six standalone checks and eleven in the RE2 pass |
+| `kits` | [The original six kits](../../research/kits/README.md), including overlap discovery and direct stability probes |
 | `archive`, `overlap`, `graphs`, `spectral`, `finite`, `stability` | Individual kit replays with their default checks |
 | `overlap-discovery`, `stability-direct` | Extended overlap search or direct length-16 probes |
 | `theorems`, `rule14`, `local-stability`, `scale` | Frozen registry audit of 384 judgments, Rule 14 identities, local path identities or exact scale witnesses |
@@ -79,6 +81,8 @@ Call `replay_study` with one suite, for example `{"suite":"kits"}`. Allow the cl
 | `qa-correlation`, `qa-covariance`, `qa-rounding`, `qa-height`, `qa-signed-sums` | [Arithmetic reference experiments](../../docs/RESEARCH_ARITHMETIC.md), including the large prime-pair count |
 | `qa-displacement`, `qa-minors`, `qa-restrictions`, `qa-shared-labels`, `qa-tensors`, `qa-comparisons` | Exact finite reference cases for the named integration families |
 | `qa-spectral` | Regenerate 1,123 finite goals, produce local Node proofs and independently check proofs and mutations |
+
+The `study` field labels execution and data splits. The shtuka run solves and compares public development examples against the checked results. Autonomous replay retains the original 17 order disagreements and 46 strict reductions among 61 possible. Its reordered science cases reuse the original holdout. A new performance claim requires new held-out inputs.
 
 These runs preserve the recorded evidence. The theorem audit checks every proposal binding and rebuilds the integrated dependency graph. The accumulation audit uses the historical `--quick` mode. The `benchmarks` suite checks recorded measurements. To collect new timings, run the [source drivers](../../research/recurrence-benchmarks/README.md#measure-a-new-run) in a disposable copy. The [27 December rerun](../../verification/measurements/2026-12-27/README.md) keeps these timings separate from the archived tables. The original structure launcher requires [matching alpha.2 sources](../../research/README.md#replay-the-original-structure-study) to rebuild its native service. Use `archive` for the corrected operator-order comparison and the individual structure suites above for the other checks. A successful finite replay does not settle any open asymptotic claim.
 

@@ -711,6 +711,9 @@ class FiniteReplay:
     def __init__(self, kind, module, method, *dependencies):
         self.kind, self.method = kind, method
         self.checkers = [f"verification/{name}.py" for name in (module, "check_linear", *dependencies)]
+        if kind == "trace_recurrence":
+            self.checkers.extend(sorted(p.relative_to(ROOT).as_posix()
+                                        for p in (ROOT / "companions/solver/data/shtuka").glob("*.json")))
         if module == "check_operator_words":
             self.checkers.append("companions/discovery/verify.py")
 
@@ -770,6 +773,106 @@ def effort(name, conclusion, meter=None):
             "budget_unit": "adapter_work"}
 
 
+class ShtukaAdapter:
+    """Version-one case wrapper. A verified result answers its own finite question."""
+    version = 1
+    kind = "shtuka"
+    checkers = sorted({p.relative_to(ROOT).as_posix()
+                       for pattern in ("verification/check_shtuka*.py", "companions/solver/data/shtuka/*.json",
+                                       "verification/check_solver*.py", "verification/check_boardman*.py",
+                                       "verification/check_composition*.py", "verification/check_ic*.py",
+                                       "companions/boardman/lean/*.lean", "companions/solver/lean/*.lean")
+                       for p in ROOT.glob(pattern)} | {
+        "verification/check_shtuka.py", "verification/check_case_contract.py",
+        "verification/check_contracted_convergence.py", "companions/solver/data/composition.json",
+        "verification/check_integral_schur.py", "verification/check_linear.py",
+        "companions/solver/data/catalogue.json", "companions/boardman/data/boardman-claims.json",
+        "companions/boardman/lean/Boardman.lean", "companions/solver/lean/FilteredTowers.lean",
+        "companions/solver/lean/KCoordinates.lean",
+    })
+
+    def check(self, goal, evidence, parents, params, policy):
+        exact(params, (), what="shtuka parameters")
+        exact(policy, (), what="shtuka policy")
+        exact(goal, ("operation", "data"), ("parent_digests",), what="shtuka question")
+        reviewer = load_module("_shtuka_checker", ROOT / "verification/check_shtuka.py")
+        try:
+            op = goal["operation"]
+            result = reviewer.check(op, goal["data"], evidence)
+        except (ValueError, KeyError, TypeError, ArithmeticError, IndexError, AssertionError) as exc:
+            raise Rejected(f"shtuka replay: {exc}") from exc
+        # The result hash commits to every witness, including large page tables.
+        # Only checked decisions are exposed as objective fields.
+        claim = dict(type="shtuka", operation=op, result_sha256=reviewer.digest(result))
+        for key in ("status", "metric", "scope", "common_dimension", "greatest_shift",
+                    "equivalent", "decisions", "rank", "summary", "upstream_sufficient", "exp_rank",
+                    "weight", "epsilon", "simple", "stable_from", "chain_bound", "preserves"):
+            if key in result:
+                claim[key] = result[key]
+        for side in ("original", "reduced"):
+            if side in result and isinstance(result[side], dict):
+                claim[side] = {k: result[side][k] for k in ("stable_from", "chain_bound",
+                               "stable_by_met", "chain_at_most_met") if k in result[side]}
+        return claim, [], 1
+
+
+def evidence_scope(record, node, evidence, results, parents, assumptions):
+    """Distinguish local validity from conditions on a stronger source claim.
+
+    Only inference parents transmit obligations. Keep their original source
+    digests, including when two different premises use the same label.
+    """
+    provenance = {}
+    for pid in parents:
+        for fact in results[pid].get("dependency_provenance", []):
+            provenance[canonical(fact)] = fact
+
+    def add(kind, label, path):
+        if isinstance(label, str):
+            fact = dict(kind=kind, label=label, node=node["id"], path=path,
+                        goal_sha256=record["goal_sha256"], evidence_sha256=record["evidence_sha256"])
+            provenance[canonical(fact)] = fact
+
+    def collect(value, path):
+        # Walk the *verified* result, omitting raw requests and untrusted
+        # scheduling hints. Never treat a request for a proof as that proof.
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key in ("goal", "source", "data", "handoffs"):
+                    continue
+                here = path + "." + key
+                if key in ("obligations", "open_obligations", "hypotheses") and isinstance(child, list):
+                    for label in child:
+                        add("hypothesis" if key == "hypotheses" else "obligation", label, here)
+                elif key == "source_transfer" and child == "requires_formal_composition":
+                    add("obligation", child, here)
+                elif isinstance(child, (dict, list)):
+                    collect(child, here)
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                if isinstance(child, (dict, list)):
+                    collect(child, f"{path}[{i}]")
+
+    for label in assumptions:
+        add("hypothesis", label, "adapter")
+    if isinstance(ADAPTERS[node["adapter"]], (SolverAdapter, ShtukaAdapter)):
+        collect(evidence.get("result", {}), "result")
+    facts = list(provenance.values())
+    record["dependency_provenance"] = facts
+    record["source_obligations"] = sorted({f["label"] for f in facts if f["kind"] == "obligation"})
+    record["external_hypotheses"] = sorted({f["label"] for f in facts if f["kind"] == "hypothesis"})
+    level = "checked_claim"
+    if record["verified_scope"] == "tower_diagnostic":
+        level = "diagnostic"
+    elif record["verified_scope"] == "conditional_comparison":
+        level = "conditional_implication"
+    elif node["adapter"] == "shtuka":
+        level = "finite_computation"
+    elif record["outstanding"]:
+        level = "conditional"
+    record["evidence_level"] = level
+
+
 class SolverAdapter:
     """One typed mathematical statement per adapter, with no producer dependency."""
     version = 1
@@ -818,6 +921,10 @@ class SolverAdapter:
 _SOLVER_CATALOGUE = ROOT / "companions/solver/data/catalogue.json"
 SOLVER_ROUTES = json.loads(_SOLVER_CATALOGUE.read_bytes())["routes"] if _SOLVER_CATALOGUE.is_file() else []
 ADAPTERS = {
+    "shtuka": ShtukaAdapter(),
+    "trace_recurrence": FiniteReplay("trace_recurrence", "check_recurrence_route", "check_trace",
+                                     "check_law_support", "check_shtuka", "check_shtuka_applications",
+                                     "check_case_contract"),
     **{r["adapter"]: SolverAdapter(r["goal"], r["family"]) for r in SOLVER_ROUTES},
     "gain_exclusion": TransferCase("gain_exclusion", "check_tensor_transfer", "check_gain",
                                     "companions/discovery/tensor_transfer.py", "propose_gain"),
@@ -1313,7 +1420,11 @@ def read_expected(path_or_doc):
             for edge in entry["parents"]:
                 _parent_shape(edge)
         if "objective" in entry:
-            obj = exact(entry["objective"], ("scope", "conclusion", "allowed_assumptions"), what="objective")
+            obj = exact(entry["objective"], ("scope", "conclusion", "allowed_assumptions"),
+                        ("allowed_hypotheses", "allowed_source_obligations"), what="objective")
+            for key in ("allowed_hypotheses", "allowed_source_obligations"):
+                need(type(obj.get(key, [])) is list and all(type(v) is str for v in obj.get(key, [])),
+                     "expected an explicit list of strings for " + key)
             need(isinstance(obj["scope"], str) and obj["scope"]
                  and isinstance(obj["conclusion"], dict) and obj["conclusion"]
                  and isinstance(obj["allowed_assumptions"], list)
@@ -1428,6 +1539,7 @@ def _check_loaded(manifest, order, loaded, expected):
                           conclusion_sha256=sha256(canonical(conclusion)))
             record["effort"] = effort(node["adapter"], conclusion)
             record["verified_scope"] = contract.verified_scope(node["adapter"], loaded[nid]["goal"])
+            evidence_scope(record, node, loaded[nid]["evidence"], results, parents, assumptions)
             unclassified = {pid for p in parents for pid in results[p].get("unclassified_edges_at", [])}
             if any("role" not in p for p in node["parents"]):
                 unclassified.add(nid)
@@ -1474,6 +1586,10 @@ def _check_loaded(manifest, order, loaded, expected):
             "analytic_session": _graph_stats(), "case_source_revision": manifest["source_revision"], "requested": requested,
             "missing_requested": [r for r in requested if r not in results],
             "nodes": [results[n["id"]] for n in order],
+            "source_obligations": {r: results[r]["source_obligations"] for r in requested
+                                   if good(r) and results[r].get("source_obligations")},
+            "external_hypotheses": {r: results[r]["external_hypotheses"] for r in requested
+                                    if good(r) and results[r].get("external_hypotheses")},
             "established": [r for r in requested if good(r) and not results[r]["outstanding"]],
             "conditional": [r for r in requested if good(r) and results[r]["outstanding"]],
             "unresolved": [r for r in requested if not good(r)],

@@ -347,7 +347,7 @@ def _leaf(module, op, args):
     try:
         if (module, op) == ("solver", "solve"):
             solver_preflight(args["goal"])
-        elif module != "composition" or op not in ("capabilities", "plan", "solve", "check", "continue"):
+        elif module != "composition" or op not in ("capabilities", "plan", "solve", "check", "continue", "solve_adaptive"):
             raise ToolFailure(Code.INVALID, "Unsupported composition operation")
         return native(module, op, args)
     except _CaseLimit as exc:
@@ -411,7 +411,8 @@ def _execute(action, request, proof=None, *, include_transport=False, checkpoint
     if (action=="resume") != (checkpoint is not None):
         raise ToolFailure(Code.INVALID, "Only resume takes a retained checkpoint")
     resuming=action=="resume"
-    if resuming:
+    adaptive=action=="adaptive"
+    if resuming or adaptive:
         action="solve"
     if (action == "check") != (proof is not None) or action not in ("plan", "solve", "check"):
         raise ToolFailure(Code.INVALID, "Provide proof only for action check, which requires it")
@@ -428,7 +429,12 @@ def _execute(action, request, proof=None, *, include_transport=False, checkpoint
         args["proof"] = proof
     if resuming:
         args.update(action="resume",checkpoint=checkpoint)
+    if adaptive:
+        args["action"]="adaptive"
     request = _precheck(args, action)
+    if adaptive and (request["policy"]["version"] != 2 or
+                     request["objects"][request["subject"]]["kind"] != "rational_panels"):
+        raise ToolFailure(Code.INVALID, "Adaptive search requires a version 2 rational_panels request")
     lean = os.environ.get("ENCABULATOR_LEAN") if request["objective"].get("formal") else None
     pin = _digest(request)
     try:
@@ -457,7 +463,11 @@ def _execute(action, request, proof=None, *, include_transport=False, checkpoint
                         api.need(api.raw(checkpoint["receipt"])==api.raw(coordinator.stop(old,prior))
                                  and api.raw(dict(old,limits=request["limits"]))==api.raw(request),
                                  "changed request or checkpoint")
-                    proposal,state = coordinator.run(request, _leaf, lean, prior)
+                    def route(module,op,source):
+                        if adaptive and (module,op)==("composition","solve"):
+                            op="solve_adaptive"
+                        return _leaf(module,op,source)
+                    proposal,state = coordinator.run(request, route if adaptive else _leaf, lean, prior)
                     if state and state.get("leaves") and proposal["status"]=="open":
                         retained=dict(question=request,state=state,receipt=coordinator.stop(request,state))
                         follow=dict(action="resume",request=request,checkpoint=retained)
@@ -504,11 +514,12 @@ def composition_plan(request: Request) -> dict:
 
 
 @tool
-def composition_solve(request: Request, action: Literal["solve", "check", "resume"] = "solve",
+def composition_solve(request: Request, action: Literal["solve", "check", "resume", "adaptive"] = "solve",
                       proof: Object | None = None, include_transport: bool = False,
                       checkpoint: Object | None = None) -> dict:
     """Compose and replay a bounded proof or independently check it against the retained request.
 
+    Adaptive enables a measured sparse route on policy 2 rational panels.
     Use resume with the retained checkpoint after a budget stop. Only limits can change.
     Check the retained request and proof without a producer. Formal review needs the pinned Lean compiler.
     For a stored computational example call engine_status with guide='review:<kind>', e.g. 'review:parametric'.

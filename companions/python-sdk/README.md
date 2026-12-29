@@ -296,3 +296,28 @@ notices checked against the repository. Both distributions contain the repositor
 `LICENSE` and `NOTICE`. Use the reports from the trusted run for your host and commit to check the wheel and executable. In a fresh virtual environment, install from the extracted artifact root with
 `python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a2-py3-none-any.whl`.
 Pass the matching `staged/` executable to `ProofVerifier`.
+
+## Move a mixed evidence packet
+
+The versioned manifest keeps each proof in its original family. It accepts `solver`, `shtuka`, `trace_recurrence` and closed `proof_v1` objects. Choose a trusted local RE2 checkout or installed engine directory for `root`. The packet cannot select code or paths. Save the original request independently of the packet.
+
+```python
+import json
+from pathlib import Path
+from encabulator_proof import pack_manifest, replay_manifest
+
+root = Path.cwd()
+example = json.loads((root / "companions/discovery/examples/trace-recurrence.json").read_bytes())
+question = {"operation": "trace_transport", "data": example["action"]}
+request = {"requested": ["transport"], "nodes": [{
+    "id": "transport", "family": "shtuka", "goal": question, "parents": [],
+    "objective": {"scope": "finite_shtuka", "allowed_assumptions": [],
+                  "conclusion": {"equivalent": False}},
+}]}
+packet = pack_manifest(request, {"transport": example["transport"]}, root=root)
+result = replay_manifest(packet, expected_request=request, root=root)
+assert result["python"]["status"] == "verified"
+assert result["native"]["transport"]["status"] == "not_run"
+```
+
+A receiving installation needs the same checker sources and reference data. Replay checks the requested objectives and registered inference edges, reconstructs the outstanding conditions and compares checker identities. It requires no generator. Up to 16 nodes and 8 MiB are supported. To add a separate Rust verdict for closed proof-v1 nodes, pass a trusted `ProofVerifier` as `verifier`. Other proof families retain `not_run` in the native column. See the [moved four-family example and rejection controls](tests/test_manifest.py).

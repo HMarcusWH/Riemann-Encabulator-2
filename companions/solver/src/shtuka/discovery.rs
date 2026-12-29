@@ -2,10 +2,10 @@
 //! the last nonzero page. Compute and check the two facts independently.
 use super::*;
 use num_bigint::BigInt;
-use num_traits::{One, ToPrimitive};
+use num_traits::{One, Signed, ToPrimitive, Zero};
 use std::collections::BTreeMap;
 
-fn analyze(pages: &V, stable: usize, chain: usize, m: &mut Meter) -> Res<V> {
+pub(super) fn analyze(pages: &V, stable: usize, chain: usize, m: &mut Meter) -> Res<V> {
     let answer = &pages["evidence"]["result"];
     let conclusion = &answer["conclusion"];
     let first = idx(&conclusion["stable_from"], 33)?;
@@ -24,10 +24,26 @@ fn analyze(pages: &V, stable: usize, chain: usize, m: &mut Meter) -> Res<V> {
         scale = Q::new(scale, x.denom().clone()).numer() * x.denom();
         need(scale.bits() <= 4096, "denominator scale too large")?;
     }
+    // A positive scalar does not change the support graph. Cancel the
+    // common content before conversion, never on an integral Smith input.
+    let mut content = BigInt::zero();
+    let mut narrow = false;
+    for x in d.iter().flatten() {
+        let v = (x.numer() * (&scale / x.denom())).abs();
+        narrow |= v > BigInt::from(1_000_000);
+        if !v.is_zero() {
+            content = if content.is_zero() {
+                v
+            } else {
+                &content / Q::new(content.clone(), v).numer()
+            };
+        }
+    }
+    let factor = if narrow { content } else { BigInt::one() };
     let mut rows = vec![vec![0i32; n]; n];
     for (j, col) in d.iter().enumerate() {
         for (i, x) in col.iter().enumerate() {
-            rows[i][j] = (x.numer() * (&scale / x.denom()))
+            rows[i][j] = (x.numer() * (&scale / x.denom()) / &factor)
                 .to_i32()
                 .ok_or("integer coefficient")?;
         }
@@ -44,14 +60,14 @@ fn analyze(pages: &V, stable: usize, chain: usize, m: &mut Meter) -> Res<V> {
         .map(|row| &row[0])
         .collect();
     Ok(
-        json!({"scope":"selected_block","scale":scale.to_string(),"subject":subject,
+        json!({"scope":"selected_block","scale":Q::new(scale,factor).to_string(),"subject":subject,
         "root":{"family_sha256":crate::digest(&subject),"conditions":a},
         "active_pages":active,"stable_from":first,"chain_bound":bound,
         "stable_by_met":first<=stable,"chain_at_most_met":bound<=chain}),
     )
 }
 
-fn translate(pages: &V, step: usize, m: &mut Meter) -> Res<V> {
+pub(super) fn translate(pages: &V, step: usize, m: &mut Meter) -> Res<V> {
     let g = &pages["goal"];
     if array(&g["complex"]["degrees"])?.is_empty() {
         return Ok(json!({"status":"empty_block"}));
@@ -104,6 +120,9 @@ fn conditions(op: &str, data: &V, m: &mut Meter) -> Res<V> {
 // witness by index. The verifier derives the same partition from the questions.
 fn predicate(op: &str, r: &V, t: i32) -> Res<&'static str> {
     let yes = match op {
+        "discover_conditions" | "compressed_tower" => {
+            int(&r["original"]["stable_from"], 0, 33)? <= t
+        }
         "jets_erasure" => int(&r["common_dimension"], 0, 12)? >= t,
         "filtered_defect" => {
             r["greatest_shift"].is_null() || int(&r["greatest_shift"], -32, 32)? >= t
@@ -122,40 +141,97 @@ fn predicate(op: &str, r: &V, t: i32) -> Res<&'static str> {
     Ok(if yes { "pass" } else { "fail" })
 }
 fn select(data: &V, m: &mut Meter) -> Res<V> {
-    fields(data, "operation candidates threshold")?;
+    let partial = data.get("partial").is_some();
+    fields(
+        data,
+        if partial {
+            "operation candidates threshold partial start limit"
+        } else {
+            "operation candidates threshold"
+        },
+    )?;
+    if partial {
+        need(data["partial"] == true, "partial mode must be enabled")?;
+    }
     let op = data["operation"].as_str().ok_or("candidate operation")?;
     let (metric, lo, hi) = match op {
         "jets_erasure" => ("common_dimension_at_least", 0, 12),
         "filtered_defect" => ("shift_at_least", -33, 33),
         "division_inclusion" => ("nonvacuous_inclusion", 1, 1),
         "realize_legs" => ("realizable", 1, 1),
-        "filtered_page_ranks" | "boardman_pages" | "family_pages" | "schur_pages" => {
-            ("stable_by", 0, 33)
-        }
+        "filtered_page_ranks"
+        | "boardman_pages"
+        | "family_pages"
+        | "schur_pages"
+        | "discover_conditions"
+        | "compressed_tower"
+        | "transport_page" => ("stable_by", 0, 33),
         _ => return Err("unsupported candidate family".into()),
     };
     let threshold = int(&data["threshold"], lo, hi)?;
     let candidates = array(&data["candidates"])?;
     need(
-        (1..=16).contains(&candidates.len()),
-        "expected 1 to 16 candidates",
+        (1..=if partial { 256 } else { 16 }).contains(&candidates.len()),
+        "expected a bounded candidate list",
     )?;
     let mut ids = BTreeMap::new();
     let mut witnesses = vec![];
     let mut decisions = vec![];
     let mut bytes = 0;
-    for candidate in candidates {
-        let key = candidate.to_string();
-        m.charge(key.len())?;
-        let i = *ids.entry(key).or_insert(witnesses.len());
-        if i == witnesses.len() {
-            let w = dispatch(op, candidate, m)?;
-            bytes += w.to_string().len();
-            need(bytes <= 163840, "budget")?;
-            witnesses.push(w);
+    let start = if partial {
+        idx(&data["start"], candidates.len() - 1)?
+    } else {
+        0
+    };
+    let width = if partial {
+        idx(&data["limit"], 16)?
+    } else {
+        16
+    };
+    need(width > 0, "empty chunk")?;
+    let end = candidates.len().min(start + width);
+    let mut covered = 0;
+    for (index, candidate) in candidates.iter().enumerate().take(end).skip(start) {
+        let attempt = (|| -> Res<V> {
+            let key = candidate.to_string();
+            m.charge(key.len())?;
+            let i = if let Some(&known) = ids.get(&key) {
+                known
+            } else {
+                let w = dispatch(op, candidate, m)?;
+                let len = w.to_string().len();
+                need(
+                    bytes + len <= if partial { 158_000 } else { 163840 },
+                    "budget",
+                )?;
+                bytes += len;
+                ids.insert(key, witnesses.len());
+                witnesses.push(w);
+                witnesses.len() - 1
+            };
+            let status = predicate(op, &witnesses[i], threshold)?;
+            Ok(json!({"witness":i,"status":status}))
+        })();
+        let mut row = match attempt {
+            Ok(v) => {
+                covered += 1;
+                v
+            }
+            Err(err) if partial => {
+                json!({"status":"unresolved","reason":if err=="budget" {"capacity"}else{"outside_contract"}})
+            }
+            Err(err) => return Err(err),
+        };
+        if partial {
+            row["index"] = json!(index);
         }
-        let status = predicate(op, &witnesses[i], threshold)?;
-        decisions.push(json!({"witness":i,"status":status}));
+        decisions.push(row);
+    }
+    if partial {
+        return Ok(
+            json!({"scope":"listed_candidates","metric":metric,"decisions":decisions,"witnesses":witnesses,
+        "covered":covered,"complete":covered==candidates.len(),"next":if end<candidates.len(){Some(end)}else{None}}),
+        );
     }
     Ok(
         json!({"scope":"listed_candidates","metric":metric,"decisions":decisions,"witnesses":witnesses}),

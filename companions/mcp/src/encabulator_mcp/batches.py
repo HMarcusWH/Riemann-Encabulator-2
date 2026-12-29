@@ -101,7 +101,7 @@ def _batch(fn, items):
         for row, args in group:
             try:
                 result = fn(**args)
-                if len(encode(result)) > share:
+                if name != "shtuka" and len(encode(result)) > share:
                     raise ToolFailure(Code.LIMIT, "Result exceeds its batch share. Submit this item individually.")
                 row["result"] = result
                 continue
@@ -114,7 +114,34 @@ def _batch(fn, items):
             except (KeyError, TypeError, ValueError, ArithmeticError, IndexError, AttributeError):
                 error = ToolFailure(Code.INVALID, "Invalid item")
             row["failure"] = error.result(name, args)["structuredContent"]
-    return dict(kind="batch", tool=name, items=rows)
+    batch = dict(kind="batch", tool=name, items=rows)
+    if name == "shtuka" and len(encode({"ok":batch})) > RESULT_LIMIT:
+        # Keep complete evidence together. Defer whole items, preserving the
+        # input order and index so clients can submit the listed sub-batches.
+        deferred, groups = [], []
+        for row in sorted(rows,key=lambda x:(len(encode(x)),x["index"]),reverse=True):
+            if "result" not in row:
+                continue
+            old = row.copy()
+            size = len(encode(old))
+            failure = ToolFailure(Code.LIMIT, f"Batch output limit. Retry index {row['index']} in a smaller batch.",
+                                  stage="batch_output").result(name)["structuredContent"]
+            if size <= len(encode(failure)) + 128:
+                continue
+            del row["result"]
+            row["failure"] = failure
+            deferred.append((old["index"], size))
+            if len(encode({"ok":batch})) <= RESULT_LIMIT - 512:
+                break
+        used = RESULT_LIMIT
+        for index, size in sorted(deferred):
+            if used + size + 1 > RESULT_LIMIT - 512:
+                groups.append([])
+                used = 0
+            groups[-1].append(index)
+            used += size + 1
+        batch["retry_batches"] = groups
+    return batch
 
 
 def batched(fn):

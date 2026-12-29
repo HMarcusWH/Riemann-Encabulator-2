@@ -114,3 +114,110 @@ if __name__ == "__main__":
         print(json.dumps(check(load(sys.argv[1]), load(sys.argv[2])), sort_keys=True))
     except (ValueError, RecursionError, OSError) as exc:
         sys.exit(f"rejected: {exc}")
+
+
+TRACE = "encabulator/trace-recurrence-v1"
+FACTOR = "encabulator/trace-factor-v1"
+
+
+def _checker(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "verification" / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def trace_index(goal):
+    # The observed sequence belongs to an action and a probe. Its quantifier
+    # can vary across searches. No result is imported at a stronger quantifier.
+    keys = ("action", "generators", "word", "basis", "probe")
+    return law.digest(dict(domain="Q", **{key: goal[key] for key in keys}))
+
+
+def _integral(entries):
+    from math import lcm
+    scale = 1
+    for x in entries:
+        scale = lcm(scale, x.denominator)
+        require(scale.bit_length() <= 128, "trace denominator budget exceeded")
+    return [str(int(x * scale)) for x in entries], scale
+
+
+def trace_request(goal):
+    """Build Y -> P Y P^-1 on row-major units from column-encoded generators."""
+    require(len(law.canonical(goal)) <= BYTES, "trace problem exceeds byte cap")
+    law.exact(goal, ("action", "transport", "generators", "word", "probe", "basis", "scope",
+                     "degree_cap"), ("initial", "memory", "parent_digests"))
+    require(goal["basis"] == "row_major_matrix_units", "unknown matrix-unit basis")
+    require(goal["scope"] in ("given_initial_state", "all_states") and
+            ("initial" in goal) == (goal["scope"] == "given_initial_state"), "initial scope")
+    law.natural(goal["degree_cap"], 17, "degree cap")
+    checker = _checker("check_shtuka")
+    action = goal["action"]
+    checker.check("trace_transport", action, goal["transport"])
+    c, a = checker.COMMON, checker.load("check_shtuka_applications")
+    n = len(action["conjugator"])
+    generators = a._matrices(c, goal["generators"], n, 16)
+    for generator in generators:
+        a._inverse(c, generator)
+    product = a._eye(n)
+    word = goal["word"]
+    require(type(word) is list and 1 <= len(word) <= 16, "need one to sixteen actions")
+    for slot in word:
+        factor = generators[law.natural(slot, len(generators), "generator index")]
+        product = a._product(factor, product)
+        require(all(max(abs(x.numerator), x.denominator).bit_length() <= 4096
+                    for x in a._flatten(product)), "trace word bit limit")
+    require(product == a._cols(c, action["conjugator"], n, n, n), "wrong generator order")
+    inverse = a._inverse(c, product)
+    units = [(i, j) for i in range(n) for j in range(n)]
+    matrix, scale = _integral([product[k][i]*inverse[j][l]
+                               for i, j in units for k, l in units])
+    probe = law.natural(goal["probe"], len(action["source"]), "source probe")
+    z = a._cols(c, action["source"][probe], n, n, n)
+    # tr(X Z) = sum_ij X_ij Z_ji. Scaling the row and start by nonzero
+    # constants preserves the law, scaling the operator rescales its taps.
+    output, _ = _integral(a._flatten(z))
+    size = len(units)
+    model = dict(matrix=[matrix[i:i+size] for i in range(0, size**2, size)], output=output)
+    if "initial" in goal:
+        x = a._cols(c, goal["initial"], n, n, n)
+        model["initial"], _ = _integral([x[j][i] for i, j in units])
+    request = dict(format=PROBLEM, model=model, degree_cap=goal["degree_cap"], scope=goal["scope"])
+    inputs(request)
+    return request, scale
+
+
+def checked_factor(goal):
+    if "memory" not in goal:
+        return None
+    item = goal["memory"]
+    law.exact(item, ("format", "index_sha256", "source", "evidence"))
+    source = item["source"]
+    require(type(source) is dict and "memory" not in source, "nested trace memory")
+    require(item["format"] == FACTOR and trace_index(goal) == item["index_sha256"] ==
+            trace_index(source), "stale trace factor")
+    check_trace(source, item["evidence"])
+    return [law.rational(x) for x in item["evidence"]["recurrence"]["law"]["taps"]]
+
+
+def check_trace(goal, evidence):
+    from fractions import Fraction
+    require(len(law.canonical(evidence)) <= BYTES, "trace evidence exceeds byte cap")
+    law.exact(evidence, ("format", "source_sha256", "request", "recurrence"))
+    request, scale = trace_request(goal)
+    require(evidence["format"] == TRACE and evidence["source_sha256"] == law.digest(goal)
+            and law.canonical(request) == law.canonical(evidence["request"]), "trace source mismatch")
+    checked_factor(goal)
+    verdict = check(request, evidence["recurrence"])
+    contract = _checker("check_case_contract")
+    source, n, _ = inputs(request)
+    orbit = data(request, source, n)
+    taps = list(map(law.rational, verdict["law"]["taps"]))
+    degree = len(taps) - 1
+    columns = (law.column(orbit, n, i) for i in range(degree))
+    require(degree <= n and contract.first_dependence(columns, law.MAX_BITS) is None,
+            "trace law is not minimal")
+    physical = [law.text(tap / Fraction(scale)**(degree-i)) for i, tap in enumerate(taps)]
+    return dict(verdict, law=dict(taps=physical), minimal=True, operator_scale=str(scale),
+                index_sha256=trace_index(goal))

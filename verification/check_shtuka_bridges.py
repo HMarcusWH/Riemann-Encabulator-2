@@ -73,14 +73,14 @@ def _schur_schedule(c, pair, s, n):
     return _ranks(c, pair, complex_, _levels(s, n))
 
 
-def _induce(c, pair, src, dst, matrix, before):
+def _induce(c, pair, src, dst, matrix, before, page=1):
     goal = dict(format=FORMAT, kind="spectral.page", method="filtered_lifts",
-                ring="Q", page=1, complex=src["complex"], filtration=src["filtration"],
+                ring="Q", page=page, complex=src["complex"], filtration=src["filtration"],
                 target=dict(complex=dst["complex"], filtration=dst["filtration"]), map=matrix)
     claim, proof = _leaf(c, pair, goal)
-    d, rank, _ = _at(before, 1)
+    d, rank, _ = _at(before, page)
     c.same([claim[k] for k in ("map_rank", "dimension", "d_rank", "next_dimension")],
-           [d, d, rank, _at(before, 2)[0]])
+           [d, d, rank, _at(before, page+1)[0]])
     return proof["comparison"]
 
 
@@ -94,7 +94,7 @@ def _inverse(c, u, v, n):
                    "induced maps are not inverse")
 
 
-def _schur(c, data, result):
+def _schur(c, data, result, page=1, prepared=None):
     c.fields(data, "source block")
     c.fields(result, "schur pages reduced_pages projection inclusion summary")
     proof = result["schur"]
@@ -105,7 +105,7 @@ def _schur(c, data, result):
     c.need(sum(map(len, s["weights"])) <= 12, "finite page support")
     # Rebuild the Smith transforms, integral obstruction, filtered chain
     # homotopy and reduced *symbolic* weights before selecting any block.
-    root, compressed = c.load("check_integral_schur").check(s, proof, 4096, 10_000_000)
+    root, compressed = prepared or c.load("check_integral_schur").check(s, proof, 4096, 10_000_000)
     reduced, count = root["reduced"], root["cancelled"]
     before = _schur_schedule(c, result["pages"], s, n)
     after = _schur_schedule(c, result["reduced_pages"], reduced, n)
@@ -119,10 +119,10 @@ def _schur(c, data, result):
     u, v = s["weights"], reduced["weights"]
     maps = proof["contraction"]
     projection = _induce(c, result["projection"], original, small,
-                         _ambient(maps["projection"], u, v, 0), before)
+                         _ambient(maps["projection"], u, v, 0), before, page)
     inclusion = _induce(c, result["inclusion"], small, original,
-                        _ambient(maps["inclusion"], v, u, 0), after)
-    for r, key in enumerate(("page", "next"), 1):
+                        _ambient(maps["inclusion"], v, u, 0), after, page)
+    for r, key in enumerate(("page", "next"), page):
         _inverse(c, projection[key], inclusion[key], _at(before, r)[0])
     c.same(result["summary"], dict(scope="selected_rational_block", block=n, cancelled=count,
            status="compressed" if compressed else "no_cancellation",

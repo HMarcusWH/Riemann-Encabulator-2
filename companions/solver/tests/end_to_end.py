@@ -100,7 +100,7 @@ def run():
         assert "goal_solve" in report["unavailable"] and "case_replay" in report["available_tools"]
         producer_manifest = full.call("case_adapters",{})
         reviewer_manifest = reviewer.call("case_adapters",{})
-        assert reviewer_manifest["count"] == 82
+        assert reviewer_manifest["count"] == 84
         reviewer.call("goal_solve",read(BASE/"examples/request.json"),error=True)
         for file in sorted((BASE/"fixtures/examples").glob("*.json")):
             fixture=read(file)

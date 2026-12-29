@@ -32,6 +32,7 @@ EDGE_ROOTS = {
     "energy-to-literal-moment": (),
     "inertia-to-positivity": ("analysis/routing.py",),
     "join-literal-energy": (),
+    "compare-literal-energy": ("analysis/ramp.py", "../../verification/check_solver_zeta.py"),
     "positive-weil-direction": (),
     "weil-spectrum-bracket": (),
     "weil-spectrum-lower": (),
@@ -178,6 +179,7 @@ class Sources:
     def broad(self):
         paths = {p.relative_to(self.root).as_posix() for p in self.root.rglob("*.py")
                  if p.is_file()}
+        paths.add("../../verification/check_solver_zeta.py")
         if (self.root / MANIFEST).is_file():
             paths.add(MANIFEST)
         return {source: self.hash(source) for source in sorted(paths)}

@@ -138,7 +138,7 @@ _OPEN["oneOf"] = [
                                      attempts={"type": "array"}, remaining=NATURAL, work_limit=NATURAL,
                                      scope={"enum": ["samples", "given_initial_state", "all_states"]},
                                      strategy={"type": "string"})}},
-    {"properties": {"adapter": {"enum": ["gain_exclusion", "simultaneous_lifts", "flag_descent"]},
+    {"properties": {"adapter": {"enum": ["gain_exclusion", "simultaneous_lifts", "flag_descent", "trace_recurrence"]},
                     "route": _object(reason={"const": "bounded search open"})}},
 ]
 _OPEN["properties"].update(evidence=False, evidence_sha256=False, delivery=False, conclusion=False, effort=_EFFORT)
@@ -168,6 +168,10 @@ SCHEMAS.update({
         objectives=_object(met=_IDS, unmet=_IDS, unspecified=_IDS, complete={"type": "boolean"})),
     "case_propose": {"oneOf": [_CHECKED, _OPEN]},
     "shtuka": {"oneOf": [
+        _object(status={"const":"planned"},plan={"type":"object"}),
+        _object(status={"const":"evaluated"},verified={"const":True},assessment={"type":"object"}),
+        _object(status={"const":"composed"},verified={"const":True},evidence={"type":"object"},
+                conclusion={"type":"object"}),
         _object(status={"const": "catalogue"}, count=NATURAL,
                 operations={"type": "object", "additionalProperties": _object(
                     group={"type": "string"}, description={"type": "string"},
@@ -176,6 +180,8 @@ SCHEMAS.update({
                 limits=_object(input_bytes=NATURAL, evidence_bytes=NATURAL, batch=NATURAL),
                 replay={"type": "string"}),
         _object(status={"const": "checked"}, verified={"const": True},
+                delivery=_object(input_bytes=NATURAL,input_remaining=NATURAL,evidence_bytes=NATURAL,
+                                 evidence_remaining=NATURAL,replay={"type":"object"},replay_remaining=NATURAL),
                 handoffs={"type": "object", "additionalProperties": _object(request={"type": "object"})},
                 evidence=_object(format={"const": "encabulator/shtuka-v1"},
                                  operation={"type": "string", "minLength": 1},

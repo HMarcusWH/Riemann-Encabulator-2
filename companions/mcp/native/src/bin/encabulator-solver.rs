@@ -11,7 +11,7 @@ use std::{
 const MAX: usize = 64 << 20;
 const HELP: &str = concat!(
     "encabulator-solver (integral-solve|integral-prefix) --request DOCUMENT.json | ",
-    "encabulator-solver (compose-plan|compose-solve|compose-continue|compose-check) --request DOCUMENT.json | ",
+    "encabulator-solver (compose-plan|compose-solve|compose-adaptive|compose-continue|compose-check) --request DOCUMENT.json | ",
     "encabulator-solver catalogue | (plan|expect|solve) --request REQUEST.json [--out NEW] | ",
     "check --case DIR --expect ORIGINAL_REQUEST.json | ",
     "resume --case DIR --receipt OPEN.json --request REVISED_REQUEST.json --out NEW"

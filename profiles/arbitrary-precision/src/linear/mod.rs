@@ -115,6 +115,9 @@ impl std::error::Error for LinearError {}
 pub struct EliminationStats {
     /// Modular eliminations, as distinct from the number of rational systems.
     pub modular_passes: u64,
+    /// Modular passes discarded for an inferior rank or pivot pattern.
+    /// Extra matching primes used to reconstruct larger coefficients are excluded.
+    pub unlucky_primes: u64,
     /// Peak live nonzero entries in one modular matrix after row updates.
     pub peak_nonzeros: usize,
     /// Largest dense modular workspace (excluding allocator overhead).
