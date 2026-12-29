@@ -107,7 +107,7 @@ fn filtered(a: &V, from: &[Level], to: &[Level]) -> Res<()> {
     Ok(())
 }
 
-pub(super) fn normalize(s: &V) -> Res<V> {
+pub(crate) fn normalize(s: &V) -> Res<V> {
     let mut input = s.clone();
     input
         .as_object_mut()
@@ -135,7 +135,7 @@ pub(super) fn normalize(s: &V) -> Res<V> {
     Ok(input)
 }
 
-pub(super) fn conclusion(s: &V, c: &V) -> Res<V> {
+pub(crate) fn conclusion(s: &V, c: &V) -> Res<V> {
     let old = levels(s)?;
     let order: Vec<Level> = old
         .iter()

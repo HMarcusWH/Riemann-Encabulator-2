@@ -95,7 +95,7 @@ def run():
     times=[]
     with server(True) as full, server(False) as reviewer, tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
-        assert len(full.rpc("tools/list",{})["tools"]) == 8
+        assert len(full.rpc("tools/list",{})["tools"]) == 9
         report = reviewer.call("engine_status",{})
         assert "goal_solve" in report["unavailable"] and "case_replay" in report["available_tools"]
         producer_manifest = full.call("case_adapters",{})

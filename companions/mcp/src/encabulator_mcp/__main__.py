@@ -92,6 +92,15 @@ async def check(full=False, *, profile="full", available_profile=None):
                 group.create_task(probe(name))
     except* ValueError as errors:
         raise SystemExit("\n".join(map(str, errors.exceptions))) from None
+    if "shtuka" in passed and full:
+        from .shtuka import describe, producer_available
+        if not producer_available():
+            raise SystemExit("Install a matching shtuka producer for a full check")
+        request = describe("compressed_tower")["operations"]["compressed_tower"]["example"]
+        answer = await execute("shtuka", request, profile=profile)
+        review = dict(request, action="check", evidence=answer["evidence"])
+        if await execute("shtuka", review, profile=profile) != answer:
+            raise SystemExit("Failed independent compressed tower review")
     # Tool-level readiness describes construction. Also exercise a real
     # producer-free check when it is the only supported composition action.
     if "composition_solve" in names and (full or available_profile is not None):

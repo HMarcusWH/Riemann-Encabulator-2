@@ -121,6 +121,12 @@ def _availability(profile):
     return status
 
 
+def _shtuka_actions(status, action=None):
+    from .shtuka import producer_available
+    ready = action != "check" and status.get("native", False) and producer_available()
+    return {"catalogue": True, "solve": ready, "check": True}
+
+
 def runtime(profile="full"):
     status = _availability(profile)
     implementations = modules()
@@ -139,6 +145,8 @@ def runtime(profile="full"):
                               "seconds": deadline(name), "recovery_check": recovery.CHECKS[name]})
         if name == "composition_solve":
             groups[group][-1]["actions"] = {"solve": ready, "check": status["composition checker"]}
+        if name == "shtuka":
+            groups[group][-1]["actions"] = _shtuka_actions(status)
         if not ready:
             missing[name] = backend
     return {
@@ -189,6 +197,8 @@ def capabilities(profile="full", names=None, *, subject=None, action=None):
     else:
         names = sorted(set(names).intersection(advertised(profile)))
         selected = {backend_for(n) for n in names}
+        if "shtuka" in names and action != "check":
+            selected.add("native")
         composition = selected.intersection({"composition planner", "composition producer"})
         if composition and action != "check":
             selected.add("native")
@@ -215,6 +225,8 @@ def capabilities(profile="full", names=None, *, subject=None, action=None):
             from .solver_composition import OFFLINE_CHECK
             tools[name]["actions"] = {"solve": status[backend], "check": status["composition checker"]}
             tools[name]["offline_check"] = OFFLINE_CHECK
+        if name == "shtuka":
+            tools[name]["actions"] = _shtuka_actions(status, action)
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "message_bytes": MESSAGE_LIMIT, "client_envelope_reserve": CLIENT_RESERVE,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}

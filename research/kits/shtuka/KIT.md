@@ -16,6 +16,30 @@ The delayed cancellation example has differential ranks 1, 0, 0, 1, 0. First sta
 
 The Lean proofs check finite identities under their declared hypotheses. Translated tower results retain the separate theorem 8.2 obligation. No global existence or arithmetic conjecture is certified here.
 
+## Run through MCP
+
+Use the [source installation](../../../companions/mcp/README.md#install-from-source) with the matching native executable. Start with `shtuka({"action":"catalogue"})`. Each entry supplies a description and a complete solve example. Pass the same operation and original data to `action="check"` with the returned evidence. The checker uses only the installed Python files. Retain the original inputs separately, including the block index, orientation, translation step and thresholds.
+
+| Operations | Input and interpretation |
+|---|---|
+| `flag_joint`, `filtered_page_ranks` | Pass the existing solver goal in `data.goal`. Each answer contains the goal and ordinary solver evidence, reusable for case replay. |
+| `match_image`, `filtered_defect`, `bands_*`, `move_leg`, `dilation_crossing`, `interval_intersections`, `order_one_bars`, `realize_legs`, `rees_*` | Use the ordered columns and frames below. Keep the distinction between a right limit and a value at a cut. Negative decisions can carry a frontier or a separator. |
+| `jets_*`, `division_*`, `relation_*`, `action_inspect`, `trace_*` | Use the raw application data below. On large erasure panels set `export_lost` to a zero-based index to export solver batches for that loss while retaining every panel witness. |
+| `schur_pages` | Pass an `integral_schur` subject in `source` and an integer `block` (0 for a finite input). Differential matrices are target rows. The comparison checks the E0 change, the ranks and bidegrees from E1, and mutually inverse induced maps at E1 and E2. Preserve the integral membership decision separately. |
+| `boardman_pages` | Pass a `boardman_half` or `boardman_whole` goal in `tower`. Compare E1 and stable bidegrees. Set `compute_W=true` on a whole-plane goal to compare the block (8.7) rows. A translated-tower diagnostic retains its theorem obligations. |
+| `family_pages` | Pass the registered nonuniform `source`, a supported `block` and `route` equal to `direct` or `crossing`. The indexed Boardman conclusion comes from the entire registered couple. Transfer to the source still needs the formal composition proof. |
+| `discover_conditions` | Nest the `operation` and `data` of any of the four page routes above and add `stable_by` (0–33) and `chain_at_most` (0–12). Inspect both Boolean decisions. |
+| `compressed_tower` | Supply `source`, `block`, both thresholds and a valid translation `step` for the selected block. Reuse the two Schur schedules for discovery and whole-plane comparison. Each tower translates that single rational block. A fully cancelled block is explicitly empty. |
+| `select_candidates` | Supply one `operation`, 1–16 complete input objects in `candidates` and an integer `threshold`. Decisions cover exactly that list. Repeated inputs share one checked witness. |
+
+The condition engine derives the support potential from a degree-normalized square-zero differential, with denominators cleared by a single positive least common multiple. The row coefficients must fit the existing bound of one million in absolute value. A path bound of 1 can coexist with a nonzero page-3 differential. The first stable page comes from the independent flag calculation. Each nonempty block returns its own `subject` and `root` for the differential law.
+
+For candidate selection, `jets_erasure` and `filtered_defect` use a minimum common dimension and a minimum shift respectively. The four page routes use a maximum first stable page. For `realize_legs` and `division_inclusion` set the threshold to 1. Vacuous inclusion is reported separately. Use the zero-based witness index on each decision.
+
+For a kernel check, pass the matching entry of `handoffs` to `composition_solve` in the `solver-composition` profile. The reviewer regenerates these requests from the retained data and checked subjects. The entries request formal proofs for the original and reduced coverage laws, the integral contraction or the registered source-family comparison as applicable. Empty blocks have no differential-law handoff. A translated block never receives the registered source-family theorem.
+
+Each operation and data pair has a 64 KiB canonical JSON limit. Evidence is bounded to 160 KiB for replay. A shared native ledger covers nested computations. A batch can reuse an identical native proposal but independently reviews every item. The 512 KiB worker response budget is divided between items. Retry an item individually if it exceeds its share.
+
 ## Native finite operations
 
 The solver crate exposes the following typed Rust modules under `flags`. All entry points that perform algebra take a shared `Meter`. Retain the external problem when checking a result.
@@ -41,7 +65,7 @@ Set `SOLVER` to the built `encabulator-solver` executable. The checked-in `bench
 
 Only `flag.joint` and `spectral.page_ranks` add public solver goals. Both use the normal solver request, native replay, independent Python checker and installed MCP worker. Use `spectral.page` for actual quotient lifts. Only replayed lift evidence can cross the existing `page_target_v1` boundary. The rank schedule can help select a page to construct.
 
-The other operations are Rust APIs. Their finite limits are part of the contract.
+The remaining Rust operations are available through the dedicated MCP tool. Their finite limits are part of the contract.
 
 | Entry point | What to keep and verify |
 |---|---|
@@ -63,7 +87,12 @@ cargo test --locked --release --manifest-path companions/solver/Cargo.toml
 cargo test --locked --release --manifest-path companions/mcp/native/Cargo.toml
 python3 -IBS companions/solver/tests/test_flag_ranks.py --solver "$SOLVER"
 python3 -IB companions/mcp/build_review_examples.py "$SOLVER" --check
+export ENCABULATOR_NATIVE="$(realpath target/release/encabulator-mcp-native)"
+python3 -IB -m unittest discover -s companions/mcp/tests -p test_shtuka.py
+python3 -IB companions/mcp/tests/benchmark_shtuka.py
 ```
+
+Use the matching wheel and set `ENCABULATOR_LEAN` to the pinned compiler to include installed formal handoffs. The worker benchmark rotates three modes over the same eight erasure requests (two distinct inputs), discards one warm-up and reports seven-trial medians. It checks every expanded witness against separate calls.
 
 The Python checker recomputes ranks directly. The native reviewer checks fresh minor and kernel certificates. Work and intermediate coefficient growth depend on the algorithm. Exhaustion in one reviewer leaves that review incomplete. A successful result elsewhere cannot override a failed check.
 

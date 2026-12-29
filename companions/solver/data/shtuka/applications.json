@@ -1,0 +1,121 @@
+{
+  "jets_lift": {
+    "description": "Lift ordered weighted frames to Taylor bases. A null site represents infinity.",
+    "data": {
+      "source": {
+        "dimension": 1,
+        "order": 3,
+        "sites": [
+          {"at": "1/2", "frame": {"levels": [1], "basis": [["1"]]}},
+          {"at": null, "frame": {"levels": [0], "basis": [["1"]]}}
+        ]
+      }
+    }
+  },
+  "jets_erasure": {
+    "description": "Find the common observables surviving any single known erasure and export retained-panel relation.batch goals. Optional export_lost restricts batch export to one zero-based loss index.",
+    "data": {
+      "source": {
+        "dimension": 2,
+        "order": 3,
+        "sites": [
+          {"at": "0", "frame": {"levels": [2,0], "basis": [["1","0"],["0","1"]]}},
+          {"at": "1", "frame": {"levels": [0,2], "basis": [["1","0"],["0","1"]]}}
+        ]
+      },
+      "level": 2
+    }
+  },
+  "division_normalize": {
+    "description": "S0. Normalize a product in a linear form along a specified axis and transport the rational sites.",
+    "data": {
+      "form": {"coefficients": ["-2","3"], "axis": "x", "sites": [["-1",2],["1/2",1]]}
+    }
+  },
+  "division_split": {
+    "description": "S1. Divide by the monic associate and certify that both pieces retain the independent factor. Terms are sorted [x exponent, y exponent, coefficient].",
+    "data": {
+      "divisor": {"coefficients": ["1","1"], "axis": "x", "sites": [["0",1]]},
+      "input": [[0,1,"1"],[2,1,"1"]],
+      "independent": [["0",1]],
+      "cap": 4
+    }
+  },
+  "division_intersection": {
+    "description": "S2. Compute the common multiple of two split products on the same form by taking maximum site multiplicities.",
+    "data": {
+      "form": {"coefficients": ["1","2"], "axis": "y", "sites": [["0",2],["1",1]]},
+      "other": [["0",1],["1",2]]
+    }
+  },
+  "division_inclusion": {
+    "description": "S3. Test C(y)D(x+y) modulo A(x) and B(y)C(y) below the strict total-degree cap. Profiles are sorted [site, multiplicity] pairs.",
+    "data": {"a": [["0",2]], "b": [["0",2]], "c": [], "d": [["0",2]], "cap": 4}
+  },
+  "relation_image": {
+    "description": "Compute the image of a subspace, its domain and kernel intersections and the vertical space of a rational linear relation.",
+    "data": {
+      "relation": {"source": 1, "target": 2, "generators": [["1","1","0"],["0","0","1"]]},
+      "subspace": []
+    }
+  },
+  "relation_inverse_image": {
+    "description": "Compute the inverse image as the image under the converse relation, including the vertical term.",
+    "data": {
+      "relation": {"source": 1, "target": 2, "generators": [["1","1","0"],["0","0","1"]]},
+      "subspace": [["1","2"]]
+    }
+  },
+  "relation_converse": {
+    "description": "Exchange the source and target slots of every ordered relation generator.",
+    "data": {
+      "relation": {"source": 1, "target": 2, "generators": [["1","1","0"],["0","0","1"]]}
+    }
+  },
+  "relation_compose": {
+    "description": "Compose two rational relations by identifying the shared middle coordinates and projecting to the outer slots.",
+    "data": {
+      "relation": {"source": 1, "target": 2, "generators": [["1","1","0"],["0","0","1"]]},
+      "next": {"source": 2, "target": 1, "generators": [["1","0","2"],["0","1","0"]]}
+    }
+  },
+  "action_inspect": {
+    "description": "Check frame commutation and dual flag stability separately. A failure includes a moved vector and a separating functional.",
+    "data": {
+      "frame": [["1","0"],["0","1"]],
+      "operators": [[["0","1"],["-1","0"]]],
+      "flags": [{"levels": [2,0], "basis": [["1","0"],["0","1"]]}]
+    }
+  },
+  "trace_form": {
+    "description": "Check a unital rational matrix algebra and return its trace Gram matrix and radical in the supplied basis.",
+    "data": {
+      "algebra": [
+        [["1","0"],["0","0"]],
+        [["0","0"],["1","0"]],
+        [["0","0"],["0","1"]]
+      ]
+    }
+  },
+  "trace_scaled_decoder": {
+    "description": "Verify that an integral decoder recovers the row-ordered matrix entries at a specified positive integer scale.",
+    "data": {
+      "panel": [
+        [["1","0"],["0","1"]],
+        [["1","0"],["0","-1"]],
+        [["0","1"],["1","0"]],
+        [["0","-1"],["1","0"]]
+      ],
+      "scale": "2",
+      "decoder": [["1","0","0","1"],["1","0","0","-1"],["0","1","1","0"],["0","-1","1","0"]]
+    }
+  },
+  "trace_transport": {
+    "description": "Transport trace probes along conjugation in both directions. Each direction returns a decoder or an invisible perturbation.",
+    "data": {
+      "conjugator": [["0","1"],["1","0"]],
+      "source": [[["1","0"],["0","0"]],[["0","0"],["0","1"]]],
+      "target": [[["1","0"],["0","0"]]]
+    }
+  }
+}

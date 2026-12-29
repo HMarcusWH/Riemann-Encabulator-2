@@ -1,0 +1,180 @@
+{
+  "schur_pages": {
+    "description": "Replay integral Schur cancellation and compare rational page ranks and induced maps on one block from E1.",
+    "data": {
+      "source": {
+        "kind": "integral_schur",
+        "ring": "Z",
+        "weights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "differentials": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "3"
+            ]
+          ]
+        ],
+        "degree": 0,
+        "pivot": {
+          "rows": [
+            0
+          ],
+          "columns": [
+            0
+          ]
+        },
+        "rhs": [
+          "0",
+          "1"
+        ],
+        "index": {
+          "assembly": "direct_sum",
+          "linear": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "absolute": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "block": 2
+    }
+  },
+  "boardman_pages": {
+    "description": "Compare finite ranks with a translated tower, including the Boardman (8.7) rows when W is requested.",
+    "data": {
+      "tower": {
+        "kind": "convergence.strong",
+        "method": "boardman_whole",
+        "format": "encabulator/solver-goal-v1",
+        "ring": "Q",
+        "complex": {
+          "grading": "cochain",
+          "degrees": [
+            0,
+            1,
+            2
+          ],
+          "d": [
+            [
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        },
+        "filtration": [
+          0,
+          2,
+          2
+        ],
+        "step": 4,
+        "compute_W": true
+      }
+    }
+  },
+  "family_pages": {
+    "description": "Match a selected nonuniform block to registered bars and independently certify Boardman 8.2 on the indexed couple.",
+    "data": {
+      "source": {
+        "model": "nonuniform_blocks_v1",
+        "coefficients": "Q",
+        "domain": "Z",
+        "grading": "cohomological",
+        "filtration": "decreasing",
+        "basis": [
+          "x",
+          "y",
+          "z"
+        ],
+        "degrees": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "levels": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "differential": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "block": -3,
+      "route": "direct"
+    }
+  }
+}

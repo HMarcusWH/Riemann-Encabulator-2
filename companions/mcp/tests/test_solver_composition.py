@@ -48,8 +48,8 @@ class Contracts(unittest.TestCase):
     def test_exact_opt_in(self):
         full, extra = set(registry.advertised()), set(registry.advertised(PROFILE))
         self.assertEqual(full, set(PROBES))
-        self.assertEqual(len(full), 156)
-        self.assertEqual(len(registry.advertised("solver")), 8)
+        self.assertEqual(len(full), 157)
+        self.assertEqual(len(registry.advertised("solver")), 9)
         self.assertEqual(extra, set(registry.advertised("solver")) | {PLAN, SOLVE, "linked_review"})
         self.assertEqual(extra - full, set(OPT_IN_PROBES))
         uri = "encabulator://composition/v1"
@@ -190,9 +190,11 @@ class Contracts(unittest.TestCase):
 
 
 @contextmanager
-def installed_server(producer):
+def installed_server(producer, *, lean=False):
     # No source checkout, inherited provider paths or caller working directory.
     env = {k: v for k, v in os.environ.items() if not k.startswith("ENCABULATOR_")}
+    if lean:
+        env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if producer:
         env["ENCABULATOR_NATIVE"] = os.environ["ENCABULATOR_NATIVE"]
     with tempfile.TemporaryDirectory() as cwd, subprocess.Popen(

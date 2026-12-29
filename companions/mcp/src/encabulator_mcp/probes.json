@@ -1,4 +1,5 @@
 {
+  "shtuka": {"status": "catalogue", "count": 1, "operations.discover_conditions.example.action": "solve"},
   "goal_plan": {"status": "planned", "shape.rows": 2},
   "goal_solve": {"status": "checked", "conclusion.member": false, "objective_met": true},
   "admit_proof": {"status": "established"},

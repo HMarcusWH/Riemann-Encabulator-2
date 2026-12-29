@@ -11,6 +11,8 @@ from .registry import advertised, example, group_for
 ROUTES = (
     ("One finite goal or a presented family", ("goal_plan", "goal_solve", "case_replay"),
      "Retain the goal and objective before planning. For inline evidence check objectives.complete."),
+    ("Finite shtuka geometry and condition discovery", ("shtuka",),
+     "Use action=catalogue for examples. Keep the operation and data for independent replay with action=check."),
     ("Several linked premises or integral compression", ("composition_plan", "composition_solve"),
      "Inspect missing obligations. Check the full proof against the retained request. Formal replay requires pinned Lean."),
     ("Generate evidence for a research case", ("case_adapters", "case_propose", "case_replay"),
@@ -90,6 +92,14 @@ def start(profile):
                         "interpret": "read:<advertised tool>", "journey": "journey:J01"}
     if profile == "laws":
         data["quotient"] = "Reconnect with --profile analysis or full for observable quotients. Keep the operators and original observation."
+    if "shtuka" in names:
+        from .shtuka import describe
+        book = describe()
+        data["shtuka"] = {
+            "lookup": "Use guide='shtuka:<operation>' to get a runnable solve request.",
+            "example": {"guide": "shtuka:discover_conditions"},
+            "operations": sorted(book["operations"]),
+            "review": "The catalogue and check actions work without the native solver. Save operation, data and evidence."}
     if "goal_plan" in names:
         from .research_math import ENERGY_LIMITS, RANK_ROW_LIMIT
         from .solver import BASE
@@ -144,7 +154,13 @@ def lookup(profile, guide):
                     scope="Computational review example only. Keep the original question and proof together. "
                           "A check result has top-level conclusion and objective_met. Never use this example "
                           "to discharge a formal request.")
-    if guide.startswith("solver:") and "goal_plan" in names:
+    if guide.startswith("shtuka:") and "shtuka" in names:
+        from .shtuka import describe
+        key = guide.removeprefix("shtuka:")
+        entry = describe(key)["operations"][key]
+        name, args = "shtuka", deepcopy(entry["example"])
+        detail.update(group=entry["group"], operation=key, description=entry["description"])
+    elif guide.startswith("solver:") and "goal_plan" in names:
         from .solver import BASE, describe
         key = guide.removeprefix("solver:")
         automatic = key == "auto_chain_exact"
@@ -239,7 +255,7 @@ def lookup(profile, guide):
     else:
         if guide.startswith(("composition:", "review:", "condition:")) or guide in {"composition_plan", "composition_solve"}:
             remedy = "Reconnect with --profile solver-composition."
-        elif guide.startswith("solver:") or guide in advertised("full"):
+        elif guide.startswith(("solver:", "shtuka:")) or guide in advertised("full"):
             remedy = "Reconnect with --profile full."
         else:
             remedy = "Choose a listed tool or a selector from guide='start'."
@@ -257,6 +273,11 @@ def lookup(profile, guide):
             scope="Separate computational example with its own request and proof. "
                   "Never substitute it for another question or a formal obligation.")
     caps = capabilities(profile, selected, subject=subject_kind)["tools"]
+    if name == "shtuka":
+        detail.update(actions=caps[name]["actions"],
+                      follow_up="Save the operation and data from the solve request. Pass both with action=check "
+                                "and the returned evidence. Read evidence.result for the decision, obstructions "
+                                "and open obligations. A verified result can be negative.")
     if name == "linear_solve":
         detail.update(follow_up="Set detail=true to request the certificate. If inline, pass it to linear_check "
                                 "with the original matrix and rhs. If certificate_omitted is present, use encabulator-linear with --out.")
