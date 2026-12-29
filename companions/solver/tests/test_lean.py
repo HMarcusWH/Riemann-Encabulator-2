@@ -21,9 +21,13 @@ def qualify(lean):
     kit = HERE.parents[1] / "research/kits/shtuka"
     subprocess.run([sys.executable, "-IBS", str(kit / "run.py"), "--re2", str(HERE.parents[1])],
                    check=True)
-    sources = {**LEAN_SOURCES, "FlagPages": "1be9da7c0d5291c4b7b2606dd0c7c1e859eeb55321f4a06a9200148dfa7c1eaa"}
+    research = {
+        "FlagPages": "1be9da7c0d5291c4b7b2606dd0c7c1e859eeb55321f4a06a9200148dfa7c1eaa",
+        "FlagBands": "8ab5bcf01831257d4812bc160af92cef1d09aabd471c20dc2eaf88ce4537cca1",
+    }
+    sources = {**LEAN_SOURCES, **research}
     for mod, expected in sources.items():
-        path = (kit if mod == "FlagPages" else HERE / "lean") / f"{mod}.lean"
+        path = (kit if mod in research else HERE / "lean") / f"{mod}.lean"
         if sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"wrong theorem source for {mod}")
         declared = set(re.findall(r"^#print axioms (\w+)$", path.read_text(), re.M))

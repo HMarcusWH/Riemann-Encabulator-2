@@ -15,3 +15,24 @@ Matrices are ordered columns of reduced rational strings. In a decreasing flag t
 The delayed cancellation example has differential ranks 1, 0, 0, 1, 0. First stability is page 4. In the through and relay cases the local invariants agree while the interval intersections differ. Keep the actual ordered subspaces for this reason.
 
 The Lean proofs check finite identities under their declared hypotheses. Translated tower results retain the separate theorem 8.2 obligation. No global existence or arithmetic conjecture is certified here.
+
+## Native finite operations
+
+The solver crate exposes the following typed Rust modules under `flags`. All entry points that perform algebra take a shared `Meter`. Retain the external problem when checking a result.
+
+| Module | Operations | Limit |
+|---|---|---|
+| `joint` | `match_flags`, `match_image` | Up to 16 rows and columns. Grades −16 through 16. |
+| `bands` | `profile`, `evaluate`, `update`, `move_leg`, `dilate`, `dilation_crossing`, `pullback` | Positive rational cuts, left value at each endpoint, zero levels outside. |
+| `intervals` | `interval_intersections`, `order_one_bars`, `verify_bars` | Keep actual vectors. Interval bars require order one. |
+| `realize` | `realize_legs`, `verify_realization` | Bounded free-leg problem. A negative decision needs a complete frontier. |
+| `rees` | `rees_lattice`, `rees_recognize`, `verify_obstruction`, `rees_compare` | Up to height 16. The truncation denotes the full preimage. Check closure under multiplication by u and substitution by 2u. |
+
+### Reproduce the page comparison on Linux
+
+```sh
+cargo build --locked --release --manifest-path companions/mcp/native/Cargo.toml
+python3 -IBS research/kits/shtuka/bench.py --solver "$SOLVER" --out /tmp/flag-bench.json
+```
+
+Set `SOLVER` to the built `encabulator-solver` executable. The checked-in `benchmarks.json` contains seven-trial medians. On the delayed fixture the rank method used 896 evidence bytes for one solve. Five individual lift solves used 3,831 bytes. The latter also return explicit witnesses. The CLI timing includes process startup and native replay. Independent Python replay is timed separately. The measurements do not select a default route.

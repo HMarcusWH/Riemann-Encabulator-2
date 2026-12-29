@@ -202,3 +202,36 @@ fn fallback_preserves_goal_budget_and_validation_boundaries() {
     raw["objective"]["allowed_assumptions"] = json!(["exact"]);
     assert!(Request::parse(raw).is_err());
 }
+
+#[test]
+fn automatic_replay_uses_its_own_larger_meter() {
+    let mut raw = pilot();
+    raw["mode"] = json!("auto");
+    raw["goal"] = serde_json::from_str(include_str!(
+        "../examples/homological/filtered_page_ranks.json"
+    ))
+    .unwrap();
+    raw["objective"] = json!({
+        "scope": "finite_page_ranks",
+        "conclusion": {"stable_from": 4, "stable_dimension": 0},
+        "allowed_assumptions": []
+    });
+    raw["limits"]["construct_work"] = json!(100_000);
+    raw["limits"]["replay_work"] = json!(10_000_000);
+    let req = Request::parse(raw.clone()).unwrap();
+    let plan = Solver::plan(&req).unwrap();
+    assert_eq!(plan["budget"]["compiled"], 0);
+    assert_eq!(plan["budget"]["construct_remaining"], 100_000);
+    assert_eq!(plan["budget"]["replay_reserved"], 10_000_000);
+    let answer = Solver::solve_checked(&req).unwrap();
+    assert_eq!(answer["objective_met"], true);
+    Checker::check(&req, &answer).unwrap();
+
+    // A small replay budget still refuses independently of construction.
+    raw["limits"]["replay_work"] = json!(1);
+    let limited = Request::parse(raw).unwrap();
+    let open = Solver::solve_checked(&limited).unwrap();
+    assert_eq!(open["status"], "open");
+    assert_eq!(open["missing"], json!(["check_leaf"]));
+    assert!(Checker::check(&limited, &answer).is_err());
+}

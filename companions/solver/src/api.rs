@@ -121,6 +121,8 @@ impl Request {
         self.start_route(m, None)
     }
     fn start_route(&self, m: &mut Meter, selected: Option<&str>) -> Res<Plan> {
+        // A replay starts with its own meter, which may exceed the construction limit.
+        let initial = m.remaining();
         let g = self.goal();
         let sys = if g["kind"].as_str().unwrap().starts_with("relation.") {
             Some(relation::compile(g, m)?)
@@ -185,7 +187,7 @@ impl Request {
                 .push(json!({"route":"gap_witness","applicability":"unknown","obligations":steps}));
         }
         if self.raw["mode"] == "auto" {
-            plan["budget"] = json!({"compiled":self.construct-m.remaining(),"construct_remaining":m.remaining(),
+            plan["budget"] = json!({"compiled":initial-m.remaining(),"construct_remaining":m.remaining(),
               "replay_reserved":self.replay,"attempt_limit":self.raw["limits"]["max_attempts"]});
         }
         Ok(Plan {
