@@ -1,0 +1,146 @@
+{
+  "probes": [
+    [
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      -1,
+      0
+    ],
+    [
+      1,
+      1,
+      2,
+      3
+    ]
+  ],
+  "frame": {
+    "first_four_rows": [
+      [
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        -1,
+        1,
+        0
+      ]
+    ],
+    "abs_det": 4,
+    "smith": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "integer_decoder": [
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        -1
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        -1,
+        0,
+        0
+      ]
+    ],
+    "least_integer_scale": 2,
+    "upper_triangular_radical_witness": [
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  "full_recovery": {
+    "calibrated": 4,
+    "one_erasure": 5,
+    "one_error": "impossible",
+    "offset": 5,
+    "offset_one_erasure": "impossible"
+  },
+  "conjugation": {
+    "both_diagonals": {
+      "forward": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "reverse": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "both_to_first": [
+      [
+        0,
+        1
+      ]
+    ],
+    "first_to_first_or_both_obstruction": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "kit_compared": false
+}

@@ -1,0 +1,29 @@
+{
+  "bidegrees": {
+    "complexes": 378,
+    "pages": 1660,
+    "initial_positions_checked": 5301,
+    "nonempty_cells": 3566
+  },
+  "original_replay": {
+    "RE2_fixtures": 2,
+    "balanced": 272,
+    "band_goals": 92,
+    "dilation_probes": 3596,
+    "endpoint_compatible_balanced": 48,
+    "examples": 10,
+    "feasible": 29,
+    "generated_complexes": 375,
+    "higher_rank_negative": 100,
+    "higher_rank_positive": 100,
+    "inverse": 2744,
+    "maps": 100,
+    "page_comparisons": 1660,
+    "prefix_nonnegative_balanced": 116,
+    "rank_certificates": 4029,
+    "rejected_controls": 89,
+    "translated_exports": 51,
+    "transported_goals": 90,
+    "weighted_jets": 6
+  }
+}

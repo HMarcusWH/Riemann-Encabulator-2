@@ -18,8 +18,12 @@ def qualify(lean):
     version = subprocess.check_output([lean, "--version"], text=True)
     if "version 4.37.1," not in version:
         raise ValueError(f"wrong Lean version: {version}")
-    for mod, expected in LEAN_SOURCES.items():
-        path = HERE / "lean" / f"{mod}.lean"
+    kit = HERE.parents[1] / "research/kits/shtuka"
+    subprocess.run([sys.executable, "-IBS", str(kit / "run.py"), "--re2", str(HERE.parents[1])],
+                   check=True)
+    sources = {**LEAN_SOURCES, "FlagPages": "4b4fab78e2add88dd93632f05bc23e678ceb0816a4a4683ecce06910470b5a6e"}
+    for mod, expected in sources.items():
+        path = (kit if mod == "FlagPages" else HERE / "lean") / f"{mod}.lean"
         if sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"wrong theorem source for {mod}")
         declared = set(re.findall(r"^#print axioms (\w+)$", path.read_text(), re.M))
