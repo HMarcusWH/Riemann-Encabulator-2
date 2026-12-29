@@ -1,0 +1,312 @@
+"""Attach reviewed alpha.11 artifacts after publication and audit anonymous downloads."""
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from zipfile import ZipFile
+
+HERE = Path(__file__).resolve().parent
+REPO = "HMarcusWH/Riemann-Encabulator-2"
+WEB = f"https://github.com/{REPO}"
+API = f"https://api.github.com/repos/{REPO}"
+COMMIT = "33286cb36dc2f90e27dacb76e0f907ab80747d94"
+TREE = "c62c3a30247f20aa191a14a5df2fab054f6a47f9"
+VERSION = "2.0.0-alpha.11"
+TAG = "v" + VERSION
+MCP = "encabulator-mcp-0.9.0.zip"
+FULL = "encabulator-full-linux-x86_64-0.9.0.zip"
+WHEEL = "riemann_encabulator_mcp-0.9.0-py3-none-any.whl"
+SDIST = "riemann_encabulator_mcp-0.9.0.tar.gz"
+SDK = "solver-sdk.zip"
+SUMS = "SHA256SUMS"
+# Downloads are the original Linux artifacts, even if a different host needed a retry.
+ARCHIVES = {
+    MCP: (18107903798, 52433254772, "encabulator-mcp", "6e0c562bedf11a5abfc68da413a5cc34813fb28d33341e12c9e90fc910d331fe"),
+    FULL: (18109431333, 52433254772, "encabulator-full-linux-x86_64", "a34b2cb2a11cf9316078002d7133ae1271c8d44b1f0f0b0da574be20c01ba706"),
+    SDK: (18107748951, 52433254838, "encabulator-solver-sdk", "a5b170d2604ee89d889159501eefbf218a396a5cb4902b63717fa07b21724bdc"),
+}
+PINS = {
+    MCP: ARCHIVES[MCP][-1], FULL: ARCHIVES[FULL][-1],
+    WHEEL: "941202dfc7c2b1d8b9159595be99de786e95bbaa6f848c7ac1d5a8c59dc8af73",
+    SDIST: "d23e6538c716d7e56d7c0b544225fe0150bffe575aea4105a6aaa4c117b72dfd",
+    SDK: "4f4c7a9dc33e00e1fffcef1ba50b70b2c8f45454e83476a0ceea9dab23c5be92",
+    SDK + ".sha256": "f179e9bd067103f014f5ff5d882e111f80e5428af9caaf7c7e03b86683e9feda",
+    SUMS: "ece201d07789459c51eea41c21b83fb86b83234fc61b7136213bda5a8ca80d75",
+}
+ATTEMPTS = {"staging": 52433254859, "qualification": 52434098386, "integration": 52434377424}
+
+
+def need(ok, message):
+    if not ok:
+        raise SystemExit(message)
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def read(name):
+    return json.loads((HERE / name).read_bytes())
+
+
+def check_inputs():
+    authorized = read("publisher-inputs.json")
+    need(authorized["candidate"] == COMMIT and authorized["release_approved"] is True, "wrong decision")
+    for key, run in ATTEMPTS.items():
+        need(str(authorized[key + "_run"]) == str(run) and str(authorized[key + "_attempt"]) == "1", key)
+    local = read("local-linux-audit.json")
+    need((local["commit"], local["tree"], local["version"]) == (COMMIT, TREE, VERSION), "wrong audit")
+    rows = {r["name"]: r["sha256"] for r in local["order"]}
+    need(len(rows) == len(local["order"]) == 12, "wrong crate count")
+    return rows
+
+
+def sums():
+    return "".join(f"{PINS[k]}  {k}\n" for k in sorted(PINS) if k != SUMS).encode("ascii")
+
+
+def validate(files):
+    need({k: digest(v) for k, v in files.items()} == PINS, "artifact hash mismatch")
+    need(files[SUMS] == sums(), "wrong SHA256SUMS")
+    need(files[SDK + ".sha256"] == f"{PINS[SDK]}  {SDK}\n".encode(), "wrong SDK checksum")
+    with ZipFile(BytesIO(files[MCP])) as z:
+        need(sorted(z.namelist()) == sorted([WHEEL, SDIST, "install.py", SUMS]), "MCP contents")
+        need(z.read(WHEEL) == files[WHEEL] and z.read(SDIST) == files[SDIST], "wheel or sdist")
+        installer = z.read("install.py")
+        need(z.read(SUMS) == "".join(f"{digest(z.read(k))}  {k}\n" for k in
+                                      (WHEEL, SDIST, "install.py")).encode(), "inner sums")
+    with ZipFile(BytesIO(files[FULL])) as z:
+        bundle = json.loads(z.read("bundle.json"))
+        need(bundle["revision"] == COMMIT and bundle["machine"] == "x86_64", "wrong Linux bundle")
+        need(z.read("install.py") == installer and len(bundle["sha256"]) == 9, "bundle files")
+        need(sorted(z.namelist()) == sorted([*bundle["sha256"], "bundle.json"]), "bundle entries")
+        for path, pin in bundle["sha256"].items():
+            need(digest(z.read(path)) == pin, path)
+    with ZipFile(BytesIO(files[SDK])) as z:
+        sdk = json.loads(z.read("CONTENTS.json"))
+        need(sdk["version"] == VERSION and len(sdk["files"]) == 314, "wrong SDK version or count")
+        need(sorted(z.namelist()) == sorted([*sdk["files"], "CONTENTS.json"]), "SDK entries")
+        for path, pin in sdk["files"].items():
+            need(digest(z.read(path)) == pin, path)
+
+
+def assemble(raw):
+    for k, (_, _, _, pin) in ARCHIVES.items():
+        need(digest(raw[k]) == pin, "unreviewed CI artifact " + k)
+    files = {MCP: raw[MCP], FULL: raw[FULL], SUMS: sums()}
+    with ZipFile(BytesIO(raw[MCP])) as z:
+        files.update({p: z.read(p) for p in (WHEEL, SDIST)})
+    with ZipFile(BytesIO(raw[SDK])) as z:
+        need(sorted(z.namelist()) == [SDK, SDK + ".sha256"], "SDK envelope")
+        files.update({p: z.read(p) for p in z.namelist()})
+    validate(files)
+    return files
+
+
+def gh(*args, data=None):
+    return subprocess.check_output(["gh", *args], input=data, timeout=150)
+
+
+def api(path):
+    return json.loads(gh("api", f"repos/{REPO}/{path}"))
+
+
+def artifact(artifact_id, run_id, name, pin):
+    path = f"actions/artifacts/{artifact_id}"
+    row = api(path)
+    run = row["workflow_run"]
+    need(row["id"] == artifact_id and row["name"] == f"{name}-{COMMIT}" and not row["expired"]
+         and row["digest"] == "sha256:" + pin and run["id"] == run_id and run["head_sha"] == COMMIT
+         and run["head_branch"] == "main" and run["head_repository_id"] == run["repository_id"] == 1481027583,
+         "wrong artifact origin " + name)
+    return gh("api", f"repos/{REPO}/{path}/zip")
+
+
+def check_release(ref, release, crates, complete=False):
+    need(ref["object"]["type"] == "commit" and ref["object"]["sha"] == COMMIT, "wrong tag")
+    body = release["body"]
+    need(release["tag_name"] == TAG and release["prerelease"] and not release["draft"]
+         and COMMIT in body and all(pin in body for pin in crates.values())
+         and all(f"/runs/{run}/attempts/1" in body for run in ATTEMPTS.values()), "wrong prerelease")
+    assets = {x["name"]: x for x in release["assets"]}
+    need(len(assets) == len(release["assets"]) and assets.keys() <= PINS.keys(), "unexpected assets")
+    for name, row in assets.items():
+        need(row["state"] == "uploaded" and row["digest"] == "sha256:" + PINS[name]
+             and row["browser_download_url"] == f"{WEB}/releases/download/{TAG}/{name}", name)
+    if complete:
+        need(assets.keys() == PINS.keys(), "missing assets")
+    return assets
+
+
+def deliver(crates):
+    need(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_EVENT_NAME"] == "push"
+         and os.environ["GITHUB_REF"] == "refs/heads/release-control/alpha11-qualify-33286cb3"
+         and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "wrong delivery context")
+    rid, attempt = int(os.environ["PUBLISHER_RUN"]), int(os.environ["PUBLISHER_ATTEMPT"])
+    run = api(f"actions/runs/{rid}")
+    need(run["id"] == rid and run["run_attempt"] == attempt and run["status"] == "completed"
+         and run["conclusion"] == "success" and run["event"] == "workflow_dispatch"
+         and run["path"] == ".github/workflows/publish-crates.yml" and run["head_sha"] == COMMIT
+         and run["head_branch"] == "main" and run["repository"]["full_name"] == REPO
+         and run["head_repository"]["full_name"] == REPO, "publisher identity or status")
+    files = assemble({k: artifact(*row) for k, row in ARCHIVES.items()})
+    notes = (HERE / "RELEASE_NOTES.md").read_text().strip()
+    need(bool(notes), "empty notes")
+    ref = api(f"git/ref/tags/{TAG}")
+    before = api(f"releases/tags/{TAG}")
+    assets = check_release(ref, before, crates)
+    with tempfile.TemporaryDirectory() as tmp:
+        # Never clobber an asset. Resume only if every existing digest matches.
+        for name, data in files.items():
+            if name not in assets:
+                path = Path(tmp) / name
+                path.write_bytes(data)
+                gh("release", "upload", TAG, str(path), "--repo", REPO)
+                print("Attached", name, PINS[name], flush=True)
+    after = api(f"releases/tags/{TAG}")
+    check_release(api(f"git/ref/tags/{TAG}"), after, crates, complete=True)
+    need(after["id"] == before["id"] and after["body"] == before["body"], "prerelease changed")
+    body = after["body"]
+    if notes not in body:
+        extended = body + ("\n" if body.endswith("\n") else "\n\n") + notes + "\n"
+        gh("api", "--method", "PATCH", f"repos/{REPO}/releases/{after['id']}", "--input", "-",
+           data=json.dumps({"body": extended}).encode())
+    final = api(f"releases/tags/{TAG}")
+    need(final["body"].startswith(body.rstrip()) and final["body"].count(notes) == 1, "notes mismatch")
+    check_release(api(f"git/ref/tags/{TAG}"), final, crates, complete=True)
+
+
+def fetch(url):
+    """Use public URLs only. No GitHub token or authenticated HTTP session."""
+    for attempt in range(5):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "RE2-public-release-check/1.1",
+                                                            "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.read(64 * 1024 * 1024)
+        except urllib.error.URLError:
+            if attempt == 4:
+                raise
+            time.sleep(4 * (attempt + 1))
+
+
+def public_assets(crates, run_dir):
+    ref = json.loads(fetch(f"{API}/git/ref/tags/{TAG}"))
+    notes = (HERE / "RELEASE_NOTES.md").read_text().strip()
+    for attempt in range(6):
+        release = json.loads(fetch(f"{API}/releases/tags/{TAG}"))
+        if release["body"].count(notes) == 1 and len(release["assets"]) == len(PINS):
+            break
+        time.sleep(5)
+    assets = check_release(ref, release, crates, complete=True)
+    need(release["body"].count(notes) == 1, "public notes")
+    files, rows = {}, []
+    for name in sorted(assets):
+        row = assets[name]
+        data = fetch(row["browser_download_url"])
+        need(row["size"] == len(data) and digest(data) == PINS[name], name)
+        files[name] = data
+        (run_dir / name).write_bytes(data)
+        rows.append({k: row[k] for k in ("name", "browser_download_url", "size", "digest")})
+        print("Verified", name, PINS[name], flush=True)
+    validate(files)
+    return release["published_at"], rows
+
+
+def public_registry(registry, crates, work):
+    need(registry.VERSION == VERSION and set(registry.PACKAGES) == set(crates), "manifest mismatch")
+    rows = []
+    for name, pin in crates.items():
+        index = fetch(f"https://index.crates.io/{name[:2]}/{name[2:4]}/{name}")
+        record, = (r for r in map(json.loads, index.splitlines()) if r["vers"] == VERSION)
+        need(record["name"] == name and not record["yanked"] and record["cksum"] == pin, name)
+        data = fetch(f"https://static.crates.io/crates/{name}/{name}-{VERSION}.crate")
+        need(digest(data) == pin, name)
+        url = f"https://docs.rs/{name}/{VERSION}/{registry.library_name(name)}/index.html"
+        need(b'content="rustdoc"' in fetch(url), url)
+        rows.append(dict(name=name, sha256=pin, bytes=len(data), index_checksum=record["cksum"],
+                         yanked=record["yanked"], rustdoc=url))
+        print("Verified", name, pin, flush=True)
+    # Rebuild the publisher's consumer from the public registry with an empty Cargo home.
+    app = work / "consumer"
+    (app / "src").mkdir(parents=True)
+    (app / "Cargo.toml").write_text(registry.registry_manifest())
+    (app / "src/main.rs").write_bytes(registry.consumer_source())
+    env = dict(os.environ, CARGO_HOME=str(work / "cargo"), CARGO_TARGET_DIR=str(work / "consumer-target"))
+    subprocess.run(["cargo", "generate-lockfile"], cwd=app, env=env, check=True, timeout=180)
+    locked = {p["name"]: p for p in registry.toml(app / "Cargo.lock")["package"]
+              if p.get("source") == registry.REGISTRY}
+    need(all(locked[k]["version"] == VERSION and locked[k]["checksum"] == v for k, v in crates.items()),
+         "registry consumer used different bytes")
+    subprocess.run(["cargo", "run", "--locked"], cwd=app, env=env, check=True, timeout=600)
+    return rows
+
+
+def installed(run_dir):
+    for archive, folder in ((MCP, "mcp"), (FULL, "bundle"), (SDK, "sdk")):
+        with ZipFile(run_dir / archive) as z:
+            z.extractall(run_dir / folder)
+    full, reviewer = run_dir / "full", run_dir / "reviewer"
+    subprocess.run([sys.executable, "-IB", "install.py", "--wheel", WHEEL, "--dest", reviewer],
+                   cwd=run_dir / "mcp", check=True, timeout=300)
+    subprocess.run([sys.executable, "-IB", "install.py", "--bundle", ".", "--dest", full],
+                   cwd=run_dir / "bundle", check=True, timeout=900)
+    test = json.loads((full / "self-test.json").read_bytes())
+    need(test["tools"] == len(set(test["passed"])) == 156 and test["unavailable"] == {} and test["ready"],
+         "incomplete public installation")
+    subprocess.run([full / "venv/bin/encabulator-mcp", "--example", "core_replay"],
+                   cwd=run_dir, check=True, timeout=120)
+    # Use the compiler provisioned from the pinned release. The wheel reviewer has no producer.
+    lean = Path(json.loads((full / "venv/encabulator.json").read_bytes())["ENCABULATOR_LEAN"])
+    python = reviewer / "venv/bin/python"
+    need(lean.is_file() and not (reviewer / "venv/encabulator.json").exists(), "reviewer environment")
+    app = run_dir / "sdk/application"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ENCABULATOR_")}
+    env["CARGO_TARGET_DIR"] = str(run_dir / "sdk-target")
+    subprocess.run(["cargo", "fetch", "--locked"], cwd=app, env=env, check=True, timeout=180)
+    result = subprocess.check_output(["cargo", "run", "--release", "--locked", "--offline", "--",
+                                      python, lean], cwd=app, env=env, text=True, timeout=660).strip()
+    need("External Rust application verified F2 in Lean and replayed the same receipt." in result,
+         "missing SDK replay")
+    print(result, flush=True)
+    return dict(mcp_wheel_check=True, full_self_tests=len(test["passed"]), core_replay=True,
+                sdk_entries=315, sdk_manifest_hashes=314, sdk_sha256=PINS[SDK],
+                compiler=subprocess.check_output([lean, "--version"], text=True, timeout=15).strip(),
+                offline_f2=result)
+
+
+def verify(candidate, out, crates):
+    need(not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN"), "expected public access")
+    head = subprocess.check_output(["git", "-C", candidate, "rev-parse", "HEAD", "HEAD^{tree}"],
+                                   text=True).splitlines()
+    need(head == [COMMIT, TREE], "wrong verifier checkout")
+    sys.path.insert(0, str(candidate / "verification"))
+    import publish_crates as registry
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        published, downloads = public_assets(crates, work)
+        rows = public_registry(registry, crates, work)
+        replay = installed(work)
+    result = dict(commit=COMMIT, tree=TREE, version=VERSION, tag=TAG, published_at=published,
+                  publisher_run=int(os.environ["PUBLISHER_RUN"]), publisher_attempt=int(os.environ["PUBLISHER_ATTEMPT"]),
+                  download_run=int(os.environ["GITHUB_RUN_ID"]), download_attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                  archives=rows, registry_consumer=True, assets=downloads, installed=replay)
+    with out.open("x") as handle:
+        print(json.dumps(result, indent=2), file=handle)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["deliver"]:
+        deliver(check_inputs())
+    elif len(sys.argv) == 4 and sys.argv[1] == "verify":
+        verify(Path(sys.argv[2]).resolve(), Path(sys.argv[3]), check_inputs())
+    else:
+        raise SystemExit("use deliver or verify CANDIDATE_DIR OUTPUT_JSON")
