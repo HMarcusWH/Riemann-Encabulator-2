@@ -1,0 +1,566 @@
+{
+  "commit": "33286cb36dc2f90e27dacb76e0f907ab80747d94",
+  "tree": "c62c3a30247f20aa191a14a5df2fab054f6a47f9",
+  "workflows": [
+    {
+      "name": "Staged optional Rust profiles",
+      "id": 52433254859,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865753,
+          "name": "Validate candidate release manifest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197981433,
+          "name": "Staged profiles (macos-15-intel)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197981439,
+          "name": "Staged profiles (ubuntu-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197981476,
+          "name": "Staged profiles (windows-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162200947290,
+          "name": "Compare staged archives across hosts",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Finite core production preview",
+      "id": 52433254783,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865478,
+          "name": "Finite core source preflight",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865761,
+          "name": "Lean source evidence registry",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004398,
+          "name": "Finite core preview (ubuntu-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004426,
+          "name": "Independent proof runtime preview",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004445,
+          "name": "Finite core preview (macos-15-intel)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004448,
+          "name": "Finite core preview (windows-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004504,
+          "name": "Optional companion preview (arbitrary-precision)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004513,
+          "name": "Optional companion preview (validated-real)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004518,
+          "name": "Optional companion preview (exact-complex)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004567,
+          "name": "Optional companion preview (finite-combinatorics)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004601,
+          "name": "Finite core compiler preview",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004645,
+          "name": "Optional companion preview (multivariate)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198004756,
+          "name": "Optional companion preview (integer-lattice)",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Bounded-core P24 rehearsal",
+      "id": 52433254818,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865571,
+          "name": "Validate rehearsal candidate",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197950706,
+          "name": "P24 rehearsal (linux)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197950736,
+          "name": "P24 rehearsal (macos)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197950811,
+          "name": "P24 rehearsal (windows)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162201590990,
+          "name": "Reconcile P24 rehearsal",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Portable Lean kernel replay",
+      "id": 52433254788,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865446,
+          "name": "Rebuild pinned Linux Lean instances and checker",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Research integration",
+      "id": 52433254829,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865383,
+          "name": "Research / finite / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865583,
+          "name": "Research / quick / windows-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865624,
+          "name": "Research / quick / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865717,
+          "name": "Research / quick / macos-15-intel",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865731,
+          "name": "Research / spectral / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865745,
+          "name": "Research / delivery / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162199714727,
+          "name": "Verify staged research candidate",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Rust proof verifier",
+      "id": 52433254848,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865340,
+          "name": "Validate verifier candidate",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198224103,
+          "name": "Rust proof replay (ubuntu-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198224137,
+          "name": "Rust proof replay (windows-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162198224249,
+          "name": "Rust proof replay (macos-15-intel)",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Native analytic Arb comparison",
+      "id": 52433254814,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865577,
+          "name": "compare",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Production scope draft",
+      "id": 52433254791,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865617,
+          "name": "Collect provisional scope review inputs",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Native analytic source replay",
+      "id": 52433254822,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865308,
+          "name": "replay",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "WebAssembly proof verification",
+      "id": 52433254807,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865677,
+          "name": "Replay the locked WASI verifier",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Encabulator MCP",
+      "id": 52433254772,
+      "event": "push",
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162211533142,
+          "name": "Installed MCP / macos-latest / Python 3.13",
+          "conclusion": "success",
+          "attempt": 2
+        },
+        {
+          "id": 162211534712,
+          "name": "Complete lift scan, interrupted scan and relative image windows",
+          "conclusion": "skipped",
+          "attempt": 2
+        },
+        {
+          "id": 162211535131,
+          "name": "Installed MCP / ubuntu-latest / Python 3.12",
+          "conclusion": "success",
+          "attempt": 2
+        },
+        {
+          "id": 162211535806,
+          "name": "Installed MCP / windows-latest / Python 3.11",
+          "conclusion": "success",
+          "attempt": 2
+        }
+      ]
+    },
+    {
+      "name": "Analytical integration",
+      "id": 52433254876,
+      "event": "push",
+      "attempt": 3,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162218326317,
+          "name": "Analysis and native replay (macos-15)",
+          "conclusion": "success",
+          "attempt": 3
+        },
+        {
+          "id": 162218327704,
+          "name": "Analysis and native replay (windows-2025)",
+          "conclusion": "success",
+          "attempt": 3
+        },
+        {
+          "id": 162218328474,
+          "name": "Validate analytical candidate",
+          "conclusion": "success",
+          "attempt": 3
+        },
+        {
+          "id": 162218384350,
+          "name": "Analysis and native replay (ubuntu-24.04)",
+          "conclusion": "success",
+          "attempt": 3
+        }
+      ]
+    },
+    {
+      "name": "Solver construction and independent replay",
+      "id": 52433254838,
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162197865211,
+          "name": "solver",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162197865455,
+          "name": "Independent alpha.11 replay without a producer",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Research integration",
+      "id": 52434377424,
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162201638696,
+          "name": "Research / delivery / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162201639022,
+          "name": "Research / spectral / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162201639032,
+          "name": "Research / finite / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162201639055,
+          "name": "Research / quick / ubuntu-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162201639093,
+          "name": "Research / quick / macos-15-intel",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162201639145,
+          "name": "Research / quick / windows-latest",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162204621539,
+          "name": "Verify staged research candidate",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Production qualification v1",
+      "id": 52434098386,
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162200693023,
+          "name": "Production qualification (windows)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162200693357,
+          "name": "Production qualification (macos)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162200693394,
+          "name": "Production qualification (linux)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162204403726,
+          "name": "Final production technical qualification",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    }
+  ],
+  "supplemental": [
+    {
+      "name": "Alpha.11 installed source distribution replay",
+      "id": 52437763521,
+      "commit": "5803eb26f3c9e77a8adfc5219fdfc1b9e04aaa2f",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162212947780,
+          "name": "replay (controls)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162212948167,
+          "name": "replay (solve)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162212948243,
+          "name": "replay (check)",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "name": "Alpha.11 analytical integration on Intel and Apple silicon",
+      "id": 52439397190,
+      "commit": "766054cedb65ce234f3df7521360e89f2bf04da1",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162218413118,
+          "name": "Analysis and native replay (macos-latest)",
+          "conclusion": "success",
+          "attempt": 1
+        },
+        {
+          "id": 162218413557,
+          "name": "Analysis and native replay (macos-15-intel)",
+          "conclusion": "success",
+          "attempt": 1
+        }
+      ]
+    }
+  ]
+}

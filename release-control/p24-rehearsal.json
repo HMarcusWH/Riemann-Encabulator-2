@@ -1,0 +1,23 @@
+{
+  "candidate_commit": "33286cb36dc2f90e27dacb76e0f907ab80747d94",
+  "candidate_tree": "c62c3a30247f20aa191a14a5df2fab054f6a47f9",
+  "host_reports_sha256": {
+    "linux": "26a4044d437c9dc43ef0e012a78282a387307578e52a04fecfe34faa8654eadc",
+    "macos": "d85be5848a1019b629b52826ddf1231ad77fc790782b83240c79c597af62a39f",
+    "windows": "d2ec8251de22df4aed41fe151588087c319c80fb04bed60b927d7c9047e61e87"
+  },
+  "kind": "production-rehearsal-reconciliation",
+  "negative_controls": 269,
+  "package_sha256": "e59a1f8ce0b3c692fb9a2d3cddbea4dab9974c557faf2821d791753159a5f46d",
+  "package_size_bytes": 620642,
+  "predecessor_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "proposal_sha256": "7e5818284aa015c5ffae481520a331ee43ebcc986eb5533a36c624a00c3deccb",
+  "publication_authorized": false,
+  "recipes": 65,
+  "reference_cases": 5276,
+  "release_state": "BLOCKED",
+  "run_attempt": 1,
+  "run_id": 52433254818,
+  "schema_version": 1,
+  "scope_status": "PROPOSED"
+}

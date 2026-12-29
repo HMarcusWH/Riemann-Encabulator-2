@@ -1,0 +1,57 @@
+{
+  "commit": "33286cb36dc2f90e27dacb76e0f907ab80747d94",
+  "tree": "c62c3a30247f20aa191a14a5df2fab054f6a47f9",
+  "version": "0.9.0",
+  "mcp_run": 52433254772,
+  "mcp_artifact_attempt": 1,
+  "mcp_final_attempt": 2,
+  "solver_run": 52433254838,
+  "solver_attempt": 1,
+  "assets": {
+    "encabulator-mcp-0.9.0.zip": "6e0c562bedf11a5abfc68da413a5cc34813fb28d33341e12c9e90fc910d331fe",
+    "encabulator-full-linux-x86_64-0.9.0.zip": "a34b2cb2a11cf9316078002d7133ae1271c8d44b1f0f0b0da574be20c01ba706",
+    "riemann_encabulator_mcp-0.9.0-py3-none-any.whl": "941202dfc7c2b1d8b9159595be99de786e95bbaa6f848c7ac1d5a8c59dc8af73",
+    "riemann_encabulator_mcp-0.9.0.tar.gz": "d23e6538c716d7e56d7c0b544225fe0150bffe575aea4105a6aaa4c117b72dfd",
+    "solver-sdk.zip": "4f4c7a9dc33e00e1fffcef1ba50b70b2c8f45454e83476a0ceea9dab23c5be92",
+    "solver-sdk.zip.sha256": "f179e9bd067103f014f5ff5d882e111f80e5428af9caaf7c7e03b86683e9feda",
+    "SHA256SUMS": "ece201d07789459c51eea41c21b83fb86b83234fc61b7136213bda5a8ca80d75"
+  },
+  "linux_bundle": {
+    "bin/accumulate": "de0fddd348e4694f908971f4c4690e768f769e586bfe1d3c1f7367b113d8c451",
+    "bin/encabulator-linear": "95f725f61a62e0d74c84f796dffdc7d5db43b40861a0ed556531d081619cf57a",
+    "bin/encabulator-mcp-native": "3b92a39d79ce7f446f492cdd3eb0d3fda0791b04b1a51e4ca2d30d5bc645aa90",
+    "bin/encabulator-proof-verifier": "10639bac8aa4a5701f3f8131e73204f21fe8ad58824179e0488d5dfe59c996be",
+    "bin/encabulator-solver": "5d4e4dbe21889151471da4c7b62ccbc1704682dd9c42f15987ba759c959d16cc",
+    "bin/reference": "a48a806b13e94bba5773b3d745843aadc409b38726de333cc791dc53a988ecbe",
+    "bin/sparse": "59f034b00093bc49e229100eb03d4a97d455bac6fbeb6394176a2e0172d7500e",
+    "install.py": "b38fbb127ccacf91ff114318dff6f89287771ed39517028bd430bfd91e75402d",
+    "source.zip": "210496823103544151ff997d4e1c4d23965d5aa40703a3d1b9102b2bf126d1e3"
+  },
+  "wheel_files": 451,
+  "wheel_lean_files": 32,
+  "source_distribution_files": 457,
+  "sdk_entries": 315,
+  "sdk_hashes": 314,
+  "sdk_clean_rebuild_identical": true,
+  "pr_comparison": {
+    "pr_bundle_id": 18107092327,
+    "main_bundle_id": 18109431333,
+    "pr_native_sha256": "6a9bb8727037c6fbeb20d18e040a924989a48916198208d009c84beac78cbab1",
+    "main_native_sha256": "3b92a39d79ce7f446f492cdd3eb0d3fda0791b04b1a51e4ca2d30d5bc645aa90",
+    "identical_source_members": true,
+    "identical_native_binaries": 6,
+    "total_native_binaries": 7,
+    "identical_response_pairs": 738,
+    "recipes": 65,
+    "recipe_index": 1,
+    "plan": 240,
+    "solve": 240,
+    "check": 192,
+    "paired_request_response_sha256": "fcb8456b138ba1d9361b9a3c6ee50d410b64be4beceee6c0a40b44f4d7a2b83b"
+  },
+  "manual_lift_tests": {
+    "coverage": 16,
+    "scan_and_resume": 9,
+    "research_cases": 3
+  }
+}
