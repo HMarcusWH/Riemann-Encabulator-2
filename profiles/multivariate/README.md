@@ -2,7 +2,7 @@
 
 **Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.12/riemann_encabulator_multivariate/).
 
@@ -103,7 +103,7 @@ qualification use the exact candidate's profile and contract review.
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
 cargo +1.100.1 test --manifest-path profiles/multivariate/Cargo.toml --offline --locked

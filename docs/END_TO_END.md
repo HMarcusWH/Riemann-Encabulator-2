@@ -111,11 +111,11 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-For the [measured alpha.12 candidate](../verification/measurements/alpha12/README.md), select this exact revision in the clone above. If you already have the reviewed candidate checked out, skip both selection blocks.
+For the [alpha.12 guide revision](ALPHA12.md), select this exact revision in the clone above. If you already have the reviewed candidate checked out, skip both selection blocks.
 
 ~~~sh
-git fetch origin 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
-git checkout --detach 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+git fetch origin b8695f0f80224e29d7a28995f56e26c64f0dea01
+git checkout --detach b8695f0f80224e29d7a28995f56e26c64f0dea01
 ~~~
 
 After publication, use the matching release tag in place of the candidate revision.

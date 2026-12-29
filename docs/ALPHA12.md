@@ -4,13 +4,13 @@ Rust **2.0.0-alpha.12** and **MCP 0.10.0** are release candidates. Use the same 
 
 ## Select the source
 
-In a new directory, fetch the [measured revision](../verification/measurements/alpha12/README.md#reproduce) of the [candidate PR](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/77). To try a later candidate, replace both hashes with the same reviewed commit. Record the commit and tree below.
+In a new directory, fetch the [guide revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b8695f0f80224e29d7a28995f56e26c64f0dea01) of the [candidate PR](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/77). To try a later candidate, replace both hashes with the same reviewed commit. Record the commit and tree below.
 
 ~~~sh
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
-git fetch origin 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
-git checkout --detach 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+git fetch origin b8695f0f80224e29d7a28995f56e26c64f0dea01
+git checkout --detach b8695f0f80224e29d7a28995f56e26c64f0dea01
 git rev-parse HEAD 'HEAD^{tree}'
 python3 -B verification/replay_profile_packages.py --check-manifest
 ~~~

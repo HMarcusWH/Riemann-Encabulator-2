@@ -1,6 +1,6 @@
 # Sparse and modular polynomials
 
-[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.12/riemann_encabulator_multivariate/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/profiles/multivariate/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-multivariate/2.0.0-alpha.12/riemann_encabulator_multivariate/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/profiles/multivariate/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use `sparse` for rational polynomials in a fixed list of variables and `residue` for ordinary polynomials modulo an integer.
 
@@ -30,4 +30,4 @@ The output starts with the coefficients `[1, 6]` in ascending degree order.
 
 The caller supplies output storage. Use the returned length to identify the coefficients written.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/API.md#rust-packages-and-entry-points)
