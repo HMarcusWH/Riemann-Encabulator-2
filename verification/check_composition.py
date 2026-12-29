@@ -456,10 +456,16 @@ def _verify(req, proof, lean, derive):
     candidate = proof["candidate"]
     fields(candidate,"nodes rule strategy")
     choice = selected(req,s,candidate["rule"],candidate["strategy"])
-    current = (proof["registry_sha256"] == digest(REGISTRY)
-               and proof["checker_sha256"] == checker_identity(s["kind"]))
-    archived = (not current and s["kind"] in IC
-                and digest(proof) in load("check_composition_archived").PR65)
+    same_registry = proof["registry_sha256"] == digest(REGISTRY)
+    current = same_registry and proof["checker_sha256"] == checker_identity(s["kind"])
+    archived = False
+    if not current:
+        # Only the complete, frozen proof can use its historical checker pin.
+        # All paths still check the request, plan, parents, algebra and Lean proof.
+        pins = load("check_composition_archived")
+        identity = digest(proof)
+        archived = ((s["kind"] in IC and identity in pins.PR65)
+                    or (same_registry and identity in pins.ALPHA11))
     need(proof["format"]=="encabulator/composition-proof-v1" and proof["request_sha256"]==digest(req)
          and proof["subject_sha256"]==digest(s) and (current or archived)
          and proof["plan_sha256"]==digest(choice),

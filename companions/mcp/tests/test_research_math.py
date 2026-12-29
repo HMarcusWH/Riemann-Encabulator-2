@@ -71,7 +71,10 @@ class Inline(unittest.TestCase):
         from typing import get_args
         from encabulator_mcp.case_proposals import Adapter
 
-        adapters = api.case_adapters()["adapters"]
+        from encabulator_mcp.__main__ import check_result
+        inventory = api.case_adapters()
+        check_result("case_adapters", inventory)
+        adapters = inventory["adapters"]
         self.assertEqual({e["adapter"] for e in adapters}, set(api._engine().ADAPTERS))
         self.assertGreaterEqual(len(adapters), 38)
         for entry in adapters:
