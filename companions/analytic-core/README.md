@@ -1,8 +1,10 @@
 # Analytic core
 
+**Source candidate · Rust 2.0.0-alpha.11.** Use the checkout now. The versioned registry and tag examples apply after publication.
+
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.10/analytic_core/).
+Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.11/analytic_core/).
 
 The dependency-free `riemann-encabulator-2-analytic-core` crate provides two finite decisions and two conditional inequality checks. Import the library as `analytic_core` or run the `analytic-core` executable. The calculations use checked signed 128-bit rational arithmetic. The analytical Python companion separately checks source data and witnesses.
 
@@ -17,7 +19,7 @@ cargo +1.100.1 run --locked --manifest-path companions/analytic-core/Cargo.toml 
 Install the executable from crates.io to run the same calculation.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.10" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.11" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -28,7 +30,7 @@ Expect `999900`. The [worked rank example](https://github.com/HMarcusWH/Riemann-
 For a sibling application, put `riemann-encabulator-2-analytic-core = { path = "../Riemann-Encabulator-2/companions/analytic-core" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `analytic_core`.
 
 ```toml
-riemann-encabulator-2-analytic-core = "=2.0.0-alpha.10"
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.11"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

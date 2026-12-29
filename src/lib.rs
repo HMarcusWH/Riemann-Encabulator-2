@@ -82,6 +82,7 @@ pub mod inertia;
 pub mod integer2048;
 pub mod interval;
 pub mod jets;
+pub mod kernel_projection;
 pub mod laplace_gram;
 pub mod laurent;
 pub mod least_squares;

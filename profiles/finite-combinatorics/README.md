@@ -1,8 +1,10 @@
 # Finite determinants, sphere counts and signed Möbius sums
 
+**Source candidate · Rust 2.0.0-alpha.11.** Use the checkout now. The versioned registry and tag examples apply after publication.
+
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use the [crates.io package for 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10) and its [API reference](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.10/riemann_encabulator_finite_combinatorics/).
+Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.11/riemann_encabulator_finite_combinatorics/).
 
 Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The library also computes signed Möbius sums.
 
@@ -11,7 +13,7 @@ Evaluate a threshold determinant from two sorted lists, or count and enumerate i
 For a sibling application, put `riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_finite_combinatorics`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.10"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.11"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.

@@ -1,5 +1,7 @@
 # Riemann Encabulator 2 over MCP
 
+**Candidate 0.9.0.** Build from this checkout for alpha.11. The future full bundle is named `encabulator-full-linux-x86_64-0.9.0.zip`. Published 0.8.0 downloads remain paired with alpha.10.
+
 **Development checkout** · See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool solver-composition profile, formal replay, checkpoints and linked review. The published 0.8.0 wheel and tag retain their original inventory.
 
 Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.8.0 and Rust 2.0.0-alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10).
@@ -377,24 +379,24 @@ uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.
 
 ### Install the wheel
 
-Download [`encabulator-mcp-0.8.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-mcp-0.8.0.zip) for MCP 0.8.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.10 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
+After publication download [`encabulator-mcp-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) for MCP 0.9.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
 
 Open the extracted directory. Use `Get-FileHash` or `shasum` to compare both the installer and wheel hashes with `SHA256SUMS` and the [MCP distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json). If both match, run the last command for your platform with the included `install.py`.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.8.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.8.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.9.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.9.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.8.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.8.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.9.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.9.0-py3-none-any.whl
 ```
 
 To reproduce the previous release, download the [0.7.0 wheel and installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). Compare its contents with [the 0.7.0 hashes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json). For that ZIP, replace `0.8.0` with `0.7.0` in the commands above.
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.8.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.9.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -446,7 +448,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.8.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.9.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

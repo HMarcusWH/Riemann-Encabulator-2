@@ -4,6 +4,8 @@ Alpha.10 and MCP 0.8.0 remain the released artifacts. Build the solver, native w
 
 The [coverage table](ALPHA11-COVERAGE.md) maps 24 subjects to 31 strategies. Select the mathematical objective before selecting a proof route. In particular, changing the requested target changes the theorem.
 
+The [bounded kernel projection](adr/kernel-projection.md) supplies a small rational reference for the integral projection identities.
+
 ## Start with one complex
 
 [The finite example](../companions/solver/tests/alpha11/F2.request.json) uses the differential
