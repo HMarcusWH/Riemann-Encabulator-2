@@ -5,13 +5,24 @@ from pathlib import Path
 import runpy
 
 HERE = Path(__file__).resolve().parent
-client = runpy.run_path(str(HERE/"stdio.py"))["client"]
+stdio = runpy.run_path(str(HERE/"stdio.py"))
+client, digest = stdio["client"], stdio["digest"]
 trials = json.loads((HERE/"tasks.json").read_bytes())
 
 
 def require(test):
     if not test:
         raise ValueError("pilot outcome does not replay")
+
+
+IDENTITIES = ("checker_sha256", "registry_sha256")
+
+
+def compare_payload(archived, fresh):
+    copy = deepcopy(archived)
+    for key in IDENTITIES:
+        copy["proof"][key] = fresh["proof"][key]
+    require(digest(copy) == digest(fresh))
 
 
 def main():
@@ -37,14 +48,37 @@ def main():
     require(bad["arguments"] == changed and original != changed)
     with client(root, "solver-composition", None) as (_, call):
         fixture = call("engine_status", {"guide":"review:parametric"})
-        require(original == fixture["arguments"] and original["action"] == "check")
-        receipt = call("composition_solve", original)
-        require(all(receipt[k] == v for k,v in good["checked"].items()))
+        # Keep the pilot immutable. The current guide must replay the same proof
+        # on the same input. Only the two verifier identities may have changed.
+        expected = good["checked"]
+        require(original["action"] == "check")
+        require(digest(original["request"]) == expected["request_sha256"])
+        require(digest(original["proof"]) == expected["proof_sha256"])
+        current = fixture["arguments"]
+        compare_payload(original, current)
+        receipt = call("composition_solve", current)
+        require(receipt["proof_sha256"] == digest(current["proof"]))
+        require(digest({k: receipt[k] for k in expected}) ==
+                digest(dict(expected, proof_sha256=receipt["proof_sha256"])))
         require(receipt["objective_met"] and not receipt["formal"] and receipt["conclusion"]["equivalence"])
         require(receipt["conclusion"]["formula"] == [{"terms":[[1,["a","b"]]],"test":"zero"}])
-        failure = call("composition_solve", changed, error=True)
-        require(failure["code"] == "CERTIFICATE_REJECTED" and failure["mathematical_status"] == "undetermined")
-    print("Both independent reviews and the changed-input control passed")
+        # Exercise each stale identity on its own. Test the bad coefficient
+        # with *current* pins so a stale verifier cannot mask a false positive.
+        def reject(payload):
+            failure = call("composition_solve", payload, error=True)
+            require(failure["code"] == "CERTIFICATE_REJECTED" and
+                    failure["mathematical_status"] == "undetermined")
+
+        for key in IDENTITIES:
+            stale = deepcopy(current)
+            stale["proof"][key] = original["proof"][key]
+            require(stale != current)
+            reject(stale)
+        wrong = deepcopy(current)
+        wrong["request"] = changed["request"]
+        compare_payload(changed, wrong)
+        reject(wrong)
+    print("Both reviews, two stale identities and the changed-input control passed")
 
 
 if __name__ == "__main__":

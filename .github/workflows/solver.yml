@@ -127,7 +127,13 @@ jobs:
           python -IB "$tests/test_composition_handoff.py" "$cli" "$lean"
           python -IB "$tests/test_linked_workflow.py" "$cli"
           python -IBS verification/measurements/workflows/facts.py
-          python -IB verification/measurements/workflows/tasks.py
+          pilot=verification/measurements/workflows/tasks.py
+          prior="$RUNNER_TEMP/alpha10-pilot"
+          mkdir "$prior"
+          git archive ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee | tar -x -C "$prior"
+          cmp "$prior/${pilot%.py}.json" "${pilot%.py}.json"
+          (cd "$prior" && python -IB "$pilot")
+          python -IB "$pilot"
           python -IBS verification/measurements/workflows/qualify.py --self-test
           python -IBS verification/measurements/workflows/RE2_budget_probe.py .
           python -IB companions/mcp/build_review_examples.py "$cli" --check
@@ -162,3 +168,14 @@ jobs:
             python -IB verification/measurements/pr64/transport.py \
               "$RUNNER_TEMP/answers-$seed.json" "$RUNNER_TEMP/questions-$seed"
           done
+      - name: Record the external Rust client checksum
+        working-directory: ${{ runner.temp }}
+        run: sha256sum solver-sdk.zip > solver-sdk.zip.sha256
+      - name: Retain the tested Rust client
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: encabulator-solver-sdk-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/solver-sdk.zip
+            ${{ runner.temp }}/solver-sdk.zip.sha256
+          if-no-files-found: error
