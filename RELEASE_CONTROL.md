@@ -2,6 +2,14 @@
 
 [PR #68](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/68) merged to [main at 33286cb3](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94). The owner approved [technical qualification](release-control/SCOPE_AUTHORIZATION.md) for the unchanged tree and expected scope. The [owner's separate release decision](release-control/PUBLICATION_AUTHORIZATION.md) applies to these reviewed packages and workflow attempts. See the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/33286cb36dc2f90e27dacb76e0f907ab80747d94/docs/ALPHA11_RELEASE_CHECKLIST.md).
 
+## Published 29 December 2026
+
+[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) use the reviewed commit [33286cb3](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94). The [protected publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52441174545/attempts/1) checked all twelve public crates, built a registry consumer, installed both command-line programs and verified the documentation on docs.rs.
+
+The [download check](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52441740537/attempts/1) fetched the twelve crates and all seven release files without credentials. It matched [the public checksums](release-control/published-downloads.json), built a clean consumer and passed all 156 MCP self-tests. It also checked the SDK manifest, ran the external Rust client offline and verified F2 in Lean 4.37.1 with the separately installed reviewer.
+
+[Release notes](release-control/RELEASE_NOTES.md) · [Verification program](release-control/deliver_alpha11.py) · [Workflow at delivery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/1189d6ef77481d682c0e4040c448431dd0384077/.github/workflows/deliver-alpha11.yml)
+
 ## Technical review
 
 All nine files in the [main proposal](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254791/attempts/1) match both the candidate and the reconstructed proposal. The [pinned inputs](release-control/alpha11-pins.json) bind 91 candidate source references and 146 Zeta-23 source references at two revisions. The verifier and generator digests match alpha.10. The new [kernel projection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/33286cb36dc2f90e27dacb76e0f907ab80747d94/docs/adr/kernel-projection.md) brings the bounded scope to 207 contracts, 5,276 reference cases and 269 controls. This check confirms source identities. Independent review of applicability, licensing and E6 remains separate.
