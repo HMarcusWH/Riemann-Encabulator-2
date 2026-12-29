@@ -130,3 +130,18 @@ For $s\le l$ the kernel is zero. For $s+r>h$ the source vanishes. Translation sh
 The CLI suite turns the parity shift and center into a short exact sequence, checks its connecting map and the identity cone, then compares the delayed differential and the stable target with the independently supplied couple. Omitting a filtration entry rejects replay.
 
 The second journey uses the same split triple to check the dimension relation and generate $[\mathbb Q[\epsilon]/(\epsilon^2)]=2[\mathbb Q]$ in a named presentation. Its section and inclusion give the basis $1,\epsilon$. A bounded action on this algebra induces the expected page-one product for levels 0 and 1. Replay rejects an invalid filtration, a missing operation and an added unrestricted group claim.
+
+## Finite flag and page ranks
+
+Use `engine_status` with guide `solver:flag_joint` or `solver:filtered_page_ranks` to obtain complete example requests. Keep the requested objective independent of the receipt. Both methods accept reduced rational strings and ordered basis columns. Both support empty inputs.
+
+| Goal | Method | Scope | Checked data |
+|---|---|---|---|
+| `flag.joint` | `flag_joint` | `finite_flags` | Two full bases in a common space of dimension at most 16. The joint multiset includes multiplicity. Relative position is the sorted list of right grades minus left grades. |
+| `spectral.page_ranks` | `filtered_page_ranks` | `finite_page_ranks` | A filtered differential on at most 12 generators. Grades range from −16 through 16. Rows of the conclusion contain page, dimension and differential rank. |
+
+Both use decreasing grades internally. The page proof gives normalized cochain degrees, filtration, image quadrants by source degree, every initial cell on each page and finite block dimensions. Cell fields are page, filtration, complementary degree, dimension and outgoing rank. For each match from level i to j the differential appears on page j−i. The following page loses one dimension at each endpoint. The zero differential is stable from page zero.
+
+In the worked example the original columns have no displacement three. Subtracting the second source from the first cancels the low row and leaves a differential of rank one on page three. The ranks are 1, 0, 0, 1, 0. Request `filtered_lifts` for representatives and `bounded_filtration` for a filtered target. No convergence or comparison map is inferred from the rank schedule.
+
+The Rust producer eliminates in grade order. Native replay and the Python reviewer rebuild intersections and ranks independently. The [research suite](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/shtuka/KIT.md) checks cell dimensions against explicit quotient pages. Lean proves the finite pivot count, mixed differences, endpoint recurrence and first stable index. The abstract image theorem requires the two local dimension charts and checked projection ranks. Neither the JSON parser nor the Rust implementation is formalized by that theorem.

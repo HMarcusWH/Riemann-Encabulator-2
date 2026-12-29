@@ -2087,7 +2087,7 @@
       "title": "Derive and compare spectral pages",
       "family": "06 / Towers and spectral sequences",
       "status": "ready",
-      "actions": "Supply the filtered complex or indexed exact couple. Check lifts and derived maps at the specified indices. Compare successive representatives to an independently computed target when the registered pilot applies.",
+      "actions": "Use flag_joint to compare two dual flags or filtered_page_ranks to locate nonzero differentials on a finite filtered complex. Request lifts for representatives. For an indexed exact couple, derive the specified maps and check the target separately.",
       "review": "The page comparison requires actual maps. Equal ranks, a long plateau or a finite prefix cannot establish convergence of an infinite family.",
       "tools": [
         "goal_plan",
@@ -2100,7 +2100,9 @@
           "derived_couple",
           "exact_couple_verify",
           "spectral_derive",
-          "spectral_infinity"
+          "spectral_infinity",
+          "flag_joint",
+          "filtered_page_ranks"
         ],
         "compositions": [
           "filtered_pages"
@@ -2111,7 +2113,9 @@
         "adapters": [
           "spectral_page",
           "couple_unrolled",
-          "spectral_infinity"
+          "spectral_infinity",
+          "flag_joint",
+          "spectral_page_ranks"
         ]
       },
       "stages": [
@@ -2129,7 +2133,11 @@
         "surviving classes",
         "E2",
         "E3",
-        "adjacent pages"
+        "adjacent pages",
+        "absolute shtuka",
+        "joint flags",
+        "page rank schedule",
+        "first stable page"
       ],
       "profiles": [
         "solver",

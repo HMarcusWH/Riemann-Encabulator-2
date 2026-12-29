@@ -33,6 +33,8 @@ The [latest comparison](PERFORMANCE.md#current-checkout) separates coverage, tim
 
 [Rust packages](API.md#rust-packages-and-entry-points) · [45 topic guides](#learn-by-task) · [65 programs](COOKBOOK.md) · [Research](#research-and-reproduction) · [Release](#release-and-qualification)
 
+[Absolute shtuka finite models and replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/shtuka/KIT.md)
+
 **Alpha.11 and MCP 0.9.0** · [240-question replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md) · [Historical end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) · [One goal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) · [Composed proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md) · [Boardman convergence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/BOARDMAN.md) · [Integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) · [Solver measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_PERFORMANCE.md)
 
 Use a [current checkout](GETTING_STARTED.md#replay-a-case-from-current-source) for the research planner and portable cases. Use the earlier [alpha.10 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10) to replay the previous release with MCP 0.8.0. The [package table](API.md#rust-packages-and-entry-points) maps each Cargo package to its Rust import. The [capability catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/CAPABILITIES.md) lists supported inputs, outputs and limits.

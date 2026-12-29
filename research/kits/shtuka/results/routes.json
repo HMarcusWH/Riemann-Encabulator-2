@@ -1,0 +1,155 @@
+{
+  "pilots": [
+    {
+      "target_dimension": 0,
+      "first_stable": 3,
+      "outer_nodes": 4,
+      "objective_met": true,
+      "formal": false,
+      "cli_handoff": true,
+      "negative_controls": 3
+    },
+    {
+      "target_dimension": 1,
+      "first_stable": 3,
+      "outer_nodes": 4,
+      "objective_met": true,
+      "formal": false,
+      "cli_handoff": true,
+      "negative_controls": 3
+    }
+  ],
+  "translated_outer": 51,
+  "moved_nodes": 51,
+  "other_controls": 5,
+  "family": {
+    "blocks": [
+      {
+        "index": -16,
+        "page": 17,
+        "first_stable": 18
+      },
+      {
+        "index": -15,
+        "page": 16,
+        "first_stable": 17
+      },
+      {
+        "index": -14,
+        "page": 15,
+        "first_stable": 16
+      },
+      {
+        "index": -13,
+        "page": 14,
+        "first_stable": 15
+      },
+      {
+        "index": -12,
+        "page": 13,
+        "first_stable": 14
+      },
+      {
+        "index": -11,
+        "page": 12,
+        "first_stable": 13
+      },
+      {
+        "index": -10,
+        "page": 11,
+        "first_stable": 12
+      },
+      {
+        "index": -9,
+        "page": 10,
+        "first_stable": 11
+      },
+      {
+        "index": -8,
+        "page": 9,
+        "first_stable": 10
+      },
+      {
+        "index": -7,
+        "page": 8,
+        "first_stable": 9
+      },
+      {
+        "index": -6,
+        "page": 7,
+        "first_stable": 8
+      },
+      {
+        "index": -5,
+        "page": 6,
+        "first_stable": 7
+      },
+      {
+        "index": -4,
+        "page": 5,
+        "first_stable": 6
+      },
+      {
+        "index": -3,
+        "page": 4,
+        "first_stable": 5
+      },
+      {
+        "index": -2,
+        "page": 3,
+        "first_stable": 4
+      },
+      {
+        "index": -1,
+        "page": 2,
+        "first_stable": 3
+      },
+      {
+        "index": 0,
+        "page": 1,
+        "first_stable": 2
+      },
+      {
+        "index": 1,
+        "page": 2,
+        "first_stable": 3
+      },
+      {
+        "index": 2,
+        "page": 3,
+        "first_stable": 4
+      },
+      {
+        "index": 3,
+        "page": 4,
+        "first_stable": 5
+      },
+      {
+        "index": 4,
+        "page": 5,
+        "first_stable": 6
+      },
+      {
+        "index": 5,
+        "page": 6,
+        "first_stable": 7
+      },
+      {
+        "index": 6,
+        "page": 7,
+        "first_stable": 8
+      },
+      {
+        "index": 7,
+        "page": 8,
+        "first_stable": 9
+      }
+    ],
+    "rank_certificates": 9,
+    "page_comparisons": 236
+  },
+  "goal_hashes": {
+    "kit": "cc2dc170165a18e363f799fb77c96a7d0870960c9d42a4802befa40a7e7ef837",
+    "solver": "9f0c95d7f8b2bc2e2579bcddc68577f80bd8929b0e084f9b49b53ace54cbea87"
+  }
+}

@@ -123,7 +123,7 @@ Both stdio and Streamable HTTP report the active profile at initialization or di
 | `{"guide":"graph:weil"}` | Rebuild a finite canonical source and check both spectral bounds. An optional portable proof covers only the shifted rational matrix. |
 | `{"guide":"journey:J02"}` | Move from a sequence guess to a checked recurrence and its tail. The old `sequence:S02` alias still works. [Replay all eight paths](../../docs/LINKED-WORKFLOWS.md). |
 | `{"guide":"condition:parametric"}` | In `solver-composition`, derive a condition on two integer weights. See [family checks](../../docs/CONDITION-DISCOVERY.md) for all ten examples. |
-| `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 52 methods across 39 goal kinds. |
+| `{"guide":"solver:q_sparse"}` | A complete single-goal request, its adapter and the selected provider's prerequisites. The `full`, `solver` and `solver-composition` profiles cover 54 methods across 41 goal kinds. |
 | `{"guide":"solver:auto_chain_exact"}` | A matrix exactness example with no pinned method. Try the two-attempt fallback below. |
 | `{"guide":"composition:integral_schur"}` | A wrapped composition request, applicable rules, separate solve and check availability and the offline commands. Requires `solver-composition`. |
 

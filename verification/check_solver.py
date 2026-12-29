@@ -235,7 +235,11 @@ def relation(goal, ev, bits):
     return dict(type="relation_member", decided=True, member=members[0]), cost
 
 
-def check(goal, evidence, bits=65536):
+class ReplayLimit(ValueError):
+    """A bounded checker ran out of resources before deciding the claim."""
+
+
+def check(goal, evidence, bits=65536, *, max_work=100_000):
     """Return only facts that survived a source-bound replay, plus case units."""
     try:
         need(evidence["goal_sha256"] == digest(goal), "evidence belongs to another question")
@@ -254,6 +258,15 @@ def check(goal, evidence, bits=65536):
         family = entry["family"]
         need(family in ("elliptic","homological","zeta","boardman"), "unsupported checker")
         module = load("check_solver_" + family)
+        if family == "homological" and entry["id"] in ("flag_joint", "filtered_page_ranks"):
+            need(type(max_work) is int and max_work > 0, "positive replay budget required")
+            size = len(raw(goal)) + len(raw(evidence))
+            cost = 1 + size // 64
+            budget = min(max_work, 100_000)
+            if size > 4 * 1024 * 1024 or cost >= budget:
+                raise ReplayLimit("flag replay exceeds byte or work limit")
+            work = module.check(goal, result, bits, max_work=budget - cost, limit_error=ReplayLimit)
+            return result["conclusion"], cost + work
         if family == "boardman":
             need(bits >= (65536 if goal["data"].get("family",{}).get("kind") in ("matrix","diagram") else 4096), "bit budget")
         if family == "elliptic":

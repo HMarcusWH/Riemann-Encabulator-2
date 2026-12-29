@@ -58,8 +58,21 @@ def check_decisions(baseline, report):
 def check(report):
     check_rust(report["rust"])
     methods = report["methods"]
-    expected = read(ROOT / "companions/solver/data/expected.json")
-    need(len(methods) == len(expected) == 52 and {r["route"] for r in methods} == set(expected), "methods")
+    # The original and closure records predate the two flag methods.
+    # Select the inventory by revision, never by the length of the supplied panel.
+    solver = ROOT / "companions/solver"
+    frozen = read(solver / "tests/composition_baselines/4d2b484/inventory.json")
+    original = {m["id"] for m in frozen["solver"]}
+    current = set(read(solver / "data/expected.json"))
+    need(len(original) == 52 and len(current) == 54 and
+         current == original | {"flag_joint", "filtered_page_ranks"}, "method inventory")
+    revision = report["composition"]["environment"]["revision"]
+    historical = revision in {
+        "218f24fc949f421376c631931d7b3d8cd486a3a7",
+        "694bffb8a6d5a306c66a2c114a19982b545a2e49",
+    }
+    expected = original if historical else current
+    need(len(methods) == len(expected) and {r["route"] for r in methods} == expected, "methods")
     for item in methods:
         need(all(item[key] > 0 for key in ("answer_bytes", "replay_bytes", "solve_ms", "cli_ms", "replay_ms")),
              item["route"])

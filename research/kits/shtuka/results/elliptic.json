@@ -1,0 +1,24 @@
+{
+  "sources": 3,
+  "frames": 450,
+  "signed_terms": 10800,
+  "distinct_labels": 9600,
+  "shared_triples": 600,
+  "different_pairs_with_same_shift": 450,
+  "rank_certificates": 17332,
+  "outer_member": true,
+  "projection": {
+    "reference_passed": true,
+    "low_row": [
+      "1",
+      "1"
+    ],
+    "image_x0": [
+      "1",
+      "-1"
+    ],
+    "residual_at_y3": "-1",
+    "delayed_rank": 1,
+    "negative_controls": 2
+  }
+}

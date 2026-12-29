@@ -71,7 +71,10 @@ class Inline(unittest.TestCase):
         from typing import get_args
         from encabulator_mcp.case_proposals import Adapter
 
-        adapters = api.case_adapters()["adapters"]
+        from encabulator_mcp.__main__ import check_result
+        inventory = api.case_adapters()
+        check_result("case_adapters", inventory)
+        adapters = inventory["adapters"]
         self.assertEqual({e["adapter"] for e in adapters}, set(api._engine().ADAPTERS))
         self.assertGreaterEqual(len(adapters), 38)
         for entry in adapters:
@@ -234,7 +237,7 @@ class Inline(unittest.TestCase):
             entries = api.case_adapters()["adapters"]
             missing = {row["adapter"]: row["generator_missing"] for row in entries if row.get("generator_missing")}
             solvers = {r["adapter"] for r in api._engine().SOLVER_ROUTES}
-            self.assertEqual(len(solvers), 39)
+            self.assertEqual(len(solvers), 41)
             expected = solvers | {"support_enlargement", "cubical_lift", "linear_certificate"}
             self.assertEqual(missing, {k: ["ENCABULATOR_NATIVE"] for k in expected})
             for row in entries:

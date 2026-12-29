@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 pub mod client;
 pub mod elliptic;
+pub mod flags;
 pub mod homological;
 pub mod ic;
 pub mod ic_causal;

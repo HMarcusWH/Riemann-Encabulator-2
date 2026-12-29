@@ -61,7 +61,7 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                         self.assertIn("both returned digests", item["follow_up"])
         guide = guidance.start("solver-composition")
         methods = guide["solver"]["methods_by_goal"]
-        self.assertEqual((len(methods), sum(map(len, methods.values()))), (39, 52))
+        self.assertEqual((len(methods), sum(map(len, methods.values()))), (41, 54))
         with patch("encabulator_mcp.service.capabilities", return_value=capabilities("solver-composition")):
             for goal, providers in methods.items():
                 for method in providers:

@@ -1,0 +1,32 @@
+{
+  "joint_per_pair": [
+    [
+      0,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "pairs_checked": 6,
+  "same_level_two_summary": true,
+  "exp_rk": "256",
+  "wt": "12",
+  "triple_intersections": [
+    1,
+    0
+  ],
+  "full_interval_bars_at_level_one": [
+    1,
+    0
+  ],
+  "wrong_goal_rejected": true,
+  "distinct_jet_sources_same_bands": true,
+  "compiler_rejected_boolean": true,
+  "verifier_rejected_boolean": true
+}

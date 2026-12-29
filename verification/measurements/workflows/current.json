@@ -2,7 +2,7 @@
   "format": "encabulator/discovery-evaluation-v1",
   "method": "deterministic_no_model",
   "search_source_sha256": "a060034efbc8d2b84106c8fcceedeb8bc4a4b76d46d127a97094366f84a83d7b",
-  "registry_sha256": "5bfc22941b5183429195990edcf14091e74f094b6bff6a4c9cf97046a38c5e4c",
+  "registry_sha256": "004178b707c74f676a23b22c5323b17ac5cd1eb10737769b41e9daaf0e6b81b7",
   "guide_bytes": {
     "max": 3528,
     "median": 2080.0
@@ -54,8 +54,8 @@
           "index": 3,
           "ids": [
             "W43",
-            "W03",
-            "W67"
+            "W51",
+            "W03"
           ],
           "expected": [
             "W43"
@@ -64,14 +64,14 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 764
+          "search_bytes": 812
         },
         {
           "index": 4,
           "ids": [
             "W54",
             "F01",
-            "W51"
+            "F03"
           ],
           "expected": [
             "W54"
@@ -80,7 +80,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 696
+          "search_bytes": 653
         },
         {
           "index": 5,
@@ -140,7 +140,7 @@
           "ids": [
             "W52",
             "W67",
-            "F01"
+            "W51"
           ],
           "expected": [
             "W52"
@@ -149,7 +149,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 706
+          "search_bytes": 747
         },
         {
           "index": 10,
@@ -172,7 +172,7 @@
           "ids": [
             "W55",
             "F07",
-            "W64"
+            "W51"
           ],
           "expected": [
             "W55"
@@ -181,7 +181,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 778
+          "search_bytes": 783
         },
         {
           "index": 12,
@@ -384,8 +384,8 @@
           "index": 25,
           "ids": [
             "W57",
-            "W67",
-            "W51"
+            "W51",
+            "W67"
           ],
           "expected": [
             "W57"
@@ -442,7 +442,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 893
+          "search_bytes": 882
         },
         {
           "index": 29,
@@ -458,7 +458,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 840
+          "search_bytes": 829
         },
         {
           "index": 30,
@@ -565,7 +565,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 908
+          "search_bytes": 897
         },
         {
           "index": 4,
@@ -613,7 +613,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 896
+          "search_bytes": 882
         },
         {
           "index": 7,
@@ -813,7 +813,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 893
+          "search_bytes": 882
         },
         {
           "index": 20,
@@ -845,7 +845,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 831
+          "search_bytes": 820
         },
         {
           "index": 22,
@@ -861,7 +861,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 893
+          "search_bytes": 882
         },
         {
           "index": 23,
@@ -900,7 +900,7 @@
           "ids": [
             "W25",
             "F03",
-            "W51"
+            "W30"
           ],
           "expected": [
             "W25"
@@ -909,7 +909,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 728
+          "search_bytes": 853
         },
         {
           "index": 26,
@@ -955,7 +955,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 1023
+          "search_bytes": 1009
         },
         {
           "index": 29,
@@ -1056,7 +1056,7 @@
           "ids": [
             "W35",
             "W37",
-            "W26"
+            "W51"
           ],
           "expected": [
             "W35"
@@ -1065,7 +1065,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 901
+          "search_bytes": 862
         },
         {
           "index": 36,
@@ -1116,8 +1116,8 @@
           "index": 39,
           "ids": [
             "W39",
-            "W13",
-            "W31"
+            "W31",
+            "W13"
           ],
           "expected": [
             "W39"
@@ -1213,7 +1213,7 @@
           "ids": [
             "W45",
             "W70",
-            "F07"
+            "W51"
           ],
           "expected": [
             "W45"
@@ -1222,7 +1222,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 765
+          "search_bytes": 779
         },
         {
           "index": 46,
@@ -1275,8 +1275,8 @@
           "index": 49,
           "ids": [
             "W49",
-            "W69",
-            "W59"
+            "W51",
+            "W69"
           ],
           "expected": [
             "W49"
@@ -1285,7 +1285,7 @@
           "first": true,
           "top3": true,
           "stop": false,
-          "search_bytes": 713
+          "search_bytes": 760
         },
         {
           "index": 50,

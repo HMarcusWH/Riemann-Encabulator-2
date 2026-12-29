@@ -51,6 +51,23 @@ class Measurements(unittest.TestCase):
                                        encoding="utf-8")
         self.assertEqual(text, (folder / "RESULTS.md").read_text(encoding="utf-8"))
 
+    def test_inventory_depends_on_revision(self):
+        check = runpy.run_path(str(HERE / "solver.py"))["check"]
+        report = read("solver")
+        report["methods"][0]["route"] = "flag_joint"
+        with self.assertRaisesRegex(ValueError, "methods"):
+            check(report)
+        report = read("solver")
+        report["composition"]["environment"]["revision"] = "f" * 40
+        with self.assertRaisesRegex(ValueError, "methods"):
+            check(report)
+        for route in ("flag_joint", "filtered_page_ranks"):
+            report["methods"].append(dict(report["methods"][0], route=route))
+        check(report)
+        report["methods"][-1]["route"] = "flag_joint"
+        with self.assertRaisesRegex(ValueError, "methods"):
+            check(report)
+
     def test_solver(self):
         check = runpy.run_path(str(HERE / "solver.py"))["check"]
         report = check(read("solver"))

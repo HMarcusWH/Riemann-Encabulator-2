@@ -1,12 +1,12 @@
 # Solve a finite question and replay the evidence
 
-[Replay all 52 method guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#reproduce) · [Check all 48 original requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs)
+[Replay the original 52 method guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#reproduce) · [Check all 48 original requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs)
 
 The [alpha.11 release and MCP 0.9.0](RELEASE_STATUS.md#alpha11-release-evidence) extend the bounded workflows from [issue #63](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/63). Use a matching checkout, wheel and native executable. Alpha.11 adds [kernel projection](adr/kernel-projection.md) to the [four graded operations](../verification/scope_fragments/solver-bounded-core.json) introduced in alpha.10. The solver ships as a [standalone SDK](ALPHA11.md#external-rust-client) with private Rust dependencies. The full MCP distribution includes the native solver executable. Installing the core Rust crate alone gives access to the bounded operations.
 
 For inverse systems, unrolled couples and recurrence-based obstructions see the [Boardman specification](BOARDMAN.md). The executable presentations are finite descriptions of potentially infinite objects.
 
-For filtered integer cochains choose [independent blocks](INTEGRAL-COMPRESSION.md) or [interacting periods](CAUSAL-COMPRESSION.md). Both use the composition interface, as do the [presented map and cyclic tower examples](SOLVER_COMPOSITION.md#compare-three-integral-questions). The original catalogue of 52 individual methods stays available.
+For filtered integer cochains choose [independent blocks](INTEGRAL-COMPRESSION.md) or [interacting periods](CAUSAL-COMPRESSION.md). Both use the composition interface, as do the [presented map and cyclic tower examples](SOLVER_COMPOSITION.md#compare-three-integral-questions). The original 52 methods remain available. The [finite flag and page rank methods](SOLVER_HOMOLOGICAL.md#finite-flag-and-page-ranks) bring the total to 54. Use `flag_joint` for two ordered bases, `filtered_page_ranks` for a full finite schedule and `filtered_lifts` for representative vectors.
 
 For a goal that depends on several answers, start with [composition](SOLVER_COMPOSITION.md). Its request fixes one shared subject, the order of quantifiers and any required route. An independent checker reconstructs the obligations and checks the chosen witnesses. The two composition calls are opt-in. The eight-tool solver profile and individual goal formats are unchanged.
 
@@ -69,7 +69,7 @@ Resume runs the single unresolved root again using the caller's revised limits. 
 
 Use the [Rust entry points](../companions/solver/README.md) directly or run `encabulator-solver catalogue`. The native bridge provides `plan`, `solve`, `check` and `capabilities`, each with a fixed dispatch path. The file CLI also provides `expect`. It refuses to overwrite a case directory.
 
-For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 52 routes for 39 new goal kinds. The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
+For an [installed MCP server](../companions/mcp/README.md#solver-workflow-in-this-checkout), choose `--profile solver` or the default `full`. Read `encabulator://solver/v1/relation.member` for examples, objectives and obligations. Use `case_adapters` with an adapter name for a method list. There are 54 routes for 41 goal kinds, including [finite flag and page ranks](SOLVER_HOMOLOGICAL.md#finite-flag-and-page-ranks). The other 41 case adapters remain available. A client can check the server's actual installed providers with `engine_status`.
 
 | Call | What to keep | What the response establishes |
 | --- | --- | --- |

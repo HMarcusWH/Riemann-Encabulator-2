@@ -1,0 +1,117 @@
+{
+  "bars": {
+    "through": {
+      "intervals": 6,
+      "bars": [
+        [
+          "1",
+          "4"
+        ],
+        [
+          "2",
+          "3"
+        ]
+      ]
+    },
+    "relay": {
+      "intervals": 6,
+      "bars": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "4"
+        ]
+      ]
+    },
+    "turn": {
+      "intervals": 3,
+      "bars": [
+        [
+          "1",
+          "2"
+        ],
+        [
+          "2",
+          "5"
+        ]
+      ]
+    }
+  },
+  "rees": {
+    "ordered_pairs": 484,
+    "lengths": 4356,
+    "layer_queries": 25,
+    "closure_checks": 44,
+    "failed_stability_residual": 1,
+    "rejected_controls": 2
+  },
+  "jets": {
+    "aligned": {
+      "vanishing": 3,
+      "measured": 3,
+      "all_erasure_common": 3,
+      "reconstructible": [
+        [
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "missing_leaf_rejected": 4
+    },
+    "crossed": {
+      "vanishing": 2,
+      "measured": 4,
+      "all_erasure_common": 0,
+      "reconstructible": [
+        [
+          false,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          false
+        ]
+      ],
+      "missing_leaf_rejected": 4
+    }
+  }
+}

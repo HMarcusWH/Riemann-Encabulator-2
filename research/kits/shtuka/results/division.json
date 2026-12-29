@@ -1,0 +1,13 @@
+{
+  "s1_basis_tests": 57,
+  "s2_profile_triples": 729,
+  "s3_single_site": {
+    "included": 96,
+    "obstructed": 192
+  },
+  "s3_collision": [
+    "included",
+    "obstructed",
+    "vacuous"
+  ]
+}

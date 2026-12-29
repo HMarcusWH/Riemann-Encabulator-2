@@ -1,0 +1,10 @@
+{
+  "H": 3,
+  "rank": 2,
+  "flags": 22,
+  "ordered_pairs": 484,
+  "shifted_lengths": 4356,
+  "stable_round_trips": 22,
+  "rejected_resonant": true,
+  "rejected_nonmodule": true
+}

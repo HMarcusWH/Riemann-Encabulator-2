@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -169,8 +170,11 @@ def probe_manifest(api, revision, enabled, source, historical):
     current = api.case_adapters()
     entries = {item["adapter"]: item for item in current["adapters"]}
     assert len(entries) == current["count"] == len(current["adapters"])
-    if historical:
-        assert current["count"] == expected["count"]
+    assert current["count"] == expected["count"] + (0 if historical else 2)
+    if not historical:
+        assert set(entries) - {x["adapter"] for x in expected["adapters"]} == {
+            "flag_joint", "spectral_page_ranks"
+        }
     for entry in expected["adapters"]:
         name = entry["adapter"]
         actual = deepcopy(entries[name])
@@ -223,7 +227,13 @@ def evaluate(revision, checkout, historical):
 
     inventory = fixture(revision, "inventory")
     rows = [{k: r[k] for k in ("goal", "id", "family", "scope", "adapter")} for r in solver.ROUTES]
-    assert rows == inventory["solver"]
+    additions = [] if historical else [
+        dict(goal="flag.joint", id="flag_joint", family="homological",
+             scope="finite_flags", adapter="flag_joint"),
+        dict(goal="spectral.page_ranks", id="filtered_page_ranks", family="homological",
+             scope="finite_page_ranks", adapter="spectral_page_ranks"),
+    ]
+    assert rows == inventory["solver"] + additions
     assert sorted(get_args(Adapter)) == inventory["direct"]
     assert proof_graph.RULES == inventory["analytical_graph_rules"]
     active = {k: list(v[:2]) for k, v in rules.RULES.items()}
@@ -243,8 +253,49 @@ def evaluate(revision, checkout, historical):
           "disabled providers, six disk and inline cases, 28 pages and seven bounded targets")
 
 
+def archived_proofs():
+    """Only the fixed alpha.11 proofs may retain the prior checker identity."""
+    panel = ROOT / "verification/measurements/alpha11"
+    campaign = runpy.run_path(str(panel / "qualify.py"))
+    verifier = campaign["verifier"]()
+    expected = verifier.load("check_composition_archived").ALPHA11
+    seen = set()
+    for name in ("development", "holdout"):
+        rows = (panel / (name + ".jsonl")).read_bytes().splitlines()
+        archive = (panel / "results" / (name + ".proofs.jsonl")).read_bytes().splitlines()
+        for row, receipt in zip(rows, archive, strict=True):
+            proof = json.loads(receipt)["result"]["proof"]
+            if not proof:
+                continue
+            request = json.loads(row)["request"]
+            kind = request["objects"][request["subject"]]["kind"]
+            assert proof["request_sha256"] == verifier.digest(request)
+            seen.add(verifier.digest(proof))
+            # A different pin or candidate must lose the historical exception.
+            for field in ("registry_sha256", "checker_sha256"):
+                try:
+                    verifier.check(request, dict(proof, **{field: "0" * 64}))
+                except ValueError as exc:
+                    assert "changed request, scope, checker or selected plan" in str(exc)
+                else:
+                    raise AssertionError("altered archive metadata was accepted")
+            # Exercise the algebra under the live pin too. A changed historical
+            # identity alone must not account for a rejected arithmetic control.
+            current = dict(proof, checker_sha256=verifier.checker_identity(kind))
+            question, altered = campaign["mutate"](verifier, request, current, "arithmetic")
+            try:
+                verifier.check(question, altered)
+            except ValueError as exc:
+                assert "changed request, scope, checker" not in str(exc)
+                assert "unavailable" not in str(exc)
+            else:
+                raise AssertionError("changed arithmetic was accepted")
+    assert len(seen) == 192 and seen == expected
+
+
 def main():
     frozen()
+    archived_proofs()
     print("Verified 37- and 52-method inventories, paired adapter manifests and corpus pin", flush=True)
     env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
     for revision in COUNTS:

@@ -1,0 +1,1 @@
+{"format":"re2-research/flag-profile-v1","goal_sha256":"79b0b428222a0071b4bc37e1e0630a961c9ba794c88c95b95dd78b3c77b8d8cb","result":{"joint":[[2,0],[2,2]],"leaks":[[1,1],[2,1]],"max_shift":-2,"pos":[-2,0],"preserves":false,"shear_distance":4}}
