@@ -91,3 +91,127 @@ pub fn match_flags(
     }
     Ok(pairs)
 }
+
+/// A nonzero defect certifies the failure of the requested filtration shift.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Defect {
+    /// None means every shift works, because the map is zero.
+    pub greatest_shift: Option<i32>,
+    pub leaks: Vec<(i32, usize)>,
+    pub shear_distance: usize,
+}
+
+/// Compute the shift bound from the pairs and check each leakage separately
+/// as the projected rank of f(F^p) modulo G^(p+shift).
+pub fn filtered_defect(
+    columns: &[Vec<Q>],
+    source: &[i32],
+    target: &[i32],
+    shift: i32,
+    b: &mut Meter,
+) -> Result<Defect, String> {
+    if !(-33..=33).contains(&shift) {
+        return Err("requested shift outside -33..33".into());
+    }
+    let pairs = match_image(columns, source, target, b)?;
+    let greatest_shift = pairs.iter().map(|(i, j)| j - i).min();
+    let mut leaks = Vec::new();
+    let mut distance = 0;
+    let first = target.iter().min().copied().unwrap_or(0) - shift + 1;
+    let last = source.iter().max().copied().unwrap_or(0);
+    for p in first..=last {
+        b.charge(1 + source.len() * target.len() + pairs.len())?;
+        let low: Vec<_> = target
+            .iter()
+            .enumerate()
+            .filter(|(_, j)| **j < p + shift)
+            .map(|(i, _)| i)
+            .collect();
+        let image: Vec<Vec<_>> = columns
+            .iter()
+            .zip(source)
+            .filter(|(_, i)| **i >= p)
+            .map(|(c, _)| low.iter().map(|&j| c[j].clone()).collect())
+            .collect();
+        let rank = super::bands::reduce(low.len(), &[], &image, b)?
+            .selected
+            .len();
+        if rank
+            != pairs
+                .iter()
+                .filter(|&&(i, j)| i >= p && j < p + shift)
+                .count()
+        {
+            return Err("projected rank disagrees with flag matching".into());
+        }
+        if rank > 0 {
+            leaks.push((p, rank));
+        }
+        distance += 2 * rank;
+    }
+    if greatest_shift.is_none_or(|s| s >= shift) != leaks.is_empty() {
+        return Err("inconsistent shift bound".into());
+    }
+    Ok(Defect {
+        greatest_shift,
+        leaks,
+        shear_distance: distance,
+    })
+}
+
+#[cfg(test)]
+mod defect_tests {
+    use super::super::bands::q;
+    use super::*;
+    use enc_core::{
+        filtered_map::preserves,
+        wide::{Rational128 as W, Rational128Matrix as M},
+    };
+    #[test]
+    fn empty_rectangular_maps_preserve_every_shift() {
+        let mut b = Meter::new(1_000_000, 256);
+        let expected = Defect {
+            greatest_shift: None,
+            leaks: vec![],
+            shear_distance: 0,
+        };
+        for shift in [-33, 0, 33] {
+            assert_eq!(
+                filtered_defect(&[], &[], &[-16, 16], shift, &mut b).unwrap(),
+                expected
+            );
+            assert_eq!(
+                filtered_defect(&[vec![], vec![]], &[-16, 16], &[], shift, &mut b).unwrap(),
+                expected
+            );
+            assert_eq!(
+                filtered_defect(&[], &[], &[], shift, &mut b).unwrap(),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn leaks_match_the_core_shift_predicate() {
+        let src = [2, 2, 0];
+        let dst = [0, 2];
+        let a = [vec![q(1), q(2)], vec![q(2), q(1)], vec![q(1), q(0)]];
+        let data = [1, 2, 1, 2, 1, 0].map(W::from_i128);
+        let mut b = Meter::new(1_000_000, 256);
+        for shift in [-33, -2, -1, 0, 1, 33] {
+            let d = filtered_defect(&a, &src, &dst, shift, &mut b).unwrap();
+            assert_eq!(d.greatest_shift, Some(-2));
+            assert_eq!(
+                d.leaks.is_empty(),
+                preserves(&src, &dst, M::new(2, 3, &data).unwrap(), shift).unwrap()
+            );
+            if shift == 0 {
+                assert_eq!(d.leaks, vec![(1, 1), (2, 1)]);
+                assert_eq!(d.shear_distance, 4);
+            }
+        }
+        let empty = filtered_defect(&[vec![q(0)]], &[2], &[0], 33, &mut b).unwrap();
+        assert_eq!(empty.greatest_shift, None);
+        assert!(empty.leaks.is_empty());
+    }
+}

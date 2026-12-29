@@ -9,7 +9,7 @@
 //! If d = det A and H = adj A, then A⁻¹ = H/d and S = (d F − C H B)/d.
 //! For products and completions, d must have unit constant coefficient. On
 //! finite support it must be a polynomial unit, since the inverse of A on
-//! the free Z[z]-module would also commute with z. Both tests concern this
+//! the free `Z[z]`-module would also commute with z. Both tests concern this
 //! choice of pivot, not all possible changes of basis.
 use num_bigint::BigInt as Z;
 use num_traits::{One, Signed, Zero};

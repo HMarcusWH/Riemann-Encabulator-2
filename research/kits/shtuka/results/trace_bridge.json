@@ -1,0 +1,93 @@
+{
+  "sources_checked": 5,
+  "operator_words": {
+    "models": [
+      "zero",
+      "E11",
+      "E12",
+      "E21",
+      "E22"
+    ],
+    "predictions": [
+      {
+        "query": "I",
+        "values": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "query": "H",
+        "values": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "-1"
+        ]
+      },
+      {
+        "query": "P",
+        "values": [
+          "0",
+          "0",
+          "1",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "query": "J",
+        "values": [
+          "0",
+          "0",
+          "-1",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "query": "U",
+        "values": [
+          "0",
+          "1",
+          "2",
+          "1",
+          "3"
+        ]
+      }
+    ],
+    "chosen": "U",
+    "largest_cell": 2,
+    "partition": [
+      [
+        "zero"
+      ],
+      [
+        "E11",
+        "E21"
+      ],
+      [
+        "E12"
+      ],
+      [
+        "E22"
+      ]
+    ],
+    "objective": "one_step_minimax"
+  },
+  "conjugation": {
+    "two_diagonal_rows": "forced",
+    "first_row_only": "ambiguous",
+    "kernel_witness": "E22",
+    "closure": "quotient",
+    "closure_basis": [
+      "E11",
+      "E22"
+    ]
+  },
+  "mutations_rejected": 4
+}

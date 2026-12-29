@@ -36,3 +36,39 @@ python3 -IBS research/kits/shtuka/bench.py --solver "$SOLVER" --out /tmp/flag-be
 ```
 
 Set `SOLVER` to the built `encabulator-solver` executable. The checked-in `benchmarks.json` contains seven-trial medians. On the delayed fixture the rank method used 896 evidence bytes for one solve. Five individual lift solves used 3,831 bytes. The latter also return explicit witnesses. The CLI timing includes process startup and native replay. Independent Python replay is timed separately. The measurements do not select a default route.
+
+## Applications and evidence
+
+Only `flag.joint` and `spectral.page_ranks` add public solver goals. Both use the normal solver request, native replay, independent Python checker and installed MCP worker. Use `spectral.page` for actual quotient lifts. Only replayed lift evidence can cross the existing `page_target_v1` boundary. The rank schedule can help select a page to construct.
+
+The other operations are Rust APIs. Their finite limits are part of the contract.
+
+| Entry point | What to keep and verify |
+|---|---|
+| `joint::filtered_defect` | Check each projected leakage rank against the joint pairs. A zero map has no greatest finite shift. Request a shift from −33 through 33. |
+| `jets::lift`, `jets::verify` | Supply the original ordered sites including infinity. Check the Taylor basis by repeated division or reversal. Dimension times order and site count are each at most 12. The largest lifted grade is 16. |
+| `jets::erasure_recovery` | Keep each lost row index, checked reduction and the common subspace. Nonempty retained panels export ordinary `relation.batch` goals in groups of at most 64 targets. For the aligned and crossed examples every retained rank is three. The common dimensions are three and zero. |
+| `division::{Form, Split, Inclusion}` | Check the normalization, quotient and canonical remainder or vacuity at the strict total-degree cap (at most 33). Each site profile has total multiplicity at most 16. Collisions use the maximum required order at a sum. |
+| `transport::Relation`, `transport::inspect_action` | Include the vertical space in a relation image. Check generator commutation and each dual containment separately. The action result concerns only the supplied operators. |
+| `transport::trace_form`, `transport::check_scaled_decoder`, `transport::trace_transport` | Check unit and multiplication, detect a radical, verify the supplied scale and replay both directions on the attainable images. Retain any obstruction. Recompute from the original probes and conjugator when checking external data. |
+
+The `--re2` comparison exercises the translated Boardman towers, nonuniform finite blocks, elliptic signed labels, shared reductions and observation tests. Retain the signed elliptic label even when shifts agree. Keep the condition-discovery coverage test, contraction proofs and tower obligations separate. The jet panels provide linear recovery data. A cost model and a specified loss policy are still needed to select a charged design.
+
+### Reproduce the native and independent checks
+
+From the repository root with the pinned Rust toolchain, Lean 4.37.1 and Python 3.12, run the following in addition to the commands above.
+
+```sh
+cargo test --locked --release --manifest-path companions/solver/Cargo.toml
+cargo test --locked --release --manifest-path companions/mcp/native/Cargo.toml
+python3 -IBS companions/solver/tests/test_flag_ranks.py --solver "$SOLVER"
+python3 -IB companions/mcp/build_review_examples.py "$SOLVER" --check
+```
+
+The Python checker recomputes ranks directly. The native reviewer checks fresh minor and kernel certificates. Work and intermediate coefficient growth depend on the algorithm. Exhaustion in one reviewer leaves that review incomplete. A successful result elsewhere cannot override a failed check.
+
+### Lean scope
+
+`FlagReduction` proves that the computed ordered rational columns preserve spans, identify the kernel of projection and give the mixed ranks. `FlagSchedule` imports it and `FlagPages` to derive cell counts, gaps, stability and the finite block identity. The quotient-image interpretation requires its two local dimension charts. `FlagBands` covers the finite incidence and layer laws under its stated coordinate hypotheses. `FlagDivision` includes the weighted Taylor identities and split-site criterion with explicit local and CRT hypotheses. `FlagTransport` covers the finite relation and transport identities.
+
+The Lean harness pins the sources, builds imported files in a temporary directory, treats warnings as errors and checks each listed declaration's axioms. The proofs do not establish equivalence of the Rust or Python programs with their mathematical models. The general arithmetic existence, integral representation and infinite convergence problems remain open here.
