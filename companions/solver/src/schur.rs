@@ -168,3 +168,64 @@ pub fn check(g: &V, cert: &V, b: &mut Meter) -> R<()> {
     let checked = contraction::certificate(&problem, Some(cert), b)?;
     need(checked == *cert, "incorrect integral Schur certificate")
 }
+
+/// A Smith certificate in each true degree at every jump of A and E.
+/// A's omitted intervals equal the next jump, E is zero off the jumps.
+/// We retain V and V^-1 so the reviewer can lift cycles and test relations.
+pub(crate) fn sections(x: &V, supplied: Option<&V>, meter: &mut Meter) -> R<V> {
+    let weights = array(&x["weights"])?
+        .iter()
+        .map(|w| {
+            array(w)?
+                .iter()
+                .map(|z| z.as_i64().ok_or("integer weight".into()))
+                .collect::<R<Vec<_>>>()
+        })
+        .collect::<R<Vec<_>>>()?;
+    let d = array(&x["differentials"])?
+        .iter()
+        .enumerate()
+        .map(|(i, f)| Mat::parse(f, weights[i + 1].len(), weights[i].len(), meter.max_bits))
+        .collect::<R<Vec<_>>>()?;
+    let mut result = Vec::new();
+    for level in weights.iter().flatten().copied().collect::<BTreeSet<_>>() {
+        let mut row = json!({"level":level});
+        for key in ["A", "E"] {
+            let at = weights
+                .iter()
+                .map(|w| {
+                    w.iter()
+                        .enumerate()
+                        .filter_map(|(i, &t)| (t == level || key == "A" && t > level).then_some(i))
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>();
+            let mut certs = vec![];
+            for (j, f) in d.iter().enumerate() {
+                let part = f.submatrix(&at[j + 1], &at[j]);
+                meter.charge(1 + part.nrows() * part.ncols())?;
+                let proof = if part.nrows() == 0 || part.ncols() == 0 {
+                    V::Null
+                } else {
+                    smith::wire(&smith::certified(
+                        &part,
+                        supplied.map(|s| &s[result.len()][key]["smith"][j]),
+                        meter,
+                    )?)
+                };
+                certs.push(proof);
+            }
+            row[key] = json!({"coordinates":at,"smith":certs});
+        }
+        result.push(row);
+    }
+    Ok(V::Array(result))
+}
+
+pub(crate) fn simultaneous(system: &V, rational: bool, prior: Option<&V>, b: &mut Meter) -> R<V> {
+    let m = array(&system["rhs"])?.len();
+    let n = array(&system["matrix"][0])?.len();
+    let d = Mat::parse(&system["matrix"], m, n, b.max_bits)?;
+    let rhs = matrix::vector(&system["rhs"], m, b.max_bits)?;
+    smith::simultaneous(&d, &rhs, rational, prior, b)
+}

@@ -2766,6 +2766,268 @@
         "custom Lean",
         "arbitrary spectral sequence"
       ]
+    },
+    "W64": {
+      "title": "Derive convergence from a contraction",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "one graded integral cochain complex, target direction, permitted rules and work limits",
+      "actions": "Use composition:contracted_convergence with contraction_to_couple_v1. Check request_actions and keep formal enabled. Use linked_review for the J06 v2 reduction prefix and again after solving. Resume a stopped search with its own checkpoint and larger limits. If a residual prevents a decision, automatic rank zero permits backtracking. A prescribed pivot stays fixed.",
+      "review": "Check source_sha256, target, formal_scope and the independent Lean receipt. A stopped prefix has four remaining obligations.",
+      "aliases": [
+        "contraction to couple",
+        "graded cohomology",
+        "source theorem",
+        "J06 v2",
+        "source complex",
+        "contraction of a filtered complex",
+        "pivot backtracking",
+        "convergence from a reduction"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve",
+        "linked_review"
+      ],
+      "links": {
+        "compositions": [
+          "contracted_convergence"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
+    },
+    "W65": {
+      "title": "Compare sums, products and completions",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "fixed integral causal bands and a separate request per assembly",
+      "actions": "Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two. For a delayed matrix, inspect the kernel basis at couples.kernel. The rational check DP = 0 and P + BD = I can be replayed as ctr:SOLVER-KERNEL-PROJECTION. For increasing ranks over Z/2, use the alternate subject in composition:variable_lag.",
+      "review": "Require support preservation for sums. A nonpolynomial inverse blocks that pivot. Only a source refutation proves failure.",
+      "aliases": [
+        "partial sums",
+        "incomplete target",
+        "nonpolynomial inverse",
+        "causal support",
+        "variable_lag",
+        "countable_sweep",
+        "direct sum",
+        "Schur complement",
+        "completion of a sum",
+        "changing rank",
+        "cyclic streams"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "contracted_convergence",
+          "causal_complex",
+          "variable_lag",
+          "countable_sweep"
+        ],
+        "core": [
+          "SOLVER-KERNEL-PROJECTION"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
+    },
+    "W66": {
+      "title": "Find one signed tensor for all panels",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "ordered cyclic factors, degrees, signed panels, relations and optional factors",
+      "actions": "Use joint_tensor_lift. Supply LR or RL coefficients in their own basis order. Encode extra linear conditions as panels. Preserve the shared denominator over Q.",
+      "review": "Check every relation, sign and right side. A modular separator over Z need not obstruct Q. Supplied factors fix the tested pure representative.",
+      "aliases": [
+        "Koszul panel",
+        "shared tensor",
+        "simultaneous lift",
+        "congruence separator",
+        "joint signed lift",
+        "graded tensor equations"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "joint_tensor_lift"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
+    },
+    "W67": {
+      "title": "Specialize a convergence condition",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "submitted law, parameter assignment and target",
+      "actions": "Use parametric for discovery. Check the source formula and run composition.py specialize on the saved proof. Use tower_section to seek a common polynomial section on a finite head and a polynomial tail. Use product_difference for a constant integer rank-one transition. A nonunit of absolute value above one has an alternating obstruction. A differential matrix with degrees provides crossing coverage after the square-zero check. Use graded_adapter for the qualified symmetric interval family. The diagonal has strong limit and nonzero W. For transition {law: square_reset, between: '2', start: 5}, every coordinate hits a zero map at a square plus five. Ask product_difference for a proof for all right sides.",
+      "review": "Record the direction of implication. Failure of a section of bounded degree alone leaves the product difference open.",
+      "aliases": [
+        "tower section",
+        "polynomial right inverse",
+        "specialize formula",
+        "product_difference",
+        "specialize a convergence condition",
+        "two-state shift",
+        "square reset"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "parametric",
+          "tower_section",
+          "product_difference",
+          "graded_adapter"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
+    },
+    "W68": {
+      "title": "Decode a signed LP into a support witness",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "J07 v2 support goal, ordered labels, normalized LP certificate and portable proof",
+      "actions": "Call linked_review with lp, export and labels. The program orders positive variables before negative ones. Add exclusion on restart for minimality.",
+      "review": "Check the decoded kernel equation, pairing one and minimum_proved separately. Preserve the feasibility receipt across restarts.",
+      "aliases": [
+        "LP to support",
+        "signed variables",
+        "portable optimum",
+        "signed support",
+        "support lower bound"
+      ],
+      "tools": [
+        "linked_review"
+      ],
+      "links": {},
+      "stages": [],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
+    },
+    "W69": {
+      "title": "Compare two split K0 classes",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "named dimensions, split triples, two integer classes and comparison",
+      "actions": "Choose presentation for the named relations or dimension for rational vector spaces. Run k0_comparison. Keep the category, degree, coefficients and relation list attached. Use finite_field_prediction for conditional positive-degree orders. Verify the prime power and keep finite_field_K_group_comparison open until supplied. Use k_calculation for a bounded field reduction, Smith presentation, symbol or split flag. Inspect calculation and higher_comparison separately.",
+      "review": "Inspect the common relation coefficients or separator. No claim about higher groups or Adams weights follows.",
+      "aliases": [
+        "Grothendieck class",
+        "split K0",
+        "Smith representatives",
+        "finite_field_prediction",
+        "split relations",
+        "class comparison"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "k0_comparison",
+          "finite_field_prediction",
+          "k_calculation"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
+    },
+    "W70": {
+      "title": "Check a bounded operad action on a page",
+      "family": "09 / Source proofs and linked operations",
+      "status": "ready",
+      "inputs": "filtered differential, ring, orbit tables and optional rational page",
+      "actions": "Use bounded_barratt_eccles. Enter one table per normalized identity-first orbit in lexicographic order. Use arity four through degree one, three through two or two through three. Use strict_augmentation for positive arities on one degree-zero generator. Give the consecutive product constants from binary onward. An arbitrary bounded table does not imply this extension.",
+      "review": "Check the differential, shuffle compositions, signs, filtration and changed representatives. Record the arity and degree cutoffs.",
+      "aliases": [
+        "Barratt Eccles",
+        "cup one",
+        "coherent product",
+        "arity four",
+        "strict_augmentation",
+        "operad action",
+        "page product",
+        "filtered operad"
+      ],
+      "tools": [
+        "goal_plan",
+        "goal_solve"
+      ],
+      "links": {
+        "methods": [
+          "bounded_barratt_eccles"
+        ],
+        "compositions": [
+          "strict_augmentation"
+        ]
+      },
+      "stages": [
+        "goal"
+      ],
+      "retain": [
+        "original goal",
+        "ordered basis",
+        "evidence",
+        "inference parents",
+        "unresolved obligations"
+      ]
     }
   },
   "protocols": {
@@ -2953,7 +3215,7 @@
         "W60"
       ],
       "profiles": "solver or full, followed by the offline case checker for large bundles",
-      "steps": "Generate compatible signed columns. Extend the finite dictionary using a separator. Recompute the signed lift, check relative coverage and solve a common terminal equation. Keep each revised dictionary and its original labels.",
+      "steps": "Generate compatible signed columns. Extend the finite dictionary using a separator. Recompute the signed lift, check relative coverage and solve a common terminal equation. Keep each revised dictionary and its original labels. In solver-composition, use linked_review with J05 v2, tensor_to_split and formal tensor and relation questions. The common integer multiplies one split triple. Submit tensor evidence first, then both proofs with the retained prefix.",
       "contract": "Use signed_lift only for its registered projection-to-reconstruction step. Treat dictionary enlargement as a search hint. Track quotient comparison, overlap and global vanishing as separate obligations.",
       "control": "Delete one required relative cell or change a sign. An unresolved comparison must remain visible after handoff.",
       "state": "guided",
@@ -2994,11 +3256,13 @@
         "W56",
         "W57",
         "W54",
-        "W55"
+        "W55",
+        "W64",
+        "W65"
       ],
       "profiles": "full for diagnoses, solver-composition for each eligible subject",
       "steps": "First choose the input type. For independent blocks test filtered Smith contraction. For a finite-lag interaction test the causal rule. For a tower, compute its own derived-limit objective. For an indexed couple, check the target and authorized Boardman premises.",
-      "contract": "These are alternative checked branches. Use an existing supported comparison or retain separate receipts. The general automatic contraction-to-couple bridge is proposed in F07. Only claim convergence when the target conclusion actually says so.",
+      "contract": "Use W64 for a single source and W65 for assembly diagnostics. J06 v2 verifies the original contraction proof and reduction prefix. Separate v1 diagnoses still require a proved comparison.",
       "control": "Swap product and direct sum, change one delay, alter the target or leave a nonunit pivot. Require the precise obstruction or an honest unknown.",
       "state": "guided",
       "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",
@@ -3037,11 +3301,12 @@
         "W14",
         "W16",
         "W60",
-        "W61"
+        "W61",
+        "W68"
       ],
       "profiles": "linear, full or formal according to the proof policy",
       "steps": "Pin the eligible support. Solve a standard-form relaxation when a sound translation exists. Check the bound and any feasible exact representative separately. Replay every smaller-support exclusion where a minimum is claimed.",
-      "contract": "Use lp_export for its authorized optimum. A relaxation becomes a lower bound for the original problem only with a checked translation. Preserve the exclusion proof and all omitted levels.",
+      "contract": "Use W68 for the ordered signed encoding in J07 v2. Retain the portable proof and all omitted exclusion levels. Unrelated v1 inputs have no inference link.",
       "control": "Delete the final exclusion level. Preserve feasibility but remove the unsupported minimality claim.",
       "state": "guided",
       "meaning": "Guide references are a menu of steps and alternatives. A link by itself has no proof authority.",

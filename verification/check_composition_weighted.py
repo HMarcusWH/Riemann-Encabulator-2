@@ -131,6 +131,12 @@ theorem strong_iff{binders} :
   change ({paths(nxt, weights)}) ↔ _
   simp only [{"Int.mul_eq_zero, " if "*" in pivot else ""}or_false] <;> grind
 """
+    if not variables and not torsion:
+        target = f"StrongToCoker ({'productA' if product else 'sumA'} graph {w})"
+        if pivot=="True":
+            result+=f"\ntheorem specialized : {target} := strong_iff.mpr trivial\n"
+        else:
+            result+=f"\ntheorem specialized : ¬ {target} := fun h => (by decide : ¬ {pivot}) (strong_iff.mp h)\n"
     if torsion:
         result += f"\ntheorem torsion{binders} :\n"
         if product:

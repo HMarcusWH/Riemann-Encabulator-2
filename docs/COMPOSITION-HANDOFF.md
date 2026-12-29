@@ -40,7 +40,7 @@ The manifest separates the requested limits from measured canonical request and 
 
 ## Which results can also become research cases?
 
-All 19 registered strategies retain the original proof. Six positive routes have a complete [v1 case projection](../companions/discovery/CASES.md#check-an-automatically-selected-derivation).
+All 31 registered strategies retain the original proof. Six positive routes have a complete [v1 case projection](../companions/discovery/CASES.md#check-an-automatically-selected-derivation).
 
 | Original subject | Strategies with a projection | What the case establishes |
 | --- | --- | --- |

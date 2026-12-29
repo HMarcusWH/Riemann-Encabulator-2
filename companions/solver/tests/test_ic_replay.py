@@ -36,7 +36,8 @@ def reject(call, *args, **kwargs):
 
 
 def sample(kind):
-    return c.read(EXAMPLES/(kind+".json"))["objects"]["subject"]
+    request = c.read(EXAMPLES/(kind+".json"))
+    return request["objects"][request["subject"]]
 
 
 def causal(matrix):
@@ -72,9 +73,17 @@ def check_modes(binary):
         elif kind == "integral_tower":
             changed["period"][0] = "-2"
             bad["witness"]["image_divisors"] = []
-        else:
+        elif kind == "presented_map":
             changed["rhs"][1] = "4"
             bad["conclusion"]["kernel"]["torsion"] = ["3"]
+        elif kind == "k_calculation":
+            changed["goal"]["matrix"][0][0] = "2"
+            bad["conclusion"]["higher_comparison"] = True
+        elif kind == "graded_adapter":
+            changed["radius"]["base"] = 3
+            bad["conclusion"]["strong_convergence"] = False
+        else:
+            raise AssertionError(f"missing replay controls for {kind}")
         for mode, flags in (("canonical", {"solver":binary}), ("mathematical", {})):
             reject(ic.review, changed, cert, mode, **flags)
             reject(ic.review, s, bad, mode, **flags)

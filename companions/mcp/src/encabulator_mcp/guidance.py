@@ -12,7 +12,7 @@ ROUTES = (
     ("One finite goal or a presented family", ("goal_plan", "goal_solve", "case_replay"),
      "Retain the goal and objective before planning. For inline evidence check objectives.complete."),
     ("Several linked premises or integral compression", ("composition_plan", "composition_solve"),
-     "Inspect missing obligations. Check the full proof against the retained request. Formal replay is offline."),
+     "Inspect missing obligations. Check the full proof against the retained request. Formal replay requires pinned Lean."),
     ("Generate evidence for a research case", ("case_adapters", "case_propose", "case_replay"),
      "Check generator_access. Reuse the original goal and review assumptions before replay."),
     ("Review supplied evidence", ("case_adapters", "case_replay"),
@@ -205,6 +205,21 @@ def lookup(profile, guide):
         detail.update(contract=book["contracts"][key],
                       rules=list(dict.fromkeys(r["rule"] for r in matches)),
                       strategies=[{k: r[k] for k in ("rule", "strategy", "requires")} for r in matches])
+        if key == "variable_lag":
+            detail.update(
+                alternate_subject={"kind":"variable_lag", "ring":"Z", "model":"growing_cyclic_v1",
+                                   "rank":"n+1", "relation":"2", "assembly":"product", "diagonal":"1"},
+                alternate_instructions="Replace the whole subject before planning a new request. "
+                    "Each level is a product of n+1 cyclic groups of order two. "
+                    "The lag extends the previous vector by a zero coordinate. "
+                    "Diagonal 1 gives a filtered inverse and a three-term elimination. "
+                    "Diagonal 0 fails at the initial quotient. Retain the original request for check.")
+        if key == "contracted_convergence":
+            detail.update(search="Zero prescribed pivot rank allows a new minor when the first "
+                "residual is outside the delayed model. A positive prescribed rank fixes the pivot. "
+                "Inspect trace for backtrack, remaining budgets and the actual pivot. If a stop "
+                "contains a checkpoint, use action=resume with only the limits changed. An atomic "
+                "operation may stop before spending an attempt. Retry it with a sufficient budget.")
         if key in book["integral_families"]:
             detail.update(subject_guide=book["integral_families"][key],
                           interpretation="The verification concerns the original request. Read conclusion.status. "
@@ -214,7 +229,7 @@ def lookup(profile, guide):
             from .workflows import CONDITIONS
             detail.update(examples=["condition:"+k for k in CONDITIONS if k != "whole_limit"],
                           interpretation="Read equivalence before using the converse. Check each assignment separately "
-                                         "with composition.py specialize. Shift and shear have offline Lean translators.")
+                                         "with composition.py specialize. Shift, shear and the source differential have Lean translators.")
         if key == "integral_schur":
             detail.update(integral_schur=book[key],
                           interpretation="Read verification.conclusion. Cancellation and original image membership "
@@ -261,7 +276,7 @@ def lookup(profile, guide):
                       "For offline delivery regenerate the full answer and compare digests before replay.",
             objective="The example objective belongs to the example inputs. Set your own success criterion in advance.")
     if name in {"composition_plan", "composition_solve"}:
-        from .solver_composition import supports_formal
+        from .solver_composition import supports_formal, lean_runtime
         request = args["request"]
         formal = bool(request["objective"].get("formal"))
         translated = supports_formal(request)
@@ -272,12 +287,12 @@ def lookup(profile, guide):
             "action='check', the retained request and full proof. Check verification.status and objective_met "
             "independently. For offline delivery regenerate the full proof before checking."
         )
-        if formal:
-            follow_up = ("Use composition_plan only on MCP. Check for missing formal_instance. Preserve formal=true "
-                         "and use the offline commands with the pinned Lean compiler for solve and check.")
+        ready = bool(translated and lean_runtime())
+        if formal and not ready:
+            follow_up = "Keep formal=true. Check formal_instance and install the matching compiler and modules before solve or review."
         detail.update(
             actions=runtime["actions"],
-            request_actions={op: enabled and not formal for op, enabled in runtime["actions"].items()},
+            request_actions={op: enabled and (not formal or ready) for op, enabled in runtime["actions"].items()},
             formal=formal, formal_translator=translated, follow_up=follow_up,
             offline_plan=caps["composition_plan"]["offline_route"],
             offline_solve=runtime["offline_route"] + lean,

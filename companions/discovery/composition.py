@@ -153,7 +153,25 @@ def run(request, native, lean, prior=None):
         return result, None
     choice = review_evidence(v.selected, request, subject, candidate["rule"], candidate["strategy"])
     receipt = None
-    if request["objective"].get("formal") and kind == "parametric":
+    if request["objective"].get("formal") and kind in v.LINEAR:
+        _, proofs = v.bound_evidence(request,subject,choice,candidate)
+        lift=v.load("check_composition_lift")
+        review_evidence(lift.check,request,subject,proofs,v.load,v.digest,v.raw)
+        receipt=lift.certify(subject,proofs,lean,v.load,v.digest)
+    elif request["objective"].get("formal") and kind=="contracted_convergence":
+        _, proofs = v.bound_evidence(request,subject,choice,candidate)
+        _,_,ctx=review_evidence(v.load("check_contracted_convergence").check,request,subject,choice,proofs,v.load,v.digest,v.raw)
+        try:
+            receipt=v.load("check_composition_contracted").certify(request,candidate,ctx,lean)
+        except NotImplementedError:
+            result["missing"]=["formal_instance"]
+            return result,None
+    elif request["objective"].get("formal") and kind in ("graded_adapter","k_calculation"):
+        _,proofs=v.bound_evidence(request,subject,choice,candidate)
+        adapter=v.load(v.IC[kind])
+        adapter.check(subject,dict(witness={**proofs["local"],**proofs["residual"]},conclusion=proofs["root"]))
+        receipt=adapter.certify(subject,candidate,lean,v.load,v.digest)
+    elif request["objective"].get("formal") and kind == "parametric":
         _, proofs = v.bound_evidence(request, subject, choice, candidate)
         conditions = v.load("check_composition_conditions")
         conditions.check(subject, proofs["root"], request["limits"]["max_bits"],

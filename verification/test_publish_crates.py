@@ -55,7 +55,7 @@ class ReleaseGate(unittest.TestCase):
         self.inspection = {"version": publisher.VERSION, "publicationAuthorized": False, "commit": self.commit,
                            "tree": self.tree, "summarySha256": digest(self.summary_path),
                            "releaseManifestSha256": digest(RELEASE), "order": rows}
-        self.dry_run = {"format": "encabulator-alpha10-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
+        self.dry_run = {"format": "encabulator-alpha11-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
         core = next(row for row in rows if row["name"] == publisher.CORE)
         self.review = {"kind": "production-hosted-technical-reconciliation",
                        "provider_run": run_context(456, 3, 789, self.verifier),
@@ -70,7 +70,7 @@ class ReleaseGate(unittest.TestCase):
         self.validate_candidate = Mock()
 
     def gate(self, command=publisher.gate, tip=None):
-        (self.bundle / "alpha10-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
+        (self.bundle / "alpha11-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         (self.args.evidence / "integration/integration.json").write_text(json.dumps(self.receipt))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY,
@@ -115,7 +115,7 @@ class ReleaseGate(unittest.TestCase):
     def test_release_and_research_checker_agree_on_complete_receipt(self):
         import replay_integration as integration
         rows = publisher.archives(self.args.evidence)
-        detail = integration.read(integration.QA / "filter/receipts.json")
+        detail = integration.read(integration.FILTER_RECEIPTS)
         detail.update(archiveSha256=rows[integration.VERIFIER]["sha256"], nativeSha256="1" * 64,
                       wasiSha256="2" * 64, wheelSha256="3" * 64,
                       panelReplay=dict(count=63, generatorSha256="4"*64, consumersSha256="5"*64))

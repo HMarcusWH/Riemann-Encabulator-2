@@ -4,7 +4,10 @@
 use super::*;
 use crate::{schur, Meter};
 
-type Level = (i64, i64, i64);
+// An exceptional symmetric head of radius at most four, then independent
+// polynomials of degree at most three in the distance from each tail origin.
+type Level = (i64, i64, i64, [i64; 16]);
+const PIECES: [&str; 3] = ["head", "positive", "negative"];
 
 fn coeff(x: &V) -> Res<i64> {
     x.as_i64()
@@ -15,7 +18,32 @@ fn levels(s: &V) -> Res<Vec<Vec<Level>>> {
     let w = array(&s["weights"])?;
     need((2..=16).contains(&w.len()), "degree count")?;
     let idx = &s["index"];
-    if !idx.is_null() {
+    let mut pieces = vec![];
+    if idx.get("head").is_some() {
+        exact(idx, &["assembly", "head", "positive", "negative"])?;
+        need(
+            matches!(
+                idx["assembly"].as_str(),
+                Some("product" | "direct_sum" | "completion")
+            ),
+            "indexed assembly",
+        )?;
+        for key in PIECES {
+            let blocks = array(&idx[key])?;
+            need(
+                if key == "head" {
+                    blocks.len() <= 8 && blocks.len() % 2 == 0
+                } else {
+                    (1..=4).contains(&blocks.len())
+                },
+                "piecewise extent",
+            )?;
+            for block in blocks {
+                need(array(block)?.len() == w.len(), "piecewise degree count")?;
+                pieces.push(block);
+            }
+        }
+    } else if !idx.is_null() {
         exact(idx, &["assembly", "absolute", "linear"])?;
         need(
             matches!(
@@ -30,7 +58,10 @@ fn levels(s: &V) -> Res<Vec<Vec<Level>>> {
     for (j, a) in w.iter().enumerate() {
         let row = array(a)?;
         need(row.len() <= 32, "rank")?;
-        if !idx.is_null() {
+        for block in &pieces {
+            need(array(&block[j])?.len() == row.len(), "piecewise rank")?;
+        }
+        if !idx.is_null() && pieces.is_empty() {
             for name in ["absolute", "linear"] {
                 need(array(&idx[name][j])?.len() == row.len(), "slope shape")?;
             }
@@ -38,13 +69,18 @@ fn levels(s: &V) -> Res<Vec<Vec<Level>>> {
         let mut keys = vec![];
         for (i, x) in row.iter().enumerate() {
             // Lexicographic (base,abs,linear) is a linear extension.
-            keys.push(if idx.is_null() {
-                (coeff(x)?, 0, 0)
+            keys.push(if idx.is_null() || !pieces.is_empty() {
+                let mut terms = [0; 16];
+                for (term, block) in terms.iter_mut().zip(&pieces) {
+                    *term = coeff(&block[j][i])?;
+                }
+                (coeff(x)?, 0, 0, terms)
             } else {
                 (
                     coeff(x)?,
                     coeff(&idx["absolute"][j][i])?,
                     coeff(&idx["linear"][j][i])?,
+                    [0; 16],
                 )
             });
         }
@@ -55,12 +91,15 @@ fn levels(s: &V) -> Res<Vec<Vec<Level>>> {
 fn filtered(a: &V, from: &[Level], to: &[Level]) -> Res<()> {
     let rows = array(a)?;
     need(rows.len() == to.len(), "target rank")?;
-    for (row, &(y, d, e)) in rows.iter().zip(to) {
+    for (row, &(y, d, e, to_piece)) in rows.iter().zip(to) {
         let entries = array(row)?;
         need(entries.len() == from.len(), "source rank")?;
-        for (v, &(x, b, c)) in entries.iter().zip(from) {
+        for (v, &(x, b, c, from_piece)) in entries.iter().zip(from) {
             need(
-                v == "0" || (y >= x && d - b >= (e - c).abs()),
+                v == "0"
+                    || (y >= x
+                        && d - b >= (e - c).abs()
+                        && to_piece.iter().zip(from_piece).all(|(v, u)| *v >= u)),
                 "filtration crossing",
             )?;
         }
@@ -96,7 +135,7 @@ pub(super) fn normalize(s: &V) -> Res<V> {
     Ok(input)
 }
 
-fn conclusion(s: &V, c: &V) -> Res<V> {
+pub(super) fn conclusion(s: &V, c: &V) -> Res<V> {
     let old = levels(s)?;
     let order: Vec<Level> = old
         .iter()
@@ -136,7 +175,18 @@ fn conclusion(s: &V, c: &V) -> Res<V> {
             .collect::<Vec<_>>())
     };
     reduced["weights"] = project(|t| t.0);
-    if !idx.is_null() {
+    if idx.get("head").is_some() {
+        let mut term = 0;
+        for key in PIECES {
+            for j in 0..array(&idx[key])?.len() {
+                idx[key][j] = json!(new
+                    .iter()
+                    .map(|row| row.iter().map(|x| x.3[term]).collect::<Vec<_>>())
+                    .collect::<Vec<_>>());
+                term += 1;
+            }
+        }
+    } else if !idx.is_null() {
         idx["linear"] = project(|t| t.2);
         idx["absolute"] = project(|t| t.1);
     }

@@ -4,6 +4,16 @@
 
 The previous [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) includes twelve Rust packages. [MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) is distributed separately. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
+## 2.0.0-alpha.11 and MCP 0.9.0 · Source candidate
+
+- Derive a formal convergence claim from the original filtered complex and check it on a second installation. The finite limit and colimit questions can have different answers.
+- Reuse verified reductions on restart, retain the original graph through J06, and check signed support feasibility through J07.
+- Add polynomial filtration tails, triangular stream inversion, stable elimination, tower differences, common tensor lifts and explicit comparison scopes. See [coverage and limitations](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md).
+- Extend normalized operad tables and keep strict positive-arity augmentation separate from general table verification. Finite-field orders retain their comparison premise.
+- Retry admissible automatic pivots within the original work budget. A supplied pivot fixes the question. Add the changing-rank product of cyclic groups with an independent check of both adjacent maps.
+- Introduce the bounded rational kernel projection in the core. Keep the private [solver SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md#external-rust-client) separate from the registry packages.
+- Archive [two 120-question runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md), 768 rejected alterations and installed client transcripts. Publication and download verification are pending.
+
 <a id="200-alpha10-and-mcp-080--in-preparation"></a>
 
 ## 2.0.0-alpha.10 and MCP 0.8.0 · 28 December 2026

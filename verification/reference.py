@@ -243,3 +243,7 @@ run_x08_reference(root)
 from graded_reference import run as run_graded_reference
 
 run_graded_reference(root)
+
+from kernel_projection_reference import main as run_kernel_projection_reference
+
+run_kernel_projection_reference()

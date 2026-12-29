@@ -52,10 +52,80 @@ LINKS = dict(repair=("original", "hint", None), lift=("projection", "inference",
 UNSUPPORTED = {"J06":"contraction_to_couple", "J07":"lp_to_support"}
 
 
+def tensor_question(question):
+    """The generator in the named tensor coordinate scales a named split
+    triple. The caller retains both original questions and the basis order.
+    """
+    v.need(question.get("requested_link")=="tensor_to_split","unknown signed comparison")
+    v.fields(question["goals"],"tensor relation")
+    q,r=(question["goals"][k] for k in ("tensor","relation"))
+    a,b=v.validate(q),v.validate(r)
+    v.need(a["kind"]=="joint_tensor_lift" and b["kind"]=="k0_comparison" and
+           a["ring"]==b["ring"]=="Z" and b["comparison"]=="presentation" and
+           b["category"]=="split_Q" and b["degree"]==0 and
+           all(p["objective"].get("formal") is True for p in (q,r)),"wrong coefficient, question or scope")
+    v.need(len(a["left"])==len(a["right"])==len(b["triples"])==1 and
+           a["left"][0]["order"]==a["right"][0]["order"]=="0" and
+           {p["order"] for p in a["panels"]}=={"LR","RL"},"expected one free signed coordinate")
+    limit=question["max_evidence_bytes"]
+    v.need(type(limit) is int and 0<limit<=MAX_BYTES and len(v.raw(question))<=MAX_BYTES,"journey limits")
+    return ("tensor","relation")
+
+
+def review_tensor(question,evidence,lean,prefix):
+    v.need(type(evidence) is dict and set(evidence) in ({"tensor"},{"tensor","relation"})
+           and len(v.raw(evidence))<=question["max_evidence_bytes"],"wrong signed comparison prefix")
+    q,r=(question["goals"][k] for k in ("tensor","relation"))
+    check=v.check(q,evidence["tensor"],lean=lean)
+    v.need(check["objective_met"] and check["formal"],"missing formal signed lift")
+    d=check["conclusion"]["decision"]
+    v.need(d["denominator"]=="1" and len(d["numerators"])==1,"missing integral coefficient")
+    t=int(d["numerators"][0])
+    b=r["objects"][r["subject"]]
+    x,y,z=b["triples"][0]
+    ids=[u["id"] for u in b["objects"]]
+    v.need(b["left"]==[str(t*((i==x)+(i==z))) for i in ids] and
+           b["right"]==[str(t*(i==y)) for i in ids],"split comparison does not use this signed coefficient")
+    receipt=dict(format="encabulator/linked-review-v2",journey="J05",request_sha256=v.digest(question),
+                 status="stopped",pending=["relation"],coefficient=str(t),
+                 records=[dict(id="tensor",receipt_sha256=v.digest(check),proof_sha256=v.digest(evidence["tensor"]))],
+                 obligations=["quotient_comparison","overlap","global_vanishing"])
+    if prefix is not None:
+        v.need(v.raw(prefix)==v.raw(receipt),"invalid tensor prefix")
+    if "relation" in evidence:
+        check=v.check(r,evidence["relation"],lean=lean)
+        v.need(check["objective_met"] and check["formal"],"missing class equality")
+        receipt["records"].append(dict(id="relation",receipt_sha256=v.digest(check),
+            proof_sha256=v.digest(evidence["relation"]),parents=[dict(role="inference",id="tensor",
+            receipt_sha256=receipt["records"][0]["receipt_sha256"])]))
+        receipt.update(pending=[],finite_comparison=True)
+    return receipt
+
+
 def manifest(question):
     v.strict(question)
     v.fields(question, "format journey goals max_evidence_bytes", ["requested_link"])
     journey = question["journey"]
+    if question["format"]=="encabulator/linked-question-v2":
+        if journey=="J05":
+            return tensor_question(question)
+        if journey=="J07":
+            v.need(question.get("requested_link")=="lp_to_support","unsupported LP link")
+            v.fields(question["goals"],"support")
+            limit=question["max_evidence_bytes"]
+            v.need(type(limit) is int and 0<limit<=MAX_BYTES and len(v.raw(question))<=MAX_BYTES,"journey limits")
+            support_program(question["goals"]["support"])
+            return PATHS["J07"]
+        v.need(journey=="J06" and question.get("requested_link")=="contraction_to_couple",
+               "unregistered source inference")
+        v.fields(question["goals"],"source")
+        q=question["goals"]["source"]
+        s=v.validate(q)
+        v.need(s["kind"]=="contracted_convergence" and q["objective"]["required_rule"]=="contraction_to_couple_v1"
+               and q["objective"].get("formal") is True,"expected the formal contraction rule")
+        limit=question["max_evidence_bytes"]
+        v.need(type(limit) is int and 0<limit<=MAX_BYTES and len(v.raw(question))<=MAX_BYTES,"journey limits")
+        return tuple(slot[0] for row in v.REGISTRY["rules"] if row["rule"]=="contraction_to_couple_v1" for slot in row["slots"])
     v.need(question["format"] == "encabulator/linked-question-v1" and
            type(journey) is str and journey in PATHS, "unsupported journey")
     if "requested_link" in question:
@@ -201,10 +271,115 @@ def replay(slot, goal, proof, checked, lean):
                 checker_sha256=case.fingerprint(["verification/check_composition_conditions.py"]))
 
 
+
+def support_program(goal):
+    """Build the unique signed-variable feasibility LP from the retained support question."""
+    linear=v.load("check_linear")
+    v.fields(goal,"matrix target labels max_visits")
+    v.fields(goal["matrix"],"rows columns entries",["format"])
+    linear_extent(goal["matrix"])
+    a=linear.Matrix(goal["matrix"])
+    n=a.columns
+    z=linear.vector(goal["target"],n)
+    labels=goal["labels"]
+    v.need(type(labels) is list and all(type(x) is str and x for x in labels)
+           and len(labels)==len(set(labels))==n,"invalid support basis")
+    v.need(type(goal["max_visits"]) is int and 0<goal["max_visits"]<=linear.EXCLUSION_VISITS,"visit limit")
+    linear_extent(dict(rows=a.rows+1,columns=2*n))
+    rows=a.by_row+[[(i,x) for i,x in enumerate(z) if x]]
+    entries=[[i,j+offset,linear.text(sign*x)] for i,row in enumerate(rows)
+             for offset,sign in ((0,1),(n,-1)) for j,x in row]
+    return dict(constraints=dict(rows=a.rows+1,columns=2*n,entries=entries),
+                rhs=["0"]*a.rows+["1"],objective=["0"]*(2*n))
+
+
+def review_support(question,evidence,prefix):
+    linear=v.load("check_linear")
+    v.need(type(evidence) is dict and len(v.raw(evidence))<=question["max_evidence_bytes"],"support evidence size")
+    v.fields(evidence,"lp export labels",["exclusion"])
+    goal=question["goals"]["support"]
+    program=support_program(goal)
+    v.need(goal["labels"]==evidence["labels"],"signed basis substitution")
+    checked={}
+    first=replay("lp",program,evidence["lp"],checked,None)
+    v.need(first["claim"]["status"]=="optimal","a verified primal is required")
+    target=case.ADAPTERS["linear_program_portable"].derive(checked,{})
+    portable=replay("export",target,evidence["export"],checked,None)
+    n=len(goal["labels"])
+    p=linear.sparse(first["claim"]["primal"],2*n)
+    x=[l-r for l,r in zip(p[:n],p[n:],strict=True)]
+    v.need(not any(linear.Matrix(goal["matrix"]).apply(x)) and linear.dot(linear.vector(goal["target"],n),x)==1,
+           "normalization or kernel changed")
+    witness=linear.sparse_text(x)
+    chosen=[goal["labels"][i] for i,t in enumerate(x) if t]
+    claim=dict(feasible=True,labels=chosen,minimum_proved=len(chosen)==1,exclusion=None)
+    if "exclusion" in evidence:
+        if prefix is not None:
+            base=dict(evidence)
+            del base["exclusion"]
+            v.need(v.raw(review_support(question,base,None))==v.raw(prefix),"stale feasible point")
+        claim=support(goal,dict(witness=witness,exclusion=evidence["exclusion"]))["claim"]
+    else:
+        v.need(prefix is None,"no additional support evidence")
+    claim.update(witness=witness,pairing="1")
+    return dict(format="encabulator/linked-review-v2",journey="J07",status="replayed",
+                rule="lp_to_support",request_sha256=v.digest(question),evidence_sha256=v.digest(evidence),
+                program_sha256=v.digest(program),portable_sha256=v.digest(evidence["export"]),
+                checker_sha256=v.digest([first["checker_sha256"],portable["checker_sha256"],
+                    sha256(Path(__file__).read_bytes()).hexdigest()]),conclusion=claim,
+                pending=[] if claim["minimum_proved"] else ["remaining_support_exclusions"])
+
+
+
+def review_source(question,evidence,slots,lean,prefix):
+    """Review the same proof as composition_solve. A reduction alone has no verdict."""
+    q=question["goals"]["source"]
+    v.need(len(v.raw(evidence))<=question["max_evidence_bytes"],"oversize linked proof")
+    result=dict(format="encabulator/linked-review-v2",journey="J06",request_sha256=v.digest(question),
+                evidence_sha256=v.digest(evidence),source_request_sha256=v.digest(q),
+                checker_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
+    if evidence.get("format")=="encabulator/composition-proof-v1":
+        receipt=v.check(q,evidence,lean=lean)
+        nodes=evidence["candidate"]["nodes"]
+        if prefix is not None:
+            v.need(v.raw(review_source(question,{"reduction":nodes[0]},slots,None,None))==v.raw(prefix),
+                   "changed reduction prefix")
+        result.update(status="replayed",pending=[],verification=receipt)
+    else:
+        v.fields(evidence,"reduction")
+        v.need(prefix is None,"expected full proof on restart")
+        s=v.validate(q)
+        plan=v.selected(q,s,"contraction_to_couple_v1","derived_source")
+        node=evidence["reduction"]
+        v.fields(node,"id method parents goal_sha256 evidence")
+        v.need(node["id"]=="reduction" and node["method"]=="source_reduction_v1" and node["parents"]==[]
+               and node["goal_sha256"]==v.digest(v.questions(q,s,plan)["reduction"]),"changed first goal")
+        cert=node["evidence"]
+        src=s["source"]
+        if src["kind"]=="integral_schur":
+            v.fields(cert,"response contraction root")
+            v.load("check_integral_schur").check(src,cert,q["limits"]["max_bits"],q["limits"]["replay_work"])
+        else:
+            v.need(q["limits"]["max_bits"]>=4096 and q["limits"]["replay_work"]>=32768,"causal budget")
+            claim=v.load("check_ic").check(src,cert)
+            v.need(claim["compression"] is True,"no contraction")
+        nodes=[node]
+        result.update(status="stopped",pending=list(slots[1:]))
+    result["records"]=[dict(id=n["id"],method=n["method"],parents=n["parents"],
+                             receipt_sha256=v.digest(n)) for n in nodes]
+    return result
+
+
 def review(question, evidence, *, lean=None, prefix=None):
     """Replay all supplied steps. Omitted suffixes stay named obligations."""
     slots = manifest(question)
     v.strict(evidence)
+    if question["format"]=="encabulator/linked-question-v2":
+        if question["journey"]=="J05":
+            return review_tensor(question,evidence,lean,prefix)
+        if question["journey"]=="J07":
+            return review_support(question,evidence,prefix)
+        return review_source(question,evidence,slots,lean,prefix)
     v.need(type(evidence) is dict and set(evidence) == set(slots[:len(evidence)])
            and len(v.raw(evidence)) <= question["max_evidence_bytes"], "not a bounded prefix")
     checked, records, obligations = {}, [], []

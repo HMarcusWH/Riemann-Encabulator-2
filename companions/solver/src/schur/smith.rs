@@ -125,3 +125,38 @@ pub(super) fn response(problem: &Problem, c: &Smith, supplied: Option<&V>, b: &m
     }
     Ok(proof)
 }
+
+/// A single common denominator is required for all rows of a rational
+/// problem. A free separating row remains an obstruction over Q.
+pub(super) fn simultaneous(
+    d: &Mat,
+    rhs: &[Z],
+    rational: bool,
+    prior: Option<&V>,
+    b: &mut Meter,
+) -> R<V> {
+    let c = certified(d, prior.map(|p| &p["smith"]), b)?;
+    let mut scale = Z::one();
+    if rational {
+        let y = apply(&c.u, rhs, b)?;
+        for (t, k) in y.iter().zip(&c.invariants) {
+            if k.is_zero() {
+                break;
+            }
+            let r = num_rational::BigRational::new(t * &scale, k.clone());
+            scale *= r.denom();
+            bounded(&scale, b.max_bits)?;
+        }
+    }
+    let shifted = rhs.iter().map(|x| x * &scale).collect::<Vec<_>>();
+    for x in &shifted {
+        bounded(x, b.max_bits)?;
+    }
+    let ev = construct(&c, &shifted, b)?;
+    if rational && ev.get("obstruction").is_some() {
+        need(ev["modulus"] == "0", "rational obstruction must be exact")?;
+    }
+    let wire = json!({"smith":wire(&c),"scale":scale.to_string(),"response":ev});
+    need(prior.is_none_or(|p| p == &wire), "changed joint solution")?;
+    Ok(wire)
+}

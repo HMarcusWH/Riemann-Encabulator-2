@@ -1,6 +1,6 @@
 # Validated real intervals
 
-[crates.io · 2.0.0-alpha.10](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.10) · [API](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.10/riemann_encabulator_validated_real/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/profiles/validated-real/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.11) · [API](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.11/riemann_encabulator_validated_real/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/profiles/validated-real/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
 
 Enclose real calculations in exact rational intervals. Bound elementary functions and verify selected systems and integrals.
 
@@ -9,7 +9,7 @@ Enclose real calculations in exact rational intervals. Bound elementary function
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-validated-real = "=2.0.0-alpha.10"
+riemann-encabulator-2-validated-real = "=2.0.0-alpha.11"
 ```
 
 ## Multiply intervals across zero
@@ -32,4 +32,4 @@ The product spans `[-4, 8]`. The interval containing zero has no bounded recipro
 
 An enclosure records what the input bounds establish. Refine the bounds before asking for a decision they cannot settle.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.10) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.11) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points)

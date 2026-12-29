@@ -161,7 +161,10 @@ fn largest_allowed_block_and_one_beyond_the_bound() {
         json!([[0, 6, 6], [0, 1, 1]]),
         cycle(&[2, 2, 2, 2, 2, 2, 467], &[3, 3, 3, 3, 3, 3, -41]),
     );
-    let answer = solve(&q).unwrap();
-    assert_eq!(answer["conclusion"]["status"], "unknown");
-    assert_eq!(answer["witness"], json!({"selected":null}));
+    check_selection(
+        &q,
+        json!({"rows":[0,1,2,3,4,5,6],"columns":[0,1,2,3,4,5,6]}),
+    );
+    let large = problem(json!([[0, 8, 8]]), cycle(&[2; 8], &[3; 8]));
+    assert!(solve(&large).is_err());
 }

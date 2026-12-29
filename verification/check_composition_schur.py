@@ -90,9 +90,49 @@ def matrix(blocks, x, y, shift):
     return result
 
 
+
+def piece_model(idx):
+    """Emit the actual integer-valued weight and a proof for both rays.
+
+    Each basis function lands in Nat. One literal inequality per coefficient
+    therefore implies the filtered-map premise for every integer index.
+    """
+    r=len(idx["head"])//2
+    basis=["if n = 0 then 1 else 0"]
+    for i in range(1,r+1):
+        for j in (i,-i):
+            basis.append(f"if n = {num(j)} then 1 else 0")
+    for direction,key in (("n","positive"),("(-n)","negative")):
+        for i in range(len(idx[key])):
+            basis.append(f"if {direction} > {r} then ({direction} - {r+1}).toNat ^ {i} else 0")
+    a,b=[[k+str(i) for i in range(len(basis))] for k in ("a","b")]
+    terms=[f"{x} * (({expr} : Nat) : Int)" for x,expr in zip(a,basis)]
+    inequality=" ∧ ".join(x+" ≤ "+y for x,y in zip(a,b))
+    hints=["h"+".2"*i+(".1" if i<len(basis)-1 else "") for i in range(len(basis))]
+    proof=[f"(Int.mul_le_mul_of_nonneg_right {p} (Int.natCast_nonneg _))" for p in hints]
+    le=proof[0]
+    for more in proof[1:]:
+        le=f"(Int.add_le_add {le} {more})"
+    return f"""
+def piece ({" ".join(a)} n : Int) : Int := {" + ".join(terms)}
+
+theorem keepPiece {{{" ".join(a+b)} n s x : Int}}
+    (mem : piece {" ".join(a)} n < s → x = 0)
+    (out : piece {" ".join(b)} n < s) (h : {inequality}) : x = 0 := by
+  apply mem
+  apply Int.lt_of_le_of_lt _ out
+  unfold piece
+  exact {le}
+"""
+
+
+
 def weight(obj):
     a = flatten(obj, "weights")
     idx = obj["index"]
+    if idx and "head" in idx:
+        terms=[a]+[[v for row in block for v in row] for key in ("head","positive","negative") for block in idx[key]]
+        return ["piece "+" ".join(map(num,t))+" n" for t in zip(*terms,strict=True)]
     b, c = (
         ([0] * len(a), [0] * len(a)) if idx is None else (flatten(idx, "linear"), flatten(idx, "absolute"))
     )
@@ -148,12 +188,12 @@ theorem top{x} (n : Int) : ∀ x, (F{x} n ({bound} + 1)).mem x → x = 0 := {top
 """
 
 
-def filtered(name, rows, x, y, n):
+def filtered(name, rows, x, y, n, lemma="keep"):
     hints = coords(n, "hx", (".1", ".2"))
     variables = coords(n)
     proofs = []
     for row in rows:
-        rewrites = [f"keep {h} e (by decide)" for k, h in zip(row, hints) if k]
+        rewrites = [f"{lemma} {h} e (by decide)" for k, h in zip(row, hints) if k]
         if rewrites:
             proofs.append(
                 "fun e => show "
@@ -224,6 +264,9 @@ set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 8192
 """
+    piecewise = s["index"] and "head" in s["index"]
+    if piecewise:
+        text += piece_model(s["index"])
     text += f"abbrev X := {space(nx)}\nabbrev Y := {space(ny)}\n"
     text += flag("X", x) + flag("Y", y)
     for name, obj, key, src, dst, k in [
@@ -237,7 +280,7 @@ set_option maxRecDepth 8192
         rows = matrix(obj[key], source, target, k)
         n = len(weight(source))
         text += values(name, rows, src, dst, n)
-        text += filtered(name, rows, src, dst, n)
+        text += filtered(name, rows, src, dst, n, "keepPiece" if piecewise else "keep")
         text += f"theorem lin_{name} : Linear {name} := ⟨rfl,fun x y => {equation([name],len(rows))}⟩\n"
     for z, dim in (("X", nx), ("Y", ny)):
         text += f"""
@@ -347,7 +390,7 @@ def audit(compiler, work, name, source):
     env = dict(os.environ, LEAN_PATH=str(work))
     env.pop("LEAN_SYSROOT", None)
     run = subprocess.run(
-        [compiler, "-DwarningAsError=true", "-o", name + ".olean", path.name],
+        [compiler, "-j1", "-s32768", "-DwarningAsError=true", "-o", name + ".olean", path.name],
         cwd=work,
         env=env,
         encoding="utf-8",
@@ -356,6 +399,9 @@ def audit(compiler, work, name, source):
         timeout=120,
     )
     if run.returncode:
+        if run.returncode < 0 or any(reason in run.stdout for reason in
+                ("failed to create thread", "out of memory", "Stack overflow", "Resource temporarily unavailable")):
+            raise OverflowError(f"{name} exceeded the Lean worker allocation")
         raise ValueError(f"{name} rejected by Lean\n{run.stdout[:4096]}")
     checked, axioms = set(), set()
     for line in run.stdout.splitlines():
@@ -391,16 +437,24 @@ PINS = {
 }
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=40)
 def _dependencies(compiler, compiler_sha256, sources):
-    """Reuse only objects built in this process from the exact pinned sources."""
-    built = []
+    """Reuse exact audited prefixes within one checker process.
+
+    Every entry binds the compiler bytes and all preceding source bytes.
+    A prefix miss rebuilds its last module from the locally checked imports.
+    Client-provided objects and external caches are never loaded.
+    """
+    if not sources:
+        return ()
+    built = _dependencies(compiler, compiler_sha256, sources[:-1])
+    name, raw = sources[-1]
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
-        for name, raw in sources:
-            report = audit(compiler, work, name, raw.decode("utf-8"))
-            built.append((name, (work / (name + ".olean")).read_bytes(), report))
-    return tuple(built)
+        for key,data,_ in built:
+            (work / (key+".olean")).write_bytes(data)
+        report = audit(compiler, work, name, raw.decode("utf-8"))
+        return built+((name, (work/(name+".olean")).read_bytes(), report),)
 
 
 def certify(subject, candidate, lean):

@@ -1,4 +1,10 @@
-# Alpha.10 and MCP 0.8.0 qualification
+# Workflow qualification
+
+The [current rankings](current.json) cover the 78-guide catalogue in alpha.11 and MCP 0.9.0. [Seven new development questions](alpha11.json) exercise W64–W70. Each ranked its expected guide first. The earlier prompt sets retained their first-choice scores and their top-three coverage. [Alpha.11 evidence and limitations](../alpha11/README.md).
+
+The [original pilot transcript](tasks.json) is unchanged. The solver workflow runs its original reader at the [alpha.10 commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee) before [replaying the tasks on this checkout](tasks.py). The current proof must match the recorded request, equations, plan and conclusion. Its checker and registry identifiers change. Each old identifier must fail separately. The altered coefficient must fail with both current identifiers. These are replay checks of prior decisions, without new model calls.
+
+## Alpha.10 and MCP 0.8.0 qualification
 
 These are local candidate measurements from 28 December 2026. A checked negative decision can settle a question. An unavailable theorem, exhausted search or refused proof cannot. The [release record](../../../docs/RELEASE_STATUS.md) tracks availability separately.
 

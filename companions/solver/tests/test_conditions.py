@@ -60,7 +60,7 @@ def run(native, lean):
             modified = dict(p, request_sha256=v.digest(u), subject_sha256=v.digest(u["objects"]["family"]))
             rejects(u, modified)
         q["objective"]["formal"] = True
-        if claim["law"] not in ("shift", "shear"):
+        if claim["law"] not in ("shift", "shear","differential"):
             assert c.solve(q, native, lean=lean)["status"] == "open"
     q = example("parametric")
     f = q["objects"]["family"]
@@ -100,6 +100,21 @@ def run(native, lean):
     matrix = [[1000000 if i == j and i else 0 for i in range(6)] for j in range(6)]
     q["objects"]["family"].update(variables=[], law={"type":"polynomial", "head":[], "tails":[matrix]})
     assert replay(q, native)[0]["status"] == "empty"
+    for which in ("matrix","degrees","successors"):
+        q=example("differential")
+        law=q["objects"]["family"]["law"]
+        if which=="matrix":
+            law["matrix"][3][1]=3
+        elif which=="degrees":
+            law["degrees"][2]=2
+        else:
+            law[which]=[[]]*4
+        for parse in (lambda: v.validate(q),lambda: native("composition","plan",q)):
+            try:
+                parse()
+            except (ValueError,RuntimeError):
+                continue
+            raise AssertionError("invalid differential")
     q = example("crossing")
     q["objects"]["family"]["law"]["successors"] = [[1], [0]]
     assert c.solve(q, native)["status"] == "open"
@@ -107,7 +122,7 @@ def run(native, lean):
     q["objects"]["family"].update(variables=[], law={"type":"affine", "incoming":[[[2]]], "outgoing":[[[0]]]})
     assert c.solve(q, native)["status"] == "open"   # Q-span is insufficient
     if lean is not None:
-        for name in ("parametric", "transient", "torsion", "shear_squares", "shear_finite"):
+        for name in ("differential", "parametric", "transient", "torsion", "shear_squares", "shear_finite"):
             q = example(name)
             q["objective"]["formal"] = True
             if name == "transient":

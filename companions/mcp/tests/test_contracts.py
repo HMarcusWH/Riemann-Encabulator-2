@@ -19,7 +19,7 @@ class Contracts(TestCase):
         for name, result in (("finite_mobius", {"cells": [0, 0, 0, True, -1, 1, 1, 1]}),
                              ("verify_native", {"status": "rejected"}),
                              ("lean_recurrence", {"status": "verified", "kernel_checked": False}),
-                             ("core_replay", {"status": "passed", "contracts": 206, "tests_passed": 0}),
+                             ("core_replay", {"status": "passed", "contracts": 207, "tests_passed": 0}),
                              ("native_analytic_batch", {"results": []})):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 check_result(name, result)
@@ -96,7 +96,7 @@ class Contracts(TestCase):
                     self.assertEqual(backends.option_values("exact"), {})
 
     def test_index(self):
-        self.assertEqual(contracts.core_contracts()["total"], 206)
+        self.assertEqual(contracts.core_contracts()["total"], 207)
         matches = contracts.core_contracts("ctr:ERROR-TYPE")
         self.assertEqual(matches["total"], 1)
         self.assertEqual(matches["contracts"][0]["binding"]["relation"], "SUPPORT")
@@ -106,5 +106,6 @@ class Contracts(TestCase):
     @skipUnless(os.environ.get("ENCABULATOR_REFERENCE"), "reference suite not installed")
     def test_all_references(self):
         results = contracts.core_replay("all")
-        self.assertEqual((results["contracts"], results["tests_passed"]), (206, 109))
+        check_result("core_replay", results)
+        self.assertEqual((results["contracts"], results["tests_passed"]), (207, 110))
         self.assertEqual(contracts.core_replay("ctr:ERROR-TYPE")["tests_passed"], 1)

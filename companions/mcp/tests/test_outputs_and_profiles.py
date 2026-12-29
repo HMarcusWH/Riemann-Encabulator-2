@@ -59,7 +59,7 @@ class OutputSchemas(unittest.TestCase):
             "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
             "convert_convention", "native_plan_recurrence", "native_plan_recurrence_batch",
             "exact_arithmetic_batch", "linear_program_batch", "goal_plan", "goal_solve",
-            "composition_plan", "composition_solve"})
+            "composition_plan", "composition_solve", "linked_review"})
 
     def test_examples_and_actual_success(self):
         readiness = _availability("solver-composition")
@@ -193,7 +193,7 @@ class Profiles(unittest.TestCase):
     def test_full_is_the_stable_default_and_opt_in_tools_are_separate(self):
         names = advertised()
         self.assertEqual(len(names), 156)
-        self.assertEqual(set(TOOLS) - set(names), {"composition_plan", "composition_solve"})
+        self.assertEqual(set(TOOLS) - set(names), {"composition_plan", "composition_solve", "linked_review"})
         self.assertEqual(set(advertised("solver-composition")), set(advertised("solver")) | (set(TOOLS) - set(names)))
         listed = dispatch(Service(), "tools/list", {})["tools"]
         self.assertEqual([t["name"] for t in listed], names)

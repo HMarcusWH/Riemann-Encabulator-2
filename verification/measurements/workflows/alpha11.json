@@ -1,0 +1,44 @@
+[
+  {
+    "question": "Can I prove strong convergence from the contraction of the source complex?",
+    "acceptable": [
+      "W64"
+    ]
+  },
+  {
+    "question": "Why does this integral Schur complement converge on products but fail on direct sums?",
+    "acceptable": [
+      "W65"
+    ]
+  },
+  {
+    "question": "Can one signed tensor satisfy these panels jointly?",
+    "acceptable": [
+      "W66"
+    ]
+  },
+  {
+    "question": "Specialize the convergence condition to this two-state shift.",
+    "acceptable": [
+      "W67"
+    ]
+  },
+  {
+    "question": "Use this signed LP solution as a support witness and check minimality.",
+    "acceptable": [
+      "W68"
+    ]
+  },
+  {
+    "question": "Compare two K0 classes modulo split relations.",
+    "acceptable": [
+      "W69"
+    ]
+  },
+  {
+    "question": "Does a bounded operad action descend to a product on this page?",
+    "acceptable": [
+      "W70"
+    ]
+  }
+]

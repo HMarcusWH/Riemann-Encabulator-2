@@ -5,7 +5,15 @@ use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
 use serde_json::{json, Value as V};
 
-pub const KINDS: [&str; 3] = ["presented_map", "causal_complex", "integral_tower"];
+pub const KINDS: [&str; 5] = [
+    "presented_map",
+    "causal_complex",
+    "integral_tower",
+    "graded_adapter",
+    "k_calculation",
+];
+mod coordinates;
+mod external;
 
 fn check(ok: bool, error: &str) -> Res<()> {
     ok.then_some(()).ok_or_else(|| error.into())
@@ -88,6 +96,8 @@ pub(crate) enum Prepared<'a> {
     Causal(ic_causal::Input),
     Presented(Box<ic_presented::Prepared<'a>>),
     Tower((BigInt, BigInt)),
+    Graded(external::Radius),
+    Coordinates(&'a V),
 }
 
 pub(crate) fn prepare(s: &V) -> Res<Prepared<'_>> {
@@ -97,6 +107,8 @@ pub(crate) fn prepare(s: &V) -> Res<Prepared<'_>> {
         Some("causal_complex") => Ok(Prepared::Causal(ic_causal::Input::parse(s, true)?)),
         Some("presented_map") => Ok(Prepared::Presented(Box::new(ic_presented::prepare(s)?))),
         Some("integral_tower") => Ok(Prepared::Tower(tower(s)?)),
+        Some("k_calculation") => Ok(Prepared::Coordinates(coordinates::parse(s)?)),
+        Some("graded_adapter") => Ok(Prepared::Graded(external::parse(s)?)),
         _ => Err("unknown integral subject".into()),
     }
 }
@@ -107,6 +119,8 @@ impl Prepared<'_> {
             Self::Causal(input) => input.solve(),
             Self::Presented(p) => ic_presented::solve_prepared(*p),
             Self::Tower(t) => classify_tower(t),
+            Self::Coordinates(g) => coordinates::derive(g),
+            Self::Graded(law) => Ok(external::derive(law)),
         }
     }
 }

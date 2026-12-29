@@ -289,8 +289,15 @@ impl<'a> CompositionRequest<'a> {
                 )?;
                 enc_boardman::couples::validate(&s["couple"])?;
             }
+            k if crate::lifts::KINDS.contains(&k) => {
+                crate::lifts::compile(s)?;
+            }
             "integral_schur" => {
                 integral::normalize(s)?;
+            }
+            "contracted_convergence" => {
+                need(p["version"] == 2, "source derivation requires policy 2")?;
+                contracted::validate(s)?;
             }
             "parametric" => crate::conditions::validate(s)?,
             k if crate::ic::KINDS.contains(&k) => q.integral = Some(crate::ic::prepare(s)?),
@@ -313,7 +320,13 @@ impl<'a> CompositionRequest<'a> {
     }
 
     pub(super) fn goal(&self, a: &Choice, slot: &Slot) -> Res<V> {
-        if matches!(self.kind, "integral_schur" | "parametric")
+        if self.kind == "contracted_convergence" {
+            return Ok(
+                json!({"method":slot.method,"source":self.subject,"rule":a.rule,"request_sha256":digest(self.input),"source_sha256":digest(&self.subject["source"])}),
+            );
+        }
+        if crate::lifts::KINDS.contains(&self.kind)
+            || matches!(self.kind, "integral_schur" | "parametric")
             || crate::ic::KINDS.contains(&self.kind)
         {
             return Ok(json!({"method":slot.method,"source":self.subject,"rule":a.rule}));
@@ -378,6 +391,27 @@ impl<'a> CompositionRequest<'a> {
             let mut slots: Vec<Slot> = vec![];
 
             let mut missing = Vec::new();
+            let derived = self.kind == "contracted_convergence";
+            need(
+                r["binding"]
+                    == if derived {
+                        "derived_from_source"
+                    } else {
+                        "identical_subject"
+                    },
+                "bad rule binding",
+            )?;
+            if derived
+                && r["strategy"] == "projected_refutation"
+                && self.subject["source"]["assembly"] != "direct_sum"
+            {
+                missing.push("direct_sum".into());
+            }
+            if self.kind == "finite_field_prediction"
+                && self.subject["comparison"] == "unconditional"
+            {
+                missing.push("finite_field_K_group_comparison".into());
+            }
             if r["strategy"] == "whole_limit" && self.subject["target"] != "limit" {
                 missing.push("limit_target".to_owned());
             }
@@ -398,12 +432,17 @@ impl<'a> CompositionRequest<'a> {
             let translated = self.kind == "parametric"
                 && matches!(
                     self.subject["law"]["type"].as_str(),
-                    Some("shift" | "shear")
+                    Some("shift" | "shear" | "differential")
                 );
             if o["formal"] == true
+                && !derived
                 && !translated
                 && !causal
-                && !matches!(self.kind, "filtered_family" | "integral_schur")
+                && !crate::lifts::KINDS.contains(&self.kind)
+                && !matches!(
+                    self.kind,
+                    "k_calculation" | "graded_adapter" | "filtered_family" | "integral_schur"
+                )
             {
                 missing.push("formal_instance".to_owned());
             }
@@ -474,7 +513,9 @@ impl<'a> CompositionRequest<'a> {
                 for slot in &choice.slots {
                     let goal = self.goal(&choice, slot)?;
                     bytes += size(&goal)?;
-                    if !crate::ic::KINDS.contains(&self.kind)
+                    if !derived
+                        && !crate::ic::KINDS.contains(&self.kind)
+                        && !crate::lifts::KINDS.contains(&self.kind)
                         && !matches!(
                             self.kind,
                             "rational_panels" | "integral_schur" | "parametric"
@@ -485,7 +526,9 @@ impl<'a> CompositionRequest<'a> {
                 }
             }
             if crate::ic::KINDS.contains(&self.kind) {
-                reserve = indexed::reserve();
+                reserve = indexed::reserve(self.subject);
+            } else if derived && self.subject["source"]["kind"] == "causal_complex" {
+                reserve = indexed::reserve(&self.subject["source"]) + n;
             }
             choice.estimate =
                 json!({"min_attempts":n,"goal_bytes":bytes,"min_replay_work":reserve});

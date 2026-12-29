@@ -45,6 +45,7 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
             for path in guide["workflows"]:
                 self.assertLessEqual(set(path["tools"]), set(service.names))
 
+    @patch.dict(os.environ, ENCABULATOR_LEAN="")
     def test_examples_are_real_requests(self):
         for profile in PROFILES:
             caps = capabilities(profile)
@@ -68,7 +69,7 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(item["arguments"]["goal"]["kind"], goal)
                     self.assertEqual(item["provider"]["id"], method)
                     model("goal_plan").model_validate(item["arguments"], strict=True)
-            self.assertEqual(len(guide["composition"]["kinds"]), 13)
+            self.assertEqual(len(guide["composition"]["kinds"]), 24)
             for kind in guide["composition"]["kinds"]:
                 item = guidance.lookup("solver-composition", "composition:" + kind)
                 model("composition_plan").model_validate(item["arguments"], strict=True)
@@ -93,6 +94,26 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual({r["strategy"] for r in item["strategies"]}, {"crossing", "direct"})
                 elif not item["formal"]:
                     self.assertEqual(item["request_actions"], item["actions"])
+
+    def test_formal_guide_tracks_compiler_and_producer_independently(self):
+        profile = "solver-composition"
+        selector = "composition:filtered_family"
+        for producer in (False, True):
+            with self.subTest(producer=producer):
+                caps = capabilities(profile)
+                actions = {"solve": producer, "check": True}
+                caps["tools"]["composition_solve"]["actions"] = actions
+                with patch("encabulator_mcp.service.capabilities", return_value=caps):
+                    for compiler in (None, "/installed/lean"):
+                        with patch("encabulator_mcp.solver_composition.lean_runtime", return_value=compiler):
+                            guide = guidance.lookup(profile, selector)
+                        self.assertTrue(guide["arguments"]["request"]["objective"]["formal"])
+                        self.assertEqual(guide["actions"], actions)
+                        self.assertEqual(guide["request_actions"], {
+                            "solve": producer and compiler is not None, "check": compiler is not None,
+                        })
+                        if compiler is None:
+                            self.assertIn("formal_instance", guide["follow_up"])
 
     def test_solver_guides_replay_without_native_construction(self):
         caps = capabilities("solver")

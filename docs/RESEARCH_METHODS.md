@@ -232,7 +232,7 @@ Both examples use 1,048,576 ordered products of noncommuting operators. The four
 
 ## Screened recurrence search
 
-For a **Rust application**, use [`screened_conjecture`](../companions/theorems/README.md#screen-stored-laws-in-alpha10) with stored integer laws and two order limits. This API rechecks the supplied taps and extends an ordinary Hankel search on a miss. It uses checked `i128` and accepts up to 4,096 samples. Pass the candidate to `verify_minimal` on your model. The [three-crate example](MATHEMATICAL_COMPANIONS.md) compares fallback with an independently reconstructed law.
+For a **Rust application**, use [`screened_conjecture`](../companions/theorems/README.md#screen-stored-laws-in-alpha11) with stored integer laws and two order limits. This API rechecks the supplied taps and extends an ordinary Hankel search on a miss. It uses checked `i128` and accepts up to 4,096 samples. Pass the candidate to `verify_minimal` on your model. The [three-crate example](MATHEMATICAL_COMPANIONS.md) compares fallback with an independently reconstructed law.
 
 For a new observable integer orbit, run the source checkout's [screened worker](../research/accumulation/screened.py). It asks for the least positive degree of a monic integer recurrence. It supports 32 observations of one scalar output from a model of dimension 1 through 16. The published Rust memory API still accepts laws according to its caller's verifier. The original accumulation study and its snapshots remain frozen.
 

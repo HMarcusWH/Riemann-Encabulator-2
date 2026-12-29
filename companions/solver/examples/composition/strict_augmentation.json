@@ -1,0 +1,48 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "problem": {
+      "kind": "strict_augmentation",
+      "ring": "Z",
+      "scalars": "Q",
+      "weight": 0,
+      "degree": 0,
+      "products": [
+        "2",
+        "4",
+        "8"
+      ]
+    }
+  },
+  "subject": "problem",
+  "objective": {
+    "predicate": "all_arity_action",
+    "scope": "strict_rank_one_positive_arity",
+    "quantifiers": [
+      "every_positive_arity",
+      "all_normalized_degrees"
+    ],
+    "allowed_assumptions": [],
+    "formal": true,
+    "required_rule": "strict_augmentation_v1"
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "commutative_system_v1",
+      "simultaneous_response_v1",
+      "commutative_decision_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_bits": 4096,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

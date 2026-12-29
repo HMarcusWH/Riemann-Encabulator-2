@@ -221,6 +221,19 @@ def support():
     stopped = linked.review(limited, e)
     need("support_visit_budget" in stopped["obligations"]
          and not stopped["records"][-1]["claim"]["minimum_proved"], "visited over budget")
+    # v2 derives the signed LP and its portable statement from the same goal.
+    bundle=linked.read(ROOT/"companions/solver/examples/linked/J07.json")
+    question2,proof2=bundle["question"],bundle["proof"]
+    prefix=linked.review(question2,proof2)
+    need(prefix["conclusion"]["feasible"] and not prefix["conclusion"]["minimum_proved"],"LP promoted to minimal")
+    full=dict(proof2,exclusion=proof["exclusion"])
+    need(linked.resume(question2,full,prefix)["conclusion"]["minimum_proved"],"missing support minimum")
+    rejects(linked.review,question2,dict(full,labels=list(reversed(full["labels"]))))
+    rejects(linked.review,question2,dict(full,lp=lp(".cert")))
+    rejects(linked.review,question2,dict(full,export=lp("-portable.proof")))
+    changed=deepcopy(question2)
+    changed["goals"]["support"]["target"][0]="-1"
+    rejects(linked.review,changed,full)
     proof["exclusion"]["through_size"] = 1
     proof["exclusion"]["levels"].pop()
     stopped = replay(q, e)

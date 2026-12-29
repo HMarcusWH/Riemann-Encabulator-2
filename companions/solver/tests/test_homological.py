@@ -85,6 +85,18 @@ def cases():
         operations=[cup, [zero] * 8 + [e]],
     )
     yield dict(goals["bounded_barratt_eccles"], page=3)
+    # Strict multiplication and its normalized augmentation. The other
+    # positive-degree control uses a nontrivial cup-one on an interval.
+    for ring in ("Q","F2"):
+        for top,cap in ((4,1),(2,3)):
+            from math import factorial
+            table=[]
+            for arity in range(2,top+1):
+                table.append([["1"]])
+                for k in range(1,cap+1):
+                    table.extend([[]]*(factorial(arity)-1)**k)
+            yield dict(goals["bounded_barratt_eccles"],arity=top,degree=cap,ring=ring,
+                       filtration=[0],complex=dict(grading="cochain",degrees=[0],d=[["0"]]),operations=table)
     f = goals["filtered_lifts"]
     yield dict(
         f,

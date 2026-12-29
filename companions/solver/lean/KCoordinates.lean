@@ -75,6 +75,24 @@ theorem scalar_normal_forms {step : M → M → Prop} (d : M → C) (scalar : C 
     rw [h] at left
     exact .trans left (.symm right)
 
+/-- A finite word of admitted operations witnesses stable equivalence. -/
+theorem word_stable {A : Type v} {step : M → M → Prop} (act : M → A → M)
+    (allowed : ∀ x a, step x (act x a)) (x : M) (ops : List A) :
+    Stable step x (ops.foldl act x) := by
+  induction ops generalizing x with
+  | nil => exact .refl _
+  | cons op rest ih => exact .trans (.move (allowed x op)) (ih _)
+
+/-- Exact squares of a split coordinate flag, including repeated cuts. -/
+theorem quotient_split (a b c : Nat) (ab : a ≤ b) (bc : b ≤ c) :
+    c-a = (b-a)+(c-b) ∧
+    ∀ x : Nat, (a ≤ x ∧ x < c) ↔ ((a ≤ x ∧ x < b) ∨ (b ≤ x ∧ x < c)) := by
+  constructor
+  · omega
+  · intro x; omega
+
+#print axioms word_stable
+#print axioms quotient_split
 #print axioms balance_iff
 #print axioms coordinates_right
 #print axioms coordinates_left

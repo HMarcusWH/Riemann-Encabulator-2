@@ -31,7 +31,7 @@ def condition(key):
 def validate(book, profiles):
     """Navigation cannot create an inference or smuggle an unadvertised operation."""
     rows = book["workflows"]
-    expected = {f"{prefix}{i:02}" for prefix, n in (("W",63),("F",8)) for i in range(1,n+1)}
+    expected = {f"{prefix}{i:02}" for prefix, n in (("W",70),("F",8)) for i in range(1,n+1)}
     if set(rows) != expected or set(book["journeys"]) != {f"J{i:02}" for i in range(1,9)}:
         raise ValueError("incomplete workflow inventory")
     for key, row in rows.items():

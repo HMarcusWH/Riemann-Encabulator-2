@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+pub mod client;
 pub mod elliptic;
 pub mod homological;
 pub mod ic;
@@ -30,6 +31,7 @@ impl Meter {
 }
 mod api;
 mod boardman;
+mod lifts;
 mod relation;
 pub use api::*;
 pub mod composition;

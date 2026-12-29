@@ -1,12 +1,18 @@
 # Riemann Encabulator 2 over MCP
 
+**Candidate 0.9.0.** Build from this checkout for alpha.11. The future full bundle is named `encabulator-full-linux-x86_64-0.9.0.zip`. Published 0.8.0 downloads remain paired with alpha.10.
+
+**Development checkout** · See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool solver-composition profile, formal replay, checkpoints and linked review. The published 0.8.0 wheel and tag retain their original inventory.
+
+In the `solver-composition` profile, ask `engine_status` for `composition:contracted_convergence` to inspect automatic pivot selection, or `composition:variable_lag` for the changing-rank example. Save the original request, plan, proof and verification. Check them with a separate installation. The [campaign records](../../verification/measurements/alpha11/README.md) include fresh-session examples and deliberate stops.
+
 Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.8.0 and Rust 2.0.0-alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10).
 
 | What you need | Start here | Check |
 | --- | --- | --- |
 | Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | All 156 default tools pass their examples. |
 | Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 59 tools run with Python alone. Ask `engine_status` which backends are available. |
-| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` for the two extra composition calls. |
+| Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has eight tools. Choose `solver-composition` to add `composition_plan`, `composition_solve` and `linked_review` in this checkout. |
 
 [Connect a client](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Workflow guide](#get-guidance-inside-a-client) · [Tool reference](#tool-reference) · [Troubleshooting](#troubleshooting)
 
@@ -249,7 +255,7 @@ Expect `comparison.outcome` to be `planner_only`. The saved doubling law helps r
 
 ### Exercise the full installation
 
-1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 109 distinct mapped regression tests for all 206 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
+1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 110 distinct mapped regression tests for all 207 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
 2. Run `core_cookbook` with `{}`, then use a listed recipe. The native executable contains all 65 compiled examples. It compares actual output with the guide.
 3. Call `domain_call` with `{"domain":"finite","operation":"expectation","args":[["1/3","2/3"],["1","4"]]}`. Expect an exact result of 3.
 4. Send `lean_recurrence` the matrix and output row above with `"coefficients":["1","1"]` and no initial state. Check for `kernel_checked` equal to true. Change a coefficient and expect rejection.
@@ -375,24 +381,24 @@ uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.
 
 ### Install the wheel
 
-Download [`encabulator-mcp-0.8.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-mcp-0.8.0.zip) for MCP 0.8.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.10 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
+After publication download [`encabulator-mcp-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) for MCP 0.9.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
 
 Open the extracted directory. Use `Get-FileHash` or `shasum` to compare both the installer and wheel hashes with `SHA256SUMS` and the [MCP distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json). If both match, run the last command for your platform with the included `install.py`.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
-Get-FileHash .\riemann_encabulator_mcp-0.8.0-py3-none-any.whl -Algorithm SHA256
-py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.8.0-py3-none-any.whl
+Get-FileHash .\riemann_encabulator_mcp-0.9.0-py3-none-any.whl -Algorithm SHA256
+py -3.12 -I install.py --wheel .\riemann_encabulator_mcp-0.9.0-py3-none-any.whl
 ```
 
 ```sh
-shasum -a 256 install.py riemann_encabulator_mcp-0.8.0-py3-none-any.whl
-python3 -I install.py --wheel ./riemann_encabulator_mcp-0.8.0-py3-none-any.whl
+shasum -a 256 install.py riemann_encabulator_mcp-0.9.0-py3-none-any.whl
+python3 -I install.py --wheel ./riemann_encabulator_mcp-0.9.0-py3-none-any.whl
 ```
 
 To reproduce the previous release, download the [0.7.0 wheel and installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). Compare its contents with [the 0.7.0 hashes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json). For that ZIP, replace `0.8.0` with `0.7.0` in the commands above.
 
-Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.8.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
+Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.9.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
 ## Troubleshooting
 
@@ -423,7 +429,7 @@ The server implements [per-request discovery](https://modelcontextprotocol.io/sp
   | --- | ---: | ---: | --- |
   | `full` | 156 | 59 | `audit_proof`, `challenge_pairwise`, `discover_law`, `first_calculation`, `resume_investigation`, `review_solver` |
   | `solver` | 8 | 6 | `first_calculation`, `resume_investigation`, `review_solver` |
-  | `solver-composition` | 10 | 6 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
+  | `solver-composition` | 11 | 7 | `compare_assemblies`, `compress_integral`, `first_calculation`, `resume_investigation`, `review_solver` |
   | `linear` | 27 | 13 | `first_calculation`, `resume_investigation` |
   | `laws` | 30 | 15 | `discover_law`, `first_calculation`, `resume_investigation` |
   | `analysis` | 27 | 27 | `first_calculation`, `resume_investigation` |
@@ -444,7 +450,7 @@ From a clean checkout in a virtual environment with Node 22+, build a wheel and 
 ```sh
 python -m pip install build
 python -m build
-python -m pip install "dist/riemann_encabulator_mcp-0.8.0-py3-none-any.whl[test]"
+python -m pip install "dist/riemann_encabulator_mcp-0.9.0-py3-none-any.whl[test]"
 python -IB companions/mcp/tests/installed_client.py -v
 python -IB -m unittest discover -s companions/mcp/tests -v
 ```

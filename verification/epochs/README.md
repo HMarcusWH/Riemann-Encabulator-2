@@ -1,10 +1,6 @@
 # Qualification epochs
 
-The [production-2 selection](production-selection.json) covers 206 bounded
-core contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence). It retains 202 contracts from production-1 and adds four for
-[graded coordinates, signed actions, filtered maps and chain maps](../scope_fragments/solver-bounded-core.json).
-The [contract rationale](../../docs/adr/solver-bounded-core.md) gives their
-assumptions and limits. The private solver and MCP have separate tests.
+The [production-3 selection](production-selection.json) proposes 207 bounded contracts for alpha.11. It inherits the 206 contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) and adds [the kernel projection check](../scope_fragments/kernel-projection.json). The [mathematical justification](../../docs/adr/kernel-projection.md) covers two rational matrix identities. Solver, stream, formal replay and MCP checks are separate. No previous approval applies to the proposal.
 Independent E6 review remains pending.
 
 [Reconstruct the proposal](#additive-production-epochs), compare the
@@ -198,14 +194,14 @@ full checkout of the candidate. The assembler applies the fragments added
 since the predecessor, reconstructs the selection and registries in a
 temporary Git index and compares the resulting tree with the committed tree.
 
-For production-2, use the pre-solver snapshot below for the draft, proposal,
+For production-3, use the alpha.10 snapshot below for the draft, proposal,
 review and hosted qualification. Check its commit, tree and inherited scope
 digest against the reviewed predecessor and the [selection](production-selection.json).
 Production-1 used `f9c3d7afac9c94215509c7768f016b300a28c037`. The historical
 replay above still uses that commit.
 
 ```sh
-base=d8aec001050055fcd77eca3ce668f6d3580a2c91
+base=ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee
 candidate=$(git rev-parse HEAD)
 tree=$(git rev-parse "$candidate^{tree}")
 generated=$(mktemp -d)
@@ -271,7 +267,7 @@ python3 -B -I "$review" inspect --repo "$repo" --candidate-commit "$candidate" \
   --source-repo "HMarcusWH/zeta-23-lean=$research_checkout"
 ```
 
-For production-2 the 236 source references comprise 90 local justifications
+For production-3 the 237 source references comprise 91 local justifications
 and 146 references to two Zeta-23 revisions. The research checkout must
 contain both `24895bed922d8a24ed8937c1cac56547260d4ddf` and
 `d649f57310bb05a306d3d488ba019e4ab45b0b20` with the referenced blobs.
@@ -331,7 +327,7 @@ at its root at `approval_commit`. Supply full 40-character lowercase Git
 commit IDs and the externally authenticated 64-character lowercase SHA-256.
 
 For a crate release, dispatch on protected `main`. Set `base` to the
-[production-2 predecessor](#additive-production-epochs) and `candidate` to
+[production-3 predecessor](#additive-production-epochs) and `candidate` to
 the final main commit used for package staging. The owner or reviewer can keep
 the approval in a separate release-control branch. Pin the commit containing
 it and link `review_ref` to the exact review decision. Keep this evidence

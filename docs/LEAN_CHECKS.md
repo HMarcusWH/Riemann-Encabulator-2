@@ -44,6 +44,8 @@ For a live check through the server, use the [MCP formal tools](../companions/mc
 
 ## Filtered complexes and convergence
 
+For alpha.11, [the source walkthrough](ALPHA11.md) and [coverage table](ALPHA11-COVERAGE.md) separate a verified contraction, its transfer to the original target and the final convergence claim. [Changing-rank replay](../companions/boardman/lean/TorsionLag.lean) checks a genuine order-two quotient in every coordinate. [Independent archive replay](../verification/measurements/alpha11/README.md) rebuilds the exact submitted instance for each decisive objective. These checks are separate from the contract-source registry above.
+
 These checks use Lean 4.37.1 and the local [Boardman sources](../companions/boardman/lean). Use the actual compiler binary for the offline commands.
 
 | What the reviewer needs | What Lean checks | How to run it |

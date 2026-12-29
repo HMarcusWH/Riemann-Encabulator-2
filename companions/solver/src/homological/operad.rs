@@ -1,42 +1,46 @@
-//! Normalized Barratt–Eccles operations in the positive arities 1, 2, 3.
+//! Normalized Barratt–Eccles operations in the positive arities through four.
 //! A permutation lists inputs in product order. Relabelling the whole tuple
 //! reduces its first entry to the identity, an exact free orbit transversal.
 use super::*;
 use std::collections::BTreeMap;
 type Perm = Vec<usize>;
 type Tuple = Vec<Perm>;
-fn perms(a: usize) -> Vec<Perm> {
-    match a {
-        2 => vec![vec![0, 1], vec![1, 0]],
-        _ => vec![
-            vec![0, 1, 2],
-            vec![0, 2, 1],
-            vec![1, 0, 2],
-            vec![1, 2, 0],
-            vec![2, 0, 1],
-            vec![2, 1, 0],
-        ],
-    }
-}
-fn tuples(a: usize, d: usize) -> Vec<Tuple> {
-    let p = perms(a);
-    let mut layer = p.iter().map(|x| vec![x.clone()]).collect::<Vec<_>>();
-    let mut all = layer.clone();
-    for _ in 0..d {
-        let mut next = vec![];
-        for t in layer {
-            for x in &p {
-                if Some(x) != t.last() {
-                    let mut y = t.clone();
-                    y.push(x.clone());
-                    next.push(y)
-                }
+// Lexicographic unranking keeps the v1 table order. Only the arity!
+// permutations and the current normalized cell are held by the iterator.
+fn tuples(a: usize, d: usize) -> impl Iterator<Item = Tuple> {
+    let fact = (1..=a).product::<usize>();
+    let perms: Vec<Perm> = (0..fact)
+        .map(|mut id| {
+            let mut unused = (0..a).collect::<Vec<_>>();
+            let mut stride = fact;
+            (1..=a)
+                .rev()
+                .map(|k| {
+                    stride /= k;
+                    let index = id / stride;
+                    id %= stride;
+                    unused.remove(index)
+                })
+                .collect()
+        })
+        .collect();
+    (0..=d).flat_map(move |degree| {
+        let p = perms.clone();
+        let stride = (fact - 1).pow(degree as u32);
+        (0..fact * stride).map(move |mut rank| {
+            let mut last = rank / stride;
+            rank %= stride;
+            let mut t = vec![p[last].clone()];
+            for exponent in (0..degree).rev() {
+                let k = (fact - 1).pow(exponent as u32);
+                let next = rank / k;
+                rank %= k;
+                last = next + usize::from(next >= last);
+                t.push(p[last].clone());
             }
-        }
-        all.extend_from_slice(&next);
-        layer = next;
-    }
-    all
+            t
+        })
+    })
 }
 fn number(input: &[usize], n: usize) -> usize {
     input.iter().fold(0, |t, x| t * n + x)
@@ -135,19 +139,21 @@ impl Action {
     }
     fn compose(&self, t: &Tuple, u: &Tuple, slot: usize, w: &[usize]) -> R<()> {
         let n = self.c.n();
-        let y = self.value(u, &w[slot..slot + 2])?;
+        let inner = u[0].len();
+        let y = self.value(u, &w[slot..slot + inner])?;
         let mut diff = vec![Q::zero(); n];
-        let sign = if slot == 0 {
-            1
-        } else {
-            i32::from(signed_action::koszul(
-                self.c.degrees[w[0]],
-                (u.len() - 1) as i32,
-            ))
-        };
+        let sign = w[..slot]
+            .iter()
+            .map(|&i| {
+                i32::from(signed_action::koszul(
+                    self.c.degrees[i],
+                    (u.len() - 1) as i32,
+                ))
+            })
+            .product::<i32>();
         for (j, v) in y.iter().enumerate() {
             if !v.is_zero() {
-                let input = if slot == 0 { [j, w[2]] } else { [w[0], j] };
+                let input = [&w[..slot], &[j], &w[slot + inner..]].concat();
                 axpy(&mut diff, &self.value(t, &input)?, &(v * int(sign)));
             }
         }
@@ -165,7 +171,7 @@ impl Action {
                     if j == slot {
                         order.extend(u[b].iter().map(|i| i + slot))
                     } else {
-                        order.push(j + usize::from(j > slot))
+                        order.push(j + (inner - 1) * usize::from(j > slot))
                     }
                 }
                 product.push(order);
@@ -204,9 +210,9 @@ pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
     let c = Complex::read(&g["complex"], b)?;
     let n = c.n();
     need((1..=4).contains(&n), "budget")?;
-    let limit = nat(&g["arity"], 3)?;
-    need(limit >= 2, "arity must be two or three")?;
-    let d = nat(&g["degree"], 2)?;
+    let limit = nat(&g["arity"], 4)?;
+    need(limit >= 2, "arity must be two through four")?;
+    let d = nat(&g["degree"], 5 - limit)?;
     let weights = arr(&g["filtration"])?
         .iter()
         .map(deg)
@@ -230,10 +236,13 @@ pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
     let mut composites = 0;
     for arity in 2..=limit {
         let size = n.pow(arity as u32);
-        let ts = tuples(arity, d);
-        cells += ts.len();
-        b.charge(ts.len() * size * (arity + 1))?;
-        for t in &ts {
+        let fact = (1..=arity).product::<usize>();
+        let count = (0..=d)
+            .map(|k| fact * (fact - 1).pow(k as u32))
+            .sum::<usize>();
+        cells += count;
+        b.charge(count * size * (arity + 1))?;
+        for t in tuples(arity, d) {
             if t[0].iter().copied().eq(0..arity) {
                 let input = ops.next().ok_or("missing orbit")?;
                 let m = if arr(input)?.is_empty() {
@@ -247,10 +256,10 @@ pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
                         "binary table",
                     )?
                 }
-                action.table.insert(t.clone(), m);
+                action.table.insert(t, m);
             }
         }
-        for t in ts {
+        for t in tuples(arity, d) {
             for i in 0..size {
                 action.check_d(&t, &word(i, arity, n))?;
                 differential += 1;
@@ -264,15 +273,16 @@ pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
         )?
     }
     need(ops.next().is_none(), "extra orbit")?;
-    if limit == 3 {
-        let ts = tuples(2, d);
-        for t in &ts {
-            for u in &ts {
-                if t.len() + u.len() - 2 <= d {
-                    for slot in 0..2 {
-                        b.charge(4 * n.pow(3))?;
-                        for i in 0..n.pow(3) {
-                            action.compose(t, u, slot, &word(i, 3, n))?;
+    for outer in 2..limit {
+        for inner in 2..=limit + 1 - outer {
+            let arity = outer + inner - 1;
+            let size = n.pow(arity as u32);
+            for t in tuples(outer, d) {
+                for u in tuples(inner, d + 1 - t.len()) {
+                    for slot in 0..outer {
+                        b.charge((arity + 1) * size)?;
+                        for i in 0..size {
+                            action.compose(&t, &u, slot, &word(i, arity, n))?;
                             composites += 1;
                         }
                     }

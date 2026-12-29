@@ -47,7 +47,7 @@
   "core_pick": {"verified": true},
   "core_polynomial": {"coefficients": ["1", "-2", "3"], "degree": 2},
   "core_rank_check": {"rank": 1, "verified": true},
-  "core_replay": {"contracts": 206, "status": "passed", "tests_passed": 109},
+  "core_replay": {"contracts": 207, "status": "passed", "tests_passed": 110},
   "core_residual": {"step": "1/4", "verified": true},
   "core_schur": {"energy": "-8", "rank": 1, "verified": true},
   "core_shift": {"verified": true},

@@ -1,5 +1,7 @@
 # RE2 solver
 
+The [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
+
 Use the [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) for a worked example, limits,
 failure semantics, source references and the qualification checklist. The Rust
 library is a private path dependency of the [native bridge](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main/companions/mcp/native).

@@ -1,0 +1,154 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "subject": {
+      "kind": "integral_schur",
+      "ring": "Z",
+      "weights": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "differentials": [
+        [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "3"
+          ]
+        ]
+      ],
+      "degree": 0,
+      "pivot": {
+        "rows": [
+          0
+        ],
+        "columns": [
+          0
+        ]
+      },
+      "rhs": [
+        "0",
+        "1"
+      ],
+      "index": {
+        "assembly": "completion",
+        "head": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "positive": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "subject": "subject",
+  "objective": {
+    "predicate": "strict_filtered_compression",
+    "scope": "integral_filtered_complex",
+    "quantifiers": [
+      "all_integer_indices",
+      "all_filtration_levels"
+    ],
+    "required_rule": "integral_schur_v1",
+    "allowed_assumptions": [],
+    "formal": true
+  },
+  "policy": {
+    "version": 1,
+    "allowed_operations": [
+      "integral_response_v1",
+      "filtered_contraction_v1",
+      "indexed_transport_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 8,
+    "max_attempts": 24,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_bits": 65536,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

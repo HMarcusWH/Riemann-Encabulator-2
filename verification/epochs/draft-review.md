@@ -11,8 +11,8 @@ collects this evidence on Linux for pushes to `main` and the listed staging
 branches. A pull request into `main` triggers it when the scope tooling,
 workflow, selection or fragments listed in its path filter change.
 You can also dispatch it with a full candidate SHA and predecessor SHA.
-By default it uses the workflow commit and the pre-solver snapshot pinned
-in the [production-2 selection](production-selection.json).
+By default it uses the workflow commit and the alpha.10 snapshot pinned
+in the [production-3 selection](production-selection.json).
 Each workflow run checks the exact candidate and predecessor Git identities
 before invoking the collector.
 
@@ -44,7 +44,7 @@ new output directory. The collector executes the candidate library and its
 reference runner in a temporary detached worktree.
 
 ```sh
-base=d8aec001050055fcd77eca3ce668f6d3580a2c91
+base=ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee
 candidate=$(git rev-parse HEAD)
 work=$(mktemp -d)
 out="$work/draft"

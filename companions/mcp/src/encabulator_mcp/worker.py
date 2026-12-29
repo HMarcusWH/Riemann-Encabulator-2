@@ -28,7 +28,7 @@ _BOOT = ("import sys; sys.path.insert(0,sys.argv[1]); "
 def deadline(name):
     if name == "replay_study":
         return 420
-    if name in {"lean_recurrence", "lean_replay"}:
+    if name in {"lean_recurrence", "lean_replay", "linked_review"}:
         return 180
     if name in {"screened_recurrence", "study_records", "recheck_theorem"}:
         return 45
@@ -130,8 +130,20 @@ async def execute(name, arguments, *, profile="full"):
     env = {k: os.environ[k] for k in allowed if k in os.environ}
     # Pure reviewers operate on supplied evidence and the installed checkers.
     # Keep even operator-configured producer binaries out of their environments.
-    reviewer = name in {"case_replay", "verify_proof", "verify_sparse_linear"} or (
+    reviewer = name in {"linked_review", "case_replay", "verify_proof", "verify_sparse_linear"} or (
         name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check")
+    if name in {"composition_solve","linked_review"}:
+        env.update(LEAN_NUM_THREADS="1", MALLOC_ARENA_MAX="2")
+    if reviewer and "ENCABULATOR_LEAN" in os.environ and isinstance(arguments,dict):
+        question = arguments.get("request")
+        objective = question.get("objective") if isinstance(question,dict) else None
+        proof = arguments.get("proof")
+        if ((name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
+                or (name=="linked_review" and isinstance(proof,dict)
+                    and (proof.get("format")=="encabulator/composition-proof-v1"
+                         or (isinstance(arguments.get("question"),dict)
+                             and arguments["question"].get("journey")=="J05")))):
+            env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if not reviewer:
         env.update({k: os.environ[k] for k in KEYS if k in os.environ})
     try:

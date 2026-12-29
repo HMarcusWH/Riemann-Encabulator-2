@@ -1,0 +1,75 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "problem": {
+      "kind": "joint_tensor_lift",
+      "ring": "Z",
+      "left": [
+        {
+          "id": "x",
+          "order": "0",
+          "degree": 1
+        }
+      ],
+      "right": [
+        {
+          "id": "y",
+          "order": "0",
+          "degree": 1
+        }
+      ],
+      "factors": null,
+      "panels": [
+        {
+          "id": "left",
+          "order": "LR",
+          "coefficients": [
+            "2"
+          ],
+          "rhs": "6",
+          "modulus": "0"
+        },
+        {
+          "id": "right",
+          "order": "RL",
+          "coefficients": [
+            "1"
+          ],
+          "rhs": "-3",
+          "modulus": "0"
+        }
+      ]
+    }
+  },
+  "subject": "problem",
+  "objective": {
+    "predicate": "common_tensor_exists",
+    "scope": "graded_cyclic_presentations",
+    "quantifiers": [
+      "one_tensor",
+      "all_panels"
+    ],
+    "allowed_assumptions": [],
+    "formal": true,
+    "required_rule": "joint_tensor_lift_v1"
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "joint_tensor_system_v1",
+      "simultaneous_response_v1",
+      "joint_tensor_decision_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_bits": 4096,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "objects": {
+    "problem": {
+      "kind": "graded_adapter",
+      "adapter": "external_symmetric_v1",
+      "coefficients": "Z",
+      "target": "limit",
+      "assembly": "direct_sum",
+      "grading": "total",
+      "radius": {
+        "law": "exponential",
+        "base": 2
+      }
+    }
+  },
+  "subject": "problem",
+  "objective": {
+    "predicate": "strong_convergence",
+    "scope": "qualified_integral_exact_couple",
+    "quantifiers": [
+      "all_filtration_levels",
+      "all_total_degrees"
+    ],
+    "allowed_assumptions": [],
+    "formal": true,
+    "required_rule": "graded_adapter_v1"
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "decode_symmetric_bars_v1",
+      "construct_limit_v1",
+      "graded_limit_proof_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_bits": 4096,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

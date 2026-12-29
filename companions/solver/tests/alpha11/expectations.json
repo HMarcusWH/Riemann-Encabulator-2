@@ -1,0 +1,113 @@
+[
+  {
+    "id": "F2",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "2"
+    ],
+    "image_member": false,
+    "first_differential": "2"
+  },
+  {
+    "id": "F3",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "3"
+    ],
+    "image_member": false,
+    "first_differential": "3"
+  },
+  {
+    "id": "F7",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "7"
+    ],
+    "image_member": false,
+    "first_differential": "7"
+  },
+  {
+    "id": "CP2",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "2"
+    ],
+    "head_free": 1,
+    "delay": 1
+  },
+  {
+    "id": "CM3",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "3"
+    ],
+    "head_free": 2,
+    "delay": 2
+  },
+  {
+    "id": "CA5",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "5"
+    ],
+    "head_free": 1,
+    "delay": 1
+  },
+  {
+    "id": "CB2",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "2"
+    ],
+    "head_free": 1,
+    "delay": 1
+  },
+  {
+    "id": "DS2",
+    "status": "obstructed",
+    "strong_convergence": false,
+    "torsion": [
+      "2"
+    ],
+    "head_free": 1,
+    "delay": 1,
+    "reason": "incomplete_target"
+  },
+  {
+    "id": "DS1",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [],
+    "head_free": 1,
+    "delay": 1
+  },
+  {
+    "id": "P2",
+    "status": "certified",
+    "strong_convergence": true,
+    "torsion": [
+      "2"
+    ],
+    "head_free": 1,
+    "delay": 1
+  },
+  {
+    "id": "IF2",
+    "status": "unknown",
+    "strong_convergence": null,
+    "reason": "infinite_inverse"
+  },
+  {
+    "id": "MX2",
+    "status": "unknown",
+    "strong_convergence": null,
+    "reason": "residual_model"
+  }
+]

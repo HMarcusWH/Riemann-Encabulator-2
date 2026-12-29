@@ -8,6 +8,29 @@ on:
 permissions:
   contents: read
 jobs:
+  archive:
+    name: Independent alpha.11 replay without a producer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Check both archives against their original questions and Lean declarations
+        run: |
+          set -euo pipefail
+          campaign=verification/measurements/alpha11
+          python -IBS "$campaign/evidence.py"
+          python -IBS "$campaign/report.py" --check
+          lean="$(python -IB companions/mcp/formal_setup.py "$RUNNER_TEMP/lean")"
+          for name in development holdout; do
+            python -IBS "$campaign/qualify.py" --corpus "$campaign/$name.jsonl" \
+              --archive "$campaign/results/$name.proofs.jsonl" --lean "$lean" --out "$RUNNER_TEMP/$name"
+            cmp "$campaign/results/$name.measurements.json" "$RUNNER_TEMP/$name/measurements.json"
+          done
   solver:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -34,7 +57,8 @@ jobs:
       - name: Test the Rust clients and core
         run: |
           cargo check --offline --locked --target thumbv7em-none-eabihf
-          cargo test --offline --locked --test graded_core --test graded_reference
+          cargo test --offline --locked --test graded_core --test graded_reference --test kernel_projection
+          python -IBS verification/kernel_projection_reference.py
           cargo test --offline --locked --release --manifest-path companions/boardman/Cargo.toml
           cargo package --locked --offline --manifest-path companions/boardman/Cargo.toml
           cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml
@@ -50,9 +74,34 @@ jobs:
           import json, sys
           with open(sys.argv[1]) as source:
               profile = json.load(source)
-          if not profile["ready"] or len(profile["passed"]) != 10:
+          if not profile["ready"] or len(profile["passed"]) != 11:
               raise SystemExit(f'Incomplete composition profile probes: {profile["unavailable"]}')
           PY
+      - name: Review alpha.11 source proofs on a second installation
+        run: |
+          cli="$CARGO_TARGET_DIR/release/encabulator-solver"
+          lean="$(cat "$RUNNER_TEMP/compiler")"
+          python -m venv "$RUNNER_TEMP/reviewer"
+          reviewer="$RUNNER_TEMP/reviewer/bin/python"
+          "$reviewer" -m pip install "$RUNNER_TEMP"/wheel/*.whl
+          python -IBS companions/solver/tests/alpha11/test_search.py "$cli"
+          python -IBS companions/solver/tests/alpha11/test_streams.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/test_external.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/test_coordinates.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/test_extensions.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/test_lifts.py "$cli" "$lean"
+          python -IBS companions/solver/tests/alpha11/stdio_gate.py \
+            --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \
+            --native "$CARGO_TARGET_DIR/release/encabulator-mcp-native" --out "$RUNNER_TEMP/alpha11"
+          python -IBS companions/solver/tests/alpha11/test_installed.py \
+            --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \
+            --native "$CARGO_TARGET_DIR/release/encabulator-mcp-native" --out "$RUNNER_TEMP/alpha11-streams"
+          python -IBS verification/measurements/alpha11/sdk.py --offline \
+            --out "$RUNNER_TEMP/solver-sdk.zip" --python "$reviewer" --lean "$lean"
+          python -IBS verification/measurements/alpha11/coverage.py --check
+          python -IBS verification/measurements/alpha11/history.py "$cli"
+          python -IBS companions/solver/tests/alpha11/test_lean.py "$lean"
+          python -IBS companions/solver/tests/alpha11/test_sources.py "$cli" "$lean"
       - name: Exercise the composition planner and independent checkers
         run: |
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
@@ -78,7 +127,13 @@ jobs:
           python -IB "$tests/test_composition_handoff.py" "$cli" "$lean"
           python -IB "$tests/test_linked_workflow.py" "$cli"
           python -IBS verification/measurements/workflows/facts.py
-          python -IB verification/measurements/workflows/tasks.py
+          pilot=verification/measurements/workflows/tasks.py
+          prior="$RUNNER_TEMP/alpha10-pilot"
+          mkdir "$prior"
+          git archive ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee | tar -x -C "$prior"
+          cmp "$prior/${pilot%.py}.json" "${pilot%.py}.json"
+          (cd "$prior" && python -IB "$pilot")
+          python -IB "$pilot"
           python -IBS verification/measurements/workflows/qualify.py --self-test
           python -IBS verification/measurements/workflows/RE2_budget_probe.py .
           python -IB companions/mcp/build_review_examples.py "$cli" --check
@@ -113,3 +168,14 @@ jobs:
             python -IB verification/measurements/pr64/transport.py \
               "$RUNNER_TEMP/answers-$seed.json" "$RUNNER_TEMP/questions-$seed"
           done
+      - name: Record the external Rust client checksum
+        working-directory: ${{ runner.temp }}
+        run: sha256sum solver-sdk.zip > solver-sdk.zip.sha256
+      - name: Retain the tested Rust client
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: encabulator-solver-sdk-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/solver-sdk.zip
+            ${{ runner.temp }}/solver-sdk.zip.sha256
+          if-no-files-found: error

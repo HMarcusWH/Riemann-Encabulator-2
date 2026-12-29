@@ -70,8 +70,17 @@ pub(super) fn check(input: &V, candidate: &V) -> Res<V> {
             "strategy":choice.strategy,"replay_work":work,"formal":false,
             "requires_lean":input["objective"]["formal"]==true}));
     }
-    if req.kind == "integral_schur" || crate::ic::KINDS.contains(&req.kind) {
-        let root = if req.kind == "integral_schur" {
+    if req.kind == "contracted_convergence"
+        || crate::lifts::KINDS.contains(&req.kind)
+        || req.kind == "integral_schur"
+        || crate::ic::KINDS.contains(&req.kind)
+    {
+        let root = if req.kind == "contracted_convergence" {
+            contracted::verify(&req, choice, candidate, &mut meter)?
+        } else if crate::lifts::KINDS.contains(&req.kind) {
+            lift::derive(&req, choice, Some(candidate), &mut meter)?;
+            nodes[2]["evidence"].clone()
+        } else if req.kind == "integral_schur" {
             integral::verify(&req, choice, candidate, &mut meter)?
         } else {
             indexed::verify(&mut req, choice, candidate, &mut meter)?

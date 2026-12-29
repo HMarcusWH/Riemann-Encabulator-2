@@ -146,7 +146,75 @@ impl<'a> Search<'a> {
             let candidate = condition_node(&self.req, a, answer)?;
             return Ok(Ok(candidate));
         }
-        if self.req.kind == "integral_schur" || crate::ic::KINDS.contains(&self.req.kind) {
+        if self.req.kind == "contracted_convergence" {
+            let key = digest(&json!({"subject":self.req.subject,"operation":"integral_source"}));
+            let saved = self.cache.get(&key).cloned();
+            if saved.is_none() {
+                self.reserve()?;
+            }
+            let src = &self.req.subject["source"];
+            let mut cert = if let Some(value) = saved {
+                let from_checkpoint = self.restored.remove(&key);
+                if from_checkpoint {
+                    let replay = contracted::reduction(src, Some(&value), &mut self.replay)?;
+                    need(replay == value, "changed source prefix")?;
+                }
+                self.trace
+                    .push(json!({"event":if from_checkpoint{"restored"}else{"shared"},
+                    "goal_sha256":key}));
+                value
+            } else {
+                let value = contracted::reduction(src, None, &mut self.build)?;
+                self.cache.insert(key.clone(), value.clone());
+                value
+            };
+            // Only automatic coordinates are proposals. A supplied pivot is
+            // part of the mathematical question. Never switch it on failure.
+            if a.strategy == "derived_source"
+                && cert["conclusion"]["compression"] == true
+                && cert["conclusion"]["convergence"].is_null()
+                && !cert["witness"]["selected"].is_null()
+            {
+                self.build.charge(indexed::reserve(src))?;
+                let input = crate::ic_causal::Input::parse(src, true)?;
+                let choices = input.alternatives(
+                    Some(&cert["witness"]["selected"]),
+                    self.req.attempts - self.attempts + 1,
+                );
+                for pick in choices {
+                    self.reserve()?;
+                    self.build.charge(indexed::reserve(src))?;
+                    let next = crate::ic_causal::replay_choice(src, &pick)?;
+                    self.trace
+                        .push(json!({"event":"backtrack","goal_sha256":key,
+                        "reason":"residual_model","discarded":cert["witness"]["selected"],
+                        "selected":pick,"attempts_remaining":self.req.attempts-self.attempts,
+                        "construct_remaining":self.build.remaining(),
+                        "replay_remaining":self.replay.remaining()}));
+                    self.cache.insert(key.clone(), next.clone());
+                    cert = next;
+                    if !cert["conclusion"]["convergence"].is_null() {
+                        break;
+                    }
+                }
+            }
+            if let Some(reason) = contracted::blocked(a, &cert) {
+                return Ok(Err(reason));
+            }
+            for _ in 1..a.slots.len() {
+                self.reserve()?;
+            }
+            let candidate = match contracted::derive(&self.req, a, &cert, None, &mut self.build)? {
+                Ok(v) => v,
+                Err(missing) => return Ok(Err(missing)),
+            };
+            contracted::verify(&self.req, a, &candidate, &mut self.replay)?;
+            return Ok(Ok(candidate));
+        }
+        if crate::lifts::KINDS.contains(&self.req.kind)
+            || self.req.kind == "integral_schur"
+            || crate::ic::KINDS.contains(&self.req.kind)
+        {
             // The three witnesses are one transaction. Interrupting before
             // construction has spent no attempts and may be resumed.
             need(
@@ -155,6 +223,11 @@ impl<'a> Search<'a> {
             )?;
             for _ in &a.slots {
                 self.reserve()?;
+            }
+            if crate::lifts::KINDS.contains(&self.req.kind) {
+                let candidate = lift::derive(&self.req, a, None, &mut self.build)?;
+                lift::derive(&self.req, a, Some(&candidate), &mut self.replay)?;
+                return Ok(Ok(candidate));
             }
             if crate::ic::KINDS.contains(&self.req.kind) {
                 let candidate = indexed::build(&mut self.req, a, &mut self.build)?;

@@ -231,7 +231,24 @@ def _composition_outputs():
     plan["properties"]["alternatives"]["items"] = definitions["Alternative"]
     definitions["Alternative"]["properties"]["slots"]["items"] = definitions["Slot"]
     definitions["Alternative"]["properties"]["estimate"] = definitions["Estimate"]
-    return {"composition_plan": plan, "composition_solve": {"oneOf": [result, checked, receipt]}}
+    linked = _object(format={"const": "encabulator/linked-review-v2"}, journey={"const": "J06"},
+                     request_sha256=HEX, source_request_sha256=HEX, evidence_sha256=HEX, checker_sha256=HEX,
+                     records={"type": "array", "items": _object(id={"type": "string"}, method={"type": "string"},
+                              parents={"type": "array"}, receipt_sha256=HEX)}, pending=_IDS,
+                     status={"enum": ["stopped", "replayed"]})
+    linked["properties"]["verification"] = checked
+    linked.update(additionalProperties=False, oneOf=[
+        {"properties": {"status": {"const": "replayed"}, "pending": {"maxItems": 0}}, "required": ["verification"]},
+        {"properties": {"status": {"const": "stopped"}, "pending": {"minItems": 1}},
+         "not": {"required": ["verification"]}},
+    ])
+    support = _object(format={"const":"encabulator/linked-review-v2"}, journey={"const":"J07"},
+                      status={"const":"replayed"}, rule={"const":"lp_to_support"}, request_sha256=HEX,
+                      evidence_sha256=HEX,program_sha256=HEX,portable_sha256=HEX,checker_sha256=HEX,
+                      conclusion=_object(feasible={"const":True},labels=_IDS,minimum_proved={"type":"boolean"},
+                                         exclusion={"type":["object","null"]},witness={"type":"array"},
+                                         pairing={"const":"1"}),pending=_IDS)
+    return {"linked_review": {"oneOf":[linked,support]}, "composition_plan": plan, "composition_solve": {"oneOf": [result, checked, receipt]}}
 
 
 SCHEMAS.update(_composition_outputs())

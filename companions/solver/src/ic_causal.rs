@@ -140,6 +140,9 @@ impl Matrix {
         let mut out = Self::zero(self.rows.len(), right.width);
         for (row, result) in self.rows.iter().zip(&mut out.rows) {
             for (a, rhs) in row.iter().zip(&right.rows) {
+                if a.0.is_empty() {
+                    continue;
+                }
                 for (value, b) in result.iter_mut().zip(rhs) {
                     value.add_product(a, b, false);
                 }
@@ -189,6 +192,40 @@ impl Matrix {
 
     fn det_adj(&self) -> (Polynomial, Self) {
         let n = self.width;
+        // Newton identities over Z[t]. Each division is exact coefficient by
+        // coefficient, including at a singular pivot. Keep only the previous
+        // iterate. In particular a supplied block never enumerates minors.
+        if n >= 4 {
+            let mut b = Self::zero(n, n);
+            for (i, row) in b.rows.iter_mut().enumerate() {
+                row[i] = Polynomial::one();
+            }
+            for k in 1..=n {
+                let mut t = self.product(&b);
+                let mut ck = Polynomial::default();
+                for (i, row) in t.rows.iter().enumerate() {
+                    ck.add_product(&row[i], &Polynomial::one(), true);
+                }
+                for z in &mut ck.0 {
+                    debug_assert!((&*z % k).is_zero());
+                    *z /= k;
+                }
+                if k == n {
+                    if n % 2 == 1 {
+                        ck.negate();
+                    } else {
+                        for entry in b.rows.iter_mut().flatten() {
+                            entry.negate();
+                        }
+                    }
+                    return (ck, b);
+                }
+                for (i, row) in t.rows.iter_mut().enumerate() {
+                    row[i].add_product(&ck, &Polynomial::one(), false);
+                }
+                b = t;
+            }
+        }
         let mask = (1 << n) - 1;
         let mut adj = Self::zero(n, n);
         for (i, row) in adj.rows.iter_mut().enumerate() {
@@ -347,7 +384,7 @@ impl Input {
             for (width, field) in dimensions.iter_mut().zip(shape) {
                 let v = field
                     .as_u64()
-                    .filter(|k| *k <= 6)
+                    .filter(|k| *k <= 42)
                     .ok_or("invalid cell width")? as usize;
                 *width += v;
                 total += v;
@@ -359,7 +396,7 @@ impl Input {
             if p == 0 && allow_automatic {
                 (1..=7).contains(&x) && (1..=7).contains(&y)
             } else {
-                p > 0 && p <= 6 && x <= 6 && y <= 6
+                p > 0 && p <= 42 && x <= 6 && y <= 6
             },
             "invalid aggregate widths",
         )?;
@@ -368,6 +405,14 @@ impl Input {
             (1..=7).contains(&bands.len()),
             "expected one to seven causal bands",
         )?;
+        // Bound convolution work before allocating the large-block iteration.
+        require(
+            p.pow(4) * bands.len().pow(2) <= 3_211_264,
+            "causal block work",
+        )?;
+        // Each bordered minor is a sum of at most ((p+1)*bands)^(p+1)
+        // products. Bound witness bits before the determinant iteration.
+        let mut max_bits = 0;
         let mut d = Matrix::zero(p + y, p + x);
         for (lag, band) in bands.iter().enumerate() {
             let rows = array(band)?;
@@ -376,10 +421,17 @@ impl Input {
                 let entries = array(src)?;
                 require(entries.len() == p + x, "wrong number of columns")?;
                 for (coeff, v) in row.iter_mut().zip(entries) {
-                    coeff.set(lag, integer(v)?);
+                    let z = integer(v)?;
+                    max_bits = max_bits.max(z.bits() as usize);
+                    coeff.set(lag, z);
                 }
             }
         }
+        let choices = ((p + 1) * bands.len()).ilog2() as usize + 1;
+        require(
+            (p + 1) * (max_bits + choices) <= 2048,
+            "causal witness bits",
+        )?;
         Ok(Self {
             d,
             p,
@@ -508,6 +560,29 @@ pub fn validate(subject: &Value) -> Result<()> {
 /// selected pivot does not rule out a different contraction of the complex.
 pub fn solve(subject: &Value) -> Result<Value> {
     Input::parse(subject, false)?.solve()
+}
+
+/// A contracted proof claims the stated pivot works. It makes no claim
+/// of lexicographic minimality. Replay that pivot without searching minors.
+pub(crate) fn replay_choice(subject: &Value, selected: &Value) -> Result<Value> {
+    let mut input = Input::parse(subject, true)?;
+    if input.p != 0 {
+        require(selected.is_null(), "unexpected pivot")?;
+        return solve_problem(input.problem());
+    }
+    if selected.is_null() {
+        // An open checkpoint has no mathematical verdict.
+        return input.solve();
+    }
+    input.choose(selected)?;
+    let mut answer = solve_problem(input.problem())?;
+    require(
+        answer["conclusion"]["compression"] == true,
+        "inadmissible pivot",
+    )?;
+    answer["witness"]["selected"] = selected.clone();
+    answer["conclusion"]["selected"] = selected.clone();
+    Ok(answer)
 }
 
 fn solve_problem(problem: Problem) -> Result<Value> {
@@ -825,7 +900,7 @@ mod tests {
             json!([[0, 0, 0]]),
             json!([[true, 0, 0]]),
             json!([[1, 0]]),
-            json!([[7, 0, 0]]),
+            json!([[17, 0, 0]]),
             json!([[1.0, 0, 0]]),
         ] {
             let mut bad = q.clone();

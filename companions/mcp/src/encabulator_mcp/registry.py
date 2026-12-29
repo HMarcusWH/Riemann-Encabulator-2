@@ -74,12 +74,13 @@ def specification(name):
     backend = backend_for(name)
     desc = inspect.getdoc(TOOLS[name]) or name
     if backend != "base":
-        desc += f" Requires {backend}." if name != "composition_solve" else " Only solve requires a producer."
+        desc += f" Requires {backend}." if name != "composition_solve" else " Solve and resume require a producer."
     schema = model(name).model_json_schema()
     if name == "composition_solve":
         schema["oneOf"] = [
-            {"properties": {"action": {"const": "solve"}, "proof": {"type": "null"}}},
-            {"required": ["action", "proof"], "properties": {"action": {"const": "check"}, "proof": {"type": "object"},
+            {"properties": {"action": {"const": "solve"}, "proof": {"type": "null"}, "checkpoint":{"type":"null"}}},
+            {"required":["action","checkpoint"],"properties":{"action":{"const":"resume"},"checkpoint":{"type":"object"},"proof":{"type":"null"}}},
+            {"required": ["action", "proof"], "properties": {"action": {"const": "check"}, "checkpoint":{"type":"null"}, "proof": {"type": "object"},
                                                              "include_transport": {"const": False}}},
         ]
     return {

@@ -82,7 +82,7 @@ enum Law<'a> {
         start: Option<usize>,
     },
     Affine(affine::Pair),
-    Crossing(Vec<Vec<usize>>),
+    Crossing(Vec<Vec<usize>>, bool),
 }
 
 struct Family<'a> {
@@ -197,6 +197,44 @@ fn parse<'a>(s: &'a V, meter: &mut Meter) -> Res<Family<'a>> {
                 "exactness",
             )
         }
+        Some("differential") => {
+            exact(a, &["type", "matrix", "degrees"])?;
+            let degrees = array(&a["degrees"])?
+                .iter()
+                .map(|z| integer(z, meter))
+                .collect::<Res<Vec<_>>>()?;
+            let n = degrees.len();
+            need((1..=12).contains(&n), "differential rank")?;
+            meter.charge(n * n * (n + 2))?;
+            let d = array(&a["matrix"])?
+                .iter()
+                .map(|r| {
+                    array(r)?
+                        .iter()
+                        .map(|z| integer(z, meter))
+                        .collect::<Res<Vec<_>>>()
+                })
+                .collect::<Res<Vec<_>>>()?;
+            need(
+                d.len() == n && d.iter().all(|r| r.len() == n),
+                "differential shape",
+            )?;
+            let mut edges = vec![vec![]; n];
+            for i in 0..n {
+                for j in 0..n {
+                    if d[i][j] != 0 {
+                        need(degrees[i] == degrees[j] + 1, "differential degree")?;
+                        edges[j].push(i);
+                    }
+                    let mut sum = 0;
+                    for k in 0..n {
+                        sum = bound(sum + bound(d[i][k] * d[k][j], meter)?, meter)?;
+                    }
+                    need(sum == 0, "differential square")?;
+                }
+            }
+            (Law::Crossing(edges, true), "chain_bound")
+        }
         Some("crossing") => {
             exact(a, &["type", "successors"])?;
             let graph = array(&a["successors"])?;
@@ -210,7 +248,7 @@ fn parse<'a>(s: &'a V, meter: &mut Meter) -> Res<Family<'a>> {
                 meter.charge(1 + successors.len())?;
                 edges.push(successors);
             }
-            (Law::Crossing(edges), "chain_bound")
+            (Law::Crossing(edges, false), "chain_bound")
         }
         _ => return Err("unsupported condition law".into()),
     };
@@ -298,7 +336,7 @@ fn open(obligations: &[&str]) -> V {
 
 /// Longest path on the finite transition relation. The rank only controls
 /// the supplied graph. Coverage of actual differentials is a separate premise.
-fn crossing(graph: &[Vec<usize>], meter: &mut Meter) -> Res<V> {
+fn crossing(graph: &[Vec<usize>], covered: bool, meter: &mut Meter) -> Res<V> {
     let mut potential = vec![None; graph.len()];
     let mut remaining = graph.len();
     while remaining > 0 {
@@ -333,7 +371,7 @@ fn crossing(graph: &[Vec<usize>], meter: &mut Meter) -> Res<V> {
     Ok(
         json!({"formula":[],"satisfying":{},"refuting":null,"equivalence":false,
         "certificate":{"potential":potential,"bound":b,"excluded_length":b+2},
-        "obligations":["differential_coverage"]}),
+        "obligations":if covered{vec![]}else{vec!["differential_coverage"]}}),
     )
 }
 
@@ -378,7 +416,7 @@ fn solve(s: &V, meter: &mut Meter, attempts: usize, trials: &mut usize) -> Res<V
             Some(answer) => answer,
             None => return Ok(open(&["integral_inclusion"])),
         },
-        Law::Crossing(graph) => return crossing(&graph, meter),
+        Law::Crossing(graph, covered) => return crossing(&graph, covered, meter),
     };
     let (satisfying, refuting) =
         poly::examples(&formula, &variables, exact, attempts, trials, meter)?;
