@@ -25,7 +25,7 @@ Use the [alpha.12 source checkout](GETTING_STARTED.md#install-from-a-local-check
 
 The core and five profiles support `no_std`. Arbitrary precision and all five companions use the host standard library. Each example links to the corresponding package guide.
 
-[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/release-packages-alpha12.json) · [Native research APIs](#native-research-apis-in-alpha8) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
+[Release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/verification/release-packages-alpha12.json) · [Native research APIs](#native-research-apis-in-alpha8) · [Rust benchmarks](PERFORMANCE.md#rust-benchmarks) · [Upgrade guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#upgrading-a-rust-application)
 
 | Cargo package | Rust library | Runtime | Where to start | Reference |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Getting started
 
-**Source candidate · Rust 2.0.0-alpha.12 and MCP 0.10.0.** Build from one commit. Use registry pins and tag commands after publication. Follow the [candidate checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12_RELEASE_CHECKLIST.md). The [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) pairs Rust alpha.11 with MCP 0.9.0.
+**Source candidate · Rust 2.0.0-alpha.12 and MCP 0.10.0.** Build from one commit. Use registry pins and tag commands after publication. Follow the [candidate checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12_RELEASE_CHECKLIST.md). The [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) pairs Rust alpha.11 with MCP 0.9.0.
 
 [Install the candidate from a local checkout](#install-from-a-local-checkout) or use the [published alpha.11 installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/GETTING_STARTED.md).
 
@@ -145,7 +145,7 @@ git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-Record both identifiers for the [release checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12_RELEASE_CHECKLIST.md). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.12`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+Record both identifiers for the [release checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12_RELEASE_CHECKLIST.md). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.12`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
 To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.12` in the fetch command and `v2.0.0-alpha.12` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 

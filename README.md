@@ -1,8 +1,8 @@
 # Riemann Encabulator 2.0
 
-**Rust 2.0.0-alpha.12 and MCP 0.10.0 · source candidate.** [Start from one checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12.md) and [check the installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12_RELEASE_CHECKLIST.md). Use the registry pins and the [alpha.12 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) after publication.
+**Rust 2.0.0-alpha.12 and MCP 0.10.0 · source candidate.** [Start from one checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12.md) and [check the installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12_RELEASE_CHECKLIST.md). Use the registry pins and the [alpha.12 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) after publication.
 
-[What changed](#new-in-this-checkout) · [Measured results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/README.md) · [Previously published downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
+[What changed](#new-in-this-checkout) · [Measured results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/verification/measurements/alpha12/README.md) · [Previously published downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
 
 **An open-source engine for cumulative, AI-assisted mathematical discovery.**
 
@@ -14,7 +14,7 @@ RE2 helps researchers and AI agents find a pattern, construct a proof or counter
 
 How much of a hidden signal can you recover from a few measurements? An inequality from the [Riemann Hypothesis research](docs/PROVENANCE.md) gives a sharp lower bound on the signal’s rank. In a billion dimensions, the minimum is **999,900**. Allow one extra unit of positive spectral mass outside the disturbance’s 100 largest eigenvalues and the minimum drops to **980,001**.
 
-From the [alpha.12 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12.md#select-the-source), run this with Python 3.12 and its standard library.
+From the [alpha.12 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12.md#select-the-source), run this with Python 3.12 and its standard library.
 
 ```sh
 python3 -IBS research/kits/spectral/replay.py
@@ -24,7 +24,7 @@ Look for `original_billion 999900`, `leak_billion 980001` and `Mutations rejecte
 
 [Twelve Rust packages](#what-the-rust-crates-do) · [Local Rust example](docs/GETTING_STARTED.md#install-from-a-local-checkout) · [MCP setup and checks](#run-as-an-mcp-server)
 
-[Try a compressed tower](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12.md#check-a-compressed-tower) · [Review the proof boundary](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRATED-48.md#proof-boundary)
+[Try a compressed tower](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12.md#check-a-compressed-tower) · [Review the proof boundary](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRATED-48.md#proof-boundary)
 
 ### Try a negative decision, then a linked proof
 
@@ -87,9 +87,9 @@ Take a system with two coordinates. One doubles at each step and the other tripl
 
 ## New in this checkout
 
-**[Alpha.12](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12.md)** adds 50 finite absolute shtuka operations through one MCP tool. You can compare a tower before and after Schur compression, inspect the Boardman conditions and replay the evidence on a second installation. The result identifies any convergence assumptions that remain open.
+**[Alpha.12](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12.md)** adds 50 finite absolute shtuka operations through one MCP tool. You can compare a tower before and after Schur compression, inspect the Boardman conditions and replay the evidence on a second installation. The result identifies any convergence assumptions that remain open.
 
-[Candidate benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/README.md) compare separate calls, batches and shared work. On 24 blocks the window returned 293,105 bytes against 402,120 separately, with identical expanded witnesses. [Earlier alpha.11 evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md) covers a separate 240-question Lean campaign.
+[Candidate benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/verification/measurements/alpha12/README.md) compare separate calls, batches and shared work. On 24 blocks the window returned 293,105 bytes against 402,120 separately, with identical expanded witnesses. [Earlier alpha.11 evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md) covers a separate 240-question Lean campaign.
 
 **One question can constrain several calculations.** In [this example](docs/GETTING_STARTED.md#check-a-composed-answer), solving $u+v=1$ gives one possible answer, $(1,0)$. Add $v=1$ and only $(0,1)$ works for both. The planner finds a common witness and the checker tests it against both equations.
 
@@ -290,7 +290,7 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ### Current solver
 
-[Alpha.12 candidate results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/README.md) cover native Rust, installed tool calls and deterministic discovery. On 72 held-out cases adaptive selection decided 45 against 36 for the standard route. It used 84 attempts against 72 and left 27 cases unresolved. On the 50-target recurrence panel, direct planning with replay was slightly faster than automatic batching.
+[Alpha.12 candidate results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/verification/measurements/alpha12/README.md) cover native Rust, installed tool calls and deterministic discovery. On 72 held-out cases adaptive selection decided 45 against 36 for the standard route. It used 84 attempts against 72 and left 27 cases unresolved. On the 50-target recurrence panel, direct planning with replay was slightly faster than automatic batching.
 
 ### Earlier solver studies
 
@@ -339,7 +339,7 @@ The [extra proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/r
 
 ## Run as an MCP server
 
-For the planner, research cases and full MCP catalogue, [select the alpha.12 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12.md#select-the-source). Use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
+For the planner, research cases and full MCP catalogue, [select the alpha.12 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12.md#select-the-source). Use Linux x86-64 or WSL2 with Python 3.12, pip, venv, a C linker and internet access. Run this from the repository root.
 
 ```sh
 python3 -I companions/mcp/install.py --full
@@ -553,7 +553,7 @@ Download the HTML files from GitHub to use them offline.
 <details>
 <summary>Release procedures, source audits and archives</summary>
 
-- **Current qualification** · [Alpha.12 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12_RELEASE_CHECKLIST.md) · [Production checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md) · [Expansion status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md)
+- **Current qualification** · [Alpha.12 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12_RELEASE_CHECKLIST.md) · [Production checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/epochs/README.md) · [Expansion status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/EXPANSION_BUILD_STATUS.md)
 - **Historical evidence** · [Development archive](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/HISTORY.md) · [P18a Lean source audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/p18a/source.md) · [1.x review template](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INDEPENDENT_REVIEW.md) · [1.0 checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_CHECKLIST.md)
 
 </details>

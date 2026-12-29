@@ -67,8 +67,12 @@ class Applicability(unittest.TestCase):
     def test_advice_is_bounded_and_does_not_invoke_another_tool(self):
         matrix = [[OUTSIDE if i == j == 0 else int(i == j) for j in range(24)] for i in range(24)]
         original = json.dumps(matrix)
+        # Import lazy tool groups before patching. Otherwise their module-level
+        # native aliases keep the mock after this test runs in isolation.
+        registry.modules()
         with patch.object(exact, "exact_matrix", side_effect=AssertionError), \
-                patch.object(bridge, "native", side_effect=AssertionError):
+                patch.object(bridge, "native", side_effect=AssertionError), \
+                patch.object(bridge.subprocess, "run", side_effect=AssertionError):
             failure = advise(matrix)
         self.assertEqual(json.dumps(matrix), original)
         result = failure.result("core_inertia")
