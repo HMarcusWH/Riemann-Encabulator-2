@@ -1,6 +1,6 @@
 # Alpha.11 release checklist
 
-Rust 2.0.0-alpha.11 and MCP 0.9.0 are candidates. The [alpha.10 release](ALPHA10_RELEASE_CHECKLIST.md) remains the download record. Previous approvals and workflow IDs apply only to that release.
+The [published prerelease](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) pairs Rust 2.0.0-alpha.11 and MCP 0.9.0 at [`33286cb3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94). See the [release record](RELEASE_STATUS.md#alpha11-release-evidence) for the exact workflow attempts, package identities and public checksums. Independent E6 review remains pending.
 
 ## Source and evidence
 

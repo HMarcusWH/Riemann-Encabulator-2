@@ -1,8 +1,8 @@
 # Executable capabilities
 
-For alpha.11 development, see [composition coverage](docs/ALPHA11-COVERAGE.md). The tables distinguish native construction, independent arithmetic review and per-instance Lean support. A model can start with one filtered complex and [derive its convergence question](docs/ALPHA11.md).
+For alpha.11, see [composition coverage](docs/ALPHA11-COVERAGE.md). The tables distinguish native construction, independent arithmetic review and per-instance Lean support. A model can start with one filtered complex and [derive its convergence question](docs/ALPHA11.md).
 
-The [solver guide](docs/SOLVER.md) covers the 52 methods in the alpha.10 checkout, corresponding scopes and the executable replay test. Start with `goal_plan` to see which method can answer a question. See [Boardman convergence](docs/BOARDMAN.md) for towers, crossing differentials and whole-plane obstructions.
+The [solver guide](docs/SOLVER.md) covers the 52 methods in the alpha.11 checkout, corresponding scopes and the executable replay test. Start with `goal_plan` to see which method can answer a question. See [Boardman convergence](docs/BOARDMAN.md) for towers, crossing differentials and whole-plane obstructions.
 
 Choose the result you need first. The tables below describe the inputs, the implementation to run and the evidence to keep.
 
@@ -20,7 +20,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 | Optimize a filter, replay a weighted sum or investigate a failed construction | [Research methods in this checkout](#research-methods-in-this-checkout) |
 | Trace a result to its assumptions or prior art | [Research results](#research-results-and-their-implementation-status) · [Theorem registry](THEOREMS.md) · [Novelty](NOVELTY.md) |
 
-**Rust crates.** For alpha.10, use a [local checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and choose the [smallest set of packages](docs/API.md#rust-packages-and-entry-points) your application needs. [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) separate direct library calls from mixed workloads.
+**Rust crates.** For alpha.11, use a [local checkout](docs/GETTING_STARTED.md#install-from-a-local-checkout) and choose the [smallest set of packages](docs/API.md#rust-packages-and-entry-points) your application needs. [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) separate direct library calls from mixed workloads.
 
 **Repository.** The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) adds search policies, independent oracles, [research benchmarks](docs/PERFORMANCE.md#research-benchmarks), data and Lean proofs. Follow a [worked filter problem](docs/RESEARCH_METHODS.md#first-result-in-three-commands) from search to rejection of a changed goal.
 

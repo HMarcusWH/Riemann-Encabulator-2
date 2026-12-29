@@ -1,7 +1,5 @@
 # Encabulator Rust proof verifier
 
-**Source candidate · Rust 2.0.0-alpha.11.** Use the checkout now. The versioned registry and tag examples apply after publication.
-
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.11/encabulator_proof_verifier/).
@@ -34,12 +32,12 @@ cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target
 The alpha.11 lockfile pins `serde_json` to `1.0.157`. Install the binary separately to compare policies without replacing another executable on your path.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.11" riemann-encabulator-2-proof-verifier --root ./target/alpha10
-./target/alpha10/bin/encabulator-proof-verifier policy
-./target/alpha10/bin/encabulator-proof-verifier optimum-policy
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.11" riemann-encabulator-2-proof-verifier --root ./target/alpha11
+./target/alpha11/bin/encabulator-proof-verifier policy
+./target/alpha11/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.10 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
+The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.11 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
 
 The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 

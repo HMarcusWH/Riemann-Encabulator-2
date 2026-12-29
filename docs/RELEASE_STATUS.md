@@ -2,27 +2,39 @@
 
 ## Current source checkout
 
-**Source candidate · Rust 2.0.0-alpha.11 and MCP 0.9.0.** Build from one commit. Registry, tag and download commands for this version apply only after [publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11). The [last published build](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) pairs Rust alpha.10 with MCP 0.8.0. See the [walkthrough](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md).
+**[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Build the tagged source](END_TO_END.md#select-the-twelve-package-revision) · [Release evidence](#alpha11-release-evidence)
+
+The [walkthrough](ALPHA11.md) starts with one filtered complex and checks a conclusion about that source. The [coverage table](ALPHA11-COVERAGE.md) maps 24 subjects to 31 strategies. It shows which instances support a positive or negative Lean proof. MCP 0.9.0 has 156 default tools and 78 workflow guides. Select the eleven-tool `solver-composition` profile for planning, solving and linked review.
 
 ### Published downloads
 
-**[Rust 2.0.0-alpha.10 and MCP 0.8.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** · [Release evidence and downloads](#alpha10-release-evidence) · [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Build the tagged source](END_TO_END.md#select-the-twelve-package-revision)
+| Install | Download | Verify |
+| --- | --- | --- |
+| Rust libraries and commands | [Twelve crates](#rust-packages) | [Registry checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) |
+| Full MCP on Linux x86-64 | [Bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip) | [Installation and self-tests](../companions/mcp/README.md#use-the-tested-linux-bundle) |
+| MCP Python package | [Installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) · [Wheel](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0-py3-none-any.whl) · [Source](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0.tar.gz) | [Wheel instructions](../companions/mcp/README.md#install-the-wheel) |
+| Rust solver SDK | [Standalone client](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip) · [Checksum](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip.sha256) | [Offline F2 example](ALPHA11.md#external-rust-client) |
 
-The [alpha.10 test record](../verification/measurements/workflows/README.md) covers the completion-first planner, [integral conditions](CONDITION-DISCOVERY.md), 71 guides and [eight linked investigations](LINKED-WORKFLOWS.md). Each study identifies its measured revision and separates historical proof identity, fresh results and live client pilots.
+Compare the downloads with [SHA256SUMS](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) and the [public download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) before installation. The SDK includes the solver as a local Rust dependency. The registry packages have their own [upgrade instructions](#upgrading-a-rust-application).
 
-The [pre-release solver run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs) checked all 48 original requests on [`694bffb8`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/694bffb8a6d5a306c66a2c114a19982b545a2e49). Use the matching development wheel and native producer, or replay the stored proofs with Python alone. This is a source improvement since alpha.9.
+## Alpha.11 release evidence
 
-The [28 December pre-release replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) covers the merged solver and an updated development wheel. The Linux preview checked 5,275 exact cases and 65 staged recipes per mode. It recorded `release_admission=BLOCKED` as expected for a technical preview. The separate [release evidence](#alpha10-release-evidence) records the checks on the tagged commit.
+The [alpha.11 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.11) points to [`33286cb3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94), tree `c62c3a30247f20aa191a14a5df2fab054f6a47f9`. The [release manifest](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/33286cb36dc2f90e27dacb76e0f907ab80747d94/verification/release-packages-alpha11.json) gives the package order.
 
-For the previous version, use the [alpha.9 install guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/d6bd63f748196c6728807f4a00d954a2ed86b5ff/docs/GETTING_STARTED.md), [MCP 0.7.0 downloads](#alpha9-release-evidence) and [original manifest](../verification/release-packages-alpha9.json).
+| Check | Evidence |
+| --- | --- |
+| Package staging | [Attempt 1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254859/attempts/1) matched all twelve archives and the consumer lockfile across Linux, Windows and Intel macOS. |
+| Protected qualification | [Attempt 1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52434098386/attempts/1) checked 207 bounded-core contracts, 5,276 reference cases, 269 negative controls and 65 recipes. |
+| Research integration | [Attempt 1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52434377424/attempts/1) checked six lanes against the twelve staged archives. |
+| Solver and SDK | [Attempt 1](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254838/attempts/1) replayed both proof archives without a producer and verified F2 in Lean from an external Rust application. |
+| MCP installations | [Linux artifacts](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254772/job/162197865986) and [Windows](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254772/job/162197866109) passed on the first attempt. The [first macOS job](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254772/job/162197865658) was cancelled before testing. The [macOS retry](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254772/job/162211533142) passed. The manual lift, resume and coverage checks passed [28 tests locally](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/mcp-distribution.json). |
+| Installed replay | [Separate producer and reviewer](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52437763521/attempts/1) checked 240 requests using the wheel rebuilt from the source distribution. The reviewer reproduced 192 formal receipts and rejected all 768 alterations. |
+| Analytical integration | After two cancellations before runner assignment, [attempt 3](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52433254876/attempts/3) passed on macOS 15, Linux and Windows. [Two additional Mac runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52439397190/attempts/1) passed on Apple silicon and Intel. |
+| Publication and downloads | [Owner decision](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/PUBLICATION_AUTHORIZATION.md) · [Rust publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52441174545/attempts/1) · [Asset delivery and public checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52441740537/attempts/1) · [Download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) |
 
-MCP 0.8.0 adds `goal_plan` and `goal_solve`, bringing the full server to 156 tools. The [case catalogue](../companions/discovery/CASES.md#replay-through-mcp) has 80 adapters including 39 solver goals with 52 methods. The [bounded core selection](RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) has 206 contracts. Alpha.9 covered 202 contracts.
+The [two 120-question panels](../verification/measurements/alpha11/README.md) produced 144 positive proofs, 48 refutations and 48 expected stops. Independent replay checked all 192 decisive results. The solver and MCP checks have separate scope from the bounded core. [Independent E6 review](END_TO_END.md#4-determine-what-qualifies-for-release) remains pending. See the [release checklist](ALPHA11_RELEASE_CHECKLIST.md).
 
-The [composition planner](SOLVER_COMPOSITION.md) supports 13 subject kinds and 19 rule and strategy entries, including [independent integral blocks](INTEGRAL-COMPRESSION.md), [causal interactions](CAUSAL-COMPRESSION.md), maps between presented abelian groups and cyclic towers. Use a matching local wheel and native executable for the ten-tool `solver-composition` profile. Its two composition calls require that profile. Use the [connection check](END_TO_END.md#check-a-solver-connection) to identify available actions and the [formal guide](LEAN_CHECKS.md#filtered-complexes-and-convergence) for offline Lean replay. The published alpha.9 crates and MCP 0.7.0 downloads predate these changes.
-
-The [solver qualification map](SOLVER.md#implementation-and-qualification-map) describes the scope of the four additional bounded-core contracts. Historical qualification and published benchmark records below retain their original scope.
-
-Use the [current-source quick start](GETTING_STARTED.md#replay-a-case-from-current-source) for [portable cases and method transfer](research-continuity.md), the [sixth-route and flag studies](tensor-transfer.md) and the [updated MCP server](../companions/mcp/README.md). See the [alpha.10 checklist](ALPHA10_RELEASE_CHECKLIST.md) for staging, independent qualification, integration and publication. The [alpha.9 comparison](../verification/measurements/alpha9/README.md) links each historical measurement to its original replay instructions. The [audit](../verification/end-to-end-audit.md) and [PR 58 follow-up](../verification/benchmark-closure.md) describe the earlier work.
+For alpha.10 and MCP 0.8.0, use the [archived installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee/docs/GETTING_STARTED.md) and [earlier release evidence](#alpha10-release-evidence).
 
 ## Alpha.10 release evidence
 
@@ -117,32 +129,34 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 <a id="moving-to-alpha9"></a>
 
-## Moving to alpha.10
+<a id="moving-to-alpha10"></a>
+
+## Moving to alpha.11
 
 Use a separate consumer application to test [the registry packages](#rust-packages) before updating your production lockfile.
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.10` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.11` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. Use the three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) from the same revision. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default policy rejects both. |
 | Linear certificates above 24 variables | Select [policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2) with `linear_policy()` or the `linear-policy` command. The default policy still refuses them. |
-| Python or Node | Pair the alpha.10 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Python or Node | Pair the alpha.11 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
-Set every direct Encabulator requirement to `=2.0.0-alpha.10` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
+Set every direct Encabulator requirement to `=2.0.0-alpha.11` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
-The [four native research APIs](API.md#native-research-apis-in-alpha8) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core remains dependency-free. The proposed scope adds four graded-complex contracts to the 202 from alpha.9. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
+The [four native research APIs](API.md#native-research-apis-in-alpha8) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core remains dependency-free. The [kernel projection check](adr/kernel-projection.md) adds one contract to the 206 in alpha.10. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
 
 For applications coming from alpha.7, alpha.8 extended the [`linear` module](API.md#added-in-alpha8), added `theorems::classify` and added an [opt-in sparse route](../companions/proof-verifier/SPARSE.md) to the verifier. No alpha.7 signature changes. Check any code that treats `Err(Overflow)` from `verify_minimal` as final, because some of those inputs now return `Ok(true)`. From alpha.6 or earlier, also expect `num-integer` 0.1.47 in your lockfile diff.
 
-When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [alpha.11 receipts](../qa/integration/filter/alpha11-receipts.json) alongside the [original experiment](../qa/integration/filter/receipts.json) before changing any pins. The alpha.10 default policy retains 29 rules, including `negativeGramCoordinate`. The alpha.8 policy had 28. The two filter policies are separate opt-ins.
+When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [alpha.11 receipts](../qa/integration/filter/alpha11-receipts.json) alongside the [original experiment](../qa/integration/filter/receipts.json) before changing any pins. The alpha.11 default policy retains 29 rules, including `negativeGramCoordinate`. The alpha.8 policy had 28. The two filter policies are separate opt-ins.
 
 ## Rust packages
 
-The [candidate manifest](../verification/release-packages-alpha11.json) retains all [twelve alpha.10 names and imports](../verification/release-packages-alpha10.json). Registry links below target alpha.11 after publication.
+The [release manifest](../verification/release-packages-alpha11.json) retains all [twelve alpha.10 names and imports](../verification/release-packages-alpha10.json). Registry links below select alpha.11.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
@@ -172,9 +186,9 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 
 ## What has been tested
 
-### Alpha.10 measurements and checks
+### Alpha.11 measurements and checks
 
-Use the [workflow panels](../verification/measurements/workflows/README.md) to replay solver, planner, delivery and client experiments. The [performance guide](PERFORMANCE.md) distinguishes these tests from the [release checks](#alpha10-release-evidence) and the historical timings below.
+Use the [workflow panels](../verification/measurements/workflows/README.md) to replay solver, planner, delivery and client experiments. The [performance guide](PERFORMANCE.md) distinguishes these tests from the [release checks](#alpha11-release-evidence) and the historical timings below.
 
 ### Alpha.9 measurements and checks
 

@@ -1,10 +1,12 @@
 # Changelog
 
-[Rust 2.0.0-alpha.10 and MCP 0.8.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) ship together. See the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence) for downloads, qualification scope and checksums.
+[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) ship together. See the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha11-release-evidence) for downloads, qualification scope and checksums.
 
-The previous [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) includes twelve Rust packages. [MCP 0.7.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52129472381/attempts/1) is distributed separately. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
+The previous [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) pairs twelve Rust packages with MCP 0.8.0. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## 2.0.0-alpha.11 and MCP 0.9.0 · Source candidate
+## 2.0.0-alpha.11 and MCP 0.9.0 · 29 December 2026
+
+[Tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.11) · [Release commit `33286cb3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94) · [MCP installers and solver SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha11-release-evidence)
 
 - Derive a formal convergence claim from the original filtered complex and check it on a second installation. The finite limit and colimit questions can have different answers.
 - Reuse verified reductions on restart, retain the original graph through J06, and check signed support feasibility through J07.
@@ -12,7 +14,7 @@ The previous [alpha.9 release](https://github.com/HMarcusWH/Riemann-Encabulator-
 - Extend normalized operad tables and keep strict positive-arity augmentation separate from general table verification. Finite-field orders retain their comparison premise.
 - Retry admissible automatic pivots within the original work budget. A supplied pivot fixes the question. Add the changing-rank product of cyclic groups with an independent check of both adjacent maps.
 - Introduce the bounded rational kernel projection in the core. Keep the private [solver SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md#external-rust-client) separate from the registry packages.
-- Archive [two 120-question runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md), 768 rejected alterations and installed client transcripts. Publication and download verification are pending.
+- Archive [two 120-question runs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md), 768 rejected alterations and installed client transcripts. See the [public download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json).
 
 <a id="200-alpha10-and-mcp-080--in-preparation"></a>
 

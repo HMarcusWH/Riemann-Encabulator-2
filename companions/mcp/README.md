@@ -1,12 +1,12 @@
 # Riemann Encabulator 2 over MCP
 
-**Candidate 0.9.0.** Build from this checkout for alpha.11. The future full bundle is named `encabulator-full-linux-x86_64-0.9.0.zip`. Published 0.8.0 downloads remain paired with alpha.10.
+**[MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Release evidence](../../docs/RELEASE_STATUS.md#alpha11-release-evidence) · [SHA-256 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS)
 
-**Development checkout** · See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool solver-composition profile, formal replay, checkpoints and linked review. The published 0.8.0 wheel and tag retain their original inventory.
+See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool `solver-composition` profile, formal replay, checkpoints and linked review.
 
 In the `solver-composition` profile, ask `engine_status` for `composition:contracted_convergence` to inspect automatic pivot selection, or `composition:variable_lag` for the changing-rank example. Save the original request, plan, proof and verification. Check them with a separate installation. The [campaign records](../../verification/measurements/alpha11/README.md) include fresh-session examples and deliberate stops.
 
-Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.8.0 and Rust 2.0.0-alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10).
+Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.9.0 and Rust 2.0.0-alpha.11](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.11).
 
 | What you need | Start here | Check |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
-For the release build, [select the alpha.10 tag](../../docs/END_TO_END.md#select-the-twelve-package-revision). From the repository root, run the installer. It builds the worker and server from the same source.
+For the release build, [select the alpha.11 tag](../../docs/END_TO_END.md#select-the-twelve-package-revision). From the repository root, run the installer. It builds the worker and server from the same source.
 
 ```sh
 python3 -I companions/mcp/install.py --full
@@ -50,9 +50,9 @@ The installer copies the engine and research inputs, provisions Python packages,
 
 ### Use the tested Linux bundle
 
-Download [`encabulator-full-linux-x86_64-0.8.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.10/encabulator-full-linux-x86_64-0.8.0.zip). Compare its SHA-256 with the [alpha.10 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
+Download [`encabulator-full-linux-x86_64-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip). Compare its SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) before extracting it.
 
-On a compatible x86-64 Linux system, open the extracted directory containing `bundle.json`. Check its revision against [`ad6b7a45`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee) and its hashes against the [MCP distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json). Keep `source.zip` compressed. Run the following command.
+On a compatible x86-64 Linux system, open the extracted directory containing `bundle.json`. Check its revision against [`33286cb3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94) and verify the files against the hashes listed in `bundle.json`. Keep `source.zip` compressed. Run the following command.
 
 ```sh
 python3 -I install.py --bundle .
@@ -70,7 +70,7 @@ In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-
 
 If you used `--codex`, restart Codex and check `codex mcp list`. The CLI registers the command and arguments. For long research or Lean runs, add `tool_timeout_sec = 480` inside the existing `[mcp_servers.encabulator]` block in your Codex configuration and restart. The full installer includes this setting in its manual `codex.toml` snippet. Other clients should allow at least eight minutes for the longest calls.
 
-To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The ten-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
+To use composition from the same installation, add `"--profile", "solver-composition"` at the end of the generated arguments array and reconnect. Verify the change with `engine_status`. For HTTP add `--profile solver-composition` to the server command. The eleven-tool session includes the single-goal solver and case reviewer. Keep the default session available if you also need analytical or recurrence tools.
 
 For **manual stdio setup**, the client starts and stops the server. Choose one row. Open the corresponding file inside `.mcp-local`. If you already have a configuration, merge only the `encabulator` entry or TOML block. Preserve the other servers and avoid duplicate entries. The dot folder may be hidden in your file browser.
 
@@ -112,7 +112,7 @@ Both stdio and Streamable HTTP report the active profile at initialization or di
 | `{}` | Live backends, tool availability, limits and possible fallback routes. |
 | `{"guide":"start"}` | Active workflows, their call order and what to verify. `tools_by_group` lists every advertised tool. Solver profiles include a method index and inline input caps. The composition profile adds the subject kinds. |
 | `{"guide":"case_replay"}` | The selected tool's exact example `arguments`, requirement, runtime availability, independent check and offline route where available. Any advertised tool name works. |
-| `{"guide":"workflows"}` | Browse 63 mathematical guides, eight convergence guides and eight linked investigations. The index separates tasks in this profile from handoffs. |
+| `{"guide":"workflows"}` | Browse 70 mathematical guides, eight convergence guides and eight linked investigations. The index separates tasks in this profile from handoffs. |
 | `{"guide":"find","query":"How do I review a stored parametric certificate?"}` | Get at most three matches and a link to the stored example. Use the indicated profile. If the task is ambiguous, supply the missing inputs before choosing a theorem. |
 | `{"guide":"review:parametric"}` | In `solver-composition`, check a complete stored proof with the producer absent. Send the returned arguments unchanged to `composition_solve`. Try a separate copy with `q[0]` changed from 2 to 3. Rejection leaves the changed question open. |
 | `{"guide":"read:composition_solve"}` | Locate the claim and success flags in solve and check replies. A field guide or summary cannot replace the original proof. See [reading results](../../docs/READING-RESULTS.md). |
@@ -134,7 +134,7 @@ from this checkout with the matching wheel installed. Open `RE2_workflows.html` 
 The accompanying `RE2_workflows.json` includes the live profile names. Tool guides probe the
 selected dependencies. Use `engine_status` without arguments for the complete diagnostic.
 
-The client can read `encabulator://workflows` or `encabulator://workflows/W17` when resources are available. With tools alone use `guide="workflows"` or `guide="workflow:W17"`. Use the `resume_investigation` prompt or `workflow:W60` to restore the original question, independent expectation, remaining budget and outstanding obligations. A profile change requires a new tool listing. Check-only examples cover all 13 composition subjects at computational scope. A formal request keeps its original evidence requirement throughout.
+The client can read `encabulator://workflows` or `encabulator://workflows/W17` when resources are available. With tools alone use `guide="workflows"` or `guide="workflow:W17"`. Use the `resume_investigation` prompt or `workflow:W60` to restore the original question, independent expectation, remaining budget and outstanding obligations. A profile change requires a new tool listing. Check-only examples cover all 24 composition subjects at computational scope. A formal request keeps its original evidence requirement throughout.
 
 The [alpha.10 development measurements](../../verification/measurements/workflows/README.md) compare tool definition sizes, routing, worker costs and profile coverage. F07 and F08 describe offline proof requirements. Neither automatically turns finite data into an all-index result.
 
@@ -157,7 +157,7 @@ For automatic exactness, send the arguments from `solver:auto_chain_exact` to bo
 
 ### Compose several checked steps
 
-Start the matching development server with `--profile solver-composition`. This opt-in profile adds `composition_plan` and `composition_solve` to the eight solver tools. It has separate examples and probes. The analytical `composition` tools in the `analysis` profile retain their original contracts.
+Start the matching server with `--profile solver-composition`. This opt-in profile adds `composition_plan`, `composition_solve` and `linked_review` to the eight solver tools. It has separate examples and probes. The analytical `composition` tools in the `analysis` profile retain their original contracts.
 
 Read `encabulator://composition/v1` for the installed subject contracts, permitted rules, examples and the solver method IDs that have a `case_adapters` entry. A rule in this inventory still requires its premises and a successful replay. The `strategies` field in a `composition:<kind>` guide distinguishes alternatives for a single rule, including the direct and crossing routes for Boardman 8.2.
 
@@ -373,17 +373,17 @@ uvx --python 3.12 --from . encabulator-mcp --check
 uvx --python 3.12 --from . encabulator-mcp --example rule90_intersection
 ```
 
-The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the alpha.10 release commit.
+The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the alpha.11 release commit.
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee encabulator-mcp --check
+uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@33286cb36dc2f90e27dacb76e0f907ab80747d94 encabulator-mcp --check
 ```
 
 ### Install the wheel
 
-After publication download [`encabulator-mcp-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) for MCP 0.9.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/RELEASE_NOTES.md#reviewed-files) before extracting it.
+Download [`encabulator-mcp-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) for MCP 0.9.0. It includes the installer, wheel, source distribution and `SHA256SUMS`. Compare the ZIP’s SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) before extracting it.
 
-Open the extracted directory. Use `Get-FileHash` or `shasum` to compare both the installer and wheel hashes with `SHA256SUMS` and the [MCP distribution record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/e2eee2a98db88e06daefd14d4851b72798a31a95/release-control/mcp-distribution.json). If both match, run the last command for your platform with the included `install.py`.
+Open the extracted directory. Use `Get-FileHash` or `shasum` to compare both the installer and wheel hashes with the `SHA256SUMS` inside the verified ZIP. If both match, run the last command for your platform with the included `install.py`.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
@@ -396,7 +396,7 @@ shasum -a 256 install.py riemann_encabulator_mcp-0.9.0-py3-none-any.whl
 python3 -I install.py --wheel ./riemann_encabulator_mcp-0.9.0-py3-none-any.whl
 ```
 
-To reproduce the previous release, download the [0.7.0 wheel and installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.9/encabulator-mcp-0.7.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/published-downloads.json). Compare its contents with [the 0.7.0 hashes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/df326fbdfa7c08cd69c0b0d218846bb9b1c69b72/release-control/mcp-distribution.json). For that ZIP, replace `0.8.0` with `0.7.0` in the commands above.
+To reproduce MCP 0.8.0, use the [alpha.10 installation guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee/companions/mcp/README.md#install-the-wheel) and its [release checksums](../../docs/RELEASE_STATUS.md#alpha10-release-evidence).
 
 Continue with [client configuration](#connect-a-client). If the artifact or installer is unavailable, [install from source](#install-from-source). For an existing isolated environment, its Python can install the wheel via `python -m pip install ./riemann_encabulator_mcp-0.9.0-py3-none-any.whl`. This manual pip route skips snippet generation. No PyPI publication is assumed.
 
@@ -423,7 +423,7 @@ To **upgrade**, install a reviewed checkout or wheel to a fresh directory, rerun
 The server implements [per-request discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) and [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) with JSON responses. It accepts the legacy initialization handshake for 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 over stdio. Modern requests carry version and client capabilities in their metadata. HTTP also checks method, name and version headers. The two transports share the same tool registry. The server advertises only the supported features.
 
 - Read `encabulator://catalog` for groups, runtime indicators and limits of the advertised tools. Read `encabulator://kits/{key}` with one of `archive`, `finite`, `graphs`, `overlap`, `spectral` and `stability` for the six study notes. Request completion on the name in the example URI template. Resources are read-only. Relative links and reproduction commands in the study notes refer to the [complete research checkout](../../research/kits/README.md).
-- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 156 tools. The two composition calls require `--profile solver-composition`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. A tool outside the profile is still implemented: a call to it is refused with `implemented: true` and a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example`, `--check`, `--check-available` and `--check-full` honor the selected profile. The quick check runs four probes. The available check skips missing engines and lists them. The full check requires every advertised backend.
+- **Profiles.** Start the server with `--profile solver`, `solver-composition`, `linear`, `laws`, `analysis` or `formal` to advertise one family. The default `--profile full` lists the stable inventory of 156 tools. Use `--profile solver-composition` for `composition_plan`, `composition_solve` and `linked_review`. A profile filters `tools/list`, prompts, completion, examples, `engine_status`, the catalog and its fallback routes the same way on both transports. When you call a tool outside the active profile, the server refuses the call and returns `implemented: true` with a suggested profile that advertises it. Each profile keeps `engine_status` and its family's checker. `--example`, `--check`, `--check-available` and `--check-full` honor the selected profile. The quick check runs four probes. The available check skips missing engines and lists them. The full check requires every advertised backend.
 
   | Profile | Advertised tools | Python base | Prompts |
   | --- | ---: | ---: | --- |
