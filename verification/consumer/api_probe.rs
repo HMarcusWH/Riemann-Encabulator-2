@@ -6408,6 +6408,9 @@ fn prepared_and_batched_optimization_interfaces() {
 fn based_complex_signatures() {
     use riemann_encabulator::{chain_map, filtered_map, graded, signed_action};
 
+    // API_SIGNATURE riemann_encabulator::kernel_projection::verify
+    let _: fn(Rational128Matrix<'_>, Rational128Matrix<'_>, Rational128Matrix<'_>)
+        -> Result<bool, WideError> = riemann_encabulator::kernel_projection::verify;
     // API_SIGNATURE riemann_encabulator::chain_map::commutes
     let _: fn(Rational128Matrix<'_>, Rational128Matrix<'_>, Rational128Matrix<'_>)
         -> Result<bool, WideError> = chain_map::commutes;
