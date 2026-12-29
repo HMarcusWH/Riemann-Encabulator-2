@@ -62,3 +62,27 @@ for name in ("variable_lag","countable_sweep"):
         s["head"].append("5")
         reject(lambda:v.check(q,out["proof"],lean=lean))
 print("four square-reset towers and six exceptional heads passed")
+
+# A changing rank and a cyclic presentation are part of the mathematical source.
+# The same integer scalar over free streams has different quotient obligations.
+for diagonal in ("0", "1"):
+    q=c["read"](HERE.parents[1]/"examples/composition/variable_lag.json")
+    s=dict(kind="variable_lag",ring="Z",model="growing_cyclic_v1",rank="n+1",
+           relation="2",assembly="product",diagonal=diagonal)
+    q["objects"][q["subject"]]=s
+    result=c["solve"](q,call,lean=lean)
+    assert result["status"]=="checked" and result["objective_met"] is (diagonal=="1")
+    proof=result["proof"]
+    assert v.check(q,proof,lean=lean)==result["verification"]
+    assert "TorsionLag" in proof["formal_receipt"]["modules"]
+    assert len(proof["candidate"]["nodes"][0]["evidence"]["matrix"][0])==2
+    for field,value in (("assembly","direct_sum"),("ring","Q"),("relation","3"),("rank","n"),
+                        ("model","foreign"),("diagonal",False),("head",[])):
+        bad=deepcopy(q)
+        bad["objects"][q["subject"]][field]=value
+        reject(lambda:call("composition","plan",bad))
+        reject(lambda:v.validate(bad))
+    changed=deepcopy(proof)
+    changed["formal_receipt"]["modules"]["TorsionLag"]="0"*64
+    reject(lambda:v.check(q,changed,lean=lean))
+    print("growing cyclic",diagonal,result["verification"]["conclusion"]["consequence"],flush=True)

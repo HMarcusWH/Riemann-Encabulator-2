@@ -28,7 +28,7 @@ The installed `solver-composition` profile exposes all rows for planning, constr
 | `joint_tensor_lift` · `common_tensor_exists` | `joint_tensor_lift_v1` · joint_tensor | rust | finite cyclic | shared lift | equations | inconsistent equations | supplied factors for purity |
 | `tower_section` · `coefficientwise_right_section` | `tower_section_v1` · tower | rust | finite head, polynomial tail | section | equations | no section of that degree | surjectivity is separate |
 | `k0_comparison` · `class_equality` | `k0_comparison_v1` · split_class | rust | split rational | class equality | relation system | separator | dimension and named relations differ |
-| `variable_lag` · `two_sided_inverse` | `variable_lag_v1` · triangular | rust | product | filtered inverse | strict earlier recursion | zeroth coordinate | integer streams with divisor at least two |
+| `variable_lag` · `two_sided_inverse` | `variable_lag_v1` · triangular | rust | product | filtered inverse | strict earlier recursion | zeroth coordinate | integer streams with divisor at least two or growing (Z/2)^(n+1) with extension lag |
 | `countable_sweep` · `filtered_elimination` | `countable_sweep_v1` · sweep | rust | product | two-term contraction | stable cutoffs | no filtered inverse | strict earlier scalar recursion |
 | `product_difference` · `surjective_difference` | `product_difference_v1` · difference | rust | integer tower | all right sides | recursion or identity | alternating sequence | constant rank-one transition |
 | `finite_field_prediction` · `predicted_order` | `finite_field_prediction_v1` · field_order | rust | prime power | conditional order | order equality | order mismatch | comparison remains external |

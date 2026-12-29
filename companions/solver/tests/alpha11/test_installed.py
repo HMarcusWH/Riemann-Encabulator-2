@@ -48,6 +48,11 @@ def cases():
         else:
             obj.update(head=["0","2","3"],square_sign=True)
         yield name+"-squares",q,True
+    for diagonal in ("1","0"):
+        q=json.loads((root/"composition"/"variable_lag.json").read_bytes())
+        q["objects"][q["subject"]]=dict(kind="variable_lag",ring="Z",model="growing_cyclic_v1",
+            rank="n+1",relation="2",assembly="product",diagonal=diagonal)
+        yield "growing-cyclic-"+diagonal,q,diagonal=="1"
     q=h["request"]("CA5")
     q["objects"]["problem"]["source"]["bands"]=[
         [["1","1"],["1","1"]],[["17","0"],["0","0"]]]
@@ -98,10 +103,18 @@ def run(args):
                 return Server(args.producer.absolute() if native else args.reviewer.absolute(),
                               work,args.lean.absolute(),args.native.absolute() if native else None)
             with server(True) as producer:
+                if name.startswith("growing-cyclic-"):
+                    info=producer.tool("engine_status",guide="composition:variable_lag")
+                    guided=info["arguments"]["request"]
+                    guided["objects"][guided["subject"]]=dict(info["alternate_subject"],diagonal=name[-1])
+                    need(guided==q,"guide selected a different presentation")
                 plan=producer.call(q,plan=True)
                 need(plan["status"]=="planned" and not plan["alternatives"][0]["missing"],plan)
                 out=producer.call(q)
                 need(out["status"]=="checked" and out["objective_met"] is positive,out)
+                if name.startswith("growing-cyclic-"):
+                    consequence="three_term_elimination" if positive else "no_right_inverse_at_zero"
+                    need(out["verification"]["conclusion"]["consequence"]==consequence,out)
                 if name=="second-pivot":
                     transition=out["trace"][0]
                     need(transition["event"]=="backtrack" and transition["discarded"]==[0,0]

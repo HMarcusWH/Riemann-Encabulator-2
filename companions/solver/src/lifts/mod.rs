@@ -181,6 +181,29 @@ fn stream(s: &V) -> Res<System> {
         require(v.bits() <= 20, "stream coefficient")?;
         Ok(v)
     };
+    if s.get("model").is_some() {
+        exact(
+            s,
+            &[
+                "kind", "ring", "model", "assembly", "relation", "rank", "diagonal",
+            ],
+        )?;
+        require(
+            s["kind"] == "variable_lag"
+                && s["model"] == "growing_cyclic_v1"
+                && s["assembly"] == "product"
+                && s["relation"] == "2"
+                && s["rank"] == "n+1"
+                && matches!(s["diagonal"].as_str(), Some("0" | "1")),
+            "unregistered varying-rank presentation",
+        )?;
+        // A right inverse on the zeroth quotient needs d*x = 1 mod 2.
+        // On this model it extends by the strictly earlier inclusion.
+        return Ok(System {
+            names: vec!["inverse_unit".to_owned()],
+            rows: vec![(vec![scalar(&s["diagonal"])?], Z::one(), Z::from(2))],
+        });
+    }
     let pivot = if s["kind"] == "product_difference" {
         exact(s, &["kind", "ring", "transition"])?;
         let t = &s["transition"];

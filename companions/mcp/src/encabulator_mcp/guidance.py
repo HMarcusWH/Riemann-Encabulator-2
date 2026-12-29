@@ -205,6 +205,21 @@ def lookup(profile, guide):
         detail.update(contract=book["contracts"][key],
                       rules=list(dict.fromkeys(r["rule"] for r in matches)),
                       strategies=[{k: r[k] for k in ("rule", "strategy", "requires")} for r in matches])
+        if key == "variable_lag":
+            detail.update(
+                alternate_subject={"kind":"variable_lag", "ring":"Z", "model":"growing_cyclic_v1",
+                                   "rank":"n+1", "relation":"2", "assembly":"product", "diagonal":"1"},
+                alternate_instructions="Replace the whole subject before planning a new request. "
+                    "Each level is a product of n+1 cyclic groups of order two. "
+                    "The lag extends the previous vector by a zero coordinate. "
+                    "Diagonal 1 gives a filtered inverse and a three-term elimination. "
+                    "Diagonal 0 fails at the initial quotient. Retain the original request for check.")
+        if key == "contracted_convergence":
+            detail.update(search="Zero prescribed pivot rank allows a new minor when the first "
+                "residual is outside the delayed model. A positive prescribed rank fixes the pivot. "
+                "Inspect trace for backtrack, remaining budgets and the actual pivot. If a stop "
+                "contains a checkpoint, use action=resume with only the limits changed. An atomic "
+                "operation may stop before spending an attempt. Retry it with a sufficient budget.")
         if key in book["integral_families"]:
             detail.update(subject_guide=book["integral_families"][key],
                           interpretation="The verification concerns the original request. Read conclusion.status. "

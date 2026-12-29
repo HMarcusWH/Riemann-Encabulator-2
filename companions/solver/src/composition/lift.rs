@@ -29,6 +29,14 @@ pub(super) fn derive(
         root["comparison_proved"] = json!(false);
         root["requires"] = json!("finite_field_K_group_comparison");
         root["predicted_order"] = system["rhs"][0].clone();
+    } else if s["kind"] == "variable_lag" && s["model"] == "growing_cyclic_v1" {
+        root["model"] = s["model"].clone();
+        root["presentation"] = json!({"rank":"n+1","relation":"2","assembly":"product"});
+        if response.get("solution").is_some() {
+            root["consequence"] = json!("three_term_elimination");
+        } else {
+            root["consequence"] = json!("no_right_inverse_at_zero");
+        }
     } else if s["kind"] == "strict_augmentation" {
         root["scalars"] = s["scalars"].clone();
         root["scope"] = json!("strict_rank_one_positive_arity");

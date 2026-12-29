@@ -26,7 +26,7 @@ ROWS={
     "joint_tensor_lift":("finite cyclic","shared lift","equations","inconsistent equations","supplied factors for purity"),
     "tower_section":("finite head, polynomial tail","section","equations","no section of that degree","surjectivity is separate"),
     "k0_comparison":("split rational","class equality","relation system","separator","dimension and named relations differ"),
-    "variable_lag":("product","filtered inverse","strict earlier recursion","zeroth coordinate","integer streams with divisor at least two"),
+    "variable_lag":("product","filtered inverse","strict earlier recursion","zeroth coordinate","integer streams with divisor at least two or growing (Z/2)^(n+1) with extension lag"),
     "countable_sweep":("product","two-term contraction","stable cutoffs","no filtered inverse","strict earlier scalar recursion"),
     "product_difference":("integer tower","all right sides","recursion or identity","alternating sequence","constant rank-one transition"),
     "finite_field_prediction":("prime power","conditional order","order equality","order mismatch","comparison remains external"),

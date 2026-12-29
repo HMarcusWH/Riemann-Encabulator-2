@@ -152,6 +152,12 @@ def stream(s):
         need(abs(z) < 2**20,"stream coefficient")
         return z
     need(s["ring"]=="Z","integral streams")
+    if "model" in s:
+        fields(s,"kind ring model assembly relation rank diagonal")
+        need(s["kind"]=="variable_lag" and s["model"]=="growing_cyclic_v1" and
+             s["assembly"]=="product" and s["relation"]=="2" and s["rank"]=="n+1"
+             and s["diagonal"] in ("0","1"),"unregistered varying-rank presentation")
+        return ["inverse_unit"],[([int(s["diagonal"])],1,2)]
     if s["kind"]=="product_difference":
         fields(s,"kind ring transition")
         t=s["transition"]
@@ -245,13 +251,34 @@ def check(req,s,proofs,load,digest,raw,structural=0):
         need(s["comparison"]=="conditional","missing field comparison")
         claim.update(comparison_proved=False,requires="finite_field_K_group_comparison",
                      predicted_order=system["rhs"][0])
+    elif s["kind"]=="variable_lag" and s.get("model")=="growing_cyclic_v1":
+        claim.update(model=s["model"],presentation=dict(rank="n+1",relation="2",assembly="product"),
+                     consequence="three_term_elimination" if ok else "no_right_inverse_at_zero")
     elif s["kind"]=="strict_augmentation":
         claim.update(scalars=s["scalars"],scope="strict_rank_one_positive_arity")
     need(raw(claim)==raw(proofs["root"]),"changed lift conclusion")
     return claim,ok
 
 
+CYCLIC_PINS = {
+    "Boardman": "e8a6f3a13a7c9e078d793952485d511af56cb69e27564cbd3b9a2ba6fcb348c5",
+    "QuotientLayers": "3fd3d0e1dce43c71faee8e65f3febf60dd40389eae642a0348e244f060130d5f",
+    "TowerSections": "80f0adaa394c0456ba5c2b523113aaa48f3b5212f86927badbd205900d11ef4d",
+    "VariableLag": "33c2c83c7ef447c7cf9c1304d1b1a34dd310e26a414fb649c7c511f16d250ff8",
+    "TorsionLag": "69276fe4d1486f810df70c201dd5618f19ed61770efa1ec83c2a8666c2a00b26"
+}
+
+
 def render(s,proofs):
+    if s["kind"]=="variable_lag" and s.get("model")=="growing_cyclic_v1":
+        ok="solution" in proofs["response"]["response"]
+        need(ok==(s["diagonal"]=="1"),"diagonal verdict")
+        goal=("Elimination" if ok else "¬ ∃ g : Stream → Stream, ∀ y, singular (g y) = y")
+        theorem="eliminate" if ok else "no_right"
+        return ("import TorsionLag\nnamespace RE2.Simultaneous\n"
+                "open RE2.Compression.TorsionLag\n"
+                f"theorem decision : {goal} := {theorem}\nend RE2.Simultaneous\n"),goal
+
     if s["kind"] in ("finite_field_prediction","strict_augmentation"):
         return extension_proof(s,"solution" in proofs["response"]["response"])
     if s["kind"] in STREAMS:
@@ -291,8 +318,21 @@ def certify(s,proofs,lean,load,digest,expected=None):
     if expected is not None:
         need(expected.get("declaration")==declaration and expected.get("statement")==goal,"changed statement")
     compiler=sc.formal._compiler(lean)
-    n,t,a=audited(sc.audit,compiler,sha256(Path(compiler).read_bytes()).digest(),text)
-    return dict(format="encabulator/simultaneous-lean-v1",source_sha256=digest(s),system_sha256=digest(proofs["system"]),
+    compiler_hash=sha256(Path(compiler).read_bytes()).digest()
+    extra={}
+    if s["kind"]=="variable_lag" and s.get("model")=="growing_cyclic_v1":
+        sources=tuple((name,(sc.formal.ROOT/(name+".lean")).read_bytes()) for name in CYCLIC_PINS)
+        pins={k:sha256(raw).hexdigest() for k,raw in sources}
+        need(pins==CYCLIC_PINS,"changed varying-rank theorem module")
+        dependencies=sc._dependencies(compiler,compiler_hash,sources)
+        with tempfile.TemporaryDirectory() as folder:
+            for name,data,_ in dependencies:
+                (Path(folder)/(name+".olean")).write_bytes(data)
+            n,t,a=sc.audit(compiler,Path(folder),"Submitted",text)
+        extra["modules"]=pins
+    else:
+        n,t,a=audited(sc.audit,compiler,compiler_hash,text)
+    return dict(**extra,format="encabulator/simultaneous-lean-v1",source_sha256=digest(s),system_sha256=digest(proofs["system"]),
                 compiler=dict(version=sc.formal.VERSION,commit=sc.formal.COMMIT),
                 generator_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                 declaration=declaration,statement=goal,proof_sha256=sha256(text.encode()).hexdigest(),

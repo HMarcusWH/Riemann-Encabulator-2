@@ -125,4 +125,33 @@ theorem nonzero : (∃ x, (d₀ x).2 0 ⟨0,by decide⟩ ≠ 0) ∧
 theorem inverse_filtered (x y : Stream) (k : Nat) (e : ∀ i, i < k → x i = y i) :
     ∀ i, i < k → H x i = H y i := VariableLag.coherent pivot x y k e
 
+/-- Elimination on the original three-term source, including both neighboring
+differentials and the actual quotient tower. -/
+def Elimination : Prop :=
+  (∀ x, H (A x) = x) ∧ (∀ x, A (H x) = x) ∧
+  (∀ x y k, (∀ i, i < k → x i = y i) → ∀ i, i < k → H x i = H y i) ∧
+  (∀ x, d₁ (d₀ x) = fun _ => 0) ∧
+  (∀ x, undo (basis x) = x) ∧ (∀ x, basis (undo x) = x) ∧
+  (∀ x, basis (d₀ x) = (A x, fun _ => 0)) ∧ (∀ x, d₁ (undo x) = x.2) ∧
+  (∃ x, (d₀ x).2 0 ⟨0,by decide⟩ ≠ 0) ∧ (∃ x, d₁ x 0 ⟨0,by decide⟩ ≠ 0) ∧
+  (∀ y : Stream, ∃ x : Stream, ∀ n, x n - take n (x (n+1)) = y n) ∧
+  even.cls 1 ≠ 0 ∧ even.cls (1+1) = 0
+
+theorem eliminate : Elimination :=
+  ⟨VariableLag.left pivot, VariableLag.right pivot, inverse_filtered, square,
+   backward, forward, first, second, nonzero.1, nonzero.2, rectangular, order_two⟩
+
+/-- Deleting the diagonal leaves the same strict lag. No input can
+produce the nonzero class at the initial coordinate. -/
+def singular (x : Stream) : Stream := fun n => 0 - pivot.lag n (fun j _ => x j)
+
+theorem no_right : ¬ ∃ g : Stream → Stream, ∀ y, singular (g y) = y := by
+  rintro ⟨g, h⟩
+  let y : Stream := fun _ _ => even.cls 1
+  have e := congrArg (fun z : Stream => z 0 ⟨0, by decide⟩) (h y)
+  have st : singular (g y) 0 = 0 := (Group.diff _ _).mpr rfl
+  change singular (g y) 0 ⟨0, by decide⟩ = even.cls 1 at e
+  rw [st] at e
+  exact order_two.1 e.symm
+
 end RE2.Compression.TorsionLag
