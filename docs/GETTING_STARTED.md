@@ -22,10 +22,12 @@ For the previous [Rust 2.0.0-alpha.10 release](https://github.com/HMarcusWH/Riem
 
 ## Replay a case from current source
 
-Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. For the release revision, use `--branch v2.0.0-alpha.11` in place of `--branch main`. If you already have the checkout, skip the first two lines. Save the commit from `git rev-parse` with your results.
+Use Git, Python 3.12 and a POSIX shell in a fresh directory. This example runs with the Python standard library. The commands select the measured alpha.12 candidate. With an existing candidate checkout start at `git rev-parse HEAD`. Keep the revision with your results.
 
 ```sh
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 fetch origin 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+git -C Riemann-Encabulator-2 checkout --detach 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
 cd Riemann-Encabulator-2
 git rev-parse HEAD
 d=qa/integration/tensor-transfer
@@ -42,9 +44,9 @@ For a local client, choose a [server installation](https://github.com/HMarcusWH/
 
 ## Check a composed answer
 
-The [alpha.11 solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can ask whether one vector satisfies two panels. Here the equations are $u+v=1$ and $v=1$. The first panel alone admits $(1,0)$. Only $(0,1)$ works for both.
+The [alpha.12 solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) can ask whether one vector satisfies two panels. Here the equations are $u+v=1$ and $v=1$. The first panel alone admits $(1,0)$. Only $(0,1)$ works for both.
 
-Use the [full installation from the alpha.11 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
+Use the [full installation from the alpha.12 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) on Linux or WSL2. Run these commands from that same checkout. They keep the question from the repository, ask the installed server for a proof and replay it through a separate checker with no solver argument.
 
 ```sh
 set -eu
@@ -79,7 +81,7 @@ Expect `status="verified"`, `rule="same_coefficients_v1"` and `objective_met=tru
 
 ## Install from crates.io
 
-Install [`2.0.0-alpha.12`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) tracks package availability. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
+After publication, install [`2.0.0-alpha.12`](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12). The [release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md) tracks package availability. Start with the [core quick start](../README.md#quick-start) to create a consumer application, generate its lockfile and fetch the dependency once online. Use this entry in the existing `[dependencies]` table in `Cargo.toml`.
 
 ```toml
 riemann-encabulator-2 = "=2.0.0-alpha.12"
@@ -98,7 +100,7 @@ cargo +1.100.1 run --locked --manifest-path companions/analytic-core/Cargo.toml 
 cargo +1.100.1 run --locked --manifest-path companions/proof-verifier/Cargo.toml -- optimum-policy
 ```
 
-The [alpha.12 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.12) and [alpha.12 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
+After publication, the [alpha.12 analytic core](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.12) and [alpha.12 proof verifier](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) install separately. With Rust 1.100.1 installed and Cargo's binary directory on your path, choose the command you need. The first download needs network access.
 
 ```sh
 cargo +1.100.1 install --locked --version "=2.0.0-alpha.12" riemann-encabulator-2-analytic-core
@@ -120,11 +122,13 @@ The first calculation constructs `Rational::new(1, 2)?` and `Rational::new(1, 3)
 
 ## Install from a local checkout
 
-Start in an empty parent directory. Clone the repository or use an existing alpha.12 checkout. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
+Start in an empty parent directory. Clone the candidate below or use an existing alpha.12 checkout. The example pins the measured revision. Record the selected commit. Use Python 3.12 for the inventory check. On Windows, use `python` in place of `python3` if necessary.
 
 ```sh
 rustup toolchain install 1.100.1 --profile minimal
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git -C Riemann-Encabulator-2 fetch origin 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+git -C Riemann-Encabulator-2 checkout --detach 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
 ```
 
 After publication, select the alpha.12 tag if you want the exact release revision. Skip these two commands to use the current checkout.
@@ -241,7 +245,7 @@ To reproduce the [alpha.7 release](https://github.com/HMarcusWH/Riemann-Encabula
 
 To reproduce the [alpha.5 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.5), pin the packages to `=2.0.0-alpha.5` and use the matching verifier from [its source revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/0887421903128b3a03965522a1a6e8b303800f9d).
 
-To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a), use `rev = "b2b979a2404fc66a3c281906887bddf491bec16a"` with `version = "=2.0.0-alpha.4"` instead of the alpha.11 tag and version.
+To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/b2b979a2404fc66a3c281906887bddf491bec16a), use `rev = "b2b979a2404fc66a3c281906887bddf491bec16a"` with `version = "=2.0.0-alpha.4"` instead of the alpha.12 tag and version.
 
 To reproduce [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3), pin the relevant packages to `=2.0.0-alpha.3` and use the matching lockfile. Its verifier predates both filter policies. Keep the executable and its source digest with historical receipts.
 

@@ -39,7 +39,7 @@ cargo +1.100.1 install --locked --version "=2.0.0-alpha.12" riemann-encabulator-
 ./target/alpha12/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.11 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
+The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.12 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
 
 The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 

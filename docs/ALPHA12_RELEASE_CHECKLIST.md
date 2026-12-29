@@ -26,6 +26,10 @@ MCP_REQUIRE_ALL_TOOLS=1 ENCABULATOR_STUDIES_ALL=1 python -IB -m unittest discove
 
 The protocol checks follow the official [per-request fields](https://modelcontextprotocol.io/specification/2026-07-28/basic), [transport headers](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), [tool results and errors](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) and [completion rules](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion). The [installed release tests](../companions/mcp/tests/test_release_contracts.py) exercise the worker boundary. The [route tests](../companions/mcp/tests/test_recovery.py) verify mathematical preconditions.
 
+## Refresh the measurements
+
+Follow the [candidate benchmark instructions](../verification/measurements/alpha12/README.md#reproduce) for changes to native kernels, batching, serialization or tool routing. Keep the measured commit with the samples. Compare input and expanded witness digests before using timings. Update the [performance guide](PERFORMANCE.md), [MCP batch table](../companions/mcp/README.md) and [integrated panel](INTEGRATED-48.md#local-comparison) together. Keep earlier records at their original revisions.
+
 ## Rehearse the Rust release
 
 1. Run the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit) on a clean commit. Compare each normalized manifest, package guide, embedded target and installed command. Test an isolated consumer on Rust 1.85.0 and 1.100.1.

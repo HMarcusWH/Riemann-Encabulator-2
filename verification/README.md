@@ -2,7 +2,7 @@
 
 [Replay 48 solver proofs](measurements/pr64/README.md#replay-the-48-proofs) · [Alpha.9 results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md) · [Reproduce the alpha.9 and original studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/README.md#which-version-ran)
 
-[Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Published alpha.11 evidence](../docs/RELEASE_STATUS.md#alpha11-release-evidence) · [Alpha.11 checks](../docs/ALPHA11_RELEASE_CHECKLIST.md) · [Published alpha.9 evidence](../docs/RELEASE_STATUS.md#alpha9-release-evidence) · [Contract index](../docs/adr/README.md)
+[Documentation](../docs/README.md) · [Build guide](../INTEGRATED-BUILD.md) · [Alpha.12 checks](../docs/ALPHA12_RELEASE_CHECKLIST.md) · [Candidate benchmarks](measurements/alpha12/README.md) · [Published alpha.11 evidence](../docs/RELEASE_STATUS.md#alpha11-release-evidence) · [Alpha.11 checks](../docs/ALPHA11_RELEASE_CHECKLIST.md) · [Published alpha.9 evidence](../docs/RELEASE_STATUS.md#alpha9-release-evidence) · [Contract index](../docs/adr/README.md)
 
 The [end-to-end audit](end-to-end-audit.md) covers the path from an independent question to installed replay, transfer and performance measurement.
 

@@ -1,6 +1,6 @@
 # RE2 solver
 
-The [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
+Start with [alpha.12 construction and review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA12.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
 
 Use the [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) for a worked example, limits,
 failure semantics, source references and the qualification checklist. The Rust

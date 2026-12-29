@@ -93,12 +93,12 @@ The opt-in `composition_solve` action `adaptive` is limited to version 2 rationa
 
 ## Local comparison
 
-The [three-round Linux comparison](../verification/measurements/integrated-48.json) checks equality of expanded witnesses before reporting timings. All twelve routes matched. These are medians from one shared host with other tests running. The response sizes include replay information.
+The [MCP 0.10.0 run](../verification/measurements/alpha12/integrated.json) at `5fc2ce38` repeated the [development panel](../verification/measurements/integrated-48.json). All four workloads, three routes and three rounds reproduced the earlier expanded witness digests. These are isolated worker medians on one shared Linux host. Response sizes include replay information.
 
 | 24-block route | Response bytes | Isolated worker time |
 | --- | ---: | ---: |
-| Separate requests | 402,120 | 3,996 ms |
-| Ordinary batches | 404,643 | 921 ms |
-| Shared block windows | 293,105 | 820 ms |
+| Separate requests | 402,120 | 3,179 ms |
+| Ordinary batches | 404,643 | 779 ms |
+| Shared block windows | 293,105 | 635 ms |
 
-The window reduced bytes by 27.1% against separate calls. The ordinary batch was faster than selection on the two-distinct and wide-rational panels. The measured route depends on the workload.
+The window reduced bytes by 27.1% against separate calls. Selection had the lowest median on the other three workloads in this run. The earlier ordering differed. Compare coverage and output requirements before choosing a route. [All workloads and reproduction](../verification/measurements/alpha12/README.md)

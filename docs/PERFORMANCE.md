@@ -6,6 +6,12 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
+**Alpha.12 candidate and MCP 0.10.0.** [Measurements, samples and reproduction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/README.md) cover the installed workers, solver and native kernels at `5fc2ce38`. All 12 integrated routes reproduced the earlier expanded witnesses. On the 24-block panel, shared windows returned 293,105 bytes in 635 ms against 402,120 bytes in 3,179 ms for separate calls. See [request stages and batching](#request-stages-and-batching) for checked arithmetic.
+
+On the 72-case solver holdout, adaptive selection decided 45 against 36, with 12 more attempts and 9,308 additional proof bytes. The recurrence benchmark gives a reason to keep the direct route available. On 50 targets the direct median was 703 ms including replay, compared with 714 ms for automatic batching. Compare timings within each experiment on this shared Linux host.
+
+## Earlier measurements
+
 **Alpha.11 source measurements.** The [240-question run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/README.md) produced 144 positive proofs, 48 formal refutations and 48 expected stops. All 768 altered submissions were rejected. On the 48 questions shared with alpha.10, median CLI solve time rose from 2.205 to 2.266 ms and median arithmetic review from 1.928 to 1.952 ms. This includes process startup. The [phase tables](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha11/TIMINGS.md) separate first and repeated Lean review, MCP planning, native calls, resident memory and proof bytes.
 
 **Alpha.10 development measurements.** On a separate 21-case panel, the opt-in planner recovered five affordable decisions. Across the 729 small rational systems both policies agreed with the independent oracle. The [full comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/workflows/README.md) includes rejections, missed decisions, check-only coverage, profile sizes, independent replay and batch timings. Use the revision in each study to replay the experiment. See the [release record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha10-release-evidence) for checks on the final MCP 0.8.0 build. The earlier studies below retain their own inputs and code revisions.
@@ -65,6 +71,8 @@ The [27 December 2026 report](https://github.com/HMarcusWH/Riemann-Encabulator-2
 Choose a direct fit first when the model and prefix are sufficient and there is no reason to favor a particular factor. For a short prefix with a plausible factor, [compare both routes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/PLANNER.md) and check minimality on the target. The original [accumulation study](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/accumulation/README.md) measured a different search policy and budget. Its 34/50 result belongs to that experiment.
 
 ## Rust benchmarks
+
+The [alpha.12 native measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/README.md#rust-kernels) include rank certification with independent replay, indexed products, repeated complex solves and the solver rank grid. Rank 1,998 for the 2,000 × 2,000 sparse input took 2.103 s including the check. The following studies have separate baselines.
 
 For alpha.9, see the [48 paired calls](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#rust-calls), [24 integer-lattice workloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#fixed-integer-lattice-workloads), [capacity and native probes](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#capacity-and-native-api-probes) and [exact solve timings](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/RESULTS.md#exact-solves). The historical comparisons below retain their original revision pairs.
 
@@ -544,15 +552,15 @@ JS = 0 is one necessary condition. A gap or exactness claim still needs both ran
 
 ## Request stages and batching
 
-The [MCP 0.7.0 worker comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) timed five alternating sweeps. Each request started one isolated worker and included serialization. The last column divides the median batch duration by item count. It measures throughput when the caller already has a batch ready.
+The [MCP 0.10.0 worker comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/checked_batches.json) timed three alternating sweeps. Each request started one isolated worker and included serialization. The last column divides the median batch duration by item count. It measures throughput when the caller already has a batch ready.
 
 | Tool | Single request | Items per batch | Per item in batch |
 | --- | ---: | ---: | ---: |
-| Exact arithmetic | 319.75 ms | 128 | 1.74 ms |
-| Linear program | 576.09 ms | 8 | 83.49 ms |
-| Positive semidefinite budget | 598.64 ms | 128 | 4.43 ms |
+| Exact arithmetic | 96.52 ms | 128 | 0.81 ms |
+| Linear program | 106.79 ms | 8 | 15.96 ms |
+| Positive semidefinite budget | 112.93 ms | 128 | 0.88 ms |
 
-Each item matched the corresponding single-call result. The worker reported 32,376 KiB of peak child memory. The [earlier measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/checked_batches.json) retain the original timings. See [batch request formats](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#batch-independent-requests) and [recurrence batches](#recurrence-search-and-replay).
+Each item matched the corresponding single-call result. The worker reported 35,924 KiB of peak child memory. [Stage measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha12/stages.json) put cold service startup at 281.879 ms. Keep the [MCP 0.7.0 run](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) with its earlier environment. The [earlier measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/verification/measurements/2026-12-27-followup/checked_batches.json) retain the original timings. See [batch request formats](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#batch-independent-requests) and [recurrence batches](#recurrence-search-and-replay).
 
 ### Earlier stage measurements
 

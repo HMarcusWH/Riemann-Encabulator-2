@@ -1,18 +1,18 @@
 # Riemann Encabulator 2 over MCP
 
-**MCP 0.10.0 candidate.** Use the [source build](#install-from-source) or [a matching wheel](#install-the-wheel). The planned Linux archive is named `encabulator-full-linux-x86_64-0.10.0.zip`. The published 0.9.0 bundle uses the earlier catalogue.
+**MCP 0.10.0 and Rust 2.0.0-alpha.12 · source candidate.** [Select one revision](../../docs/ALPHA12.md#select-the-source) for the [full installation](#install-from-source) or [build a wheel](#install-the-wheel).
 
-**[MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Release evidence](../../docs/RELEASE_STATUS.md#alpha11-release-evidence) · [SHA-256 checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS)
+[Check a compressed tower](#finite-absolute-shtukas) · [Compare batch timings](../../verification/measurements/alpha12/README.md) · [Release checks](../../docs/ALPHA12_RELEASE_CHECKLIST.md)
 
-See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool `solver-composition` profile, formal replay, checkpoints and linked review.
+Use the twelve-tool `solver-composition` profile for single goals, linked review and [finite shtuka calculations](../../docs/INTEGRATED-48.md). The seven profiles expose 160 distinct names.
 
 In the `solver-composition` profile, ask `engine_status` for `composition:contracted_convergence` to inspect automatic pivot selection, or `composition:variable_lag` for the changing-rank example. Save the original request, plan, proof and verification. Check them with a separate installation. The [campaign records](../../verification/measurements/alpha11/README.md) include fresh-session examples and deliberate stops.
 
-Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.9.0 and Rust 2.0.0-alpha.11](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.11).
+Use an AI client to ask a mathematical question, try a method and check the returned evidence. Choose an installation based on which steps you need to run locally.
 
 | What you need | Start here | Check |
 | --- | --- | --- |
-| Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | The current checkout has 157 default tools. The tagged bundle has 156. |
+| Construct and replay proofs on Linux x86-64 or WSL2 | [Source installer](#install-from-source) | All 157 default tool examples must pass `--check-full`. |
 | Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 60 tools run with Python alone. Ask `engine_status` which backends are available. |
 | Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has nine tools. Choose `solver-composition` to add `composition_plan`, `composition_solve` and `linked_review` in this checkout. |
 
@@ -22,19 +22,19 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
-For MCP 0.10.0, use the [candidate checkout](../../docs/ALPHA12_RELEASE_CHECKLIST.md). From the repository root, run the installer. It builds the worker and server from the same source.
+For MCP 0.10.0, use the [candidate checkout](../../docs/ALPHA12.md#select-the-source). From the repository root, run the installer. It builds the worker and server from the same source.
 
 ```sh
 python3 -I companions/mcp/install.py --full
 ```
 
 <details>
-<summary>Install from GitHub without a checkout</summary>
+<summary>Install the measured candidate from GitHub without a checkout</summary>
 
-This [uv](https://docs.astral.sh/uv/getting-started/installation/) command runs the installer and source from the current public branch. To pin both downloads, replace `main` in the URL with a reviewed full commit hash and append `--revision` followed by that same hash.
+This [uv](https://docs.astral.sh/uv/getting-started/installation/) example pins the installer and source to the [benchmark revision](../../verification/measurements/alpha12/README.md). To select another reviewed commit, replace both hashes together.
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/main/companions/mcp/install.py --full --from-main
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/5fc2ce38db75a8184d9e331f81d5bdeb5347db7c/companions/mcp/install.py --full --from-main --revision 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
 ```
 
 </details>
@@ -50,7 +50,11 @@ The installer copies the engine and research inputs, provisions Python packages,
 ./.mcp-local/venv/bin/encabulator-mcp --example core_replay
 ```
 
-### Use the tested Linux bundle
+<a id="use-the-tested-linux-bundle"></a>
+
+### Reproduce the published alpha.11 Linux bundle
+
+This older MCP 0.9.0 archive has 156 default tools. For `shtuka` use [alpha.12 source](#install-from-source) or an independently verified `encabulator-full-linux-x86_64-0.10.0.zip` from the same commit as the wheel.
 
 Download [`encabulator-full-linux-x86_64-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip). Compare its SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) before extracting it.
 
@@ -66,7 +70,7 @@ To reproduce the 154-tool alpha.9 environment, download the [MCP 0.7.0 Linux x86
 
 ### Base installation on Windows, macOS or Linux
 
-In a current [source checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/main), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 60 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
+In a [candidate checkout](../../docs/ALPHA12.md#select-the-source), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 60 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
 
 ## Connect a client
 
@@ -173,7 +177,7 @@ For automatic exactness, send the arguments from `solver:auto_chain_exact` to bo
 
 ### Compose several checked steps
 
-Start the matching server with `--profile solver-composition`. This opt-in profile adds `composition_plan`, `composition_solve` and `linked_review` to the eight solver tools. It has separate examples and probes. The analytical `composition` tools in the `analysis` profile retain their original contracts.
+Start the matching server with `--profile solver-composition`. This opt-in profile adds `composition_plan`, `composition_solve` and `linked_review` to the nine solver tools. It has separate examples and probes. The analytical `composition` tools in the `analysis` profile retain their original contracts.
 
 Read `encabulator://composition/v1` for the installed subject contracts, permitted rules, examples and the solver method IDs that have a `case_adapters` entry. A rule in this inventory still requires its premises and a successful replay. The `strategies` field in a `composition:<kind>` guide distinguishes alternatives for a single rule, including the direct and crossing routes for Boardman 8.2.
 
@@ -359,15 +363,15 @@ For the last two tools, pass only `{"batch":[…]}` with the usual single-call a
 
 The worker enforces a single deadline and the ordinary request and reply size limits across the batch. Split an oversized batch. A malformed arithmetic or LP request fails the entire call. An open mathematical result remains open. Run `python -IB companions/mcp/tests/benchmark_checked_batches.py` from the repository root with the installed wheel to compare single calls and batches.
 
-The [MCP 0.7.0 worker measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/mcp.json) compare five alternating sweeps of the same examples. Each request starts one isolated worker. Every batch reply must match the single-call reference.
+The [MCP 0.10.0 worker measurements](../../verification/measurements/alpha12/checked_batches.json) compare three alternating sweeps of the same examples. Each request starts one isolated worker. Every batch reply must match the single-call reference.
 
 | Example | Median single call | Batch size | Median time per item in batch |
 | --- | ---: | ---: | ---: |
-| Exact arithmetic | 319.75 ms | 128 | 1.74 ms |
-| Linear program | 576.09 ms | 8 | 83.49 ms |
-| PSD budget | 598.64 ms | 128 | 4.43 ms |
+| Exact arithmetic | 96.52 ms | 128 | 0.81 ms |
+| Linear program | 106.79 ms | 8 | 15.96 ms |
+| PSD budget | 112.93 ms | 128 | 0.88 ms |
 
-Use batches to spread worker startup across independent inputs. The client waits for the entire reply. For example, the eight LPs took a median 667.93 ms together, longer than the single LP. These timings exclude MCP transport.
+Use batches to spread worker startup across independent inputs. The client waits for the entire reply. For example, the eight LPs took a median 127.71 ms together, longer than the single LP. These timings exclude MCP transport.
 
 ### Optional runtimes
 
@@ -390,10 +394,10 @@ uvx --python 3.12 --from . encabulator-mcp --check
 uvx --python 3.12 --from . encabulator-mcp --example rule90_intersection
 ```
 
-The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the alpha.11 release commit.
+The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the measured alpha.12 candidate commit.
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@33286cb36dc2f90e27dacb76e0f907ab80747d94 encabulator-mcp --check
+uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@5fc2ce38db75a8184d9e331f81d5bdeb5347db7c encabulator-mcp --check
 ```
 
 ### Install the wheel

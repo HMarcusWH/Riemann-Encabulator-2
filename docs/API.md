@@ -6,7 +6,7 @@
 
 ## Graded complexes in the current checkout
 
-These [four bounded modules](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/adr/solver-bounded-core.md) are new in the alpha.12 core. They take caller-owned data and require no solver runtime. In each matrix the rows index the target and the columns index the source.
+These [four bounded modules](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/adr/solver-bounded-core.md) were introduced in alpha.10 and remain in the alpha.12 core. They take caller-owned data and require no solver runtime. In each matrix the rows index the target and the columns index the source.
 
 | Module | Operations | What to check |
 | --- | --- | --- |

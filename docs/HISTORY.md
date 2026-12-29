@@ -2,6 +2,10 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
+## From alpha.11 to the alpha.12 candidate
+
+The [candidate](ALPHA12.md) pairs twelve Rust packages with MCP 0.10.0. The [new measurements](../verification/measurements/alpha12/README.md) compare independent calls, batches and shared windows. See [release status](RELEASE_STATUS.md) for publication and earlier versions.
+
 ## From alpha.10 to alpha.11
 
 The [kernel projection check](adr/kernel-projection.md) brings the core to 207 contracts. A [separate solver SDK](ALPHA11.md#external-rust-client) provides a locked Rust example for construction and independent Lean review.

@@ -1,0 +1,61 @@
+{
+  "versions": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "mcp": null,
+    "pydantic": "2.14.4"
+  },
+  "service_cold": {
+    "runs": 5,
+    "ms": 281.879
+  },
+  "interpreter_start": {
+    "runs": 9,
+    "ms": 8.184
+  },
+  "interpreter_with_scipy_optimize": {
+    "runs": 5,
+    "ms": 309.525
+  },
+  "psd_budget": {
+    "direct_call_ms": 0.00953,
+    "worker_call_ms": 96.697,
+    "worker_runs": 12,
+    "batch_128_ms": 94.031,
+    "batch_128_per_item_ms": 0.735,
+    "native_batch_128_ms": 95.868,
+    "native_batch_128_per_item_ms": 0.749
+  },
+  "linear_program": [
+    {
+      "n": 64,
+      "in_process": {
+        "proposal": 1.634,
+        "exact_certification": 6.332,
+        "delivery_sizing": 0.063,
+        "independent_replay": 0.785,
+        "proof_admission": 17.479,
+        "total": 26.637,
+        "unattributed": 0.344
+      },
+      "proof": true,
+      "worker_total": 407.069
+    },
+    {
+      "n": 178,
+      "in_process": {
+        "proposal": 2.395,
+        "exact_certification": 92.434,
+        "delivery_sizing": 0.151,
+        "independent_replay": 2.269,
+        "proof_admission": 133.054,
+        "total": 232.034,
+        "unattributed": 1.731
+      },
+      "proof": true,
+      "worker_total": 569.153
+    }
+  ]
+}
