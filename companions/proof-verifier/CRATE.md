@@ -1,6 +1,6 @@
 # Portable proof verifier
 
-[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/PERFORMANCE.md#rust-benchmarks)
 
 Replay a portable mathematical certificate in Rust. Supply a goal and rule policy independently of the proof. The verifier checks each step with exact arithmetic.
 
@@ -43,4 +43,4 @@ encabulator-proof-verifier optimum-policy
 
 The command prints the two allowed rules and the resource limits as JSON. `encabulator-proof-verifier linear-policy` prints policy version 2.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/API.md#rust-packages-and-entry-points)

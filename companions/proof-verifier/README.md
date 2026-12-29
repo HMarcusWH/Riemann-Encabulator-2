@@ -2,7 +2,7 @@
 
 **Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/427132712295fdae81f7d47662a58ddc243d3dbc/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/cfee742e3c0d0e254e16a845fa53b2c740e578ed/docs/PERFORMANCE.md#rust-benchmarks)
 
 Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12/encabulator_proof_verifier/).
 
