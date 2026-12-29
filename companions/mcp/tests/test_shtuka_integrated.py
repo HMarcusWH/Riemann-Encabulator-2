@@ -169,7 +169,21 @@ class Integrated(unittest.TestCase):
         for b in (2,-16):
             q=sample("transport_page")
             q.update(block=b,page=abs(b)+1)
+            # Add a permanent class so the adjacent target is nonempty.
+            source=q["source"]
+            source["weights"][1].append(0)
+            source["differentials"][0].append(["0","0"])
+            source["rhs"].append("0")
+            for axis,weight in (("linear",1),("absolute",0)):
+                source["index"][axis][1].append(weight)
             ev=solve("transport_page",q)
+            self.assertEqual(ev["result"]["summary"]["stable_dimension"],1)
+            handoffs=api.shtuka("check","transport_page",q,ev)["handoffs"]
+            for name in ("pages_target","reduced_pages_target"):
+                child=composition_solve(**handoffs[name])
+                self.assertTrue(child["objective_met"])
+                self.assertEqual(composition_solve(**handoffs[name],action="check",proof=child["proof"]),
+                                 child["verification"])
             w=ev["result"]["projection"]["evidence"]["result"]
             self.assertEqual(w["conclusion"]["page"],q["page"])
             w["proof"]["comparison"]["page"][0][0]="-1"

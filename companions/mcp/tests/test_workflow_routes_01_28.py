@@ -41,7 +41,7 @@ CASES = (
     ("prefix_continuations", "target_possible", False),
     ("discover_recurrence", "coefficients", ["1", "1"]),
     ("native_orbit", "scope", "given_initial_state"),
-    ("native_plan_recurrence", "selection", "compatible_filter"),
+    ("native_plan_recurrence", "selection", "full_direct_scan"),
     ("native_law_bank", "laws.mixed", ["6", "-5", "1"]),
     ("discover_quotient", "evidence.certificate.value", "12"),
     ("solve_strategy", "result.value", "1"),
@@ -172,6 +172,10 @@ async def exercise(server, number):
         bad = await call(server, tool, dict(args, taps=["5", "-5", "1"]))
         need(bad["status"] == "rejected", key)
     elif number == 21:
+        transferred = await call(server, tool, dict(args, routing="transfer_first"))
+        need(transferred["selection"] == "compatible_filter" and transferred["checked"]
+             and transferred["taps"] == out["taps"] and transferred["goal"] == out["goal"],
+             "direct and transfer paths must verify the same minimal law")
         bad = await call(server, tool, dict(args, degree_cap=0))
         need(out["checked"] and not bad["checked"], "an insufficient degree is not a proof")
     elif number == 22:
