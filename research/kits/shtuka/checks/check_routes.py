@@ -147,7 +147,14 @@ def main(out):
     goal=read(root/"companions/solver/examples/composition/filtered_pages.json")
     goal["objects"]["subject"]=dict(kind="filtered_pages",basis=["x0","x1","y1","y3"],
                                    **{k:source[k] for k in ("complex","filtration","page","ring")})
-    controls=rejected(C.validate,goal)
+    # General filtered complexes now pass the composition pilot. They
+    # still require distinct coordinates and a proof for this very input.
+    C.validate(goal)
+    malformed=deepcopy(goal)
+    malformed["objects"]["subject"]["basis"][1]="x0"
+    controls=rejected(C.validate,malformed)
+    stale=read(root/"companions/mcp/src/encabulator_mcp/reviews.json")["filtered_pages"]
+    rejected(C.check,goal,stale["arguments"]["proof"])
     need(S.digest(source)!=bind(source),"namespace test")
     total=0
     test=[(source,4)]+[(g,8) for j,g in enumerate(complexes(Random(577))) if j>=324 and g["complex"]["degrees"]]

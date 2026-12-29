@@ -1,7 +1,7 @@
 //! Finite rational relations, operator tests and two-way trace transport.
 //! Matrices are columns. No arithmetic or global field action is inferred.
 use super::bands::{
-    annihilator, check_frame, columns, eye, reduce, scalar, subspace, Columns, Frame,
+    annihilator, check_frame, columns, eye, grade_runs, reduce, scalar, subspace, Columns, Frame,
 };
 use crate::Meter;
 use enc_arbitrary::linear::SparseMatrix;
@@ -243,8 +243,8 @@ pub fn inspect_action(
         }
         let dual = transpose(a, n);
         for (flag, f) in flags.iter().enumerate() {
-            for grade in 1..=16 {
-                let w = subspace(f, grade);
+            for (lo, hi) in grade_runs(f, 16) {
+                let w = subspace(f, lo);
                 if w.is_empty() {
                     break;
                 }
@@ -252,13 +252,14 @@ pub fn inspect_action(
                 let cert = reduce(n, &w, &moved, b)?;
                 if let Some(&j) = cert.selected.first() {
                     let separator = dense(&cert.duals.transpose()).remove(0);
-                    unstable.push(Instability {
+                    b.charge((hi - lo + 1) as usize * (1 + 2 * n))?;
+                    unstable.extend((lo..=hi).map(|grade| Instability {
                         operator,
                         flag,
                         grade,
                         moved: moved[j].clone(),
-                        separator,
-                    });
+                        separator: separator.clone(),
+                    }));
                 }
             }
         }
@@ -470,6 +471,50 @@ mod tests {
         assert_eq!(d.domain_intersection.len(), 1);
         assert_eq!(d.kernel_intersection.len(), 1);
         assert_eq!(d.image.len(), 1);
+    }
+
+    #[test]
+    fn plateau_stress_and_ordered_obstructions() {
+        let id = eye(12);
+        let ops = vec![id.clone(); 16];
+        let mut used = vec![];
+        for grade in [1, 16] {
+            let mut f = Frame {
+                basis: id.clone(),
+                levels: vec![grade; 12],
+            };
+            f.levels[11] = 0;
+            let mut work = Meter::new(10_000_000, 4096);
+            let report = inspect_action(&id, &ops, &vec![f; 12], &mut work).unwrap();
+            assert!(report.unstable.is_empty() && report.noncommuting.is_empty());
+            used.push(10_000_000 - work.remaining());
+        }
+        assert_eq!(used[0], used[1]);
+        eprintln!("action_inspect 12D 16 operators 12 flags levels 1,16 work={used:?}");
+        let mut f = Frame {
+            basis: eye(3),
+            levels: vec![16, 16, 0],
+        };
+        let mut a = eye(3);
+        a.rotate_left(1);
+        for _ in 0..3 {
+            let report = inspect_action(&eye(3), &[a.clone()], &[f.clone()], &mut meter()).unwrap();
+            let mut expected = vec![];
+            for grade in 1..=16 {
+                let one = Frame {
+                    basis: f.basis.clone(),
+                    levels: f.levels.iter().map(|&x| i32::from(x >= grade)).collect(),
+                };
+                let single = inspect_action(&eye(3), &[a.clone()], &[one], &mut meter()).unwrap();
+                expected.extend(single.unstable.into_iter().map(|mut w| {
+                    w.grade = grade;
+                    w
+                }));
+            }
+            assert_eq!(report.unstable, expected);
+            f.basis.rotate_left(1);
+            f.levels[1] = 7;
+        }
     }
 
     #[test]

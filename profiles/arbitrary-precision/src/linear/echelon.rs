@@ -41,7 +41,7 @@ impl ModMatrix {
 pub(crate) struct Echelon {
     pub pivot_rows: Vec<usize>,
     pub pivot_columns: Vec<usize>,
-    /// Reduced rows in pivot order when a full reduction was requested.
+    /// Normalized pivot rows, triangular or fully reduced as requested.
     pub reduced: ModMatrix,
 }
 
@@ -190,7 +190,7 @@ fn eliminate(
     }
     // Keep the pivot prefix in its original allocation. A second dense
     // copy peaks at twice the workspace on a wide, full-row-rank problem.
-    m.rows = if full { k } else { 0 };
+    m.rows = k;
     m.data.truncate(m.rows * columns);
     m.data.shrink_to_fit();
     Ok(Echelon {
@@ -278,20 +278,74 @@ pub(crate) fn rational_echelon_selected(
     budget: &mut Budget,
     accept: &mut dyn FnMut(&RationalEchelon, &mut Budget) -> Result<bool, LinearError>,
 ) -> Result<RationalEchelon, LinearError> {
+    reconstruct_rows(rows, columns, wanted, None, budget, accept)
+}
+
+/// Reuse the normalized triangular first-prime rows from a rank probe.
+/// Only back substitution remains. A full-rank probe that needs no kernel
+/// never pays for this step.
+pub(crate) fn continue_rank(
+    rows: &IntegerRows,
+    columns: usize,
+    mut first: Echelon,
+    budget: &mut Budget,
+    accept: &mut dyn FnMut(&RationalEchelon, &mut Budget) -> Result<bool, LinearError>,
+) -> Result<RationalEchelon, LinearError> {
+    let field = Primes::new().next().expect("first rank prime");
+    let data = &mut first.reduced.data;
+    for (i, &c) in first.pivot_columns.iter().enumerate().rev() {
+        let (above, tail) = data.split_at_mut(i * columns);
+        let pivot = &tail[c..columns];
+        budget.charge((i + 1) as u64 * pivot.len() as u64)?;
+        for row in above.chunks_exact_mut(columns) {
+            if row[c] != 0 {
+                let f = field.neg(row[c]);
+                axpy(&mut row[c..], pivot, f, field);
+            }
+        }
+        if let Some(stats) = budget.stats.as_mut() {
+            stats.peak_nonzeros = stats
+                .peak_nonzeros
+                .max(data.iter().filter(|&&v| v != 0).count());
+        }
+    }
+    reconstruct_rows(
+        rows,
+        columns,
+        &vec![true; columns],
+        Some(first),
+        budget,
+        accept,
+    )
+}
+
+fn reconstruct_rows(
+    rows: &IntegerRows,
+    columns: usize,
+    wanted: &[bool],
+    mut first: Option<Echelon>,
+    budget: &mut Budget,
+    accept: &mut dyn FnMut(&RationalEchelon, &mut Budget) -> Result<bool, LinearError>,
+) -> Result<RationalEchelon, LinearError> {
     let mut best: Option<(Vec<usize>, Vec<usize>, Field)> = None;
+    let mut contributing = 0;
     let mut residues: Vec<Vec<BigInt>> = Vec::new();
     let mut modulus = BigInt::one();
     let mut free: Vec<usize> = Vec::new();
     let selected = (budget.stats.is_none() && wanted.iter().filter(|&&v| v).count() < columns / 4)
         .then(|| (0..columns).filter(|&j| wanted[j]).collect::<Vec<_>>());
     for field in Primes::new() {
-        let e = eliminate(
-            ModMatrix::reduce(rows, columns, field),
-            field,
-            true,
-            selected.as_deref(),
-            budget,
-        )?;
+        let e = if let Some(seed) = first.take() {
+            seed
+        } else {
+            eliminate(
+                ModMatrix::reduce(rows, columns, field),
+                field,
+                true,
+                selected.as_deref(),
+                budget,
+            )?
+        };
         let better = match &best {
             None => true,
             Some((pivots, _, _)) => {
@@ -302,6 +356,10 @@ pub(crate) fn rational_echelon_selected(
             .as_ref()
             .is_some_and(|(pivots, _, _)| *pivots == e.pivot_columns);
         if better {
+            if let Some(stats) = budget.stats.as_mut() {
+                stats.unlucky_primes += contributing;
+            }
+            contributing = 1;
             let mut is_pivot = vec![false; columns];
             for &c in &e.pivot_columns {
                 is_pivot[c] = true;
@@ -319,6 +377,7 @@ pub(crate) fn rational_echelon_selected(
             modulus = BigInt::from(field.modulus());
             best = Some((e.pivot_columns.clone(), e.pivot_rows.clone(), field));
         } else if same {
+            contributing += 1;
             // Chinese remaindering: x ≡ old (mod M), x ≡ r (mod p).
             let p = BigInt::from(field.modulus());
             let m_inv = field.inv(field.residue(&modulus));
@@ -333,6 +392,9 @@ pub(crate) fn rational_echelon_selected(
             }
             modulus *= p;
         } else {
+            if let Some(stats) = budget.stats.as_mut() {
+                stats.unlucky_primes += 1;
+            }
             continue;
         }
         let (pivots, pivot_rows, first_field) = best.as_ref().expect("set above");

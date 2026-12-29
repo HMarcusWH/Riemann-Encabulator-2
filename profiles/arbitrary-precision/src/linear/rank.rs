@@ -1,7 +1,8 @@
 //! Certified rank, kernel and solutions over the rationals, and their checkers.
 
 use super::echelon::{
-    echelon, minor_determinant, rational_echelon, IntegerRows, ModMatrix, RationalEchelon,
+    continue_rank, echelon, minor_determinant, rational_echelon, IntegerRows, ModMatrix,
+    RationalEchelon,
 };
 use super::field::{is_prime, Field, Primes};
 use super::matrix::{integer_vector, SparseMatrix};
@@ -44,6 +45,40 @@ impl RankCertificate {
 pub enum SolveCertificate {
     Solution(Vec<BigRational>),
     Inconsistent(Vec<BigRational>),
+}
+
+// Limit the backing arrays themselves, independently of the arithmetic
+// budget. Variable-length BigInt limbs are additional. In particular, a
+// wide zero matrix uses no pivot work but its dense identity basis is large.
+const MAX_ARRAY_BYTES: usize = 256 << 20;
+
+fn kernel_cells<T>(columns: usize, nullity: usize) -> Result<u64, LinearError> {
+    let cells = columns.checked_mul(nullity).ok_or(LinearError::WorkLimit)?;
+    let metadata = nullity
+        .checked_mul(size_of::<Vec<T>>() + size_of::<usize>())
+        .ok_or(LinearError::WorkLimit)?;
+    let bytes = cells
+        .checked_mul(size_of::<T>())
+        .and_then(|n| n.checked_add(metadata))
+        .ok_or(LinearError::WorkLimit)?;
+    if bytes > MAX_ARRAY_BYTES {
+        return Err(LinearError::WorkLimit);
+    }
+    Ok(cells as u64)
+}
+
+fn reserve_rank(m: usize, n: usize, budget: &Budget) -> Result<(), LinearError> {
+    let cells = m.checked_mul(n).ok_or(LinearError::WorkLimit)?;
+    if cells > MAX_ARRAY_BYTES / size_of::<u64>()
+        || m > MAX_ARRAY_BYTES / size_of::<Vec<(usize, BigInt)>>()
+    {
+        return Err(LinearError::WorkLimit);
+    }
+    budget.reserve(
+        (cells as u64)
+            .checked_mul(m.min(n) as u64)
+            .ok_or(LinearError::WorkLimit)?,
+    )
 }
 
 fn kernel_from(e: &RationalEchelon, columns: usize) -> KernelBasis {
@@ -90,13 +125,18 @@ fn annihilates(
 
 /// Compute the rank with a certificate. With `with_kernel`, always include
 /// the kernel basis, even when the rank is maximal.
+/// The modular matrix and dense kernel backing arrays each have a 256 MiB
+/// limit. Each kernel entry consumes one work unit before construction.
 pub fn certify_rank(
     a: &SparseMatrix,
     with_kernel: bool,
     budget: &mut Budget,
 ) -> Result<RankCertificate, LinearError> {
     let (m, n) = (a.rows(), a.columns());
-    budget.reserve(m as u64 * n as u64 * m.min(n) as u64)?;
+    reserve_rank(m, n, budget)?;
+    if with_kernel {
+        budget.reserve(kernel_cells::<BigRational>(n, n.saturating_sub(m))?)?;
+    }
     let (rows, _) = a.integer_rows();
     let field = Primes::new().next().expect("primes below 2^31");
     let first = echelon(ModMatrix::reduce(&rows, n, field), field, false, budget)?;
@@ -106,14 +146,16 @@ pub fn certify_rank(
             prime: field.modulus(),
             minor_rows: first.pivot_rows,
             minor_columns: first.pivot_columns,
-            kernel: (with_kernel && n > 0).then(|| KernelBasis {
+            kernel: with_kernel.then(|| KernelBasis {
                 free_columns: Vec::new(),
                 vectors: Vec::new(),
             }),
         });
     }
+    budget.reserve(kernel_cells::<BigRational>(n, n - first.rank())?)?;
     let mut checked_kernel = None;
     let mut accept = |e: &RationalEchelon, budget: &mut Budget| -> Result<bool, LinearError> {
+        budget.charge(kernel_cells::<BigRational>(n, e.free_columns.len())?)?;
         let kernel = kernel_from(e, n);
         for v in &kernel.vectors {
             if !annihilates(&rows, v, budget)? {
@@ -123,7 +165,7 @@ pub fn certify_rank(
         checked_kernel = Some(kernel);
         Ok(true)
     };
-    let e = rational_echelon(&rows, n, budget, &mut accept)?;
+    let e = continue_rank(&rows, n, first, budget, &mut accept)?;
     Ok(RankCertificate {
         rank: e.pivot_columns.len(),
         prime: e.field.modulus(),
@@ -142,6 +184,9 @@ pub fn certify_kernel(
 }
 
 fn distinct_in_range(indices: &[usize], bound: usize) -> bool {
+    if indices.is_empty() {
+        return true;
+    }
     let mut seen = vec![false; bound];
     indices
         .iter()
@@ -381,9 +426,11 @@ pub fn rank_mod_prime(
 ) -> Result<ModularRank, LinearError> {
     let field = Field::new(prime).ok_or(LinearError::NotPrime)?;
     let n = a.columns();
-    budget.reserve(a.rows() as u64 * n as u64 * a.rows().min(n) as u64)?;
+    reserve_rank(a.rows(), n, budget)?;
+    budget.reserve(kernel_cells::<u64>(n, n.saturating_sub(a.rows()))?)?;
     let rows = modular_rows(a, field)?;
     let e = echelon(ModMatrix::reduce(&rows, n, field), field, true, budget)?;
+    budget.charge(kernel_cells::<u64>(n, n - e.rank())?)?;
     let mut is_pivot = vec![false; n];
     for &c in &e.pivot_columns {
         is_pivot[c] = true;
@@ -485,6 +532,57 @@ mod tests {
 
     fn q(n: i64, d: i64) -> BigRational {
         BigRational::new(n.into(), d.into())
+    }
+
+    #[test]
+    fn empty_kernels_are_explicit_and_wide_allocations_bounded() {
+        for (m, n) in [(0, 0), (2, 0), (0, 3), (2, 5)] {
+            let a = SparseMatrix::new(m, n, vec![]).unwrap();
+            let w = &mut Budget::new(1_000);
+            let c = certify_kernel(&a, w).unwrap();
+            assert_eq!(c.kernel.as_ref().unwrap().vectors.len(), n);
+            assert_eq!(check_rank(&a, &c, w), Ok(0));
+            let c = rank_mod_prime(&a, 5, w).unwrap();
+            assert_eq!(check_rank_mod_prime(&a, &c, w), Ok(0));
+        }
+        let a = SparseMatrix::new(0, 65, vec![]).unwrap();
+        assert_eq!(
+            certify_kernel(&a, &mut Budget::new(65 * 65 - 1)),
+            Err(LinearError::WorkLimit)
+        );
+        assert!(certify_kernel(&a, &mut Budget::new(65 * 65)).is_ok());
+        for n in [50000, usize::MAX] {
+            let a = SparseMatrix::new(0, n, vec![]).unwrap();
+            let mut work = Budget::new(u64::MAX);
+            assert_eq!(certify_kernel(&a, &mut work), Err(LinearError::WorkLimit));
+            assert_eq!(
+                rank_mod_prime(&a, 5, &mut work),
+                Err(LinearError::WorkLimit)
+            );
+            let c = certify_rank(&a, false, &mut work).unwrap();
+            assert_eq!(check_rank(&a, &c, &mut work), Ok(0));
+        }
+        let a = SparseMatrix::new(2, 512, vec![(0, 0, q(1, 1))]).unwrap();
+        assert_eq!(
+            certify_rank(&a, false, &mut Budget::new(8192)),
+            Err(LinearError::WorkLimit)
+        );
+    }
+
+    #[test]
+    fn rank_probe_is_reused_and_unlucky_primes_are_counted() {
+        for (a, rank, passes, unlucky) in [
+            (matrix(&[&[1, 0], &[0, 1]]), 2, 1, 0),
+            (matrix(&[&[1, 2, 3], &[2, 4, 6]]), 1, 1, 0),
+            (matrix(&[&[2_147_483_647, 0], &[0, 1]]), 2, 2, 1),
+        ] {
+            let mut work = Budget::profiled(1_000_000);
+            let c = certify_kernel(&a, &mut work).unwrap();
+            let stats = work.elimination_stats().unwrap();
+            assert_eq!(stats.modular_passes, passes);
+            assert_eq!(stats.unlucky_primes, unlucky);
+            assert_eq!(check_rank(&a, &c, &mut Budget::new(1_000_000)), Ok(rank));
+        }
     }
 
     #[test]

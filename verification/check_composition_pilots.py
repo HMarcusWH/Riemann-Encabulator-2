@@ -76,13 +76,25 @@ def _orbit_subject(s):
 
 
 def _filtered_subject(s):
-    survivor = s.get("basis") == ["x", "y", "z"]
-    basis = ["x", "y", "z"] if survivor else ["x", "y"]
-    n = len(basis)
-    d = [["1" if (j, i) == (0, 1) else "0" for i in range(n)] for j in range(n)]
-    _same(s, dict(kind="filtered_pages", ring="Q", basis=basis, page=2,
-                  complex=dict(grading="cochain", degrees=[0] + [1]*(n-1), d=d),
-                  filtration=[0, 2] + ([0] if survivor else [])), "filtered complex")
+    _fields(s, ("kind", "ring", "basis", "complex", "filtration", "page"))
+    _require(s["ring"] == "Q" and type(s["page"]) is int and 0 <= s["page"] <= 63,
+             "expected adjacent rational pages")
+    hom = _load("check_solver_homological")
+    degrees, d = hom.complex_data(s["complex"])
+    n = len(degrees)
+    basis = s["basis"]
+    _require(type(basis) is list and len(basis) == n <= 12
+             and all(type(x) is str and re.fullmatch(r"[a-zA-Z0-9_]{1,64}", x) for x in basis)
+             and len(set(basis)) == n, "invalid basis labels")
+    levels = s["filtration"]
+    if type(levels) is dict:
+        _fields(levels, ("increasing",))
+        _require(type(levels["increasing"]) is list, "increasing levels")
+        levels = [-hom.index(x, 16, -16) for x in levels["increasing"]]
+    _require(type(levels) is list and len(levels) == n
+             and all(type(x) is int and -16 <= x <= 16 for x in levels)
+             and all(levels[i] >= levels[j] for j, col in enumerate(d)
+                     for i, x in enumerate(col) if x), "invalid filtration")
 
 
 def validate(subject):
@@ -181,25 +193,28 @@ def goals(subject):
 
 
 def _pages(subject, proof, facts):
-    # filtered_lifts reconstructs both quotients and their transition. Demand
-    # a literal chain identification, including representatives and boundaries.
     first, following, stable = proof["page"], proof["next"], proof["target"]
-    for other in (following["source"], following["target"], stable["stable"]):
-        _same(first["target"], other, "adjacent page or target identification")
-    _same(first["target"]["lifts"], stable["cohomology"], "stable representative basis")
-    r = subject["page"]
-    n = len(subject["basis"]) - 2
-    identity = [["1"]] if n else []
-    _require(facts["page"]["page"] == r and facts["page"]["d_rank"] == 1
-             and facts["next"]["page"] == r+1 and facts["next"]["d_rank"] == 0
-             and facts["target"]["strong"] is True and facts["target"]["stable_by"] == r+1
-             and facts["target"]["target_dimension"] == n, "missing rank or filtered comparison")
-    for matrix in (first["transition"], first["inverse"], following["transition"],
-                   following["inverse"], stable["comparison"]):
-        _same(matrix, identity, "specified transition or comparison coordinates")
-    return dict(type="page_target", page=r, differential_rank=1, stable_by=r+1,
-                target_dimension=n, target_basis=stable["cohomology"],
-                comparison=stable["comparison"], page_sha256=_digest(first["target"]))
+    _same(first["target"], following["source"], "adjacent page representatives")
+    r, n = subject["page"], facts["target"]["target_dimension"]
+    _require(facts["page"]["page"] == r and facts["next"]["page"] == r + 1
+             and facts["next"]["d_rank"] == 0 and facts["target"]["strong"] is True
+             and facts["page"]["next_dimension"] == n, "page still has later losses")
+    # Send the actual stable representatives into E_(r+1), in their own
+    # filtration slots. Invert this change of coordinates, then compose
+    # with the independently checked stable-to-cohomology comparison.
+    hom = _load("check_solver_homological")
+    _, adjacent, _, project = hom.filtered(dict(complex=subject["complex"],
+        filtration=subject["filtration"], method="filtered_lifts", page=r), None, True)
+    _same(first["target"], adjacent, "adjacent quotient")
+    columns = [project(t, list(map(Fraction, x))) for (t, _), x in zip(
+        stable["stable"]["bidegrees"], stable["stable"]["lifts"], strict=True)]
+    _require(len(columns) == n and hom.rank(columns) == n, "stable projection")
+    inverse = [hom.lift(columns, v) for v in hom.eye(n)]
+    compare = hom.mul([[Fraction(x) for x in col] for col in stable["comparison"]], inverse, n)
+    _require(hom.rank(compare) == n, "target comparison")
+    return dict(type="page_target", page=r, differential_rank=facts["page"]["d_rank"],
+                stable_by=r+1, target_dimension=n, target_basis=stable["cohomology"],
+                comparison=hom.dump(compare), page_sha256=_digest(first["target"]))
 
 
 def _sequence_bridge(subject, proof, facts):

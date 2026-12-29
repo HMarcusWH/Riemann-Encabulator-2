@@ -329,7 +329,19 @@ fn gram(a: &Value) -> Result<Value> {
 
 fn complex_solve(a: &Value) -> Result<Value> {
     let m = matrix(&a["matrix"], gaussian)?;
-    let rhs = vector(&a["rhs"], m.rows, m.rows, gaussian)?;
+    let batch = !a["rhs_batch"].is_null();
+    if batch != a["rhs"].is_null() {
+        return Err("give exactly one of rhs or rhs_batch".into());
+    }
+    let targets = if batch {
+        array(&a["rhs_batch"], 1, 64)?
+    } else {
+        std::slice::from_ref(&a["rhs"])
+    };
+    let targets = targets
+        .iter()
+        .map(|t| vector(t, m.rows, m.rows, gaussian))
+        .collect::<Result<Vec<_>>>()?;
     let input = ComplexMatrix::new(m.rows, m.cols, &m.entries).checked()?;
     let size = linear::solve_workspace_size(m.rows, m.cols).checked()?;
     let mut x = vec![G::ZERO; m.cols];
@@ -339,18 +351,27 @@ fn complex_solve(a: &Value) -> Result<Value> {
         indices: &mut vec![0; size.indices],
         rationals: &mut vec![Q::ZERO; size.rationals],
     };
-    match linear::solve_into(input, &rhs, &mut x, &mut y, work).checked()? {
-        linear::SolveOutcome::Consistent => {
-            ensure(linear::check_solution(input, &rhs, &x).checked()?)?;
-            let solution: Vec<_> = x.into_iter().map(show_gaussian).collect();
-            Ok(json!({"status":"solved","solution":solution,"verified":true}))
+    let mut system = linear::prepare_solve(input, work).checked()?;
+    let mut results = Vec::with_capacity(targets.len());
+    for rhs in targets {
+        let answer = match system.solve_into(&rhs, &mut x, &mut y).checked()? {
+            linear::SolveOutcome::Consistent => {
+                ensure(linear::check_solution(input, &rhs, &x).checked()?)?;
+                let solution: Vec<_> = x.iter().copied().map(show_gaussian).collect();
+                json!({"status":"solved","solution":solution,"verified":true})
+            }
+            linear::SolveOutcome::Inconsistent => {
+                ensure(linear::check_inconsistency(input, &rhs, &y).checked()?)?;
+                let witness: Vec<_> = y.iter().copied().map(show_gaussian).collect();
+                json!({"status":"incompatible","witness":witness,"verified":true})
+            }
+        };
+        if !batch {
+            return Ok(answer);
         }
-        linear::SolveOutcome::Inconsistent => {
-            ensure(linear::check_inconsistency(input, &rhs, &y).checked()?)?;
-            let witness: Vec<_> = y.into_iter().map(show_gaussian).collect();
-            Ok(json!({"status":"incompatible","witness":witness,"verified":true}))
-        }
+        results.push(answer);
     }
+    Ok(json!({"status":"checked","verified":true,"results":results}))
 }
 
 fn complex_inertia(a: &Value) -> Result<Value> {

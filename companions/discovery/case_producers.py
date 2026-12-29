@@ -20,7 +20,7 @@ from encabulator_mcp.bridge import native  # noqa: E402
 from encabulator_mcp.failures import Code, ToolFailure  # noqa: E402
 
 DIRECT = frozenset({
-    "recurrence_route", "operator_words", "law_min_support", "distinguish_models",
+    "trace_recurrence", "recurrence_route", "operator_words", "law_min_support", "distinguish_models",
     "graph_chain_translate", "prime_transfer", "disjoint_translate_rank", "integer_sum_window",
     "graph_periods", "signed_cubical_trace", "laurent_product", "joint_face_cancellation",
     "descent_witness", "support_enlargement", "cubical_lift", "reduction_obligations",
@@ -88,6 +88,11 @@ def produce(rc, req, preflight=None, meter=None):
     if name in ("gain_exclusion", "simultaneous_lifts", "flag_descent"):
         evidence = rc.ADAPTERS[name].try_propose(goal, meter)
         return evidence, None if evidence is not None else {"reason": "bounded search open"}
+    if name == "trace_recurrence":
+        evidence, route = module("trace_recurrence").propose(goal)
+        if meter is not None and "search_work" in route:
+            meter.update(unit="recurrence_route_work", count=route["search_work"])
+        return evidence, route
     if name == "recurrence_route":
         route = module("recurrence_route").propose(goal)
         if meter is not None:

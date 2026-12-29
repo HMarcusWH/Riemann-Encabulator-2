@@ -187,6 +187,25 @@ class ProfileResults(unittest.TestCase):
         self.assertTrue(inertia["verified"])
         self.assertEqual(p.complex_inertia([[[0, 0]]])["zero"], 1)
 
+    def test_complex_shared_factor(self):
+        for singular in [False, True]:
+            matrix = [[[0, 1], [1, 0]], [[0, 0], [0, int(not singular)]]]
+            for count in [1, 16, 64]:
+                targets = [[[j, 2 - j], [0, j % 2]] for j in range(count)]
+                ans = call("complex_solve", matrix=matrix, rhs=None, rhs_batch=targets)
+                self.assertTrue(ans["verified"])
+                self.assertEqual(len(ans["results"]), count)
+                for j, result in enumerate(ans["results"]):
+                    self.assertTrue(result["verified"])
+                    if singular and j % 2:
+                        self.assertEqual(result["status"], "incompatible")
+                        self.assertEqual(result["witness"][0], ["0", "0"])
+                        self.assertNotEqual(result["witness"][1], ["0", "0"])
+                    else:
+                        x, y = [complex(*map(int, v)) for v in result["solution"]]
+                        self.assertEqual(1j * x + y, complex(*targets[j][0]))
+                        self.assertEqual((not singular) * 1j * y, complex(*targets[j][1]))
+
     def test_interval_enclosures(self):
         lo, hi = map(Fraction, call("validated_interval")["enclosure"])
         self.assertLess(lo**2, 2)
@@ -293,6 +312,11 @@ class ProfileResults(unittest.TestCase):
             ("multivariate_weight", {"prime": 4}),
             ("multivariate_roots", {"multiplicity": 0}),
             ("complex_solve", {"rhs": [[0, 0], [1, 1]]}),
+            ("complex_solve", {"rhs": None}),
+            ("complex_solve", {"rhs_batch": [[[1, 0]]]}),
+            ("complex_solve", {"rhs": None, "rhs_batch": []}),
+            ("complex_solve", {"rhs": None, "rhs_batch": [[[1, 0]]] * 65}),
+            ("complex_solve", {"rhs": None, "rhs_batch": [[[1, 0], [1, 1]]]}),
             ("multivariate_polynomial", {"exponents": [[0, 0], [0, 0], [1, 1]]}),
             ("multivariate_residue", {"left": [6]}),
             ("validated_interval", {"interval": [-1, 1]}),

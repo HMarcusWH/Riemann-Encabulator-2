@@ -1,6 +1,6 @@
 # Moving a checked proposal from MCP to a file
 
-Keep the original `case_propose` arguments, including the goal, as `REQUEST.json`. All 19 direct proposals have an offline generation route. Both modes use the same search code. A case replays a saved result without loading that code.
+Keep the original `case_propose` arguments, including the goal, as `REQUEST.json`. All 20 direct proposals have an offline generation route. Both modes use the same search code. A case replays a saved result without loading that code.
 
 ## When the reply says offline
 

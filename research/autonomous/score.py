@@ -7,7 +7,8 @@ import verify as V
 sys.set_int_max_str_digits(6000)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(path,rows):
-    with path.open('w')as f:
+    # The archived CSV byte contract is LF on every platform.
+    with path.open('w', encoding='utf-8', newline='') as f:
         w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n');w.writeheader();w.writerows(rows)
 def direct(src,written):
     a,c,x=V.source(src);v=x

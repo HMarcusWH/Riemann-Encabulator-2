@@ -1,7 +1,7 @@
 {
   "audited_boundaries": {
     "analysis/analysis_cli.py": "a68755c27f2c69152463e75f5000f10e1612bb8407e4541b755b7a1d36824ba8",
-    "analysis/proof_graph.py": "25f9cb11d1d1d9abbd7aa7bc649c633bbca7e4c9a38e1a0e3c1f2e9e52368910",
+    "analysis/proof_graph.py": "3f90a1747bbd2c827da7eaf6026c0ce78f35e4bc996a22158f7381c7218a70eb",
     "analysis/sectors.py": "49496124d130a3ef8fd49f59b7ae66b29e93c471e1824b2d5be16e51ec64a6ab",
     "discover.py": "163c05ac8d31b93261c0d9a2c884bd989cb9e1061d59d590e65302efd8429399",
     "strategy/common.py": "50afca4f2dba24a6fa6da9b8cd8b53f18320ee963c201efc29c037ae287add57",
@@ -42,6 +42,15 @@
       "analysis/checker_dependencies.py",
       "analysis/matrix_bounds.py",
       "analysis/proof_graph.py",
+      "analysis/weil_source.py"
+    ],
+    "edge:compare-literal-energy": [
+      "../../verification/check_solver_zeta.py",
+      "analysis/analysis_cli.py",
+      "analysis/checker_dependencies.py",
+      "analysis/matrix_bounds.py",
+      "analysis/proof_graph.py",
+      "analysis/ramp.py",
       "analysis/weil_source.py"
     ],
     "edge:energy-to-literal-moment": [

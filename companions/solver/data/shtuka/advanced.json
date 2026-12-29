@@ -1,0 +1,434 @@
+{
+  "translated_couple": {
+    "description": "Split a translated filtered complex into interval summands and check the colimit criterion on both degree and filtration shifts.",
+    "data": {
+      "tower": {
+        "kind": "convergence.strong",
+        "method": "boardman_whole",
+        "format": "encabulator/solver-goal-v1",
+        "ring": "Q",
+        "complex": {
+          "grading": "cochain",
+          "degrees": [
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "d": [
+            [
+              "0",
+              "0",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "3",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        },
+        "filtration": [
+          0,
+          0,
+          0,
+          3,
+          1
+        ],
+        "step": 4,
+        "compute_W": true
+      }
+    }
+  },
+  "integral_pages": {
+    "description": "Compute integral cohomology and maps on adjacent filtration levels for a two-term Schur block, retaining rational schedules and the finite source verdict.",
+    "data": {
+      "source": {
+        "kind": "integral_schur",
+        "ring": "Z",
+        "weights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "differentials": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "3"
+            ]
+          ]
+        ],
+        "degree": 0,
+        "pivot": {
+          "rows": [
+            0
+          ],
+          "columns": [
+            0
+          ]
+        },
+        "rhs": [
+          "0",
+          "1"
+        ],
+        "index": {
+          "assembly": "direct_sum",
+          "linear": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "absolute": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "block": 2
+    }
+  },
+  "symbolic_conditions": {
+    "description": "Compile integral family laws, derive exact or sufficient conditions for all levels and verify one parameter assignment.",
+    "data": {
+      "assembly": "sum",
+      "variables": [
+        "a",
+        "b"
+      ],
+      "law": {
+        "type": "shift",
+        "successor": [
+          1,
+          0
+        ],
+        "weights": [
+          "a",
+          "b"
+        ],
+        "q": [
+          2,
+          2
+        ],
+        "d": [
+          1,
+          1
+        ],
+        "block": "pivot"
+      },
+      "assignment": {
+        "a": 2,
+        "b": -3
+      }
+    }
+  },
+  "sparse_family_pages": {
+    "description": "Compute sparse graded events of a registered block with integer index up to one million in either direction and certify nonuniformity.",
+    "data": {
+      "source": {
+        "model": "nonuniform_blocks_v1",
+        "coefficients": "Q",
+        "domain": "Z",
+        "grading": "cohomological",
+        "filtration": "decreasing",
+        "basis": [
+          "x",
+          "y",
+          "z"
+        ],
+        "degrees": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "levels": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "differential": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "block": -1000000,
+      "route": "direct"
+    }
+  },
+  "indexed_family_pages": {
+    "description": "Derive an indexed exact couple from a finite head and affine tails of split rational blocks. Check every degree via the direct or crossing criterion.",
+    "data": {
+      "source": {
+        "model": "split_blocks_v1",
+        "coefficients": "Q",
+        "grading": "cohomological",
+        "assembly": "degreewise_direct_sum",
+        "differential": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "head": [
+          {
+            "degree": 0,
+            "x": -2,
+            "y": 2,
+            "z": 0
+          }
+        ],
+        "positive": {
+          "degree": [
+            3,
+            3
+          ],
+          "x": [
+            1,
+            1
+          ],
+          "y": [
+            3,
+            3
+          ],
+          "z": [
+            2,
+            2
+          ]
+        },
+        "negative": {
+          "degree": [
+            -3,
+            -3
+          ],
+          "x": [
+            -1,
+            -1
+          ],
+          "y": [
+            2,
+            0
+          ],
+          "z": [
+            0,
+            -1
+          ]
+        }
+      },
+      "route": "crossing"
+    }
+  },
+  "causal_pages": {
+    "description": "Compute finite prefix pages of a causal polynomial differential and check the independent source theorem or a one-way refutation.",
+    "data": {
+      "source": {
+        "kind": "contracted_convergence",
+        "grading": "cohomological",
+        "target": "colimit",
+        "source": {
+          "kind": "causal_complex",
+          "objective": "strong",
+          "assembly": "product",
+          "cells": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "bands": [
+            [
+              [
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "0"
+              ]
+            ],
+            [
+              [
+                "-1",
+                "0"
+              ],
+              [
+                "0",
+                "2"
+              ]
+            ]
+          ]
+        }
+      },
+      "levels": 3
+    }
+  },
+  "pivot_plan": {
+    "description": "Compare admissible filtered Schur pools by remaining size, coefficient height and measured replay units, including the original fallback.",
+    "data": {
+      "source": {
+        "kind": "integral_schur",
+        "ring": "Z",
+        "weights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "differentials": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "3"
+            ]
+          ]
+        ],
+        "degree": 0,
+        "pivot": null,
+        "rhs": [
+          "0",
+          "1"
+        ],
+        "index": {
+          "assembly": "direct_sum",
+          "linear": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "absolute": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "pools": [
+        {
+          "rows": [
+            0
+          ],
+          "columns": [
+            0
+          ]
+        },
+        {
+          "rows": [
+            0
+          ],
+          "columns": [
+            1
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@ use riemann_encabulator::{
         check_rank_certificate, is_nonsingular_with_workspace, rank_with_certificate,
         rank_workspace_size, EliminationError, RankCertificate, RankVerdict, RankWorkspace,
     },
-    solve::{prepare_linear_system, solve_into as solve_real, SolveError},
+    solve::{prepare_linear_system, solve_into as solve_real, LinearSystem, SolveError},
 };
 
 pub use riemann_encabulator::{observations::KrylovStart, solve::SolveOutcome};
@@ -105,11 +105,34 @@ pub fn solve_into(
     obstruction: &mut [G],
     workspace: RankWorkspace<'_>,
 ) -> Result<SolveOutcome, ComplexLinearError> {
-    let needed = solve_workspace_size(matrix.rows(), matrix.cols())?;
     if rhs.len() != matrix.rows()
         || solution.len() != matrix.cols()
         || obstruction.len() != matrix.rows()
-        || workspace.rationals.len() < needed.rationals
+    {
+        return Err(WideError::DimensionMismatch.into());
+    }
+    prepare_solve(matrix, workspace)?.solve_into(rhs, solution, obstruction)
+}
+
+/// Realification, checked factorization and reusable per-target scratch.
+/// All storage is borrowed from the supplied workspace. Subsequent changes
+/// to the original input matrix cannot change this prepared system.
+pub struct PreparedSolve<'a> {
+    system: LinearSystem<'a>,
+    rhs: &'a mut [Q],
+    solution: &'a mut [Q],
+    obstruction: &'a mut [Q],
+    substitution: &'a mut [Q],
+}
+
+/// Prepare the matrix once for any number of separate right-hand sides.
+/// Use [`solve_workspace_size`] for the same scratch bounds as [`solve_into`].
+pub fn prepare_solve<'a>(
+    matrix: ComplexMatrix<'_>,
+    workspace: RankWorkspace<'a>,
+) -> Result<PreparedSolve<'a>, ComplexLinearError> {
+    let needed = solve_workspace_size(matrix.rows(), matrix.cols())?;
+    if workspace.rationals.len() < needed.rationals
         || workspace.integers.len() < needed.integers
         || workspace.indices.len() < needed.indices
     {
@@ -126,10 +149,6 @@ pub fn solve_into(
     let (real_obstruction, substitution) = rest.split_at_mut(rows);
     let (rank_indices, factor_indices) = workspace.indices.split_at_mut(elimination.indices);
     let real_matrix = matrix.realification_into(entries)?;
-    for (row, &value) in rhs.iter().enumerate() {
-        real_rhs[row] = value.real();
-        real_rhs[row + matrix.rows()] = value.imaginary();
-    }
     let certificate = rank_with_certificate(
         real_matrix,
         RankWorkspace {
@@ -139,22 +158,52 @@ pub fn solve_into(
         },
     )?;
     let system = prepare_linear_system(real_matrix, certificate, factor, factor_indices)?;
-    let outcome = solve_real(
-        &system,
-        real_rhs,
-        real_solution,
-        real_obstruction,
+    Ok(PreparedSolve {
+        system,
+        rhs: real_rhs,
+        solution: real_solution,
+        obstruction: real_obstruction,
         substitution,
-    )?;
-    let (encoded, output) = match outcome {
-        SolveOutcome::Consistent => (real_solution, solution),
-        SolveOutcome::Inconsistent => (real_obstruction, obstruction),
-    };
-    let (real, imaginary) = encoded.split_at(output.len());
-    for ((slot, &a), &b) in output.iter_mut().zip(real).zip(imaginary) {
-        *slot = G::new(a, b);
+    })
+}
+
+impl PreparedSolve<'_> {
+    /// Solve one target in the original coordinates. Only the output
+    /// belonging to the returned outcome is written.
+    pub fn solve_into(
+        &mut self,
+        rhs: &[G],
+        solution: &mut [G],
+        obstruction: &mut [G],
+    ) -> Result<SolveOutcome, ComplexLinearError> {
+        let rows = self.rhs.len() / 2;
+        if rhs.len() != rows
+            || solution.len() != self.solution.len() / 2
+            || obstruction.len() != rows
+        {
+            return Err(WideError::DimensionMismatch.into());
+        }
+        for (row, &value) in rhs.iter().enumerate() {
+            self.rhs[row] = value.real();
+            self.rhs[row + rows] = value.imaginary();
+        }
+        let outcome = solve_real(
+            &self.system,
+            self.rhs,
+            self.solution,
+            self.obstruction,
+            self.substitution,
+        )?;
+        let (encoded, output) = match outcome {
+            SolveOutcome::Consistent => (&*self.solution, solution),
+            SolveOutcome::Inconsistent => (&*self.obstruction, obstruction),
+        };
+        let (real, imaginary) = encoded.split_at(output.len());
+        for ((slot, &a), &b) in output.iter_mut().zip(real).zip(imaginary) {
+            *slot = G::new(a, b);
+        }
+        Ok(outcome)
     }
-    Ok(outcome)
 }
 
 /// Recompute all original equations `A x = b` for a supplied solution.

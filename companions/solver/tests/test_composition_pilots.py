@@ -130,7 +130,12 @@ def run(cli_producer):
     assert review.check(s, hand) == result and result["differential_rank"] == 1
     for bad in (dict(s, basis=["y", "x"]), dict(s, filtration=[1, 3]),
                 mutate(s, ["complex", "d", 0, 1], "-1"), dict(s, page=3)):
-        reject(review.validate, bad)
+        # These are legitimate new questions, never valid substitutions.
+        if bad["basis"] == s["basis"]:
+            reject(review.check, bad, ev)
+        else:
+            assert review.check(bad, ev)["subject_sha256"] != result["subject_sha256"]
+    reject(review.validate, dict(s,basis=["x","x"]))
     reject(review.check, s, dict(ev, page=ev["next"], next=ev["page"]))
     # The same rank, dimensions and verdict under a different differential.
     other = native(mutate(first, ["complex", "d", 0, 1], "-1"))

@@ -27,6 +27,7 @@ RULES = {
     "inertia-to-positivity": 1,
     "positive-weil-direction": 1,
     "join-literal-energy": 2,
+    "compare-literal-energy": 1,
     "energy-to-literal-moment": 1,
 }
 INERTIA = {"spectral-inertia", "spectral-sectors", "spectral-auto"}
@@ -108,6 +109,43 @@ def _literal_energy(claim):
     lo,hi=result["window"]
     mb.require(0<=lower<=upper and 1<=lo<hi, "invalid literal energy premise")
     return lo,hi,lower,upper,result["source"]
+
+
+def _compare_literal(args, parent):
+    """Containment on a single finite window, never a cofinal transfer."""
+    import importlib.util
+    import ramp
+
+    fields(args, "source", "pin", "level", "window", "quantity", "goal", "evidence")
+    a, b, low, high, source = _literal_energy(parent)
+    level = args["level"]
+    mb.require(type(level) is int and 2 <= level <= 5, "outside literal and native overlap")
+    mb.require(args["source"] == source == ramp.SOURCE and args["pin"] == ramp.PIN,
+               "different literal source")
+    mb.require(args["quantity"] == "literal_full_millionths", "full literal energy required")
+    mb.require(args["window"] == [a,b] == [level**2, level**3], "different energy window")
+    goal, evidence = args["goal"], args["evidence"]
+    expected = dict(format="encabulator/solver-goal-v1", kind="energy.signed_window", level=level)
+    mb.require(leaf.wire(goal) == leaf.wire(expected), "different signed-window goal")
+    fields(evidence, "format", "goal_sha256", "result")
+    raw = json.dumps(goal, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+    mb.require(evidence["format"] == "encabulator/solver-evidence-v1" and
+               evidence["goal_sha256"] == hashlib.sha256(raw).hexdigest(), "foreign native proof")
+    path = Path(__file__).resolve().parents[3] / "verification/check_solver_zeta.py"
+    spec = importlib.util.spec_from_file_location("_zeta_replay", path)
+    zeta = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(zeta)
+    zeta.check(goal, evidence["result"])
+    result = evidence["result"]["conclusion"]
+    lower, upper = [mb.number(x)/1_000_000 for x in result[args["quantity"]]]
+    mb.require(lower <= low <= high <= upper, "literal interval outside native enclosure")
+    subject = {k:args[k] for k in ("source", "pin", "level", "window", "quantity")}
+    conclusion = dict(scope="finite_window_containment", contained=True,
+                      literal=[str(low), str(high)], native=[str(lower), str(upper)],
+                      signed_pair_energy=result["energy"], diagonal=result["diagonal"],
+                      source_obligations=["cofinal_one_sided_cross_bound", "S5_transport",
+                                          "C1_both_parity_comparison"])
+    return subject, conclusion
 
 
 def _bracket_options(args, endpoints=("lower", "upper")):
@@ -192,6 +230,8 @@ def _transport(rule, args, parents, proof, propose):
         mb.require(parent.kind=="weil-direction" and parent.conclusion["sign"]=="positive",
                    "strict positive directional enclosure required")
         return parent.subject,{"claim":parent.conclusion["claim"],"sign":"positive"}
+    if rule=="compare-literal-energy":
+        return _compare_literal(args, parents[0])
     if rule=="join-literal-energy":
         fields(args)
         a,b,left_lo,left_hi,source=_literal_energy(parents[0])

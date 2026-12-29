@@ -376,6 +376,8 @@ fn spans_targets(
 /// candidate is checked exactly before it is accepted, so an unlucky prime or a
 /// false reconstruction only costs another prime. The answer has the same
 /// format and meaning as [`certify_reduction`]; the witnesses may differ.
+/// The returned certificate has already passed [`check_reduction`] against
+/// this pair. Replay after mutation, deserialization or reuse on other inputs.
 pub fn certify_reduction_shared(
     s: &SparseMatrix,
     t: &SparseMatrix,

@@ -9,7 +9,7 @@ Adapter = Literal["recurrence_route", "operator_words", "law_min_support", "dist
                   "graph_chain_translate", "prime_transfer", "disjoint_translate_rank",
                   "integer_sum_window", "graph_periods", "signed_cubical_trace", "laurent_product",
                   "joint_face_cancellation", "descent_witness", "support_enlargement", "cubical_lift",
-                  "reduction_obligations", "gain_exclusion", "simultaneous_lifts", "flag_descent"]
+                  "reduction_obligations", "gain_exclusion", "simultaneous_lifts", "flag_descent", "trace_recurrence"]
 _DISCOVERY = ROOT / "companions/discovery"
 
 

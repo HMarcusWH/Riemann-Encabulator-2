@@ -12,6 +12,7 @@ from math import gcd, lcm, prod
 import json
 import re
 from contextvars import ContextVar
+from typing import NamedTuple
 
 # One local width policy per replay. Worker threads never share this setting.
 BITS = ContextVar("bits", default=65536)
@@ -459,7 +460,32 @@ def det(rows, cols):
     return sum(sign(p)*prod(z[k] for z,k in zip(rows,p)) for p in permutations(cols))
 
 
-def flags(source):
+class SignedFrame(NamedTuple):
+    """One labelled contribution before combining the dictionary columns."""
+    label: tuple
+    sign: int
+    basis: tuple
+
+    def flag(self):
+        return dict(levels=[3, 2, 1, 0], basis=[list(map(str, column)) for column in self.basis])
+
+
+def signed_frames(source):
+    rows = []
+    flags(source, export=rows)
+    return tuple(rows)
+
+
+def check_signed_frames(source, rows):
+    """Rebuild the full ordered labels, oriented coefficients and actual bases."""
+    expected = signed_frames(source)
+    need(type(rows) in (tuple, list) and len(rows) == len(expected), "frame count")
+    for row, actual in zip(rows, expected, strict=True):
+        need(encode(row) == encode(actual), "signed frame mismatch")
+    return expected
+
+
+def flags(source, *, export=None):
     h, *v = map(read, seq(source, 7, 7))
     f = norm(h, pivot=True)
     table = [[division(multiply(a,b), h, False) for b in v] for a in v]
@@ -514,7 +540,10 @@ def flags(source):
                 need(epsilon == sign((j,)+interior+(i,))*(-1)**(5+w.index(-1)))
                 key = tuple(spans[frozenset(p[:r])] for r in (1,2,3))
                 bound(t for u in key for t in u)
-                col[reduce_line(g), key] += epsilon
+                label = (reduce_line(g), key)
+                col[label] += epsilon
+                if export is not None:
+                    export.append(SignedFrame(label, epsilon, tuple(basis[t] for t in p)))
     need(len(col) == 3600 and all(abs(v) == 1 for v in col.values()))
     return col
 

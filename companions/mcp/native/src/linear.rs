@@ -1176,9 +1176,12 @@ pub fn compute(
                 _ => return Err(Problem::invalid("route must be shared or repeated")),
             };
             let g = c.residual_dimension();
-            let reducible: Vec<usize> = (0..t.columns())
-                .filter(|j| !c.coordinates.entries().iter().any(|e| e.1 == *j))
-                .collect();
+            work.charge((t.columns() + c.coordinates.nonzeros()) as u64)?;
+            let mut obstructed = vec![false; t.columns()];
+            for (_, j, _) in c.coordinates.entries() {
+                obstructed[*j] = true;
+            }
+            let reducible: Vec<usize> = (0..t.columns()).filter(|&j| !obstructed[j]).collect();
             let summary = summary_of(&[
                 ("field", "Q".into()),
                 ("rows", s.rows().into()),

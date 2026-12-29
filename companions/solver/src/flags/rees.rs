@@ -2,7 +2,8 @@
 //! A finite presentation denotes a full preimage. All coordinates in the
 //! quotient are degree-major, in blocks of n primal coordinates.
 use super::bands::{
-    annihilator, check_frame, columns, eye, linear, q, reduce, scalar, subspace, Columns, Frame,
+    annihilator, check_frame, columns, eye, grade_runs, linear, q, reduce, scalar, subspace,
+    Columns, Frame,
 };
 use super::intervals::intersect;
 use super::joint::match_flags;
@@ -83,9 +84,18 @@ fn flag_layers(frame: &Frame, h: usize, b: &mut Meter) -> Result<Vec<Columns>, S
     if frame.levels.iter().any(|&j| j > h as i32) {
         return Err("invalid: flag exceeds height bound".into());
     }
-    (1..=h)
-        .map(|j| annihilator(n, &subspace(frame, j as i32), b))
-        .collect()
+    expanded_layers(frame, h, b)
+}
+
+fn expanded_layers(frame: &Frame, h: usize, b: &mut Meter) -> Result<Vec<Columns>, String> {
+    let n = frame.levels.len();
+    let mut layers = Vec::with_capacity(h);
+    for (lo, hi) in grade_runs(frame, h as i32) {
+        let space = annihilator(n, &subspace(frame, lo), b)?;
+        b.charge((hi - lo) as usize * (1 + n * space.len()))?;
+        layers.extend(std::iter::repeat_n(space, (hi - lo + 1) as usize));
+    }
+    Ok(layers)
 }
 
 fn embed(n: usize, layers: Vec<Columns>, b: &mut Meter) -> Result<Lattice, String> {
@@ -255,9 +265,7 @@ pub fn rees_recognize(t: &Truncation, b: &mut Meter) -> Result<Recognition, Stri
         return Err("rejected: reconstruction dimension".into());
     }
     // Internal recovered coefficients can exceed the raw-input bit limit.
-    let layers = (1..=t.height)
-        .map(|j| annihilator(n, &subspace(&frame, j as i32), b))
-        .collect::<Result<Vec<_>, _>>()?;
+    let layers = expanded_layers(&frame, t.height, b)?;
     let lattice = embed(n, layers, b)?;
     let rebuilt = &lattice.truncation.generators;
     contained(d, rebuilt, &t.generators, b)?;

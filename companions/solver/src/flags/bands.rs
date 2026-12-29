@@ -120,9 +120,9 @@ pub(crate) fn reduce(
     let c = linear(b, |m| {
         let s = lin::SparseMatrix::from_columns(n, s)?;
         let t = lin::SparseMatrix::from_columns(n, t)?;
-        let c = lin::certify_reduction_shared(&s, &t, m)?;
-        lin::check_reduction(&s, &t, &c, m)?;
-        Ok(c)
+        // Includes exact replay on this pair. Reused certificates, e.g.
+        // Rees cache hits, are checked separately at the point of use.
+        lin::certify_reduction_shared(&s, &t, m)
     })?;
     for mat in [&c.coefficients, &c.coordinates, &c.duals] {
         if mat.max_bits() > b.max_bits.min(4096) as u64 {
@@ -158,6 +158,20 @@ pub(super) fn subspace(frame: &Frame, grade: i32) -> Columns {
         .filter(|(_, l)| **l >= grade)
         .map(|(col, _)| col.clone())
         .collect()
+}
+
+/// Inclusive consecutive runs with *the same ordered columns*. Only
+/// crossing a level can remove columns. Equal dimensions in unrelated
+/// frames never imply equality here.
+pub(super) fn grade_runs(frame: &Frame, height: i32) -> impl Iterator<Item = (i32, i32)> + '_ {
+    let mut lo = 1;
+    (1..=height).filter_map(move |hi| {
+        if hi == height || frame.levels.contains(&hi) {
+            Some((std::mem::replace(&mut lo, hi + 1), hi))
+        } else {
+            None
+        }
+    })
 }
 
 pub(super) fn check_frame(n: usize, f: &Frame, b: &mut Meter) -> Result<(), String> {
@@ -300,8 +314,9 @@ fn build(input: &Bands, max_cuts: usize, b: &mut Meter) -> Result<Profile, Strin
         let after = input.states.get(i).unwrap_or(&outside);
         check_frame(n, after, b)?;
         let mut current = Vec::with_capacity(16);
-        for j in 1..=16 {
-            current.push(canonical(n, subspace(after, j), b)?);
+        for (lo, hi) in grade_runs(after, 16) {
+            let space = canonical(n, subspace(after, lo), b)?;
+            current.extend(std::iter::repeat_n(space, (hi - lo + 1) as usize));
         }
         if let Some(next) = input.cuts.get(i + 1) {
             let c = current.iter().map(Vec::len).sum::<usize>() as i32;

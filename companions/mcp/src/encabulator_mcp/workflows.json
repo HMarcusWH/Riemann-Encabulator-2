@@ -710,7 +710,11 @@
       ],
       "links": {
         "adapters": [
-          "recurrence_route"
+          "recurrence_route",
+          "trace_recurrence"
+        ],
+        "case_inferences": [
+          "trace_action_v1"
         ]
       },
       "stages": [
@@ -1355,7 +1359,8 @@
         ],
         "analysis_inferences": [
           "join-literal-energy",
-          "energy-to-literal-moment"
+          "energy-to-literal-moment",
+          "compare-literal-energy"
         ],
         "core": [
           "PIECEWISE",
@@ -1378,7 +1383,8 @@
         "energy windows",
         "moment window",
         "join adjacent",
-        "adjacent intervals"
+        "adjacent intervals",
+        "finite zeta"
       ]
     },
     "W38": {
@@ -1895,12 +1901,13 @@
       "title": "Derive and compare spectral pages",
       "family": "06 / Towers and spectral sequences",
       "status": "ready",
-      "actions": "Use flag_joint to compare two dual flags or filtered_page_ranks to locate nonzero differentials on a finite filtered complex. Request lifts for representatives. For an indexed exact couple, derive the specified maps and check the target separately.",
+      "actions": "Use flag_joint to compare two dual flags or filtered_page_ranks to locate nonzero differentials on a finite filtered complex. Request lifts for representatives. For an indexed exact couple, derive the specified maps and check the target separately. For absolute shtukas call shtuka with action=catalogue and keep the original operation and data for independent review.",
       "review": "The page comparison requires actual maps. Equal ranks, a long plateau or a finite prefix cannot establish convergence of an infinite family.",
       "tools": [
         "goal_plan",
         "goal_solve",
-        "case_replay"
+        "case_replay",
+        "shtuka"
       ],
       "links": {
         "methods": [
@@ -1923,7 +1930,14 @@
           "couple_unrolled",
           "spectral_infinity",
           "flag_joint",
-          "spectral_page_ranks"
+          "spectral_page_ranks",
+          "shtuka"
+        ],
+        "case_inferences": [
+          "shtuka_lift_v1"
+        ],
+        "kits": [
+          "shtuka"
         ]
       },
       "stages": [

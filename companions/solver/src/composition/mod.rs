@@ -45,6 +45,11 @@ impl Composer {
     pub fn solve(input: &V) -> Res<V> {
         search::solve(input, None)
     }
+    /// Opt in to adaptive rational-panel proposals. The rule, certificate
+    /// format and replay contract are exactly those of the original request.
+    pub fn solve_adaptive(input: &V) -> Res<V> {
+        search::adaptive_solve(input)
+    }
     pub fn check(input: &V, candidate: &V) -> Res<V> {
         check::check(input, candidate)
     }
@@ -62,6 +67,7 @@ pub fn run(op: &str, args: &V) -> Res<V> {
         }
         "plan" => Composer::plan(args),
         "solve" => Composer::solve(args),
+        "adaptive" | "solve_adaptive" => Composer::solve_adaptive(args),
         "check" => {
             exact(args, &["request", "candidate"])?;
             Composer::check(&args["request"], &args["candidate"])

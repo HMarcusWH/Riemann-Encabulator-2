@@ -71,8 +71,8 @@ class Schema(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"), "native executable required")
 class PlannedTransfer(unittest.TestCase):
     def test_auto_reserves_direct_and_keeps_short_prefix_transfers(self):
-        self.assertEqual(run()["route"], "filter")
-        direct = run(routing="auto")
+        self.assertEqual(run(routing="transfer_first")["route"], "filter")
+        direct = run()
         self.assertEqual((direct["selection"], direct["route"]), ("full_direct_scan", "hankel"))
         self.assertEqual(direct["attempts"], run(source=None)["attempts"])
         support = run(source=dict(SOURCE, transform="support"), routing="auto")
@@ -213,7 +213,7 @@ class PlannedTransfer(unittest.TestCase):
         self.assertEqual(tri["selection"], "filter_cannot_divide_characteristic_polynomial")
         self.assertEqual((tri["route"], tri["taps"]), ("hankel", ["15", "-8", "1"]))
         target = dict(matrix=[["0", "1"], ["1", "2"]], initial=["1", "2"], output=["1", "0"])
-        recovered = run(target=target)
+        recovered = run(routing="transfer_first", target=target)
         self.assertEqual([a["outcome"] for a in recovered["attempts"]], ["open", "verified"])
         self.assertEqual(recovered["taps"], ["-1", "-2", "1"])
         rejected = run(target=target, count=2)
@@ -222,17 +222,17 @@ class PlannedTransfer(unittest.TestCase):
 
     def test_nonminimal_law_and_history_on_the_exact_input(self):
         one_mode = dict(MODEL, initial=["0", "1"])
-        a = run(target=one_mode)
+        a = run(routing="transfer_first", target=one_mode)
         self.assertEqual(a["attempts"][0]["outcome"], "nonminimal")
         self.assertEqual(a["taps"], ["-3", "1"])
         saved = json.loads(json.dumps(a["handoff"]))
-        repeat = run(source=None, handoff=saved, target=one_mode)
+        repeat = run(routing="transfer_first", source=None, handoff=saved, target=one_mode)
         self.assertEqual(repeat["selection"], "prior_miss_on_same_input")
         self.assertEqual(len(repeat["attempts"]), 1)
         self.assertEqual(repeat["taps"], a["taps"])
-        self.assertEqual(run(source=None, handoff=saved)["route"], "filter")
-        self.assertEqual(run(source=None, handoff=saved, target=one_mode, count=9)["selection"], "compatible_filter")
-        self.assertEqual(run(source=None, handoff=saved, target=one_mode, degree_cap=3)["selection"], "compatible_filter")
+        self.assertEqual(run(routing="transfer_first", source=None, handoff=saved)["route"], "filter")
+        self.assertEqual(run(routing="transfer_first", source=None, handoff=saved, target=one_mode, count=9)["selection"], "compatible_filter")
+        self.assertEqual(run(routing="transfer_first", source=None, handoff=saved, target=one_mode, degree_cap=3)["selection"], "compatible_filter")
 
     def test_history_can_reorder_but_cannot_exclude(self):
         saved = run()["handoff"]
@@ -338,7 +338,7 @@ class PlannedTransfer(unittest.TestCase):
             for b, x, selection in [(-a, 2, "compatible_support"), (a+1, 1, "independent_support"),
                                     (-a, -1, "compatible_support")]:
                 target = model(a, b, x)
-                result = run(source=source, target=target, compare=True)
+                result = run(routing="transfer_first", source=source, target=target, compare=True)
                 self.assertEqual(result["comparison"]["outcome"], "both")
                 self.assertEqual(result["selection"], selection)
                 self.assertEqual(result["work"]["support_screens"], 1)
@@ -346,9 +346,9 @@ class PlannedTransfer(unittest.TestCase):
                 if selection == "independent_support":
                     self.assertEqual([r["route"] for r in result["attempts"]], ["hankel"])
         # If the first sample vanishes, one row does not imply a lower-degree law.
-        short = run(source=source, target=model(3, -3, -1), count=3)
+        short = run(routing="transfer_first", source=source, target=model(3, -3, -1), count=3)
         self.assertEqual(short["selection"], "compatible_support")
-        zero = run(source=source, target=model(3, 3, -1))
+        zero = run(routing="transfer_first", source=source, target=model(3, 3, -1))
         self.assertEqual(zero["selection"], "lower_degree_dependence")
         self.assertEqual(zero["taps"], ["1"])
 
@@ -380,7 +380,7 @@ class PlannedTransfer(unittest.TestCase):
                                           "--out", str(saved)]), 0)
             method = json.loads(saved.read_bytes())
             altered = dict(target, initial=["0", "1"])
-            second = run(target=altered, handoff=method, source=None)
+            second = run(target=altered, handoff=method, source=None, routing="transfer_first")
             self.assertEqual(second["taps"], ["-3", "1"])
             self.assertEqual(second["handoff"]["misses"][0]["outcome"], "nonminimal")
             self.assertTrue(research_math.case_replay([second["node"]])["objectives"]["complete"])
@@ -398,7 +398,7 @@ class PlannedTransfer(unittest.TestCase):
                                         ("final", "4439d495135cd7110e23d0fb", None)]:
             models, refs, _, _ = laws._generation(generation, key)
             if source:
-                answer = run(source=source, target=models[key], degree_cap=16, count=32, fit_budget=32)
+                answer = run(routing="transfer_first", source=source, target=models[key], degree_cap=16, count=32, fit_budget=32)
                 self.assertEqual(answer["route"], source["transform"])
                 self.assertEqual(answer["taps"], refs[key])
                 self.assertTrue(research_math.case_replay([answer["node"]])["objectives"]["complete"])

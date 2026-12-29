@@ -139,9 +139,14 @@ def complex_gram(matrix: PairMatrix) -> dict:
 
 
 @tool
-def complex_solve(matrix: PairMatrix, rhs: Pairs) -> dict:
+def complex_solve(
+    matrix: PairMatrix,
+    rhs: Pairs | None = None,
+    rhs_batch: Annotated[list[Pairs], Field(min_length=1, max_length=64)] | None = None,
+) -> dict:
     """Solve A x = b with Gaussian rational [real, imaginary] pairs.
-    Give a rectangular matrix and one pair per row in rhs. Replay a particular solution
+    Give one pair per row in rhs, or supply 1 to 64 vectors in rhs_batch to
+    share one factorization. Each result in input order replays a solution
     or a left witness y with y* A = 0 and y* b nonzero.
     """
     return native("profiles", "complex_solve", locals())

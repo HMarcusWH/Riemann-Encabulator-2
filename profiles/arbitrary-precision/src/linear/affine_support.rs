@@ -237,9 +237,9 @@ pub fn certify_affine_support(
         let t = matrix
             .select_columns(charged)?
             .append_columns(&[rhs.to_vec()])?;
-        let r = certify_reduction_shared(&s, &t, work)?;
-        check_reduction(&s, &t, &r, work)?;
-        Some(r)
+        // The constructor replays its own fresh reduction. Imported
+        // certificates still pass through check_affine_support below.
+        Some(certify_reduction_shared(&s, &t, work)?)
     };
     let (a, b) = if let Some(r) = &reduction {
         reduced(r, charged.len())?

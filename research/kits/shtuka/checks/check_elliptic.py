@@ -1,7 +1,6 @@
 """Cross the Shtuka kit with physical bases from RE2's joint_terminal_flags fixture."""
 import argparse
 from collections import Counter
-import itertools
 from fractions import Fraction as Q
 import json
 from pathlib import Path
@@ -42,36 +41,21 @@ def projector():
                 residual_at_y3=str(score),delayed_rank=1,negative_controls=2)
 
 def stems(source):
-    # Observe the four-vectors at the full determinant test. The original reviewer
-    # computes all signed terms. Restore the function immediately after each fixture.
-    saved=E.det
-    frames=[]
-    def record(rows,cols):
-        if len(rows)==4 and tuple(cols)==(0,1,2,3):
-            frames.append(tuple(tuple(map(int,v)) for v in rows))
-        return saved(rows,cols)
-    E.det=record
-    try:
-        signed=E.flags(source)
-    finally:
-        E.det=saved
-    need(len(frames)==150 and len(signed)==3600,"elliptic frame count")
-    result={}
-    keys=iter(signed)
-    for frame in frames:
-        spans={}
-        for perm in itertools.permutations(range(4)):
-            key=next(keys)
-            labels=[]
-            for j in (1,2,3):
-                subset=tuple(sorted(perm[:j]))
-                if subset not in spans:
-                    vectors=[frame[i] for i in subset]
-                    spans[subset]=E.primitive([saved(vectors,indices) for indices in itertools.combinations(range(4),j)])
-                labels.append(spans[subset])
-            need(tuple(labels)==key[1],"flag key mismatch")
-            result[key]=dict(basis=[list(map(str,frame[i])) for i in perm],levels=[3,2,1,0])
-    return signed,result
+    frames = E.signed_frames(source)
+    verified = E.check_signed_frames(source, frames)
+    for altered in ((frames[0]._replace(label=frames[1].label),
+                     frames[1]._replace(label=frames[0].label), *frames[2:]),
+                    tuple(t._replace(sign=1) for t in frames)):
+        try:
+            E.check_signed_frames(source, altered)
+        except ValueError as exc:
+            need(str(exc) == "signed frame mismatch", "unexpected rejection")
+        else:
+            raise ValueError("unbound signed frame accepted")
+    signed = {row.label: row.sign for row in verified}
+    need(signed == E.flags(source) and len(signed) == 3600, "elliptic frame count")
+    return signed, {row.label: row.flag() for row in verified}
+
 
 def compare(audit,states):
     goal=dict(kind="bands",n=4,cuts=[str(i+1) for i in range(len(states)+1)],states=states)

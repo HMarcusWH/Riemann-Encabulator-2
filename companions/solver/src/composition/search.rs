@@ -1,5 +1,6 @@
 use super::*;
 use crate::{api::composition_leaf, Meter};
+mod adaptive;
 
 struct Search<'a> {
     req: CompositionRequest<'a>,
@@ -294,9 +295,30 @@ impl<'a> Search<'a> {
 }
 
 pub(super) fn solve(input: &V, prior: Option<&V>) -> Res<V> {
+    search(input, prior, false)
+}
+
+pub(super) fn adaptive_solve(input: &V) -> Res<V> {
+    search(input, None, true)
+}
+
+fn search(input: &V, prior: Option<&V>, adaptive: bool) -> Res<V> {
     let req = CompositionRequest::parse(input)?;
+    if adaptive {
+        need(
+            req.kind == "rational_panels" && input["policy"]["version"] == 2,
+            "adaptive search requires rational panels under policy 2",
+        )?;
+    }
     let mut s = Search::new(req, prior)?;
-    let choices = s.req.choices_from(prior)?;
+    let mut choices = s.req.choices_from(prior)?;
+    if adaptive
+        && input["policy"]["preferred_strategies"]
+            .as_array()
+            .is_none_or(Vec::is_empty)
+    {
+        choices.sort_by_key(|c| c.strategy != "direct" || !c.missing.is_empty());
+    }
     let direct = choices.iter().find(|c| {
         s.req.kind == "rational_panels"
             && input["policy"]["version"] == 2
@@ -330,7 +352,9 @@ pub(super) fn solve(input: &V, prior: Option<&V>) -> Res<V> {
             continue;
         }
         let before = s.attempts;
-        let result = if let Some(d) = direct.filter(|_| a.strategy == "joint") {
+        let result = if adaptive && a.strategy == "direct" {
+            s.adaptive_direct(a)
+        } else if let Some(d) = direct.filter(|_| a.strategy == "joint") {
             s.with_direct_fallback(a, d)
         } else {
             s.attempt(a, None)
@@ -358,6 +382,14 @@ pub(super) fn solve(input: &V, prior: Option<&V>) -> Res<V> {
     "status":if answer.is_some(){"constructed"}else{"open"},"candidate":answer,"trace":s.trace,"missing":missing,"work":s.work()});
     if answer.is_none() {
         result["checkpoint"] = json!({"identity":identity(input),"work":s.work(),"leaves":s.cache});
+    }
+    if adaptive && size(&result)? + 2048 > s.req.bytes {
+        // Keep room for the coordinator's proof, verdict and inline receipt.
+        // A diagnostic is never allowed to displace an exportable proof.
+        result["trace"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|t| t["event"] != "adaptive");
     }
     need(size(&result)? <= s.req.bytes, "budget")?;
     Ok(result)

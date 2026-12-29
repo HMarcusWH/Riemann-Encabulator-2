@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "companions/solver/data/shtuka"
-GROUPS = ("geometry", "applications", "bridges", "discovery")
+GROUPS = ("geometry", "applications", "bridges", "discovery", "advanced", "integrated")
 
 
 def need(test, message):

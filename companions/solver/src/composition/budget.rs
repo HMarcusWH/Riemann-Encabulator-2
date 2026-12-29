@@ -14,7 +14,7 @@ fn proof_bytes(candidate: &V) -> Res<usize> {
     Ok(size(&wrapper)? + size(candidate)? - 5)
 }
 
-fn panel_cost(g: &V) -> Res<(usize, usize)> {
+pub(super) fn panel_cost(g: &V) -> Res<(usize, usize)> {
     // Each block contributes exactly one row. An identically zero panel
     // uses two cancelling target terms so its row identifier survives.
     let blocks = array(&g["blocks"])?;

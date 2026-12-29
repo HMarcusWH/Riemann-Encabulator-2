@@ -28,7 +28,7 @@ _BOOT = ("import sys; sys.path.insert(0,sys.argv[1]); "
 def deadline(name):
     if name == "replay_study":
         return 420
-    if name in {"lean_recurrence", "lean_replay", "linked_review"}:
+    if name in {"lean_recurrence", "lean_replay", "linked_review", "shtuka"}:
         return 180
     if name in {"screened_recurrence", "study_records", "recheck_theorem"}:
         return 45
@@ -135,8 +135,8 @@ async def execute(name, arguments, *, profile="full"):
     if name == "shtuka":
         items = arguments.get("batch", [arguments]) if isinstance(arguments, dict) else []
         reviewer = not (isinstance(items, list) and any(
-            isinstance(item, dict) and item.get("action") == "solve" for item in items))
-    if name in {"composition_solve","linked_review"}:
+            isinstance(item, dict) and item.get("action") in ("solve","compose") for item in items))
+    if name in {"composition_solve","linked_review","shtuka"}:
         # Lean may create auxiliary threads even with a single task worker.
         # Bound each stack to 64 MiB inside the unchanged 8 GiB address limit.
         env.update(LEAN_NUM_THREADS="1", LEAN_IMPORT_WORKERS="1",
@@ -145,7 +145,12 @@ async def execute(name, arguments, *, profile="full"):
         question = arguments.get("request")
         objective = question.get("objective") if isinstance(question,dict) else None
         proof = arguments.get("proof")
-        if ((name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
+        if ((name=="shtuka" and any(isinstance(item,dict) and (
+                item.get("action")=="review" or
+                (item.get("action")=="evaluate" and isinstance(item.get("evidence"),dict)
+                 and item["evidence"].get("format")=="encabulator/shtuka-composition-v1"))
+                for item in items))
+                or (name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
                 or (name=="linked_review" and isinstance(proof,dict)
                     and (proof.get("format")=="encabulator/composition-proof-v1"
                          or (isinstance(arguments.get("question"),dict)

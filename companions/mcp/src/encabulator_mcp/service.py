@@ -14,6 +14,7 @@ from .worker import PARALLEL_WORKERS, REQUEST_LIMIT, RESULT_LIMIT, TIMEOUT, dead
 INFO = {"name": "riemann-encabulator", "title": "Riemann Encabulator 2", "version": __version__}
 CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}, "completions": {}}
 KITS = {
+    "shtuka": "Finite absolute shtukas and independent review",
     "archive": "Recurrence ambiguity and prior experiments",
     "finite": "Finite stability and the cache correction",
     "graphs": "Signed counts on stacks of cycles",
@@ -124,7 +125,8 @@ def _availability(profile):
 def _shtuka_actions(status, action=None):
     from .shtuka import producer_available
     ready = action != "check" and status.get("native", False) and producer_available()
-    return {"catalogue": True, "solve": ready, "check": True}
+    return {"catalogue": True, "solve": ready, "check": True,"evaluate":True,"plan":True,
+            "compose":ready and status.get("lean",False),"review":status.get("lean",False)}
 
 
 def runtime(profile="full"):
@@ -198,7 +200,7 @@ def capabilities(profile="full", names=None, *, subject=None, action=None):
         names = sorted(set(names).intersection(advertised(profile)))
         selected = {backend_for(n) for n in names}
         if "shtuka" in names and action != "check":
-            selected.add("native")
+            selected.update(("native","lean"))
         composition = selected.intersection({"composition planner", "composition producer"})
         if composition and action != "check":
             selected.add("native")
@@ -226,7 +228,11 @@ def capabilities(profile="full", names=None, *, subject=None, action=None):
             tools[name]["actions"] = {"solve": status[backend], "check": status["composition checker"]}
             tools[name]["offline_check"] = OFFLINE_CHECK
         if name == "shtuka":
+            from .shtuka import identities, producer_identity
             tools[name]["actions"] = _shtuka_actions(status, action)
+            tools[name]["identity"] = identities()
+            if action != "check" and status.get("native"):
+                tools[name]["identity"]["producer"] = producer_identity()
     return {"profile": profile, "limits": {"request_bytes": REQUEST_LIMIT, "worker_result_bytes": RESULT_LIMIT,
                    "message_bytes": MESSAGE_LIMIT, "client_envelope_reserve": CLIENT_RESERVE,
                                            "parallel_workers": PARALLEL_WORKERS}, "tools": tools}

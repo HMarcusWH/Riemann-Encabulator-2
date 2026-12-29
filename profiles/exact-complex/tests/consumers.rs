@@ -7,7 +7,8 @@ use riemann_encabulator_exact_complex::{
     laplace::{LaplaceBasis, LaplaceNode, LaplaceNodes},
     linear::{
         check_inconsistency, check_krylov_span, check_solution, is_cyclic_with_workspace,
-        solve_into, solve_workspace_size, KrylovCertificate, KrylovStart, SolveOutcome,
+        prepare_solve, solve_into, solve_workspace_size, KrylovCertificate, KrylovStart,
+        SolveOutcome,
     },
     matrix::{
         check_conjugate_pair_coordinates, conjugate_pair_map_into, ComplexMatrix, SymmetricMatrix,
@@ -52,6 +53,46 @@ fn rectangular_realification_preserves_complex_orientation() {
         Err(WideError::Overflow)
     ));
     assert_eq!(untouched, [Q::ONE; 4]);
+}
+
+#[test]
+fn prepared_rhs_batches_keep_the_original_equations() {
+    let needed = solve_workspace_size(2, 2).unwrap();
+    for singular in [false, true] {
+        let entries = [G::I, G::ONE, G::ZERO, if singular { G::ZERO } else { G::I }];
+        let matrix = ComplexMatrix::new(2, 2, &entries).unwrap();
+        for count in [1, 16, 64] {
+            let mut integers = vec![0; needed.integers];
+            let mut indices = vec![0; needed.indices];
+            let mut rationals = vec![Q::ZERO; needed.rationals];
+            let mut prepared = prepare_solve(
+                matrix,
+                RankWorkspace {
+                    integers: &mut integers,
+                    indices: &mut indices,
+                    rationals: &mut rationals,
+                },
+            )
+            .unwrap();
+            let mut x = [G::ONE; 2];
+            let mut y = [G::ONE; 2];
+            assert!(prepared.solve_into(&[], &mut x, &mut y).is_err());
+            for i in 0..count {
+                let rhs = [z(i, 2 - i), z(0, i % 2)];
+                let (old_x, old_y) = (x, y);
+                let outcome = prepared.solve_into(&rhs, &mut x, &mut y).unwrap();
+                if singular && i % 2 == 1 {
+                    assert_eq!(outcome, SolveOutcome::Inconsistent);
+                    assert!(check_inconsistency(matrix, &rhs, &y).unwrap());
+                    assert_eq!(x, old_x);
+                } else {
+                    assert_eq!(outcome, SolveOutcome::Consistent);
+                    assert!(check_solution(matrix, &rhs, &x).unwrap());
+                    assert_eq!(y, old_y);
+                }
+            }
+        }
+    }
 }
 
 #[test]
@@ -398,4 +439,77 @@ fn indexed_complex_pole_grouping_preserves_first_seen_keys_and_cancellation() {
         actual.terms(),
         [pole(-1, 1, 2), pole(2, 1, 9), pole(2, 2, 1)]
     );
+}
+
+#[test]
+#[ignore = "measure prepared setup, solve-only and direct residual checks in release mode"]
+fn measure_prepared_complex() {
+    use std::{hint::black_box, time::Instant};
+    let size = solve_workspace_size(4, 4).unwrap();
+    let mut integers = vec![0; size.integers];
+    let mut indices = vec![0; size.indices];
+    let mut rationals = vec![Q::ZERO; size.rationals];
+    let mut a = [G::ZERO; 16];
+    for i in 0..4 {
+        a[i * 5] = G::I;
+        if i > 0 {
+            a[i * 4 + i - 1] = G::ONE;
+        }
+    }
+    for singular in [false, true] {
+        if singular {
+            a[12..].fill(G::ZERO);
+        }
+        let matrix = ComplexMatrix::new(4, 4, &a).unwrap();
+        for n in [1, 16, 64] {
+            let rhs: Vec<_> = (0..n)
+                .map(|i| [z(1, i), z(i, -1), G::ONE, z(i % 2, 0)])
+                .collect();
+            let mut out = vec![([G::ZERO; 4], [G::ZERO; 4], SolveOutcome::Consistent); n as usize];
+            let setup = Instant::now();
+            let mut prepared = prepare_solve(
+                black_box(matrix),
+                RankWorkspace {
+                    integers: &mut integers,
+                    indices: &mut indices,
+                    rationals: &mut rationals,
+                },
+            )
+            .unwrap();
+            let setup = setup.elapsed();
+            let solve = Instant::now();
+            for (b, (x, y, status)) in rhs.iter().zip(&mut out) {
+                *status = prepared.solve_into(black_box(b), x, y).unwrap();
+            }
+            let solve = solve.elapsed();
+            let check = Instant::now();
+            for (b, (x, y, status)) in rhs.iter().zip(&out) {
+                assert!(match status {
+                    SolveOutcome::Consistent => check_solution(matrix, b, x),
+                    SolveOutcome::Inconsistent => check_inconsistency(matrix, b, y),
+                }
+                .unwrap());
+            }
+            let check = check.elapsed();
+            let repeated = Instant::now();
+            for (b, (x, y, status)) in rhs.iter().zip(&out) {
+                let mut sol = [G::ZERO; 4];
+                let mut obs = [G::ZERO; 4];
+                let direct = solve_into(
+                    black_box(matrix),
+                    b,
+                    &mut sol,
+                    &mut obs,
+                    RankWorkspace {
+                        integers: &mut integers,
+                        indices: &mut indices,
+                        rationals: &mut rationals,
+                    },
+                )
+                .unwrap();
+                assert_eq!((direct, sol, obs), (*status, *x, *y));
+            }
+            eprintln!("singular={singular}, n={n}, setup={setup:?}, solve={solve:?}, replay={check:?}, repeated={:?}", repeated.elapsed());
+        }
+    }
 }

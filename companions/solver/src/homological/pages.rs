@@ -1,26 +1,33 @@
 //! Filtered pages by explicit cycle lifts, derived couples and bounded targets.
 use super::*;
+use std::{cell::RefCell, collections::BTreeMap, ops::Range};
 
-struct Cell {
-    basis: Mat,
-    den: Mat,
-    filtration: i32,
+struct Projection {
+    indices: Vec<usize>,
+    reduction: Reduction,
 }
 struct Page {
     columns: Mat,
     positions: Vec<(i32, i32)>,
     d: Mat,
     denominators: Mat,
+    den_ranges: BTreeMap<i32, Range<usize>>,
+    // Per-page only, indexed by destination level. A new source or
+    // fresh replay always receives new projections.
+    projections: RefCell<BTreeMap<i32, Projection>>,
 }
 impl Page {
     fn proof(&self) -> V {
         json!({"bidegrees":self.positions,"lifts":pack(&self.columns),"denominators":pack(&self.denominators),"d":pack(&self.d)})
     }
 }
+type CycleCache = BTreeMap<(Option<i32>, Option<i32>), Mat>;
+
 pub(super) struct Filtered {
     pub(super) c: Complex,
     pub(super) p: Vec<i32>,
     levels: BTreeSet<i32>,
+    cycles: RefCell<CycleCache>,
 }
 impl Filtered {
     pub(super) fn read(g: &V, b: &mut Meter) -> R<Self> {
@@ -47,10 +54,23 @@ impl Filtered {
                 .map_err(|e| e.to_string())?,
             "differential escapes filtration",
         )?;
-        Ok(Self { c, p, levels })
+        Ok(Self {
+            c,
+            p,
+            levels,
+            cycles: RefCell::default(),
+        })
     }
     fn cycles(&self, p: i32, r: i32, b: &mut Meter) -> R<Mat> {
         let n = self.c.n();
+        // A cycle calculation depends only on the two filtered spaces
+        // F^p and F^(p+r). Collapse gaps, including the zero tail.
+        let next = |s| self.levels.range(s..).next().copied();
+        let key = (next(p), next(p + r));
+        if let Some(z) = self.cycles.borrow().get(&key) {
+            b.charge(1 + n * z.len())?;
+            return Ok(z.clone());
+        }
         let indices = (0..n).filter(|&i| self.p[i] >= p).collect::<Vec<_>>();
         let mut a = cols(&self.c.d, &indices);
         for col in &mut a {
@@ -61,7 +81,7 @@ impl Filtered {
             }
         }
         let lifts = ker(&a, b)?;
-        Ok(lifts
+        let z: Mat = lifts
             .iter()
             .map(|v| {
                 let mut y = vec![Q::zero(); n];
@@ -70,33 +90,58 @@ impl Filtered {
                 }
                 y
             })
-            .collect())
+            .collect();
+        b.charge(1 + n * z.len())?;
+        self.cycles.borrow_mut().insert(key, z.clone());
+        Ok(z)
     }
-    fn project(&self, r: i32, dst: &Page, p: i32, y: &Col, b: &mut Meter) -> R<Col> {
-        let indices = dst
-            .positions
-            .iter()
-            .enumerate()
-            .filter_map(|(i, &(s, _))| (s == p).then_some(i))
-            .collect::<Vec<_>>();
-        let mut basis = cols(&dst.columns, &indices);
-        basis.extend(self.cycles(p + 1, (r - 1).max(0), b)?);
+    fn denominator(&self, p: i32, r: i32, b: &mut Meter) -> R<Mat> {
+        let mut den = self.cycles(p + 1, (r - 1).max(0), b)?;
         if r > 0 {
-            basis.extend(composite(
+            den.extend(composite(
                 &self.c.d,
                 &self.cycles(p - r + 1, r - 1, b)?,
                 self.c.n(),
-            ))
+            ));
         }
-        let coord = Reduction::new(&basis, b)?.lift(y, b)?;
+        Ok(den)
+    }
+    fn project(&self, r: i32, dst: &Page, p: i32, y: &Col, b: &mut Meter) -> R<Col> {
+        b.charge(1 + dst.columns.len() + y.len())?;
         let mut result = vec![Q::zero(); dst.columns.len()];
-        for (&i, val) in indices.iter().zip(coord) {
+        if y.iter().all(Zero::is_zero) {
+            return Ok(result);
+        }
+        let mut projections = dst.projections.borrow_mut();
+        if let std::collections::btree_map::Entry::Vacant(slot) = projections.entry(p) {
+            let indices = dst
+                .positions
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &(s, _))| (s == p).then_some(i))
+                .collect::<Vec<_>>();
+            let mut basis = cols(&dst.columns, &indices);
+            if let Some(range) = dst.den_ranges.get(&p) {
+                basis.extend_from_slice(&dst.denominators[range.clone()]);
+            } else {
+                // A map/product can land in a gap. Still check a genuine
+                // lift into its denominator before returning a zero class.
+                basis.extend(self.denominator(p, r, b)?);
+            }
+            slot.insert(Projection {
+                indices,
+                reduction: Reduction::new(&basis, b)?,
+            });
+        }
+        let projection = &projections[&p];
+        let coord = projection.reduction.lift(y, b)?;
+        for (&i, val) in projection.indices.iter().zip(coord) {
             result[i] = val
         }
         Ok(result)
     }
-    /// Induce a map from cycle representatives. The full denominator is rebuilt
-    /// at each destination level so no choice of lift affects the answer.
+    /// Induce a map from cycle representatives modulo the full destination
+    /// denominator, preparing each destination only on first use.
     fn induce(&self, r: i32, src: &Page, dst: &Page, map: &Mat, b: &mut Meter) -> R<Mat> {
         src.columns
             .iter()
@@ -106,61 +151,50 @@ impl Filtered {
     }
     fn page(&self, r: i32, b: &mut Meter) -> R<Page> {
         let n = self.c.n();
-        let mut cells = vec![];
+        let mut den_ranges = BTreeMap::new();
         let mut columns = Mat::new();
         let mut positions = vec![];
         let mut denominators = Mat::new();
         for &p in &self.levels {
             let z = self.cycles(p, r, b)?;
-            let mut den = self.cycles(p + 1, (r - 1).max(0), b)?;
-            if r > 0 {
-                den.extend(composite(&self.c.d, &self.cycles(p - r + 1, r - 1, b)?, n));
-            }
-            den = image(&den, b)?;
+            let den = image(&self.denominator(p, r, b)?, b)?;
             let basis = quotient(&z, &den, b)?;
             for x in &basis {
                 positions.push((p, self.c.degree(x)? - p))
             }
-            columns.extend_from_slice(&basis);
-            denominators.extend_from_slice(&den);
-            cells.push(Cell {
-                basis,
-                den,
-                filtration: p,
-            });
+            columns.extend(basis);
+            den_ranges.insert(p, denominators.len()..denominators.len() + den.len());
+            denominators.extend(den);
         }
-        let mut d = Mat::new();
-        for (x, &(p, q)) in columns.iter().zip(&positions) {
-            let mut y = vec![Q::zero(); columns.len()];
-            let mut cursor = 0;
-            let [_, to] =
-                enc_core::filtered_map::neighbors(p, q, r as u32).map_err(|e| e.to_string())?;
-            for cell in &cells {
-                if cell.filtration == p + r {
-                    let space = [cell.basis.clone(), cell.den.clone()].concat();
-                    let t = Reduction::new(&space, b)?.lift(&apply(&self.c.d, x, n), b)?;
-                    for j in 0..cell.basis.len() {
-                        need(
-                            t[j].is_zero() || positions[cursor + j] == to,
-                            "wrong bidegree",
-                        )?;
-                        y[cursor + j] = t[j].clone();
-                    }
-                }
-                cursor += cell.basis.len();
-            }
-            d.push(y)
-        }
-        need(
-            zero(&composite(&d, &d, d.len())),
-            "page differential square",
-        )?;
-        Ok(Page {
+        let mut page = Page {
             columns,
             positions,
-            d,
+            d: Mat::new(),
             denominators,
-        })
+            den_ranges,
+            projections: RefCell::default(),
+        };
+        for (x, &(p, q)) in page.columns.iter().zip(&page.positions) {
+            let [_, to] =
+                enc_core::filtered_map::neighbors(p, q, r as u32).map_err(|e| e.to_string())?;
+            let y = if self.levels.contains(&(p + r)) {
+                self.project(r, &page, p + r, &apply(&self.c.d, x, n), b)?
+            } else {
+                vec![Q::zero(); page.columns.len()]
+            };
+            need(
+                y.iter()
+                    .zip(&page.positions)
+                    .all(|(v, &at)| v.is_zero() || at == to),
+                "wrong bidegree",
+            )?;
+            page.d.push(y)
+        }
+        need(
+            zero(&composite(&page.d, &page.d, page.d.len())),
+            "page differential square",
+        )?;
+        Ok(page)
     }
 }
 /// Descend only the filtered binary operation to the requested page. Its
@@ -220,9 +254,6 @@ fn dimensions(pos: &[(i32, i32)], h: &Mat) -> R<Vec<(i32, i32)>> {
 }
 fn filtered(g: &V, b: &mut Meter) -> R<V> {
     let f = Filtered::read(g, b)?;
-    let lo = f.levels.first().copied().unwrap_or(0);
-    let hi = f.levels.last().copied().unwrap_or(0);
-    let bound = hi - lo + 1;
     if g["method"] == "filtered_lifts" {
         let compare = g.get("map").is_some();
         goal(
@@ -294,6 +325,13 @@ fn filtered(g: &V, b: &mut Meter) -> R<V> {
         return Ok(answer(g, "finite_complex", conclusion, proof));
     }
     goal(g, "convergence.strong", "Q", "complex filtration")?;
+    bounded(g, &f, &image(&f.c.d, b)?, b)
+}
+
+fn bounded(g: &V, f: &Filtered, all: &Mat, b: &mut Meter) -> R<V> {
+    let lo = f.levels.first().copied().unwrap_or(0);
+    let hi = f.levels.last().copied().unwrap_or(0);
+    let bound = hi - lo + 1;
     let stable = f.page(bound, b)?;
     let h = homo(&f.c, b)?;
     let r = Reduction::new(&[h.clone(), f.c.d.clone()].concat(), b)?;
@@ -308,8 +346,11 @@ fn filtered(g: &V, b: &mut Meter) -> R<V> {
     )?;
     for &p in &f.levels {
         let mut z = f.cycles(p, bound, b)?;
-        z.extend(f.c.d.clone());
-        let rank = image(&z, b)?.len() - image(&f.c.d, b)?.len();
+        z.extend_from_slice(all);
+        let rank = image(&z, b)?
+            .len()
+            .checked_sub(all.len())
+            .ok_or("boundary rank")?;
         need(
             rank == stable.positions.iter().filter(|(s, _)| *s >= p).count(),
             "wrong induced filtration",
@@ -401,7 +442,7 @@ fn couple(g: &V, b: &mut Meter) -> R<V> {
 /// the difference of the two image ranks from A^t. Z_t is the space
 /// of closed lifts in F^t. Its image modulo boundaries B has dimension
 /// rank([B,Z_t])-rank(B). All calculations use the original coordinates.
-fn whole_plane(t: &Filtered, lo: i32, top: i32, b: &mut Meter) -> R<V> {
+fn whole_plane(t: &Filtered, lo: i32, top: i32, all: &Mat, b: &mut Meter) -> R<V> {
     let rank_mod = |z: &Mat, boundaries: &Mat, b: &mut Meter| -> R<usize> {
         Reduction::new(&[boundaries.as_slice(), z.as_slice()].concat(), b)?
             .basis
@@ -409,13 +450,12 @@ fn whole_plane(t: &Filtered, lo: i32, top: i32, b: &mut Meter) -> R<V> {
             .checked_sub(boundaries.len())
             .ok_or_else(|| "invalid boundary rank".into())
     };
-    let all = image(&t.c.d, b)?;
     let mut closed = vec![];
     // At most twelve filtration jumps. A missing integer level has the
     // same filtered subcomplex as its next jump, even if E1 there is zero.
     for &u in t.levels.range((lo + 1)..) {
         let z = t.cycles(u, top - u, b)?;
-        let rank = rank_mod(&z, &all, b)?;
+        let rank = rank_mod(&z, all, b)?;
         closed.push((u, z, rank));
     }
     let mut rows = vec![];
@@ -475,10 +515,8 @@ fn tower(g: &V, b: &mut Meter) -> R<V> {
         step > hi - lo + 1 && (!half || p >= 0),
         "overlap or half-plane support",
     )?;
-    let direct = filtered(
-        &json!({"format":g["format"],"kind":"convergence.strong","method":"bounded_filtration","ring":"Q","complex":g["complex"],"filtration":g["filtration"]}),
-        b,
-    )?;
+    let all = image(&t.c.d, b)?;
+    let direct = bounded(g, &t, &all, b)?;
     // In the colimit direction the A tower is H(F^s C) with inclusion
     // transitions. It vanishes after the translated upper endpoint. The
     // cycle tower is DIFFERENT: Z_r in E1, with inclusion transitions.
@@ -509,7 +547,7 @@ fn tower(g: &V, b: &mut Meter) -> R<V> {
                "obligations":if half{json!(["theorem_7_1"])}else{json!(["W","theorem_8_2"])}}),
     );
     if compute_w {
-        result["proof"]["whole_plane"] = whole_plane(&t, p, top, b)?;
+        result["proof"]["whole_plane"] = whole_plane(&t, p, top, &all, b)?;
         result["proof"]["obligations"] = json!(["theorem_8_2"]);
         result["conclusion"]["W_zero"] = json!(true);
     }
@@ -520,5 +558,38 @@ pub(super) fn solve(g: &V, b: &mut Meter) -> R<V> {
         "derived_couple" => couple(g, b),
         "filtered_lifts" | "bounded_filtration" => filtered(g, b),
         _ => tower(g, b),
+    }
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+    #[test]
+    fn reuse_stops_at_page_and_source_boundaries() {
+        let base = json!({"complex":{"degrees":[0,0,1],"grading":"cochain",
+            "d":[["0","0","1"],["0","0","0"],["0","0","0"]]},"filtration":[-16,-16,16]});
+        let b = &mut Meter::new(10_000_000, 4096);
+        let f = Filtered::read(&base, b).unwrap();
+        let z = f.cycles(-16, 33, b).unwrap();
+        assert_eq!(f.cycles(-16, 60, b).unwrap(), z);
+        assert_eq!(f.cycles.borrow().len(), 1);
+        let p = f.page(17, b).unwrap();
+        let mut other = f.page(18, b).unwrap();
+        let x = unit(3, 1);
+        assert!(p.projections.borrow().is_empty());
+        let first = f.project(17, &p, -16, &x, b).unwrap();
+        assert_eq!(first, f.project(17, &p, -16, &x, b).unwrap());
+        assert_eq!(p.projections.borrow().len(), 1);
+        assert!(other.projections.get_mut().is_empty());
+        let g = Filtered::read(&base, b).unwrap();
+        assert!(g.cycles.borrow().is_empty());
+        let mut changed = base;
+        changed["complex"]["d"][0][2] = json!("0");
+        let g = Filtered::read(&changed, b).unwrap();
+        assert_ne!(g.cycles(-16, 33, b).unwrap(), z);
+        // No reduction is needed for zero inputs. A nonzero vector
+        // outside the destination denominator must still be rejected.
+        assert!(f.project(17, &p, 17, &x, b).is_err());
+        assert!(f.project(17, &p, 17, &vec![int(0); 3], b).is_ok());
     }
 }

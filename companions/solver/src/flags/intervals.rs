@@ -1,6 +1,6 @@
 //! Incidence in the original dual space. Interval indices refer to the
 //! essential bands of the checked profile and include both end indices.
-use super::bands::{annihilator, columns, positive, profile, reduce, Bands, Columns, Profile};
+use super::bands::{annihilator, columns, eye, positive, profile, reduce, Bands, Columns, Profile};
 use crate::Meter;
 use num_rational::BigRational as Q;
 use num_traits::Zero;
@@ -61,20 +61,39 @@ fn table(p: &Profile, grades: &[i32], b: &mut Meter) -> Result<Vec<Interval>, St
             .collect();
         for last in first..m {
             let mut levels: Vec<Intersection> = Vec::new();
-            for (&grade, space) in grades.iter().zip(&mut active) {
-                if first < last {
-                    *space = intersect(n, space, &p.spaces[last][grade as usize - 1], b)?;
+            // Coalesce only identical consecutive pairs of ordered input
+            // spaces, then restore every requested inclusion in order.
+            if first < last {
+                let incoming = |k: usize| &p.spaces[last][grades[k] as usize - 1];
+                let mut start = 0;
+                while start < grades.len() {
+                    let mut end = start + 1;
+                    while end < grades.len()
+                        && active[start] == active[end]
+                        && incoming(start) == incoming(end)
+                    {
+                        end += 1;
+                    }
+                    let space = intersect(n, &active[start], incoming(start), b)?;
+                    active[start..end].fill(space);
+                    start = end;
                 }
+            }
+            for (&grade, space) in grades.iter().zip(&active) {
                 let inclusion = if let Some(lower) = levels.last() {
-                    let c = reduce(n, &lower.basis, space, b)?;
-                    if !c.selected.is_empty() {
-                        return Err("rejected: incompatible levels".into());
+                    if &lower.basis == space {
+                        Some(eye(space.len()))
+                    } else {
+                        let c = reduce(n, &lower.basis, space, b)?;
+                        if !c.selected.is_empty() {
+                            return Err("rejected: incompatible levels".into());
+                        }
+                        let mut map = vec![vec![Q::zero(); lower.basis.len()]; space.len()];
+                        for (i, j, v) in c.coefficients.entries() {
+                            map[*j][*i] = v.clone();
+                        }
+                        Some(map)
                     }
-                    let mut map = vec![vec![Q::zero(); lower.basis.len()]; space.len()];
-                    for (i, j, v) in c.coefficients.entries() {
-                        map[*j][*i] = v.clone();
-                    }
-                    Some(map)
                 } else {
                     None
                 };
@@ -168,10 +187,16 @@ fn check_bars(p: &Profile, bars: &[Bar], b: &mut Meter) -> Result<(), String> {
         }
         columns(n, std::slice::from_ref(&bar.vector), 4096, b)?;
     }
+    let defining = p
+        .spaces
+        .iter()
+        .map(|spaces| annihilator(n, &spaces[0], b))
+        .collect::<Result<Vec<_>, _>>()?;
     for first in 0..p.spaces.len() {
         let mut equations = Vec::new();
-        for last in first..p.spaces.len() {
-            equations.extend(annihilator(n, &p.spaces[last][0], b)?);
+        for (last, forms) in defining.iter().enumerate().skip(first) {
+            b.charge(1 + n * forms.len())?;
+            equations.extend_from_slice(forms);
             let space = annihilator(n, &equations, b)?;
             b.charge(1 + bars.len() * (1 + n))?;
             let active: Columns = bars

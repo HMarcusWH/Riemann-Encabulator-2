@@ -12,6 +12,7 @@ from ._client import (
     VerifierProtocolError,
     VerifierTimeout,
 )
+from .manifest import pack_manifest, replay_manifest
 from ._wire import canonical_bytes, filter_bounds_goal, filter_goal, rational
 from .source_interval import (
     SourceIntegralLimits,
@@ -37,6 +38,8 @@ __all__ = [
     "canonical_bytes",
     "filter_bounds_goal",
     "filter_goal",
+    "pack_manifest",
+    "replay_manifest",
     "rational",
     "verify_polynomial_source_integral",
 ]

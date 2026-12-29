@@ -134,21 +134,21 @@ fn schur_block(s: &V, n: i32, m: &mut Meter) -> Res<V> {
     )
 }
 
-fn induce(from: &V, to: &V, map: V, m: &mut Meter) -> Res<V> {
+fn induce(from: &V, to: &V, map: V, r: usize, m: &mut Meter) -> Res<V> {
     let (a, b) = (&from["goal"], &to["goal"]);
     let witness = leaf(
         json!({"format":GOAL,"kind":"spectral.page","method":"filtered_lifts",
-       "ring":"Q","page":1,"complex":a["complex"],"filtration":a["filtration"],
+       "ring":"Q","page":r,"complex":a["complex"],"filtration":a["filtration"],
        "target":{"complex":b["complex"],"filtration":b["filtration"]},"map":map}),
         m,
     )?;
     let c = conclusion(&witness);
-    let e1 = page(from, 1)?;
+    let e1 = page(from, r)?;
     need(
         c["map_rank"] == e1[1]
             && c["dimension"] == e1[1]
             && c["d_rank"] == e1[2]
-            && c["next_dimension"] == page(from, 2)?[1],
+            && c["next_dimension"] == page(from, r + 1)?[1],
         "page comparison rank",
     )?;
     Ok(witness)
@@ -184,12 +184,14 @@ fn inverse_maps(a: &V, b: &V, n: usize, m: &mut Meter) -> Res<()> {
 fn schur_pages(data: &V, m: &mut Meter) -> Res<V> {
     fields(data, "source block")?;
     let s = &data["source"];
+    let receipt = prepare(s, m)?;
+    let mut result = compare(s, &receipt, &data["block"], 1, m)?;
+    result["schur"] = receipt;
+    Ok(result)
+}
+
+pub(super) fn prepare(s: &V, m: &mut Meter) -> Res<V> {
     fields(s, "kind ring weights differentials degree pivot rhs index")?;
-    let n = int(&data["block"], -1_000_000, 1_000_000)?;
-    need(
-        !s["index"].is_null() || n == 0,
-        "finite source has only block zero",
-    )?;
     let x = array(&s["weights"])?;
     let mut size = 0;
     for row in x {
@@ -200,6 +202,20 @@ fn schur_pages(data: &V, m: &mut Meter) -> Res<V> {
     let mut cert = schur::solve(&normalized, m)?;
     schur::check(&normalized, &cert, m)?;
     let root = composition::integral::conclusion(s, &cert)?;
+    let obj = cert.as_object_mut().ok_or("Schur evidence")?;
+    let response = json!({"smith":obj.remove("smith"),"response":obj.remove("response")});
+    Ok(json!({"root":root,"response":response,"contraction":cert}))
+}
+
+pub(super) fn compare(s: &V, receipt: &V, block: &V, r: usize, m: &mut Meter) -> Res<V> {
+    let n = int(block, -1_000_000, 1_000_000)?;
+    need(
+        !s["index"].is_null() || n == 0,
+        "finite source has only block zero",
+    )?;
+    need((1..=63).contains(&r), "comparison page outside 1..63")?;
+    let x = array(&s["weights"])?;
+    let (root, cert) = (&receipt["root"], &receipt["contraction"]);
     let cancelled = idx(&root["cancelled"], 6)?;
     let reduced = &root["reduced"];
     let y = array(&reduced["weights"])?;
@@ -223,9 +239,21 @@ fn schur_pages(data: &V, m: &mut Meter) -> Res<V> {
             "different transferred page ranks",
         )?;
     }
-    let projection = induce(&before, &after, assemble(&cert["projection"], x, y, 0)?, m)?;
-    let inclusion = induce(&after, &before, assemble(&cert["inclusion"], y, x, 0)?, m)?;
-    for (r, key) in [(1, "page"), (2, "next")] {
+    let projection = induce(
+        &before,
+        &after,
+        assemble(&cert["projection"], x, y, 0)?,
+        r,
+        m,
+    )?;
+    let inclusion = induce(
+        &after,
+        &before,
+        assemble(&cert["inclusion"], y, x, 0)?,
+        r,
+        m,
+    )?;
+    for (r, key) in [(r, "page"), (r + 1, "next")] {
         inverse_maps(
             &proof(&projection)["comparison"][key],
             &proof(&inclusion)["comparison"][key],
@@ -233,11 +261,8 @@ fn schur_pages(data: &V, m: &mut Meter) -> Res<V> {
             m,
         )?;
     }
-    let obj = cert.as_object_mut().ok_or("Schur evidence")?;
-    let response = json!({"smith":obj.remove("smith"),"response":obj.remove("response")});
     Ok(
-        json!({"schur":{"root":root,"response":response,"contraction":cert},
-        "pages":before,"reduced_pages":after,"projection":projection,"inclusion":inclusion,
+        json!({"pages":before,"reduced_pages":after,"projection":projection,"inclusion":inclusion,
         "summary":{"scope":"selected_rational_block","block":n,"cancelled":cancelled,
         "status":if cancelled==0 {"no_cancellation"} else {"compressed"},
         "integral_member":root["image_member"],"from_page":1,

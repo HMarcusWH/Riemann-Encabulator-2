@@ -30,7 +30,7 @@ class Solver(unittest.TestCase):
         self.assertIn("case_replay", names)
         self.assertEqual(len(names), 9)
         catalogue = cases.case_adapters()
-        self.assertEqual(catalogue["count"], 82)
+        self.assertEqual(catalogue["count"], 84)
         methods = [m for entry in catalogue["adapters"] for m in entry.get("methods", ())]
         self.assertEqual(len(methods), 54)
         self.assertEqual(set(methods), {r["id"] for r in CHECK.ROUTES})

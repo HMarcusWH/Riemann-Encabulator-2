@@ -419,31 +419,63 @@ fn integral(a: &Mat, b: &[Q], work: &mut Budget) -> Res<Value> {
 }
 fn batch(a: &Mat, rhs: &[Vec<Q>], work: &mut Budget) -> Res<Vec<Cert>> {
     let t = Mat::from_columns(a.rows(), rhs).map_err(problem)?;
+    // The local constructor has already replayed the identities. The route
+    // checker separately verifies each returned solution or separating row.
     let c = lin::certify_reduction_shared(a, &t, work).map_err(problem)?;
-    lin::check_reduction(a, &t, &c, work).map_err(problem)?;
-    let mut out = Vec::new();
-    for j in 0..rhs.len() {
-        work.charge(
-            (a.rows()
-                + a.columns()
-                + c.coordinates.nonzeros()
-                + c.duals.nonzeros()
-                + c.coefficients.nonzeros()) as u64,
-        )
-        .map_err(problem)?;
-        let mut unit = vec![Q::zero(); rhs.len()];
-        unit[j] = Q::from_integer(1.into());
-        if let Some(i) = c.coordinates.apply(&unit).iter().position(|v| !v.is_zero()) {
-            let mut u = vec![Q::zero(); c.duals.rows()];
-            u[i] = Q::from_integer(1.into());
-            out.push(Cert::Inconsistent(c.duals.apply_left(&u)))
+    work.charge(
+        (rhs.len()
+            + c.coordinates.nonzeros()
+            + c.duals.nonzeros()
+            + c.coefficients.nonzeros()
+            + c.duals.rows()) as u64,
+    )
+    .map_err(problem)?;
+    // Row-major entries give the first nonzero residual row for every
+    // target in one pass. Index the duals once, including any repeated hits.
+    let mut first = vec![None; rhs.len()];
+    for (i, j, _) in c.coordinates.entries() {
+        first[*j].get_or_insert(*i);
+    }
+    let mut rows = vec![vec![]; c.duals.rows()];
+    for (i, j, x) in c.duals.entries() {
+        rows[*i].push((*j, x));
+    }
+    let mut out = Vec::with_capacity(rhs.len());
+    for obstruction in first {
+        if let Some(i) = obstruction {
+            work.charge((a.rows() + rows[i].len()) as u64)
+                .map_err(problem)?;
+            let mut y = vec![Q::zero(); a.rows()];
+            for &(j, x) in &rows[i] {
+                y[j] = x.clone();
+            }
+            out.push(Cert::Inconsistent(y))
         } else {
-            out.push(Cert::Solution(c.coefficients.apply(&unit)))
+            work.charge(a.columns() as u64).map_err(problem)?;
+            out.push(Cert::Solution(vec![Q::zero(); a.columns()]))
+        }
+    }
+    for (i, j, x) in c.coefficients.entries() {
+        if let Cert::Solution(v) = &mut out[*j] {
+            v[*i] = x.clone();
         }
     }
     Ok(out)
 }
 impl System {
+    /// Borrow the canonical, sorted equations so a panel proposer never
+    /// reconstructs row order, cancelled rows or the certificate bindings.
+    pub(crate) fn panel_data(&self) -> Res<(&Mat, &[Q])> {
+        if self.integral || self.batch {
+            return Err("expected a single rational panel system".into());
+        }
+        Ok((&self.matrix, &self.rhs[0]))
+    }
+    pub(crate) fn panel_leaf(&self, cert: &Cert) -> Res<Value> {
+        let (a, b) = self.panel_data()?;
+        Ok(leaf(&hash(a.canonical().as_bytes()), b, cert))
+    }
+
     pub(crate) fn shape(&self) -> Value {
         json!({"rows":self.keys.len(),"columns":self.matrix.columns(),"entries":self.matrix.nonzeros()})
     }
@@ -582,5 +614,39 @@ impl System {
     }
     pub(crate) fn key_hash(&self) -> String {
         crate::digest(&json!(self.keys))
+    }
+}
+
+#[cfg(test)]
+mod indexed_batch_tests {
+    use super::*;
+    #[test]
+    fn mixed_targets_replay_and_reject_moved_witnesses() {
+        let q = |x: i32| Q::from_integer(x.into());
+        let a = Mat::from_columns(
+            4,
+            &[vec![q(1), q(0), q(0), q(0)], vec![q(0), q(1), q(0), q(0)]],
+        )
+        .unwrap();
+        for count in [1, 16, 64] {
+            let rhs: Vec<_> = (0..count)
+                .map(|j| vec![q(j + 1), q(-j), q(j % 2), q((j / 2) % 2)])
+                .collect();
+            let mut work = Budget::new(1_000_000);
+            let result = batch(&a, &rhs, &mut work).unwrap();
+            assert_eq!(result.len(), rhs.len());
+            for (j, (v, cert)) in rhs.iter().zip(&result).enumerate() {
+                let mut check = Budget::new(1_000_000);
+                lin::check_solve(&a, v, cert, &mut check).unwrap();
+                assert_eq!(matches!(cert, Cert::Solution(_)), j % 4 == 0);
+                let mut bad = cert.clone();
+                match &mut bad {
+                    Cert::Solution(t) | Cert::Inconsistent(t) => t[0] += q(1),
+                }
+                assert!(lin::check_solve(&a, v, &bad, &mut check).is_err());
+            }
+            eprintln!("mixed batch count={count} work={}", work.used());
+            assert!(batch(&a, &rhs, &mut Budget::new(work.used() - 1)).is_err());
+        }
     }
 }
