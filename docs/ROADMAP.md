@@ -4,7 +4,7 @@ The [alpha.11 release](RELEASE_STATUS.md#alpha11-release-evidence) includes all 
 
 ## Current release work
 
-The alpha.11 selection adds [kernel projection](adr/kernel-projection.md), bringing the bounded core to 207 contracts. Alpha.10 added [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 52 methods for 39 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.11 procedure](ALPHA11_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+The alpha.11 selection adds [kernel projection](adr/kernel-projection.md), bringing the bounded core to 207 contracts. Alpha.10 added [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 54 methods for 41 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.11 procedure](ALPHA11_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Available in the checkout
 

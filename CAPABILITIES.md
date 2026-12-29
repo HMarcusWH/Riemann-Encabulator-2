@@ -2,7 +2,7 @@
 
 For alpha.11, see [composition coverage](docs/ALPHA11-COVERAGE.md). The tables distinguish native construction, independent arithmetic review and per-instance Lean support. A model can start with one filtered complex and [derive its convergence question](docs/ALPHA11.md).
 
-The [solver guide](docs/SOLVER.md) covers the 52 methods in the alpha.11 checkout, corresponding scopes and the executable replay test. Start with `goal_plan` to see which method can answer a question. See [Boardman convergence](docs/BOARDMAN.md) for towers, crossing differentials and whole-plane obstructions.
+The [solver guide](docs/SOLVER.md) covers the 54 methods in the current checkout, corresponding scopes and the executable replay test. Start with `goal_plan` to see which method can answer a question. See [Boardman convergence](docs/BOARDMAN.md) for towers, crossing differentials and whole-plane obstructions.
 
 Choose the result you need first. The tables below describe the inputs, the implementation to run and the evidence to keep.
 
@@ -119,7 +119,7 @@ The [composition registry](companions/solver/data/composition.json) specifies wh
 
 ## Portable research cases
 
-The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **80 replay adapters**. Use `case_propose` for the [19 direct proposals](companions/discovery/CASE-PROPOSALS.md). The [solver catalogue](companions/solver/data/catalogue.json) adds 39 goal types across 52 methods. Use `goal_plan` to inspect prerequisites and `goal_solve` to construct and replay a result. Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
+The [current checkout](docs/GETTING_STARTED.md#replay-a-case-from-current-source) provides **82 replay adapters**. Use `case_propose` for the [19 direct proposals](companions/discovery/CASE-PROPOSALS.md). The [solver catalogue](companions/solver/data/catalogue.json) adds 41 goal types across 54 methods. Use `goal_plan` to inspect prerequisites and `goal_solve` to construct and replay a result. Use `case_adapters` to inspect each input, runtime dependency and supported inference. A replay-only adapter needs a witness from another producer.
 
 | Task | Entry point | What to keep |
 | --- | --- | --- |
