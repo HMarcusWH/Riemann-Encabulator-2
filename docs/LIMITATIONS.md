@@ -1,5 +1,7 @@
 # Limitations
 
+The [alpha.11 coverage table](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) gives the supported target, assembly and evidence for each route. Automatic causal search has a width limit of seven. A supplied pivot has a separate bound of 42 and an additional work cap. Infinite-support and finite-support inputs can give opposite answers for the same coefficients. Finite-field K predictions require an external comparison. A bounded operad action alone gives no extension to arbitrary arity.
+
 Keep the original question with the evidence. A mathematical result applies to the target, domain and assumptions the checker actually used. [Worked examples](MATHEMATICAL_FOUNDATIONS.md#worked-examples) illustrate how changing one of these changes the conclusion.
 
 ## Choosing a component

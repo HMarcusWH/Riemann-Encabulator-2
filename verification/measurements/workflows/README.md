@@ -1,4 +1,8 @@
-# Alpha.10 and MCP 0.8.0 qualification
+# Workflow qualification
+
+The [current rankings](current.json) cover the 78-guide catalogue in alpha.11 and MCP 0.9.0. [Seven new development questions](alpha11.json) exercise W64–W70. Each ranked its expected guide first. The earlier prompt sets retained their first-choice scores and their top-three coverage. [Alpha.11 evidence and limitations](../alpha11/README.md).
+
+## Alpha.10 and MCP 0.8.0 qualification
 
 These are local candidate measurements from 28 December 2026. A checked negative decision can settle a question. An unavailable theorem, exhausted search or refused proof cannot. The [release record](../../../docs/RELEASE_STATUS.md) tracks availability separately.
 

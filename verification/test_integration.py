@@ -9,7 +9,7 @@ import replay_integration as r
 class Integration(unittest.TestCase):
     def setUp(self):
         self.identity = ('a' * 40, 'b' * 40, '123', '1', 'c' * 40)
-        installed = r.read(r.QA / 'filter/alpha11-receipts.json')
+        installed = r.read(r.FILTER_RECEIPTS)
         installed.update(nativeSha256='1'*64, wasiSha256='2'*64, wheelSha256='3'*64, archiveSha256=None)
         detail = {'delivery': installed, 'spectral': r.SPECTRAL}
         self.rows = [r.lane(s, h, deepcopy(detail.get(s, {})), *self.identity) for s, h in r.LANES]
@@ -24,14 +24,14 @@ class Integration(unittest.TestCase):
         from check_python_proof_sdk import verifier_source_digest
 
         # Cargo.lock is part of the verifier identity, even for a version-only change.
-        pins = r.read(r.QA / 'filter/alpha11-receipts.json')
+        pins = r.read(r.FILTER_RECEIPTS)
         self.assertEqual(pins['verifierSourceSha256'],
                          verifier_source_digest(r.ROOT / 'companions/proof-verifier'),
                          'Rebuild and review the filter receipts with the delivery replay')
 
     def test_archive_survives_candidate_replay(self):
         old = r.read(r.QA / 'filter/receipts.json')
-        current = r.read(r.QA / 'filter/alpha11-receipts.json')
+        current = r.read(r.FILTER_RECEIPTS)
         self.assertNotEqual(old['verifierSourceSha256'], current['verifierSourceSha256'])
         for record in (old, current):
             for key in ('verifierSourceSha256', 'receiptSha256'):

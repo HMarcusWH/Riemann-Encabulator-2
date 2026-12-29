@@ -1059,10 +1059,10 @@ data-family="08 / Convergence criteria">
 data-family="09 / Source proofs and linked operations">
 <p class="eyebrow">W64 · 09 / Source proofs and linked operations · ready</p>
 <h2><a href="#W64">Derive convergence from a contraction</a></h2>
-<p>Use composition:contracted_convergence with contraction_to_couple_v1. Check request_actions and keep formal enabled. Use linked_review for the J06 v2 reduction prefix and again after solving. Resume a stopped search with its own checkpoint and larger limits.</p><p class="review">Check source_sha256, target, formal_scope and the independent Lean receipt. A stopped prefix has four remaining obligations.</p>
+<p>Use composition:contracted_convergence with contraction_to_couple_v1. Check request_actions and keep formal enabled. Use linked_review for the J06 v2 reduction prefix and again after solving. Resume a stopped search with its own checkpoint and larger limits. If a residual prevents a decision, automatic rank zero permits backtracking. A prescribed pivot stays fixed.</p><p class="review">Check source_sha256, target, formal_scope and the independent Lean receipt. A stopped prefix has four remaining obligations.</p>
 <details><summary>Calls and evidence</summary>
 <dl><dt>engine_status guide</dt><dd><code>workflow:W64</code></dd>
-<dt>Inputs</dt><dd>one graded integral cochain complex, colimit target and limits</dd>
+<dt>Inputs</dt><dd>one graded integral cochain complex, target direction, permitted rules and work limits</dd>
 
 <dt>Profiles</dt><dd><code>solver-composition</code></dd>
 <dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code><code>linked_review</code></dd><dt>compositions</dt><dd><code>contracted_convergence</code></dd>
@@ -1073,7 +1073,7 @@ data-family="09 / Source proofs and linked operations">
 data-family="09 / Source proofs and linked operations">
 <p class="eyebrow">W65 · 09 / Source proofs and linked operations · ready</p>
 <h2><a href="#W65">Compare sums, products and completions</a></h2>
-<p>Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two. For a delayed matrix, inspect the kernel basis at couples.kernel. The rational check DP = 0 and P + BD = I can be replayed as ctr:SOLVER-KERNEL-PROJECTION.</p><p class="review">Require support preservation for sums. A nonpolynomial inverse blocks that pivot. Only a source refutation proves failure.</p>
+<p>Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two. For a delayed matrix, inspect the kernel basis at couples.kernel. The rational check DP = 0 and P + BD = I can be replayed as ctr:SOLVER-KERNEL-PROJECTION. For increasing ranks over Z/2, use the alternate subject in composition:variable_lag.</p><p class="review">Require support preservation for sums. A nonpolynomial inverse blocks that pivot. Only a source refutation proves failure.</p>
 <details><summary>Calls and evidence</summary>
 <dl><dt>engine_status guide</dt><dd><code>workflow:W65</code></dd>
 <dt>Inputs</dt><dd>fixed integral causal bands and a separate request per assembly</dd>

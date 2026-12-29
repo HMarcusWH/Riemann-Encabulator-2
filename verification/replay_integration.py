@@ -13,6 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 QA = ROOT / 'qa/integration'
+FILTER_RECEIPTS = QA / 'filter/alpha11-receipts.json'
 D = ROOT / 'companions/discovery'
 V = ROOT / 'verification'
 PY = [sys.executable, '-B']
@@ -187,7 +188,7 @@ def delivery(work, staging):
     replay_words(work, consumer)
     replay_weighted_words(work, consumer)
     node = last('node', consumer, 'filters', cases)
-    ref = read(QA / 'filter/alpha11-receipts.json')
+    ref = read(FILTER_RECEIPTS)
     expected = [{k: v for k, v in r.items() if k != 'receiptSha256'} for r in ref['records']]
     require(node == dict(count=9, filters=expected), 'npm work or evidence disagreement')
     for row in expected:
@@ -301,7 +302,7 @@ def required(shard):
 
 
 def check_delivery(d, archive=None):
-    pins = read(QA / 'filter/alpha11-receipts.json')
+    pins = read(FILTER_RECEIPTS)
     require(pins['receiptSha256'] == hashlib.sha256(wire(pins['records'])).hexdigest(), 'invalid replay pins')
     require(d['archiveSha256'] == archive, 'staged source drift')
     extra = {'nativeSha256', 'wasiSha256', 'wheelSha256'}

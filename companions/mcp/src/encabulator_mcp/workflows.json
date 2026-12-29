@@ -2771,14 +2771,18 @@
       "title": "Derive convergence from a contraction",
       "family": "09 / Source proofs and linked operations",
       "status": "ready",
-      "inputs": "one graded integral cochain complex, colimit target and limits",
-      "actions": "Use composition:contracted_convergence with contraction_to_couple_v1. Check request_actions and keep formal enabled. Use linked_review for the J06 v2 reduction prefix and again after solving. Resume a stopped search with its own checkpoint and larger limits.",
+      "inputs": "one graded integral cochain complex, target direction, permitted rules and work limits",
+      "actions": "Use composition:contracted_convergence with contraction_to_couple_v1. Check request_actions and keep formal enabled. Use linked_review for the J06 v2 reduction prefix and again after solving. Resume a stopped search with its own checkpoint and larger limits. If a residual prevents a decision, automatic rank zero permits backtracking. A prescribed pivot stays fixed.",
       "review": "Check source_sha256, target, formal_scope and the independent Lean receipt. A stopped prefix has four remaining obligations.",
       "aliases": [
         "contraction to couple",
         "graded cohomology",
         "source theorem",
-        "J06 v2"
+        "J06 v2",
+        "source complex",
+        "contraction of a filtered complex",
+        "pivot backtracking",
+        "convergence from a reduction"
       ],
       "tools": [
         "composition_plan",
@@ -2806,7 +2810,7 @@
       "family": "09 / Source proofs and linked operations",
       "status": "ready",
       "inputs": "fixed integral causal bands and a separate request per assembly",
-      "actions": "Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two. For a delayed matrix, inspect the kernel basis at couples.kernel. The rational check DP = 0 and P + BD = I can be replayed as ctr:SOLVER-KERNEL-PROJECTION.",
+      "actions": "Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two. For a delayed matrix, inspect the kernel basis at couples.kernel. The rational check DP = 0 and P + BD = I can be replayed as ctr:SOLVER-KERNEL-PROJECTION. For increasing ranks over Z/2, use the alternate subject in composition:variable_lag.",
       "review": "Require support preservation for sums. A nonpolynomial inverse blocks that pivot. Only a source refutation proves failure.",
       "aliases": [
         "partial sums",
@@ -2814,7 +2818,12 @@
         "nonpolynomial inverse",
         "causal support",
         "variable_lag",
-        "countable_sweep"
+        "countable_sweep",
+        "direct sum",
+        "Schur complement",
+        "completion of a sum",
+        "changing rank",
+        "cyclic streams"
       ],
       "tools": [
         "composition_plan",
@@ -2853,7 +2862,9 @@
         "Koszul panel",
         "shared tensor",
         "simultaneous lift",
-        "congruence separator"
+        "congruence separator",
+        "joint signed lift",
+        "graded tensor equations"
       ],
       "tools": [
         "composition_plan",
@@ -2886,7 +2897,10 @@
         "tower section",
         "polynomial right inverse",
         "specialize formula",
-        "product_difference"
+        "product_difference",
+        "specialize a convergence condition",
+        "two-state shift",
+        "square reset"
       ],
       "tools": [
         "composition_plan",
@@ -2921,7 +2935,9 @@
       "aliases": [
         "LP to support",
         "signed variables",
-        "portable optimum"
+        "portable optimum",
+        "signed support",
+        "support lower bound"
       ],
       "tools": [
         "linked_review"
@@ -2947,7 +2963,9 @@
         "Grothendieck class",
         "split K0",
         "Smith representatives",
-        "finite_field_prediction"
+        "finite_field_prediction",
+        "split relations",
+        "class comparison"
       ],
       "tools": [
         "composition_plan",
@@ -2983,7 +3001,10 @@
         "cup one",
         "coherent product",
         "arity four",
-        "strict_augmentation"
+        "strict_augmentation",
+        "operad action",
+        "page product",
+        "filtered operad"
       ],
       "tools": [
         "goal_plan",

@@ -48,7 +48,10 @@ def score(split):
 def measure():
     sizes = [len(wire(guidance.lookup(row["profiles"][0],"workflow:"+key)))
              for key,row in workflows.catalogue()["workflows"].items()]
-    results = {key:score(key) for key in ("development","held-out")}
+    results = {key:score(key) for key in ("development","held-out","alpha11")}
+    new = results["alpha11"]
+    if new["routable"] != 7 or new["top3"] != 7:
+        raise ValueError("alpha.11 workflows missing from discovery")
     d = results["development"]
     if d["routable"] != 28 or d["first"] < 24 or d["top3"] < 27 or d["stops"] != 4:
         raise ValueError("development regression")

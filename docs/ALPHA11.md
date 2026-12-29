@@ -72,12 +72,26 @@ For the supported product and completion models, the all-level delay theorem giv
 
 ## Changing ranks, torsion and sparse resets
 
-The [three-term example](../companions/boardman/lean/TorsionLag.lean) works in degreewise products of `(Z/2)^(n+1)`. Both adjacent differentials are nonzero. Lean checks the quotient, the strictly earlier correction, the filtered inverse and both changes of basis. The rectangular transition drops the last coordinate. Extending by zero supplies a simultaneous solution for every right side. This example is a Lean theorem. The stream request language below takes integer coefficients.
+The [three-term example](../companions/boardman/lean/TorsionLag.lean) works in degreewise products of `(Z/2)^(n+1)`. Both adjacent differentials are nonzero. Lean checks the quotient, the strictly earlier correction, the filtered inverse and both changes of basis. The rectangular transition drops the last coordinate. Extending by zero supplies a simultaneous solution for every right side. To run it, obtain the request and `alternate_subject` from `engine_status` with guide `composition:variable_lag`. Replace the entire subject with this object before planning.
+
+```json
+{"kind":"variable_lag","ring":"Z","model":"growing_cyclic_v1","rank":"n+1","relation":"2","assembly":"product","diagonal":"1"}
+```
+
+The integral equation for a right inverse at the initial quotient is $d x = 1 \pmod{2}$. The formal checker recompiles the five pinned modules and verifies the all-level result. Diagonal `"1"` yields `three_term_elimination`. With diagonal `"0"`, the initial component of every image vanishes. The checker returns `no_right_inverse_at_zero` and an integral separator modulo two. This model fixes the lag, presentation and product support. Other input formats retain their own coefficient rules.
 
 * On `product_difference` use `"transition":{"law":"square_reset","start":64,"between":"2"}`. Transition maps are zero at 64 plus a perfect square, and multiplication by two elsewhere. Every coordinate reaches a reset in finitely many steps. Lean constructs the solution by backward substitution and proves independence of the cutoff. The tower has no section at a reset.
 * On `variable_lag` use `"head":["0","-3","4"],"square_sign":true` to override the initial lag weights and negate the entire output at square indices. Level zero has no predecessor. The square twist is an involution. `countable_sweep` accepts an exceptional head with `square_sign=false`.
 * In each finite colimit proof, `cycleTower` gives product-difference surjectivity on the actual source cycle tower, at every filtration level. It uses the checked upper bound on the original complex.
 * In J05 v2, `tensor_to_split` carries a common integral coefficient into a specified finite split class comparison. A different valid comparison fails the link. `quotient_comparison`, `overlap` and `global_vanishing` remain separate.
+
+## When the first pivot fails
+
+For an automatic product pivot set `cells` to `[[0,2,2]]`. Take the source matrix
+$D(z)=\begin{pmatrix}1+17z&1\\1&1\end{pmatrix}$.
+The first scalar pivot is a power series unit. Its residual $17z/(1+17z)$ does not fit the single-delay rule. The next pivot at row zero and column one leaves $-17z$, with one free head coordinate and repeated torsion of order 17. The installed test reaches this verdict in six attempts. A one-attempt interruption retains the first reduction. Restart checks that prefix, charges the earlier work and uses the next pivot.
+
+Inspect `trace` for `backtrack` and remaining work. Only the chosen minor belongs to the final inference. A positive prescribed pivot width fixes the source coordinates. Setting `cells` to `[[1,1,1]]` on this example leaves `residual_model` open. [Regression](../companions/solver/tests/alpha11/test_search.py) · [Installed examples](../verification/measurements/alpha11/results/installed.jsonl)
 
 ## External Rust client
 
@@ -98,6 +112,9 @@ The [consumer](../companions/solver/tests/alpha11/consumer.rs) parses F2, inspec
 python -IBS companions/solver/tests/alpha11/stdio_gate.py \
   --producer "$PRODUCER_PYTHON" --reviewer "$REVIEWER_PYTHON" \
   --native "$NATIVE" --lean "$LEAN" --out alpha11-evidence
+python -IBS companions/solver/tests/alpha11/test_installed.py \
+  --producer "$PRODUCER_PYTHON" --reviewer "$REVIEWER_PYTHON" \
+  --native "$NATIVE" --lean "$LEAN" --out alpha11-extensions
 python -IBS companions/solver/tests/alpha11/test_lean.py "$LEAN"
 python -IBS companions/solver/tests/alpha11/test_sources.py "$cli" "$LEAN"
 python -IBS companions/solver/tests/alpha11/test_streams.py "$cli" "$LEAN"
@@ -109,4 +126,4 @@ python -IB companions/solver/tests/test_linked_workflow.py "$cli"
 python -IB verification/measurements/pr64/closure.py --mcp
 ```
 
-The historical 48-proof replay measures preservation. Keep it separate from fresh solves, the launch examples and any future sealed evaluation. This branch is development work. Publication requires independent qualification of the final tree, scope and release workflows.
+The [measurement guide](../verification/measurements/alpha11/README.md) separates historical replay, fresh solves, altered proofs, client trials and timings. The [implementation record](ALPHA11-IMPLEMENTATION.md) maps each package to its tests and limits. This branch is development work. Publication requires independent qualification of the final tree, scope and release workflows.

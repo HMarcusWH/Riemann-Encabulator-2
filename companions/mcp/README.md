@@ -4,6 +4,8 @@
 
 **Development checkout** · See the [alpha.11 installed workflow](../../docs/ALPHA11.md) for the eleven-tool solver-composition profile, formal replay, checkpoints and linked review. The published 0.8.0 wheel and tag retain their original inventory.
 
+In the `solver-composition` profile, ask `engine_status` for `composition:contracted_convergence` to inspect automatic pivot selection, or `composition:variable_lag` for the changing-rank example. Save the original request, plan, proof and verification. Check them with a separate installation. The [campaign records](../../verification/measurements/alpha11/README.md) include fresh-session examples and deliberate stops.
+
 Use an AI client to ask a mathematical question, try a method and check the returned evidence. **[MCP 0.8.0 and Rust 2.0.0-alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10)** share [one revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee). Choose the [full Linux bundle](#use-the-tested-linux-bundle), the [Python wheel](#install-the-wheel) or the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.10).
 
 | What you need | Start here | Check |
