@@ -1,6 +1,6 @@
 # Conjecture and verify recurrence laws
 
-[crates.io · 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.11) · [API](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.11/riemann_encabulator_theorems/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/companions/theorems/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.11) · [API](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.11/riemann_encabulator_theorems/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/companions/theorems/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
 
 Fit an integer recurrence to samples and check whether it holds for every future step of a supplied linear model. Screen stored laws before falling back to direct search. Since alpha.8, `classify` reports validity and minimality separately, so an overflow in one never hides a proof of the other.
 
@@ -35,4 +35,4 @@ The example checks the fitted law and its minimality against the supplied model.
 
 A prefix fit is a candidate. Retain the transition, initial state and output used to verify it.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.11) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/80c9824d1fd9c742f3528eb843aa18f6d33a7a43/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.11) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points)

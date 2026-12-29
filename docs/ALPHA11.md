@@ -70,6 +70,17 @@ For the supported product and completion models, the all-level delay theorem giv
 | [finite_field_prediction](../companions/solver/examples/composition/finite_field_prediction.json) | The order-eight example concerns the arithmetic prediction for degree three over the field of three elements. The group comparison is an explicit premise. Asking for an unconditional comparison stays open. |
 | [strict_augmentation](../companions/solver/examples/composition/strict_augmentation.json) | Integer coefficients represent the degree-zero rational line, or zero and one represent the binary line. The binary constant determines higher powers. Positive-dimensional cells act by zero. No coherent extension of arbitrary input tables is inferred. |
 
+## External Rust client
+
+The [SDK builder](../verification/measurements/alpha11/sdk.py) packages the [typed client](../companions/solver/src/client.rs), the private solver and its local dependencies with a locked example application. Use the Python executable from a clean installation of the matching MCP 0.9.0 wheel. The SDK stays separate from the twelve registry crates. Cargo needs its third-party dependency cache for offline builds.
+
+```sh
+python -IBS verification/measurements/alpha11/sdk.py --out solver-sdk.zip \
+  --python "$REVIEWER_PYTHON" --lean "$LEAN" --offline
+```
+
+The [consumer](../companions/solver/tests/alpha11/consumer.rs) parses F2, inspects the alternatives and handles an open search separately. Native arithmetic review returns `requires_lean`. The installed reviewer binds the supplied candidate to its exact question, audits the formal proof and replays its receipt without a producer. The application supplies the executable paths. Use `objective_met` to distinguish a positive proof from a verified obstruction.
+
 ## Reproduce the gates
 
 [The installed runner](../companions/solver/tests/alpha11/stdio_gate.py) requires two fresh installations of the same wheel. It starts subprocesses outside the checkout, with a producer-free reviewer. `--out` retains the statements, receipts, budgets, candidate and original request. The expected fixed-rule split is nine positive, one negative and two open. The additional IF2-P control refutes convergence by a separate projected cokernel rule. It has the same source as IF2 and a different objective.

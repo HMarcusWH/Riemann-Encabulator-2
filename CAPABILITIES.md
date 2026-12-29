@@ -52,7 +52,7 @@ The bounded core has no dependencies, uses `no_std`, forbids unsafe code and all
 | `trace-rank` / `trace_rank` | Two exact traces, squared Frobenius norm, positive-index cap and supplied relative weight $\lambda\ge1$ | Conditional rank lower bound | Rust evaluates the given weight and basic consistency. Matrix realization remains a premise. The Python profile can compute source moments, check factor data and choose a weight. |
 | `psd-budget` / `psd_budget` | Shift $\varepsilon>0$, whole-complement norm bound $0\le\eta<\varepsilon$ and core lower bound $\gamma\ge0$ | CLI `1` is sufficient for shifted positivity; `0` is inconclusive | The operator, projection and norm/core bounds are caller-supplied mathematical premises. A scalar success does not measure them. |
 
-For formulas, error codes, batch limits and the Rust/Python comparison harness, see the [analytical core guide](companions/analytic-core/README.md). Invalid input and arithmetic exhaustion leave the requested decision unresolved. The 206 bounded-core source bindings do not include these separately inventoried companion operations.
+For formulas, error codes, batch limits and the Rust/Python comparison harness, see the [analytical core guide](companions/analytic-core/README.md). Invalid input and arithmetic exhaustion leave the requested decision unresolved. The 207 bounded-core source bindings do not include these separately inventoried companion operations.
 
 ## Discovery, recurrence proofs and memory
 

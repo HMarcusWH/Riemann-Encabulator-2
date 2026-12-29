@@ -253,7 +253,7 @@ Expect `comparison.outcome` to be `planner_only`. The saved doubling law helps r
 
 ### Exercise the full installation
 
-1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 109 distinct mapped regression tests for all 206 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
+1. Call `core_contracts` with `{"query":"Schur"}`. Use a returned `id` as `contract_id` for `core_replay`. With `"all"` the harness executes the 110 distinct mapped regression tests for all 207 core contracts. This checks finite fixtures. Read `binding.relation` to distinguish a supporting reference from a proved theorem.
 2. Run `core_cookbook` with `{}`, then use a listed recipe. The native executable contains all 65 compiled examples. It compares actual output with the guide.
 3. Call `domain_call` with `{"domain":"finite","operation":"expectation","args":[["1/3","2/3"],["1","4"]]}`. Expect an exact result of 3.
 4. Send `lean_recurrence` the matrix and output row above with `"coefficients":["1","1"]` and no initial state. Check for `kernel_checked` equal to true. Change a coefficient and expect rejection.

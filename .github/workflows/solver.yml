@@ -34,7 +34,8 @@ jobs:
       - name: Test the Rust clients and core
         run: |
           cargo check --offline --locked --target thumbv7em-none-eabihf
-          cargo test --offline --locked --test graded_core --test graded_reference
+          cargo test --offline --locked --test graded_core --test graded_reference --test kernel_projection
+          python -IBS verification/kernel_projection_reference.py
           cargo test --offline --locked --release --manifest-path companions/boardman/Cargo.toml
           cargo package --locked --offline --manifest-path companions/boardman/Cargo.toml
           cargo test --offline --locked --release --manifest-path companions/solver/Cargo.toml
@@ -72,6 +73,8 @@ jobs:
           python -IBS companions/solver/tests/alpha11/test_installed.py \
             --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \
             --native "$CARGO_TARGET_DIR/release/encabulator-mcp-native" --out "$RUNNER_TEMP/alpha11-streams"
+          python -IBS verification/measurements/alpha11/sdk.py --offline \
+            --out "$RUNNER_TEMP/solver-sdk.zip" --python "$reviewer" --lean "$lean"
           python -IBS verification/measurements/alpha11/coverage.py --check
           python -IBS verification/measurements/alpha11/history.py "$cli"
           python -IBS companions/solver/tests/alpha11/test_lean.py "$lean"
