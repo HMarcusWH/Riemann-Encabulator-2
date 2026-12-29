@@ -62,4 +62,17 @@ python -IBS "$p/latency.py" --archive "$out/fresh-development" --solver "$cli" \
   --native "$NATIVE" --python "$PRODUCER_PYTHON" --lean "$LEAN" --out "$out/latency"
 ```
 
+### Full installed replay
+
+The optional [stdio runner](installed.py) sends both panels through installed MCP processes. Use separate virtual environments for the producer and reviewer, with the wheel installed in each. Leave the reviewer free of native tools. Each command writes one record per question with the original input digest. Append `--corpus development` or `--corpus holdout` to run one panel at a time.
+
+```sh
+python -IBS "$p/installed.py" --phase solve --python "$PRODUCER_PYTHON" --native "$NATIVE" --lean "$LEAN" > "$out/solve.jsonl"
+for phase in check controls; do
+  python -IBS "$p/installed.py" --phase "$phase" --python "$REVIEWER_PYTHON" --lean "$LEAN" > "$out/$phase.jsonl"
+done
+```
+
+For the two panels together, expect 240 plans and 240 solve responses. The reviewer checks the 192 decisive proofs and records why the other 48 have no proof. The controls phase tests 768 alterations. A forbidden assumption must fail at input validation. The other changes must fail certificate review. Both failures must leave the mathematical status undetermined. These calls include compiler work and can take considerably longer than the in-process replay.
+
 Follow [the client walkthrough](../../../docs/ALPHA11.md#reproduce-the-gates) for the installed drivers. Exact proof pins can change with the verifier. For historical byte replay, use the revision identified with that archive. Keep historical records separate when generating a new set.
