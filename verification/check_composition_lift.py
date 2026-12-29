@@ -154,9 +154,26 @@ def stream(s):
     need(s["ring"]=="Z","integral streams")
     if s["kind"]=="product_difference":
         fields(s,"kind ring transition")
-        a=coefficient(s["transition"]) or 1
+        t=s["transition"]
+        if type(t) is dict:
+            fields(t,"law start between")
+            need(t["law"]=="square_reset" and type(t["start"]) is int and
+                 0<=t["start"]<=65536,"reset tower")
+            coefficient(t["between"])
+            a=1
+        else:
+            a=coefficient(t) or 1
     else:
-        fields(s,"kind ring divisor diagonal slope offset")
+        if "head" in s:
+            fields(s,"kind ring divisor diagonal slope offset head square_sign")
+            need(type(s["head"]) is list and len(s["head"])<=128 and
+                 type(s["square_sign"]) is bool and
+                 (not s["square_sign"] or (s["kind"]=="variable_lag" and
+                                          abs(coefficient(s["diagonal"]))==1)),"lag head or sign")
+            for t in s["head"]:
+                coefficient(t)
+        else:
+            fields(s,"kind ring divisor diagonal slope offset")
         need(type(s["divisor"]) is int and 2<=s["divisor"]<=64,"dependency order")
         coefficient(s["slope"])
         coefficient(s["offset"])
@@ -281,7 +298,68 @@ def certify(s,proofs,lean,load,digest,expected=None):
                 declaration=declaration,statement=goal,proof_sha256=sha256(text.encode()).hexdigest(),
                 checked=dict(declarations=n,theorems=t,axioms=list(a)))
 
+def reset_tower(t):
+    m,start=int(t["between"]),t["start"]
+    source=f"""open Classical in
+noncomputable def a (n : Nat) : Int :=
+  if ∃ k : Nat, n = k*k + {start} then 0 else ({m})
+
+def cutoff (n : Nat) := (n+1)*(n+1) + {start}
+theorem hit (n : Nat) : n ≤ cutoff n ∧ a (cutoff n) = 0 := by
+  constructor
+  · unfold cutoff; rw [Nat.mul_succ]; omega
+  · unfold a; exact ite_eq_left ⟨n+1, rfl⟩
+
+noncomputable def back (y : Seq) : Nat → Nat → Int
+  | 0, _ => 0
+  | k+1, n => y n + a n * back y k (n+1)
+theorem stable (y : Seq) (n r : Nat) (zero : a (n+r) = 0)
+    (u v : Nat) (hu : r < u) (hv : r < v) : back y u n = back y v n := by
+  induction r generalizing n u v with
+  | zero =>
+    change a n = 0 at zero
+    cases u <;> cases v <;> first | omega | simp [back,zero]
+  | succ r ih =>
+    cases u with
+    | zero => omega
+    | succ u =>
+      cases v with
+      | zero => omega
+      | succ v =>
+        simp only [back]
+        rw [ih (n+1) (by rw [show n+1+r = n+(r+1) by omega]; exact zero)
+          u v (by omega) (by omega)]
+
+noncomputable def solve (y : Seq) (n : Nat) := back y (cutoff n+1) n
+theorem right (y : Seq) (n : Nat) : solve y n - a n * solve y (n+1) = y n := by
+  obtain ⟨le,stop⟩ := hit n
+  obtain ⟨le',stop'⟩ := hit (n+1)
+  have bound : cutoff n ≤ cutoff (n+1) := by
+    unfold cutoff
+    exact Nat.add_le_add_right (Nat.mul_le_mul (by omega) (by omega)) _
+  unfold solve
+  rw [back]
+  by_cases h : n = cutoff n
+  · have eq : a n = 0 := h ▸ stop
+    rw [eq]; omega
+  · have jump := stable y (n+1) (cutoff n-(n+1))
+        (by rw [show n+1+(cutoff n-(n+1))=cutoff n by omega]; exact stop)
+        (cutoff n) (cutoff (n+1)+1) (by omega) (by omega)
+    rw [jump]; omega
+
+theorem noGlobalSection : ¬ ∀ n : Nat, ∀ b : Int, ∃ x : Int, a n * x = b := by
+  intro h
+  obtain ⟨x,e⟩ := h (cutoff 0) 1
+  rw [(hit 0).2] at e
+  omega
+"""
+    return source,"∀ y : Seq, ∃ x : Seq, ∀ n, x n - a n * x (n+1) = y n","intro y; exact ⟨solve y,right y⟩"
+
+
 def difference(s,ok):
+    if type(s["transition"]) is dict:
+        need(ok,"reset tower always admits a section of product difference")
+        return reset_tower(s["transition"])
     m=int(s["transition"])
     source=f"""def d (x : Seq) (n : Nat) := x n - ({m}) * x (n+1)
 """
@@ -322,7 +400,10 @@ def difference(s,ok):
 def triangular(s,ok):
     a,q,k,b=map(int,(s["diagonal"],s["divisor"],s["slope"],s["offset"]))
     sweep=s["kind"]=="countable_sweep"
-    source=f"""def w (i : Nat) : Int := ({k}) * i + ({b})
+    weight=f"({k}) * i + ({b})"
+    if "head" in s:
+        weight=f"(({list(map(int,s['head']))} : List Int)[i]?).getD ({weight})"
+    source=f"""def w (i : Nat) : Int := {weight}
 def d (x : Seq) (n : Nat) := ({a}) * x n - (if n=0 then 0 else w n * x (n/{q}))
 def InLevel (k : Nat) (x : Seq) := ∀ n, n < k → x n = 0
 def Filtered (f : Seq → Seq) := ∀ k x, InLevel k x → InLevel k (f x)
@@ -385,6 +466,26 @@ theorem filtered_d : Filtered d := by
 theorem inverse : Contractible := ⟨solve,filtered,left,right⟩
 """
     if not sweep:
+        if s.get("square_sign"):
+            source+=r"""
+open Classical in
+noncomputable def twist (x : Seq) (n : Nat) : Int :=
+  if ∃ j : Nat, n = j*j then -x n else x n
+theorem twice (x : Seq) : twist (twist x) = x := by
+  funext n
+  unfold twist
+  split <;> omega
+theorem filtered_twist : Filtered twist := by
+  intro k x h n hn
+  unfold twist
+  rw [h n hn];simp
+noncomputable def actual (x : Seq) := twist (d x)
+"""
+            return source,("∃ h : Seq → Seq, Filtered h ∧ (∀ x, h (actual x) = x) ∧ "
+                           "(∀ x, actual (h x) = x)"),"""refine ⟨fun y => solve (twist y),?_,?_,?_⟩
+  · exact fun k x hx => filtered k _ (filtered_twist k x hx)
+  · intro x; change solve (twist (twist (d x))) = x; rw [twice,left]
+  · intro x; change twist (d (solve (twist x))) = x; rw [right,twice]"""
         return source,"Contractible","exact inverse"
     source+=r"""
 def cut (k : Nat) (x : Seq) (i : Nat) := if i < k then 0 else x i

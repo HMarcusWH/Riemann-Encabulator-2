@@ -70,6 +70,15 @@ For the supported product and completion models, the all-level delay theorem giv
 | [finite_field_prediction](../companions/solver/examples/composition/finite_field_prediction.json) | The order-eight example concerns the arithmetic prediction for degree three over the field of three elements. The group comparison is an explicit premise. Asking for an unconditional comparison stays open. |
 | [strict_augmentation](../companions/solver/examples/composition/strict_augmentation.json) | Integer coefficients represent the degree-zero rational line, or zero and one represent the binary line. The binary constant determines higher powers. Positive-dimensional cells act by zero. No coherent extension of arbitrary input tables is inferred. |
 
+## Changing ranks, torsion and sparse resets
+
+The [three-term example](../companions/boardman/lean/TorsionLag.lean) works in degreewise products of `(Z/2)^(n+1)`. Both adjacent differentials are nonzero. Lean checks the quotient, the strictly earlier correction, the filtered inverse and both changes of basis. The rectangular transition drops the last coordinate. Extending by zero supplies a simultaneous solution for every right side. This example is a Lean theorem. The stream request language below takes integer coefficients.
+
+* On `product_difference` use `"transition":{"law":"square_reset","start":64,"between":"2"}`. Transition maps are zero at 64 plus a perfect square, and multiplication by two elsewhere. Every coordinate reaches a reset in finitely many steps. Lean constructs the solution by backward substitution and proves independence of the cutoff. The tower has no section at a reset.
+* On `variable_lag` use `"head":["0","-3","4"],"square_sign":true` to override the initial lag weights and negate the entire output at square indices. Level zero has no predecessor. The square twist is an involution. `countable_sweep` accepts an exceptional head with `square_sign=false`.
+* In each finite colimit proof, `cycleTower` gives product-difference surjectivity on the actual source cycle tower, at every filtration level. It uses the checked upper bound on the original complex.
+* In J05 v2, `tensor_to_split` carries a common integral coefficient into a specified finite split class comparison. A different valid comparison fails the link. `quotient_comparison`, `overlap` and `global_vanishing` remain separate.
+
 ## External Rust client
 
 The [SDK builder](../verification/measurements/alpha11/sdk.py) packages the [typed client](../companions/solver/src/client.rs), the private solver and its local dependencies with a locked example application. Use the Python executable from a clean installation of the matching MCP 0.9.0 wheel. The SDK stays separate from the twelve registry crates. Cargo needs its third-party dependency cache for offline builds.

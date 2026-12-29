@@ -26,6 +26,7 @@ fn kernel_projection_reference() {
     let b = M::new(2, 1, &matrices[2]).unwrap();
     assert_eq!(verify(d, p, b), Ok(parts.next().unwrap().parse().unwrap()));
     assert_eq!(parts.next(), None);
+    println!("RUST_REFERENCE_CASE REF-SOLVER-KERNEL-PROJECTION: PASS");
 }
 
 #[test]

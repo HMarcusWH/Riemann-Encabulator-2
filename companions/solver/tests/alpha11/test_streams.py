@@ -38,3 +38,27 @@ for name in ("variable_lag","countable_sweep","product_difference"):
         reject(lambda:call("composition","plan",q))
 
 assert count==21
+# Nonperiodic changes, before and after the first 64 observations.
+for start,m in [(0,2),(5,-7),(64,3),(65536,0)]:
+    q=c["read"](HERE.parents[1]/"examples/composition/product_difference.json")
+    s=q["objects"]["problem"]
+    s["transition"]=dict(law="square_reset",between=str(m),start=start)
+    out=c["solve"](q,call,lean=lean)
+    assert out["status"]=="checked" and out["objective_met"]
+    assert v.check(q,out["proof"],lean=lean)==out["verification"]
+    s["transition"]["start"]=start+1
+    reject(lambda:v.check(q,out["proof"],lean=lean))
+    s["transition"]["law"]="observed_prefix"
+    reject(lambda:v.validate(q))
+    reject(lambda:call("composition","plan",q))
+for name in ("variable_lag","countable_sweep"):
+    for n in (1,64,128):
+        q=c["read"](HERE.parents[1]/f"examples/composition/{name}.json")
+        s=q["objects"]["problem"]
+        s.update(head=[str(i%3-1) for i in range(n)],square_sign=name=="variable_lag")
+        out=c["solve"](q,call,lean=lean)
+        assert out["status"]=="checked" and out["objective_met"]
+        assert v.check(q,out["proof"],lean=lean)==out["verification"]
+        s["head"].append("5")
+        reject(lambda:v.check(q,out["proof"],lean=lean))
+print("four square-reset towers and six exceptional heads passed")

@@ -124,13 +124,32 @@ def main():
     parser.add_argument("--solver",type=Path)
     parser.add_argument("--lean",required=True)
     parser.add_argument("--resume",action="store_true")
+    parser.add_argument("--archive",type=Path,help="read JSONL submissions with no native producer")
+    parser.add_argument("--save",type=Path,help="write all complete responses for independent review")
     parser.add_argument("--only",nargs="+")
     opts=parser.parse_args()
+    if not __debug__:
+        parser.error("run qualification with assertions enabled")
+    if opts.archive and (opts.solver or opts.resume or opts.save):
+        parser.error("archive replay takes neither a producer nor cached results")
+    if opts.save and (opts.only or not opts.solver):
+        parser.error("only full campaigns can emit an archive")
     opts.out.mkdir(exist_ok=True,parents=True)
     data=opts.corpus.read_bytes()
     rows=[json.loads(line) for line in data.splitlines()]
     v=verifier()
     assert len(set(v.digest(r["request"]) for r in rows))==len(rows)==120
+    assert len(set(r["id"] for r in rows))==120
+    import re
+    assert all(re.fullmatch(r"[a-z]+-[0-9]",r["id"]) for r in rows)
+    if opts.archive:
+        submissions=opts.archive.read_bytes().splitlines()
+        for row,line in zip(rows,submissions,strict=True):
+            item=json.loads(line)
+            assert item["id"]==row["id"] and item["request_sha256"]==v.digest(row["request"])
+            result=item["result"]
+            assert result["request_sha256"]==item["request_sha256"]
+            (opts.out/(row["id"]+".json")).write_bytes(v.raw(result))
     solve=None
     if opts.solver:
         co=runpy.run_path(str(REPO/"companions/discovery/composition.py"))
@@ -148,6 +167,11 @@ def main():
     if not opts.only:
         assert report["counts"]==dict(proved=72,refuted=24,open=24) and report["mutations"]==384
         (opts.out/"measurements.json").write_bytes(v.raw(report))
+    if opts.save:
+        with opts.save.open("xb") as stream:
+            for row in rows:
+                result=json.loads((opts.out/(row["id"]+".json")).read_bytes())
+                stream.write(v.raw(dict(id=row["id"],request_sha256=v.digest(row["request"]),result=result)))
     print(report["counts"],report["mutations"])
 
 

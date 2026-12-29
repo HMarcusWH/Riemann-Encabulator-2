@@ -39,6 +39,15 @@ def cases():
         if name=="strict_augmentation":
             s["products"][-1]="9"
         yield name+"-negative",bad,False
+    for name in ("product_difference","variable_lag"):
+        q=json.loads((root/"composition"/f"{name}.json").read_bytes())
+        q["objective"]["formal"]=True
+        obj=q["objects"][q["subject"]]
+        if name=="product_difference":
+            obj["transition"]=dict(law="square_reset",between="2",start=64)
+        else:
+            obj.update(head=["0","2","3"],square_sign=True)
+        yield name+"-squares",q,True
     q=h["request"]("CM3")
     q["objects"]["problem"]["target"]="limit"
     yield "infinite-limit",q,False

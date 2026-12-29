@@ -54,6 +54,8 @@ def degrees : Degrees (CX 0) where
 
 def originalTarget := colimit PX bottomX
 def residualTarget := colimit PY bottomY
+theorem cycleTower (s : Int) : Couple.RZero ((CX 0).couple.Cycles s) :=
+  (CX 0).couple.exitingRE (FiniteTarget.exiting (topX 0)) s
 theorem independent : (CX 0).couple.Strong (originalTarget.F (CX 0).couple) :=
   FiniteTarget.direct PX bottomX (topX 0)
 theorem residual : (CY 0).couple.Strong (residualTarget.F (CY 0).couple) :=
@@ -64,7 +66,7 @@ theorem checkedStatement : {goal} := sourceStrong
 end {ns}
 """
     if not n:
-        text=text.replace("FiniteTarget.direct PX","FiniteTarget.direct (u:=1) PX").replace(
+        text=text.replace("FiniteTarget.exiting (topX 0)","FiniteTarget.exiting (u:=1) (topX 0)").replace("FiniteTarget.direct PX","FiniteTarget.direct (u:=1) PX").replace(
             "graded (topX 0)","graded (u:=1) (topX 0)")
     if not sc.flatten(cert["root"]["reduced"],"weights"):
         text=text.replace("FiniteTarget.direct PY","FiniteTarget.direct (u:=1) PY").replace(

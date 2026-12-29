@@ -183,17 +183,60 @@ fn stream(s: &V) -> Res<System> {
     };
     let pivot = if s["kind"] == "product_difference" {
         exact(s, &["kind", "ring", "transition"])?;
-        let m = scalar(&s["transition"])?;
+        let t = &s["transition"];
+        let m = if t.is_object() {
+            exact(t, &["law", "start", "between"])?;
+            require(
+                t["law"] == "square_reset" && matches!(t["start"].as_u64(), Some(0..=65536)),
+                "reset tower",
+            )?;
+            scalar(&t["between"])?;
+            // Each coordinate hits a zero transition after finitely many steps.
+            // No inverse is required on the intermediate transitions.
+            Z::one()
+        } else {
+            scalar(t)?
+        };
         if m.is_zero() {
             Z::one()
         } else {
             m
         }
     } else {
-        exact(
-            s,
-            &["kind", "ring", "diagonal", "divisor", "slope", "offset"],
-        )?;
+        if let Some(head) = s.get("head") {
+            exact(
+                s,
+                &[
+                    "kind",
+                    "ring",
+                    "diagonal",
+                    "divisor",
+                    "slope",
+                    "offset",
+                    "head",
+                    "square_sign",
+                ],
+            )?;
+            require(
+                array(head)?.len() <= 128 && s["square_sign"].is_boolean(),
+                "lag head or sign",
+            )?;
+            for t in array(head)? {
+                scalar(t)?;
+            }
+            if s["square_sign"] == true {
+                require(
+                    s["kind"] == "variable_lag"
+                        && matches!(s["diagonal"].as_str(), Some("-1" | "1")),
+                    "variable sign needs unit",
+                )?;
+            }
+        } else {
+            exact(
+                s,
+                &["kind", "ring", "diagonal", "divisor", "slope", "offset"],
+            )?;
+        }
         require(
             matches!(s["divisor"].as_u64(), Some(2..=64)),
             "nondecreasing dependency",

@@ -7,7 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[4]
 sc = runpy.run_path(str(ROOT / "verification/check_composition_schur.py"))
 MODULES = sc["MODULES"] + (
-    "CausalSchur", "VariableLag", "TowerSections", "StableSweep", "SweepExamples",
+    "CausalSchur", "VariableLag", "TowerSections", "TorsionLag", "StableSweep", "SweepExamples",
     "FiniteFilteredTarget", "FiniteLimit", "CausalTarget", "ZeroThreadLimit",
 )
 

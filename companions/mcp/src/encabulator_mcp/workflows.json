@@ -2806,7 +2806,7 @@
       "family": "09 / Source proofs and linked operations",
       "status": "ready",
       "inputs": "fixed integral causal bands and a separate request per assembly",
-      "actions": "Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two.",
+      "actions": "Keep bands fixed across assemblies. Verify the determinant, adjugate and residual identity. Try projected_cokernel_v1 only on a direct sum where the policy allows it. For streams indexed by n with lag at floor(n/divisor), use variable_lag for a filtered inverse and countable_sweep for stable quotient elimination. The divisor must be at least two. For a delayed matrix, inspect the kernel basis at couples.kernel. The rational check DP = 0 and P + BD = I can be replayed as ctr:SOLVER-KERNEL-PROJECTION.",
       "review": "Require support preservation for sums. A nonpolynomial inverse blocks that pivot. Only a source refutation proves failure.",
       "aliases": [
         "partial sums",
@@ -2826,6 +2826,9 @@
           "causal_complex",
           "variable_lag",
           "countable_sweep"
+        ],
+        "core": [
+          "SOLVER-KERNEL-PROJECTION"
         ]
       },
       "stages": [
@@ -2877,7 +2880,7 @@
       "family": "09 / Source proofs and linked operations",
       "status": "ready",
       "inputs": "submitted law, parameter assignment and target",
-      "actions": "Use parametric for discovery. Check the source formula and run composition.py specialize on the saved proof. Use tower_section to seek a common polynomial section on a finite head and a polynomial tail. Use product_difference for a constant integer rank-one transition. A nonunit of absolute value above one has an alternating obstruction. A differential matrix with degrees provides crossing coverage after the square-zero check. Use graded_adapter for the qualified symmetric interval family. The diagonal has strong limit and nonzero W.",
+      "actions": "Use parametric for discovery. Check the source formula and run composition.py specialize on the saved proof. Use tower_section to seek a common polynomial section on a finite head and a polynomial tail. Use product_difference for a constant integer rank-one transition. A nonunit of absolute value above one has an alternating obstruction. A differential matrix with degrees provides crossing coverage after the square-zero check. Use graded_adapter for the qualified symmetric interval family. The diagonal has strong limit and nonzero W. For transition {law: square_reset, between: '2', start: 5}, every coordinate hits a zero map at a square plus five. Ask product_difference for a proof for all right sides.",
       "review": "Record the direction of implication. Failure of a section of bounded degree alone leaves the product difference open.",
       "aliases": [
         "tower section",
@@ -3191,7 +3194,7 @@
         "W60"
       ],
       "profiles": "solver or full, followed by the offline case checker for large bundles",
-      "steps": "Generate compatible signed columns. Extend the finite dictionary using a separator. Recompute the signed lift, check relative coverage and solve a common terminal equation. Keep each revised dictionary and its original labels.",
+      "steps": "Generate compatible signed columns. Extend the finite dictionary using a separator. Recompute the signed lift, check relative coverage and solve a common terminal equation. Keep each revised dictionary and its original labels. In solver-composition, use linked_review with J05 v2, tensor_to_split and formal tensor and relation questions. The common integer multiplies one split triple. Submit tensor evidence first, then both proofs with the retained prefix.",
       "contract": "Use signed_lift only for its registered projection-to-reconstruction step. Treat dictionary enlargement as a search hint. Track quotient comparison, overlap and global vanishing as separate obligations.",
       "control": "Delete one required relative cell or change a sign. An unresolved comparison must remain visible after handoff.",
       "state": "guided",
