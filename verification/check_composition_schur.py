@@ -7,9 +7,7 @@ back to decimal literals. Names, operations, tactics and imports are fixed.
 from functools import lru_cache
 from hashlib import sha256
 import importlib.util
-import os
 import re
-import subprocess
 from pathlib import Path
 import tempfile
 
@@ -387,24 +385,13 @@ def audit(compiler, work, name, source):
     prints = "".join(f"#print axioms {n}\n" for n in decls)
     path = work / (name + ".lean")
     path.write_bytes((source + "\n" + prints).encode())
-    env = dict(os.environ, LEAN_PATH=str(work))
-    env.pop("LEAN_SYSROOT", None)
-    run = subprocess.run(
-        [compiler, "-j1", "-s32768", "-DwarningAsError=true", "-o", name + ".olean", path.name],
-        cwd=work,
-        env=env,
-        encoding="utf-8",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        timeout=120,
-    )
-    if run.returncode:
-        if run.returncode < 0 or any(reason in run.stdout for reason in
-                ("failed to create thread", "out of memory", "Stack overflow", "Resource temporarily unavailable")):
-            raise OverflowError(f"{name} exceeded the Lean worker allocation")
-        raise ValueError(f"{name} rejected by Lean\n{run.stdout[:4096]}")
+    return formal.compiler_review.audit(compiler, work, name, source,
+                                        lambda text: _parse(name, decls, text), schur=True)
+
+
+def _parse(name, decls, text):
     checked, axioms = set(), set()
-    for line in run.stdout.splitlines():
+    for line in text.splitlines():
         m = re.fullmatch(
             r"'([\w.']+)' (?:does not depend on any axioms|depends on axioms: \[(.*?)\])", line
         )
@@ -414,7 +401,7 @@ def audit(compiler, work, name, source):
         if label not in decls or label in checked or decls[label][1] != (label != m[1]):
             raise ValueError(f"unexpected declaration: {line}")
         if m[2] and set(m[2].split(", ")) - formal.TRUSTED:
-            raise ValueError(f"unexpected dependency: {line}")
+            raise formal.compiler_review.UntrustedAxioms(f"unexpected proof dependencies in {name}")
         if m[2]:
             axioms.update(m[2].split(", "))
         checked.add(label)

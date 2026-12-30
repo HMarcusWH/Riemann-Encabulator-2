@@ -167,6 +167,11 @@ async def execute(name, arguments, *, profile="full"):
             env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if not reviewer:
         env.update({k: os.environ[k] for k in KEYS if k in os.environ})
+    # The operator may lower the budget of a configured Lean worker. Keep
+    # diagnostic output directories private to offline replay.
+    if "ENCABULATOR_LEAN" in env and name in {"composition_solve", "linked_review", "shtuka"}:
+        if "ENCABULATOR_LEAN_WORK_BYTES" in os.environ:
+            env["ENCABULATOR_LEAN_WORK_BYTES"] = os.environ["ENCABULATOR_LEAN_WORK_BYTES"]
     try:
         env.update(option_values(group_for(name)))
     except ValueError as error:

@@ -30,6 +30,8 @@ def rejects(func, *args, **kwargs):
 
 def invoke(*args, script=SCRIPT):
     env = {k: val for k, val in os.environ.items() if not k.startswith("ENCABULATOR_")}
+    if "ENCABULATOR_LEAN_DIAGNOSTICS" in os.environ:
+        env["ENCABULATOR_LEAN_DIAGNOSTICS"] = os.environ["ENCABULATOR_LEAN_DIAGNOSTICS"]
     p = subprocess.run([sys.executable, "-IB", script, *args], env=env, capture_output=True)
     if p.returncode:
         raise RuntimeError(p.stderr.decode())

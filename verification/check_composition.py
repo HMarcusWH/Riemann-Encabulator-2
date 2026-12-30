@@ -367,6 +367,8 @@ def checker_identity(kind):
             analysis = ROOT/"companions/discovery/analysis"
             paths.append(analysis/"checker_dependencies.json")
             paths.extend(p for p in analysis.glob("*.py") if not p.name.startswith("test_"))
+    if HERE / "check_composition_formal.py" in paths:
+        paths.append(HERE / "check_composition_compiler.py")
     return digest({p.relative_to(ROOT).as_posix():sha256(p.read_bytes()).hexdigest() for p in paths})
 
 

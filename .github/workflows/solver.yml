@@ -185,6 +185,8 @@ jobs:
           set -euo pipefail
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
           export ENCABULATOR_LEAN="$(cat "$RUNNER_TEMP/compiler")"
+          python -IB verification/test_composition_compiler.py --lean "$ENCABULATOR_LEAN" \
+            --out "$RUNNER_TEMP/lean-diagnostics" --mcp
           python -IB companions/solver/tests/test_lean.py "$ENCABULATOR_LEAN" | tee "$RUNNER_TEMP/solver-lean.log"
           python -IB verification/integration_manifest.py --suite --self-test \
             --rust-log solver/release "$RUNNER_TEMP/solver-rust.log" \
@@ -212,6 +214,7 @@ jobs:
             ${{ runner.temp }}/solver-rust.log
             ${{ runner.temp }}/boardman-rust.log
             ${{ runner.temp }}/solver-lean.log
+            ${{ runner.temp }}/lean-diagnostics/
           if-no-files-found: error
       - name: Review alpha.11 source proofs on a second installation
         run: |
