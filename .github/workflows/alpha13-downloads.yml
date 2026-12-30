@@ -1,0 +1,109 @@
+name: Publish and verify the seven Alpha 13 downloads
+on:
+  push:
+    branches: ['release-control/alpha13-qualify-8db83659']
+    paths: ['.github/workflows/alpha13-downloads.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  SHA: 'd24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b'
+  TAG: v2.0.0-alpha.13
+  PUBLISH: '52857948288'
+  GH_REPO: HMarcusWH/Riemann-Encabulator-2
+jobs:
+  assemble:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SHA }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - name: Reconcile receipts and reconstruct the reviewed downloads
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IBS verification/ci_acceptance.py --event push --sha "$SHA" --out ../main.json
+          python3 -IBS verification/ci_acceptance.py --event workflow_dispatch --sha "$SHA" --out ../manual.json
+          python3 -IB ../control/release-control/prepare_downloads.py ../main.json ../delivery
+          python3 -IBS verification/measurements/alpha13/sdk.py --out ../sdk.zip
+          cmp ../sdk.zip ../delivery/assets/solver-sdk.zip
+          cp ../control/release-control/RELEASE_NOTES.md ../delivery/notes.md
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reviewed-downloads
+          path: delivery/
+          if-no-files-found: error
+  attach:
+    needs: assemble
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 185
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: reviewed-downloads
+      - name: Check exact publisher, release and files before upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > reviewed.sha256 <<'EOF'
+          8129a25ad8b859b28c4886156970b482a41da4e05e2c3edec165335609512494  encabulator-mcp-0.11.0.zip
+          b61a791b15ba3c6e81fe51fea61ca7862bcd03dec28c3fcd16a5a392056b9d75  encabulator-full-linux-x86_64-0.11.0.zip
+          4e1394d15ef5c6891e2406f315d7e585c94f1bd9016225201f27aaeeaacac63e  riemann_encabulator_mcp-0.11.0-py3-none-any.whl
+          e0718b62d340d4fa58b4276575854a18f634d5b302dfe07fa825ad0f21a3d031  riemann_encabulator_mcp-0.11.0.tar.gz
+          56f7e519f7437fd5ce4e76eee28fad79c34ce5bda25d1f4d00e397395fa8c8a4  solver-sdk.zip
+          a6029ecc643619acb365c247c815421d1125821836cc9e671e84cc6096dd2d42  solver-sdk.zip.sha256
+          4bfa9ef4eb06fc21dc938d8397be3b525d3b3dfb8eff4dd8d569862f74ba6dbc  SHA256SUMS
+          EOF
+          (cd assets && sha256sum -c ../reviewed.sha256)
+          for i in {1..175}; do
+            result=$(gh api "repos/$GH_REPO/actions/runs/$PUBLISH" --jq '[.head_sha,.run_attempt,.path,.event,.status,.conclusion] | join(" ")')
+            [[ "$result" == "$SHA 1 .github/workflows/publish-crates.yml workflow_dispatch "* ]]
+            [[ "$result" != *" completed "* ]] || break
+            sleep 60
+          done
+          [[ "$result" == *" completed success" ]]
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$SHA"
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json
+          jq -e '.prerelease and (.draft|not)' release.json
+          while read -r hash file; do
+            found=$(jq -r --arg file "$file" '.assets[] | select(.name==$file) | .digest' release.json)
+            if [[ -z "$found" ]]; then
+              gh release upload "$TAG" "assets/$file"
+            else
+              test "$found" = "sha256:$hash"
+            fi
+          done < reviewed.sha256
+          jq -r .body release.json > body.md
+          if ! grep -Fq '## Install and verify MCP 0.11.0' body.md; then
+            echo >> body.md
+            cat notes.md >> body.md
+            gh release edit "$TAG" --notes-file body.md
+          fi
+          gh release download "$TAG" --dir public
+          (cd public && sha256sum -c ../reviewed.sha256 && sha256sum -c SHA256SUMS)
+      - name: Install public downloads outside the checkout
+        run: |
+          set -euo pipefail
+          cd public
+          unzip -q encabulator-full-linux-x86_64-0.11.0.zip -d bundle
+          cd bundle
+          python3 -I install.py --bundle . --dest "$RUNNER_TEMP/full"
+          "$RUNNER_TEMP/full/venv/bin/encabulator-mcp" --example core_replay
+          cd ..
+          python3 -m venv "$RUNNER_TEMP/base"
+          "$RUNNER_TEMP/base/bin/python" -m pip install ./*.whl
+          "$RUNNER_TEMP/base/bin/encabulator-mcp" --check
