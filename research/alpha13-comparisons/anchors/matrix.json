@@ -1,0 +1,36 @@
+{
+  "scipy": "1.17.0",
+  "numpy": "2.3.5",
+  "flint": "0.9.0",
+  "bits": 176,
+  "cases": [
+    {
+      "n": 257,
+      "flint_enclosures": 257,
+      "reversed_kernel_mismatches": 257,
+      "scipy_max_abs_error": 7.450580596923828e-08,
+      "scipy_nearest_integer_disagreements": 0
+    },
+    {
+      "n": 1025,
+      "flint_enclosures": 1025,
+      "reversed_kernel_mismatches": 1025,
+      "scipy_max_abs_error": 9.5367431640625e-06,
+      "scipy_nearest_integer_disagreements": 0
+    },
+    {
+      "n": 4097,
+      "flint_enclosures": 4097,
+      "reversed_kernel_mismatches": 4097,
+      "scipy_max_abs_error": 0.00091552734375,
+      "scipy_nearest_integer_disagreements": 0
+    },
+    {
+      "n": 34423,
+      "flint_enclosures": 34423,
+      "reversed_kernel_mismatches": 34423,
+      "scipy_max_abs_error": 0.875,
+      "scipy_nearest_integer_disagreements": 6
+    }
+  ]
+}

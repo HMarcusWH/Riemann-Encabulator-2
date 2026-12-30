@@ -1,0 +1,481 @@
+case_id,stage,target,variant,control,expected
+V01A,1,scale.certify,log,ln 1 = 0 and ln 4 encloses twice ln 2,replay_and_match
+V01B,1,scale.certify,log,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V01C,1,scale.certify,log,remove remainder,reject_evidence
+V01D,1,scale.certify,log,zero argument,refuse_unsupported_input
+V01E,1,scale.certify,log,"Measured replay work minus one, including parents",resource_limit
+V01F,1,scale.certify,log,Move the complete case and remove native producers,replay_and_match
+V02A,1,scale.certify,power,16^(3/4) = 8,replay_and_match
+V02B,1,scale.certify,power,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V02C,1,scale.certify,power,lower root bound raised,reject_evidence
+V02D,1,scale.certify,power,negative base and exponent 1/2,refuse_unsupported_input
+V02E,1,scale.certify,power,"Measured replay work minus one, including parents",resource_limit
+V02F,1,scale.certify,power,Move the complete case and remove native producers,replay_and_match
+V03A,1,scale.certify,floor,floor(−3/2) = −2,replay_and_match
+V03B,1,scale.certify,floor,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V03C,1,scale.certify,floor,truncate toward zero,reject_evidence
+V03D,1,scale.certify,floor,uncertain interval spanning 2,unresolved_or_singular
+V03E,1,scale.certify,floor,"Measured replay work minus one, including parents",resource_limit
+V03F,1,scale.certify,floor,Move the complete case and remove native producers,replay_and_match
+V04A,1,scale.certify,ceil,ceil(4) = 4 with exact tie,replay_and_match
+V04B,1,scale.certify,ceil,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V04C,1,scale.certify,ceil,add one at tie,reject_evidence
+V04D,1,scale.certify,ceil,undecided input spanning 4,unresolved_or_singular
+V04E,1,scale.certify,ceil,"Measured replay work minus one, including parents",resource_limit
+V04F,1,scale.certify,ceil,Move the complete case and remove native producers,replay_and_match
+V05A,1,scale.certify,window,307 and n=8 give K=17211 and N=34423,replay_and_match
+V05B,1,scale.certify,window,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V05C,1,scale.certify,window,K changed by one,reject_evidence
+V05D,1,scale.certify,window,level 1,refuse_unsupported_input
+V05E,1,scale.certify,window,"Measured replay work minus one, including parents",resource_limit
+V05F,1,scale.certify,window,Move the complete case and remove native producers,replay_and_match
+V06A,2,energy.literal_window,full,"r=28, full scaled interval [4381728563970,4381728563971]",replay_and_match
+V06B,2,energy.literal_window,full,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V06C,2,energy.literal_window,full,drop an interior prime power,reject_evidence
+V06D,2,energy.literal_window,full,reversed interval,refuse_unsupported_input
+V06E,2,energy.literal_window,full,"Measured replay work minus one, including parents",resource_limit
+V06F,2,energy.literal_window,full,Move the complete case and remove native producers,replay_and_match
+V07A,2,energy.literal_window,positive,"r=28, refined [4381525358885,4381525358886]",replay_and_match
+V07B,2,energy.literal_window,positive,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V07C,2,energy.literal_window,positive,charge a negative cell as full,reject_evidence
+V07D,2,energy.literal_window,positive,sampled formula,refuse_unsupported_input
+V07E,2,energy.literal_window,positive,"Measured replay work minus one, including parents",resource_limit
+V07F,2,energy.literal_window,positive,Move the complete case and remove native producers,replay_and_match
+V08A,2,energy.literal_window,both,r=307 has 1787533 cells and strictly smaller positive integral,replay_and_match
+V08B,2,energy.literal_window,both,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V08C,2,energy.literal_window,both,repeat terminal event,reject_evidence
+V08D,2,energy.literal_window,both,inconsistent X and Y,refuse_unsupported_input
+V08E,2,energy.literal_window,both,"Measured replay work minus one, including parents",resource_limit
+V08F,2,energy.literal_window,both,Move the complete case and remove native producers,replay_and_match
+V09A,2,energy.moment,signed,"constant −2 cubed on [1,2] with unit dx gives −8",replay_and_match
+V09B,2,energy.moment,signed,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V09C,2,energy.moment,signed,drop sign,reject_evidence
+V09D,2,energy.moment,signed,fractional power of negative data with no convention,refuse_unsupported_input
+V09E,2,energy.moment,signed,"Measured replay work minus one, including parents",resource_limit
+V09F,2,energy.moment,signed,Move the complete case and remove native producers,replay_and_match
+V10A,2,energy.moment,absolute,"absolute cube of −2 on [1,2] gives 8",replay_and_match
+V10B,2,energy.moment,absolute,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V10C,2,energy.moment,absolute,drop a piece,reject_evidence
+V10D,2,energy.moment,absolute,singular weight with no integrability bound,refuse_unsupported_input
+V10E,2,energy.moment,absolute,"Measured replay work minus one, including parents",resource_limit
+V10F,2,energy.moment,absolute,Move the complete case and remove native producers,replay_and_match
+V11A,2,energy.moment,positive,"normalized sqrt(x) from 4 to 8, p=2, gives ln 2 for dx/x",replay_and_match
+V11B,2,energy.moment,positive,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V11C,2,energy.moment,positive,omit normalization,reject_evidence
+V11D,2,energy.moment,positive,p below 1 for positive family,refuse_unsupported_input
+V11E,2,energy.moment,positive,"Measured replay work minus one, including parents",resource_limit
+V11F,2,energy.moment,positive,Move the complete case and remove native producers,replay_and_match
+V12A,2,energy.moment,mixed,"x times 2 on [1,2] with dx gives 3",replay_and_match
+V12B,2,energy.moment,mixed,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V12C,2,energy.moment,mixed,replace right by left,reject_evidence
+V12D,2,energy.moment,mixed,different measures with no Jacobian,refuse_unsupported_input
+V12E,2,energy.moment,mixed,"Measured replay work minus one, including parents",resource_limit
+V12F,2,energy.moment,mixed,Move the complete case and remove native producers,replay_and_match
+V13A,2,growth.bound,holder,"p=2, constants 2 and 3 on unit mass give 6",replay_and_match
+V13B,2,growth.bound,holder,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V13C,2,growth.bound,holder,replace conjugate by 3,reject_evidence
+V13D,2,growth.bound,holder,p=1 without supremum,refuse_unsupported_input
+V13E,2,growth.bound,holder,"Measured replay work minus one, including parents",resource_limit
+V13F,2,growth.bound,holder,Move the complete case and remove native producers,replay_and_match
+V14A,2,growth.bound,envelope,"t=0, C=2 on [4,8] gives positive upper 4 ln 2",replay_and_match
+V14B,2,growth.bound,envelope,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V14C,2,growth.bound,envelope,flip side without absolute proof,reject_evidence
+V14D,2,growth.bound,envelope,Y=0,refuse_unsupported_input
+V14E,2,growth.bound,envelope,"Measured replay work minus one, including parents",resource_limit
+V14F,2,growth.bound,envelope,Move the complete case and remove native producers,replay_and_match
+V15A,2,growth.bound,displacement,κ=3 implies d≤1 under named suppliers,replay_and_match
+V15B,2,growth.bound,displacement,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V15C,2,growth.bound,displacement,vary fixed coefficient per level,reject_evidence
+V15D,2,growth.bound,displacement,κ negative,insufficient_premises
+V15E,2,growth.bound,displacement,"Measured replay work minus one, including parents",resource_limit
+V15F,2,growth.bound,displacement,Move the complete case and remove native producers,replay_and_match
+V16A,2,growth.bound,compare,strict 1<2 gives 1 margin,replay_and_match
+V16B,2,growth.bound,compare,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V16C,2,growth.bound,compare,change strict to weak at equality,reject_evidence
+V16D,2,growth.bound,compare,missing common units,refuse_unsupported_input
+V16E,2,growth.bound,compare,"Measured replay work minus one, including parents",resource_limit
+V16F,2,growth.bound,compare,Move the complete case and remove native producers,replay_and_match
+V17A,3,structured.operator,build,ψ=i and d=1 gives all-ones matrix before shift,replay_and_match
+V17B,3,structured.operator,build,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V17C,3,structured.operator,build,apply shift twice,reject_evidence
+V17D,3,structured.operator,build,repeated node,refuse_unsupported_input
+V17E,3,structured.operator,build,"Measured replay work minus one, including parents",resource_limit
+V17F,3,structured.operator,build,Move the complete case and remove native producers,replay_and_match
+V18A,3,structured.operator,apply,"all-ones 3×3 on [1,2,3] gives [6,6,6]",replay_and_match
+V18B,3,structured.operator,apply,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V18C,3,structured.operator,apply,reverse Toeplitz sign,reject_evidence
+V18D,3,structured.operator,apply,wrong vector length,refuse_unsupported_input
+V18E,3,structured.operator,apply,"Measured replay work minus one, including parents",resource_limit
+V18F,3,structured.operator,apply,Move the complete case and remove native producers,replay_and_match
+V19A,3,structured.operator,compress,archived 9×9 maximum row residual in §8,replay_and_match
+V19B,3,structured.operator,compress,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V19C,3,structured.operator,compress,suppress nonzero residual,reject_evidence
+V19D,3,structured.operator,compress,nonsymmetric input for symmetric bound,refuse_unsupported_input
+V19E,3,structured.operator,compress,"Measured replay work minus one, including parents",resource_limit
+V19F,3,structured.operator,compress,Move the complete case and remove native producers,replay_and_match
+V20A,3,structured.operator,certify,2I minus 1/2 allowance gives 3/2 lower,replay_and_match
+V20B,3,structured.operator,certify,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V20C,3,structured.operator,certify,omit allowance,reject_evidence
+V20D,3,structured.operator,certify,uncertain sign at zero,unresolved_or_singular
+V20E,3,structured.operator,certify,"Measured replay work minus one, including parents",resource_limit
+V20F,3,structured.operator,certify,Move the complete case and remove native producers,replay_and_match
+V21A,3,spectral.flow,inertia,"diag(−1,0,2) has one of each sign",replay_and_match
+V21B,3,spectral.flow,inertia,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V21C,3,spectral.flow,inertia,omit zero pivot,reject_evidence
+V21D,3,spectral.flow,inertia,indefinite metric,refuse_unsupported_input
+V21E,3,spectral.flow,inertia,"Measured replay work minus one, including parents",resource_limit
+V21F,3,spectral.flow,inertia,Move the complete case and remove native producers,replay_and_match
+V22A,3,spectral.flow,resolvent,"diag(2,3) at z=1 gives diag(1,1/2)",replay_and_match
+V22B,3,spectral.flow,resolvent,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V22C,3,spectral.flow,resolvent,change z in witness,reject_evidence
+V22D,3,spectral.flow,resolvent,z=2 singular,unresolved_or_singular
+V22E,3,spectral.flow,resolvent,"Measured replay work minus one, including parents",resource_limit
+V22F,3,spectral.flow,resolvent,Move the complete case and remove native producers,replay_and_match
+V23A,3,spectral.flow,jets,"1/(2+t) at 0 gives 1/2,−1/4,1/4 as raw derivatives",replay_and_match
+V23B,3,spectral.flow,jets,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V23C,3,spectral.flow,jets,drop factor 2,reject_evidence
+V23D,3,spectral.flow,jets,singular base point,refuse_unsupported_input
+V23E,3,spectral.flow,jets,"Measured replay work minus one, including parents",resource_limit
+V23F,3,spectral.flow,jets,Move the complete case and remove native producers,replay_and_match
+V24A,3,spectral.flow,bracket,"diag(t,1) changes inertia on [−1,1]",replay_and_match
+V24B,3,spectral.flow,bracket,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V24C,3,spectral.flow,bracket,claim unique without proof,reject_evidence
+V24D,3,spectral.flow,bracket,discontinuous jump,refuse_unsupported_input
+V24E,3,spectral.flow,bracket,"Measured replay work minus one, including parents",resource_limit
+V24F,3,spectral.flow,bracket,Move the complete case and remove native producers,replay_and_match
+V25A,3,spectral.pair,project,index reversal on three nodes gives ambient dimensions 2 and 1,replay_and_match
+V25B,3,spectral.pair,project,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V25C,3,spectral.pair,project,swap parity,reject_evidence
+V25D,3,spectral.pair,project,reflection does not preserve metric,refuse_unsupported_input
+V25E,3,spectral.pair,project,"Measured replay work minus one, including parents",resource_limit
+V25F,3,spectral.pair,project,Move the complete case and remove native producers,replay_and_match
+V26A,3,spectral.pair,transport,identity embeddings preserve unit norms and forms,replay_and_match
+V26B,3,spectral.pair,transport,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V26C,3,spectral.pair,transport,remove padding cost,reject_evidence
+V26D,3,spectral.pair,transport,changed K,refuse_unsupported_input
+V26E,3,spectral.pair,transport,"Measured replay work minus one, including parents",resource_limit
+V26F,3,spectral.pair,transport,Move the complete case and remove native producers,replay_and_match
+V27A,3,spectral.pair,compare,I on two tested nonempty slices with e=0 gives 1,replay_and_match
+V27B,3,spectral.pair,compare,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V27C,3,spectral.pair,compare,use upper tolerance endpoint for lower bound,reject_evidence
+V27D,3,spectral.pair,compare,one missing slice,refuse_unsupported_input
+V27E,3,spectral.pair,compare,"Measured replay work minus one, including parents",resource_limit
+V27F,3,spectral.pair,compare,Move the complete case and remove native producers,replay_and_match
+V28A,4,transform.apply,fourier,unit mass at 1 at z=π/2 gives i,replay_and_match
+V28B,4,transform.apply,fourier,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V28C,4,transform.apply,fourier,reverse exponential sign,reject_evidence
+V28D,4,transform.apply,fourier,unpriced tail,refuse_unsupported_input
+V28E,4,transform.apply,fourier,"Measured replay work minus one, including parents",resource_limit
+V28F,4,transform.apply,fourier,Move the complete case and remove native producers,replay_and_match
+V29A,4,transform.apply,mellin,"indicator [1,2] at s=2 gives 3/2",replay_and_match
+V29B,4,transform.apply,mellin,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V29C,4,transform.apply,mellin,omit Jacobian,reject_evidence
+V29D,4,transform.apply,mellin,support includes negative x,refuse_unsupported_input
+V29E,4,transform.apply,mellin,"Measured replay work minus one, including parents",resource_limit
+V29F,4,transform.apply,mellin,Move the complete case and remove native producers,replay_and_match
+V30A,4,transform.apply,laplace,"unit indicator on [0,1] at s=1 gives 1−exp(−1)",replay_and_match
+V30B,4,transform.apply,laplace,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V30C,4,transform.apply,laplace,drop endpoint,reject_evidence
+V30D,4,transform.apply,laplace,growing input outside convergence domain,refuse_unsupported_input
+V30E,4,transform.apply,laplace,"Measured replay work minus one, including parents",resource_limit
+V30F,4,transform.apply,laplace,Move the complete case and remove native producers,replay_and_match
+V31A,4,transform.apply,shift,translate mass at zero to 1 at z=π gives −1,replay_and_match
+V31B,4,transform.apply,shift,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V31C,4,transform.apply,shift,omit the phase multiplier,reject_evidence
+V31D,4,transform.apply,shift,translation outside specified domain,refuse_unsupported_input
+V31E,4,transform.apply,shift,"Measured replay work minus one, including parents",resource_limit
+V31F,4,transform.apply,shift,Move the complete case and remove native producers,replay_and_match
+V32A,4,transform.apply,differentiate,"f(u)=u on [0,1] at z=0 yields 1",replay_and_match
+V32B,4,transform.apply,differentiate,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V32C,4,transform.apply,differentiate,erase boundary,reject_evidence
+V32D,4,transform.apply,differentiate,jump with no distribution rule,refuse_unsupported_input
+V32E,4,transform.apply,differentiate,"Measured replay work minus one, including parents",resource_limit
+V32F,4,transform.apply,differentiate,Move the complete case and remove native producers,replay_and_match
+V33A,4,analytic.poles,laurent,"exp(w)/w² gives coefficients 1,1",replay_and_match
+V33B,4,analytic.poles,laurent,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V33C,4,analytic.poles,laurent,drop w^−2,reject_evidence
+V33D,4,analytic.poles,laurent,insufficient series order,refuse_unsupported_input
+V33E,4,analytic.poles,laurent,"Measured replay work minus one, including parents",resource_limit
+V33F,4,analytic.poles,laurent,Move the complete case and remove native producers,replay_and_match
+V34A,4,analytic.poles,residue,3/w²−2/w has residue −2,replay_and_match
+V34B,4,analytic.poles,residue,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V34C,4,analytic.poles,residue,use leading coefficient,reject_evidence
+V34D,4,analytic.poles,residue,unisolated singularity,refuse_unsupported_input
+V34E,4,analytic.poles,residue,"Measured replay work minus one, including parents",resource_limit
+V34F,4,analytic.poles,residue,Move the complete case and remove native producers,replay_and_match
+V35A,4,analytic.poles,remove,w² times 1/w² removable,replay_and_match
+V35B,4,analytic.poles,remove,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V35C,4,analytic.poles,remove,declare w/w² removable,reject_evidence
+V35D,4,analytic.poles,remove,unknown higher principal terms,refuse_unsupported_input
+V35E,4,analytic.poles,remove,"Measured replay work minus one, including parents",resource_limit
+V35F,4,analytic.poles,remove,Move the complete case and remove native producers,replay_and_match
+V36A,4,analytic.poles,filter,"simple at i/2 killed, double gives simple",replay_and_match
+V36B,4,analytic.poles,filter,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V36C,4,analytic.poles,filter,annihilate double entirely,reject_evidence
+V36D,4,analytic.poles,filter,uncontrolled boundary derivatives,refuse_unsupported_input
+V36E,4,analytic.poles,filter,"Measured replay work minus one, including parents",resource_limit
+V36F,4,analytic.poles,filter,Move the complete case and remove native producers,replay_and_match
+V37A,5,analytic.obstruction,landau,"positive exponential at 3/4, θ=1/2 gives conditional conflict with window premise",replay_and_match
+V37B,5,analytic.obstruction,landau,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V37C,5,analytic.obstruction,landau,admit negative real residue,reject_evidence
+V37D,5,analytic.obstruction,landau,θ=1,refuse_unsupported_input
+V37E,5,analytic.obstruction,landau,"Measured replay work minus one, including parents",resource_limit
+V37F,5,analytic.obstruction,landau,Move the complete case and remove native producers,replay_and_match
+V38A,5,analytic.obstruction,detect,1/(s−3/4) with residue 1,replay_and_match
+V38B,5,analytic.obstruction,detect,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V38C,5,analytic.obstruction,detect,replace residue by 0,reject_evidence
+V38D,5,analytic.obstruction,detect,overlapping uncertified pole discs,refuse_unsupported_input
+V38E,5,analytic.obstruction,detect,"Measured replay work minus one, including parents",resource_limit
+V38F,5,analytic.obstruction,detect,Move the complete case and remove native producers,replay_and_match
+V39A,5,analytic.obstruction,exclude,exclude interior pole in disc with checked holomorphic extension,replay_and_match
+V39B,5,analytic.obstruction,exclude,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V39C,5,analytic.obstruction,exclude,delete a subregion,reject_evidence
+V39D,5,analytic.obstruction,exclude,finite zero list alone,insufficient_premises
+V39E,5,analytic.obstruction,exclude,"Measured replay work minus one, including parents",resource_limit
+V39F,5,analytic.obstruction,exclude,Move the complete case and remove native producers,replay_and_match
+V40A,5,arithmetic.weighted_transfer,sum,unweighted Λ through 4 gives ln 12,replay_and_match
+V40B,5,arithmetic.weighted_transfer,sum,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V40C,5,arithmetic.weighted_transfer,sum,omit 4,reject_evidence
+V40D,5,arithmetic.weighted_transfer,sum,wrong character modulus,refuse_unsupported_input
+V40E,5,arithmetic.weighted_transfer,sum,"Measured replay work minus one, including parents",resource_limit
+V40F,5,arithmetic.weighted_transfer,sum,Move the complete case and remove native producers,replay_and_match
+V41A,5,arithmetic.weighted_transfer,normalize,generic centering 3−1 with factor 2 gives 4,replay_and_match
+V41B,5,arithmetic.weighted_transfer,normalize,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V41C,5,arithmetic.weighted_transfer,normalize,change sign of constant,reject_evidence
+V41D,5,arithmetic.weighted_transfer,normalize,unknown centering for named model,insufficient_premises
+V41E,5,arithmetic.weighted_transfer,normalize,"Measured replay work minus one, including parents",resource_limit
+V41F,5,arithmetic.weighted_transfer,normalize,Move the complete case and remove native producers,replay_and_match
+V42A,5,arithmetic.weighted_transfer,rate,"synthetic finite specialization Y=4, epsilon=1/6, K=1, E_w=0 gives cubic RHS 16",replay_and_match
+V42B,5,arithmetic.weighted_transfer,rate,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V42C,5,arithmetic.weighted_transfer,rate,choose new prime after Y,reject_evidence
+V42D,5,arithmetic.weighted_transfer,rate,zero epsilon,refuse_unsupported_input
+V42E,5,arithmetic.weighted_transfer,rate,"Measured replay work minus one, including parents",resource_limit
+V42F,5,arithmetic.weighted_transfer,rate,Move the complete case and remove native producers,replay_and_match
+V43A,5,arithmetic.weighted_transfer,principal,β=3/4 gives exponent −1/4 under full premise,replay_and_match
+V43B,5,arithmetic.weighted_transfer,principal,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V43C,5,arithmetic.weighted_transfer,principal,swap ν and d classes,reject_evidence
+V43D,5,arithmetic.weighted_transfer,principal,single prime for universal claim,insufficient_premises
+V43E,5,arithmetic.weighted_transfer,principal,"Measured replay work minus one, including parents",resource_limit
+V43F,5,arithmetic.weighted_transfer,principal,Move the complete case and remove native producers,replay_and_match
+V44A,6,green.quotient,kernel,order 2 at 0 is 0 and third right derivative 1,replay_and_match
+V44B,6,green.quotient,kernel,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V44C,6,green.quotient,kernel,wrong sign in exponential,reject_evidence
+V44D,6,green.quotient,kernel,order 0,refuse_unsupported_input
+V44E,6,green.quotient,kernel,"Measured replay work minus one, including parents",resource_limit
+V44F,6,green.quotient,kernel,Move the complete case and remove native producers,replay_and_match
+V45A,6,green.quotient,project,field equal to allowed background gives zero,replay_and_match
+V45B,6,green.quotient,project,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V45C,6,green.quotient,project,claim optimum from candidate alone with nonzero residual,reject_evidence
+V45D,6,green.quotient,project,degree above j+1,refuse_unsupported_input
+V45E,6,green.quotient,project,"Measured replay work minus one, including parents",resource_limit
+V45F,6,green.quotient,project,Move the complete case and remove native producers,replay_and_match
+V46A,6,green.quotient,split,direct Λ(4)=ln 2 via ln 4−ln 2,replay_and_match
+V46B,6,green.quotient,split,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V46C,6,green.quotient,split,double-count m=M,reject_evidence
+V46D,6,green.quotient,split,A below 2 for S5,refuse_unsupported_input
+V46E,6,green.quotient,split,"Measured replay work minus one, including parents",resource_limit
+V46F,6,green.quotient,split,Move the complete case and remove native producers,replay_and_match
+V47A,6,green.quotient,transport,"local ≤2, short ≤3 gives upper 5",replay_and_match
+V47B,6,green.quotient,transport,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V47C,6,green.quotient,transport,use sum of backgrounds for difference,reject_evidence
+V47D,6,green.quotient,transport,different horizons,refuse_unsupported_input
+V47E,6,green.quotient,transport,"Measured replay work minus one, including parents",resource_limit
+V47F,6,green.quotient,transport,Move the complete case and remove native producers,replay_and_match
+V48A,5,contour.perron,truncate,x=3 recovers ln(2)/2 in ramp with certified truncation allowance,replay_and_match
+V48B,5,contour.perron,truncate,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V48C,5,contour.perron,truncate,replace s(s−1) by s(s+1),reject_evidence
+V48D,5,contour.perron,truncate,c=1,refuse_unsupported_input
+V48E,5,contour.perron,truncate,"Measured replay work minus one, including parents",resource_limit
+V48F,5,contour.perron,truncate,Move the complete case and remove native producers,replay_and_match
+V49A,5,contour.perron,shift,positive circuit around 1/(s−1) returns normalized 1,replay_and_match
+V49B,5,contour.perron,shift,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V49C,5,contour.perron,shift,reverse one horizontal edge,reject_evidence
+V49D,5,contour.perron,shift,pole on boundary,unresolved_or_singular
+V49E,5,contour.perron,shift,"Measured replay work minus one, including parents",resource_limit
+V49F,5,contour.perron,shift,Move the complete case and remove native producers,replay_and_match
+V50A,5,contour.perron,strip,β=1/2 and σ=3/4 give conditional exponent 3/4,replay_and_match
+V50B,5,contour.perron,strip,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V50C,5,contour.perron,strip,invent numeric constant,reject_evidence
+V50D,5,contour.perron,strip,σ=β,refuse_unsupported_input
+V50E,5,contour.perron,strip,"Measured replay work minus one, including parents",resource_limit
+V50F,5,contour.perron,strip,Move the complete case and remove native producers,replay_and_match
+V51A,4,series.euler_maclaurin,sum,sum of k² from 1 through 3 equals 14,replay_and_match
+V51B,4,series.euler_maclaurin,sum,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V51C,4,series.euler_maclaurin,sum,remove first derivative correction,reject_evidence
+V51D,4,series.euler_maclaurin,sum,reversed bounds,refuse_unsupported_input
+V51E,4,series.euler_maclaurin,sum,"Measured replay work minus one, including parents",resource_limit
+V51F,4,series.euler_maclaurin,sum,Move the complete case and remove native producers,replay_and_match
+V52A,4,series.euler_maclaurin,remainder,linear input has zero second derivative remainder,replay_and_match
+V52B,4,series.euler_maclaurin,remainder,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V52C,4,series.euler_maclaurin,remainder,unsigned bound treated as signed equality,reject_evidence
+V52D,4,series.euler_maclaurin,remainder,unbounded derivative,refuse_unsupported_input
+V52E,4,series.euler_maclaurin,remainder,"Measured replay work minus one, including parents",resource_limit
+V52F,4,series.euler_maclaurin,remainder,Move the complete case and remove native producers,replay_and_match
+V53A,4,series.euler_maclaurin,type_i,u=2 gives literal finite sum 0,replay_and_match
+V53B,4,series.euler_maclaurin,type_i,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V53C,4,series.euler_maclaurin,type_i,drop upper periodic factor,reject_evidence
+V53D,4,series.euler_maclaurin,type_i,u below 1,refuse_unsupported_input
+V53E,4,series.euler_maclaurin,type_i,"Measured replay work minus one, including parents",resource_limit
+V53F,4,series.euler_maclaurin,type_i,Move the complete case and remove native producers,replay_and_match
+V54A,4,tail.bound,geometric,first 1 and ratio 1/2 give 2,replay_and_match
+V54B,4,tail.bound,geometric,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V54C,4,tail.bound,geometric,drop first term,reject_evidence
+V54D,4,tail.bound,geometric,ratio 1,refuse_unsupported_input
+V54E,4,tail.bound,geometric,"Measured replay work minus one, including parents",resource_limit
+V54F,4,tail.bound,geometric,Move the complete case and remove native producers,replay_and_match
+V55A,4,tail.bound,integral,k^−2 from 2 inclusive gives upper 3/4,replay_and_match
+V55B,4,tail.bound,integral,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V55C,4,tail.bound,integral,remove 1/4 endpoint,reject_evidence
+V55D,4,tail.bound,integral,divergent k^−1,refuse_unsupported_input
+V55E,4,tail.bound,integral,"Measured replay work minus one, including parents",resource_limit
+V55F,4,tail.bound,integral,Move the complete case and remove native producers,replay_and_match
+V56A,4,tail.bound,factorial,z=1 and N=2 give upper 3/4,replay_and_match
+V56B,4,tail.bound,factorial,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V56C,4,tail.bound,factorial,use wrong factorial,reject_evidence
+V56D,4,tail.bound,factorial,ratio equal to one without resplitting,refuse_unsupported_input
+V56E,4,tail.bound,factorial,"Measured replay work minus one, including parents",resource_limit
+V56F,4,tail.bound,factorial,Move the complete case and remove native producers,replay_and_match
+V57A,4,tail.bound,merge,two occurrences of one unit error cost 2,replay_and_match
+V57B,4,tail.bound,merge,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V57C,4,tail.bound,merge,deduplicate arithmetic contribution,reject_evidence
+V57D,4,tail.bound,merge,uncovered gap,refuse_unsupported_input
+V57E,4,tail.bound,merge,"Measured replay work minus one, including parents",resource_limit
+V57F,4,tail.bound,merge,Move the complete case and remove native producers,replay_and_match
+V58A,6,witness.synchronize,finite,X>125 with X=r³ first qualifies at r=6,replay_and_match
+V58B,6,witness.synchronize,finite,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V58C,6,witness.synchronize,finite,use non-strict comparison,reject_evidence
+V58D,6,witness.synchronize,finite,incompatible variables,refuse_unsupported_input
+V58E,6,witness.synchronize,finite,"Measured replay work minus one, including parents",resource_limit
+V58F,6,witness.synchronize,finite,Move the complete case and remove native producers,replay_and_match
+V59A,6,witness.synchronize,progression,origin 5 and stride 3 above 5 give 8,replay_and_match
+V59B,6,witness.synchronize,progression,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V59C,6,witness.synchronize,progression,drop strictness,reject_evidence
+V59D,6,witness.synchronize,progression,zero stride,refuse_unsupported_input
+V59E,6,witness.synchronize,progression,"Measured replay work minus one, including parents",resource_limit
+V59F,6,witness.synchronize,progression,Move the complete case and remove native producers,replay_and_match
+V60A,6,witness.synchronize,c1,I on both valid synthetic slices with 307 arithmetic meets pair test,replay_and_match
+V60B,6,witness.synchronize,c1,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V60C,6,witness.synchronize,c1,drop odd slice,reject_evidence
+V60D,6,witness.synchronize,c1,n=0,refuse_unsupported_input
+V60E,6,witness.synchronize,c1,"Measured replay work minus one, including parents",resource_limit
+V60F,6,witness.synchronize,c1,Move the complete case and remove native producers,replay_and_match
+V61A,6,witness.synchronize,s5,r=307 with a proved q=2 upper and ε=1/16 passes q only since 2^16 ≤ X < 3^16,replay_and_match
+V61B,6,witness.synchronize,s5,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V61C,6,witness.synchronize,s5,replace 1+q by q,reject_evidence
+V61D,6,witness.synchronize,s5,negative q,refuse_unsupported_input
+V61E,6,witness.synchronize,s5,"Measured replay work minus one, including parents",resource_limit
+V61F,6,witness.synchronize,s5,Move the complete case and remove native producers,replay_and_match
+V62A,6,witness.synchronize,combined,"one shared real window, synthetic pair, direct full-energy Green proof",replay_and_match
+V62B,6,witness.synchronize,combined,"Retain the proof, request a different valid conclusion value",replay_objective_false
+V62C,6,witness.synchronize,combined,swap source of one branch,reject_evidence
+V62D,6,witness.synchronize,combined,two unlinked cofinal suppliers,insufficient_premises
+V62E,6,witness.synchronize,combined,"Measured replay work minus one, including parents",resource_limit
+V62F,6,witness.synchronize,combined,Move the complete case and remove native producers,replay_and_match
+C01A,7,window_energy,window_energy_v1,E₊ is strictly smaller than E at 28,replay_and_match
+C01B,7,window_energy,window_energy_v1,equal energies at 28,replay_objective_false
+C01C,7,window_energy,window_energy_v1,substitute dx for dx/x²,reject_evidence
+C01D,7,window_energy,window_energy_v1,missing sign enclosure,refuse_stronger_claim
+C01E,7,window_energy,window_energy_v1,Measured aggregate replay allowance minus one,resource_limit
+C01F,7,window_energy,window_energy_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+C02A,7,paired_source,paired_source_v1,Synthetic identity gives both margins at least one,replay_and_match
+C02B,7,paired_source,paired_source_v1,strictly larger than the certified margin,replay_objective_false
+C02C,7,paired_source,paired_source_v1,exchange the parity receipts,reject_evidence
+C02D,7,paired_source,paired_source_v1,unverified complement,refuse_stronger_claim
+C02E,7,paired_source,paired_source_v1,Measured aggregate replay allowance minus one,resource_limit
+C02F,7,paired_source,paired_source_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+C03A,7,green_budget,green_budget_v1,"Direct finite bound, order one",replay_and_match
+C03B,7,green_budget,green_budget_v1,upper smaller than checked cost,replay_objective_false
+C03C,7,green_budget,green_budget_v1,replace full E with E₊,reject_evidence
+C03D,7,green_budget,green_budget_v1,missing background identity,refuse_stronger_claim
+C03E,7,green_budget,green_budget_v1,Measured aggregate replay allowance minus one,resource_limit
+C03F,7,green_budget,green_budget_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+C04A,7,strip_transfer,strip_transfer_v1,Explicit conditional statement on the named strip,replay_and_match
+C04B,7,strip_transfer,strip_transfer_v1,unconditional numeric constant,replay_objective_false
+C04C,7,strip_transfer,strip_transfer_v1,change prime or kernel,reject_evidence
+C04D,7,strip_transfer,strip_transfer_v1,unpriced shifted vertical,refuse_stronger_claim
+C04E,7,strip_transfer,strip_transfer_v1,Measured aggregate replay allowance minus one,resource_limit
+C04F,7,strip_transfer,strip_transfer_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+C05A,7,pole_obstruction,pole_obstruction_v1,Named Landau incompatibility,replay_and_match
+C05B,7,pole_obstruction,pole_obstruction_v1,unconditional exclusion,replay_objective_false
+C05C,7,pole_obstruction,pole_obstruction_v1,negative residue at a real pole,reject_evidence
+C05D,7,pole_obstruction,pole_obstruction_v1,partial pole list,refuse_stronger_claim
+C05E,7,pole_obstruction,pole_obstruction_v1,Measured aggregate replay allowance minus one,resource_limit
+C05F,7,pole_obstruction,pole_obstruction_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+C06A,7,common_window,common_window_v1,Finite synthetic pair and full-energy Green at one level,replay_and_match
+C06B,7,common_window,common_window_v1,canonical identity from synthetic input,replay_objective_false
+C06C,7,common_window,common_window_v1,rebind one branch to another level,reject_evidence
+C06D,7,common_window,common_window_v1,no common hit,refuse_stronger_claim
+C06E,7,common_window,common_window_v1,Measured aggregate replay allowance minus one,resource_limit
+C06F,7,common_window,common_window_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B01A,7,moment_border,moment_border_v1,"det H = 72, energy 517, singular-border pairing 1 after change",replay_and_match
+B01B,7,moment_border,moment_border_v1,exact compatibility on changed border,replay_objective_false
+B01C,7,moment_border,moment_border_v1,omit the compensation term,reject_evidence
+B01D,7,moment_border,moment_border_v1,additive Hankel sequence without a product representation,refuse_stronger_claim
+B01E,7,moment_border,moment_border_v1,Measured aggregate replay allowance minus one,resource_limit
+B01F,7,moment_border,moment_border_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B02A,7,contact_crossing,contact_crossing_v1,Adjusted c=5419/19 yields a cubic crossing,replay_and_match
+B02B,7,contact_crossing,contact_crossing_v1,a transverse crossing,replay_objective_false
+B02C,7,contact_crossing,contact_crossing_v1,interpret a normalized cubic as the third derivative,reject_evidence
+B02D,7,contact_crossing,contact_crossing_v1,singular complement with no range certificate,refuse_stronger_claim
+B02E,7,contact_crossing,contact_crossing_v1,Measured aggregate replay allowance minus one,resource_limit
+B02F,7,contact_crossing,contact_crossing_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B03A,7,moment_extremum,moment_extremum_v1,"Minimum mass 1/2 predicts 22 against 25, three-row fit predicts 81",replay_and_match
+B03B,7,moment_extremum,moment_extremum_v1,the extremizer is the true measure,replay_objective_false
+B03C,7,moment_extremum,moment_extremum_v1,use a held-out row in training,reject_evidence
+B03D,7,moment_extremum,moment_extremum_v1,"without a dual, report feasibility only",refuse_stronger_claim
+B03E,7,moment_extremum,moment_extremum_v1,Measured aggregate replay allowance minus one,resource_limit
+B03F,7,moment_extremum,moment_extremum_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B04A,7,confluent_transform,confluent_transform_v1,"Value 443/300 at 2, Gram determinant 1/45000 and surviving residue −1",replay_and_match
+B04B,7,confluent_transform,confluent_transform_v1,removable double pole,replay_objective_false
+B04C,7,confluent_transform,confluent_transform_v1,drop Mellin Jacobian or pole-convention sign,reject_evidence
+B04D,7,confluent_transform,confluent_transform_v1,no integrable tail on the stated domain,refuse_stronger_claim
+B04E,7,confluent_transform,confluent_transform_v1,Measured aggregate replay allowance minus one,resource_limit
+B04F,7,confluent_transform,confluent_transform_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B05A,7,pick_parity,pick_parity_v1,"Rank six before shift, eleven after, two even and one odd image dimensions, margin above 1/2",replay_and_match
+B05B,7,pick_parity,pick_parity_v1,canonical C1 conclusion,replay_objective_false
+B05C,7,pick_parity,pick_parity_v1,drop the derivative diagonal,reject_evidence
+B05D,7,pick_parity,pick_parity_v1,pole on a sample node,refuse_stronger_claim
+B05E,7,pick_parity,pick_parity_v1,Measured aggregate replay allowance minus one,resource_limit
+B05F,7,pick_parity,pick_parity_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B06A,7,moment_annihilator,moment_annihilator_v1,"CP rank 3 and annihilator [−8,14,−7,1]",replay_and_match
+B06B,7,moment_annihilator,moment_annihilator_v1,rank at most 2,replay_objective_false
+B06C,7,moment_annihilator,moment_annihilator_v1,substitute separately solved vectors for a common vector,reject_evidence
+B06D,7,moment_annihilator,moment_annihilator_v1,prefix alone for an all-index recurrence,refuse_stronger_claim
+B06E,7,moment_annihilator,moment_annihilator_v1,Measured aggregate replay allowance minus one,resource_limit
+B06F,7,moment_annihilator,moment_annihilator_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B07A,7,parameter_energy,parameter_energy_v1,"ab=0 and a²≤1 accept (0,7) and (1,0) and reject (2,0) and (1,1)",replay_and_match
+B07B,7,parameter_energy,parameter_energy_v1,"accept (2,0)",replay_objective_false
+B07C,7,parameter_energy,parameter_energy_v1,change direct sum to product,reject_evidence
+B07D,7,parameter_energy,parameter_energy_v1,unbound assignment,refuse_stronger_claim
+B07E,7,parameter_energy,parameter_energy_v1,Measured aggregate replay allowance minus one,resource_limit
+B07F,7,parameter_energy,parameter_energy_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B08A,7,uniform_inertia,uniform_inertia_v1,Grid lower 1 and radius 1/2 give uniform lower 1/2,replay_and_match
+B08B,7,uniform_inertia,uniform_inertia_v1,strictly greater than the certified lower using the same ledger,replay_objective_false
+B08C,7,uniform_inertia,uniform_inertia_v1,remove an interior cover cell,reject_evidence
+B08D,7,uniform_inertia,uniform_inertia_v1,sample-only Lipschitz estimate,refuse_stronger_claim
+B08E,7,uniform_inertia,uniform_inertia_v1,Measured aggregate replay allowance minus one,resource_limit
+B08F,7,uniform_inertia,uniform_inertia_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B09A,7,orbit_tail_sum,orbit_tail_sum_v1,Weighted orbit sums to 10/3 with tail 25/192 from index four,replay_and_match
+B09B,7,orbit_tail_sum,orbit_tail_sum_v1,zero tail at four,replay_objective_false
+B09C,7,orbit_tail_sum,orbit_tail_sum_v1,mutate a tap or shift the first omitted index,reject_evidence
+B09D,7,orbit_tail_sum,orbit_tail_sum_v1,only a fitted prefix,refuse_stronger_claim
+B09E,7,orbit_tail_sum,orbit_tail_sum_v1,Measured aggregate replay allowance minus one,resource_limit
+B09F,7,orbit_tail_sum,orbit_tail_sum_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B10A,7,centered_observations,centered_observations_v1,"[4,9,25] maps to [4,1,5] with ranks [1,2,3]",replay_and_match
+B10B,7,centered_observations,centered_observations_v1,full rank after duplicating a node,replay_objective_false
+B10C,7,centered_observations,centered_observations_v1,change the center after construction,reject_evidence
+B10D,7,centered_observations,centered_observations_v1,outside old integer-node bounds,refuse_stronger_claim
+B10E,7,centered_observations,centered_observations_v1,Measured aggregate replay allowance minus one,resource_limit
+B10F,7,centered_observations,centered_observations_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B11A,7,lag_tail,lag_tail_v1,Absolute weighted tail ≤1/72 from index eight on the stated input class,replay_and_match
+B11B,7,lag_tail,lag_tail_v1,zero error,replay_objective_false
+B11C,7,lag_tail,lag_tail_v1,move the predecessor or erase the diagonal sign,reject_evidence
+B11D,7,lag_tail,lag_tail_v1,no uniform bound on the input,refuse_stronger_claim
+B11E,7,lag_tail,lag_tail_v1,Measured aggregate replay allowance minus one,resource_limit
+B11F,7,lag_tail,lag_tail_v1,"Move the case, remove the producer and validate the retained question",replay_and_match
+B12A,7,integral_moment_lift,integral_moment_lift_v1,"Integral of 3/4 over [4,8] equals 3 and satisfies 2x=6 and −x=−3",replay_and_match
+B12B,7,integral_moment_lift,integral_moment_lift_v1,integer solution of 2x=1,replay_objective_false
+B12C,7,integral_moment_lift,integral_moment_lift_v1,reverse one graded sign,reject_evidence
+B12D,7,integral_moment_lift,integral_moment_lift_v1,uncertain interval masquerading as an integer,refuse_stronger_claim
+B12E,7,integral_moment_lift,integral_moment_lift_v1,Measured aggregate replay allowance minus one,resource_limit
+B12F,7,integral_moment_lift,integral_moment_lift_v1,"Move the case, remove the producer and validate the retained question",replay_and_match

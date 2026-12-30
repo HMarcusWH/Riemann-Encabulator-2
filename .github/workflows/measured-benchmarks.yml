@@ -1,6 +1,11 @@
 name: Measured mathematical benchmarks
 on:
   workflow_dispatch:
+    inputs:
+      compare_peers:
+        description: Run the independent Alpha 13 comparison in a separate Python environment
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -24,4 +29,45 @@ jobs:
         with:
           name: math-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/benchmarks/math.json
+          if-no-files-found: error
+
+  compare-peers:
+    if: inputs.compare_peers
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install comparison libraries in an isolated environment
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/peers"
+          "$RUNNER_TEMP/peers/bin/python" -m pip install --only-binary=:all: -r research/alpha13-comparisons/requirements.txt
+      - name: Run and independently review external calculations
+        working-directory: research/alpha13-comparisons
+        env:
+          GREEN_STRESS: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          source "$RUNNER_TEMP/peers/bin/activate"
+          Z3_LIBRARY=$(python -c 'from pathlib import Path; import z3; print(Path(z3.__file__).parent / "lib" / "libz3.so")')
+          test -f "$Z3_LIBRARY"
+          export Z3_LIBRARY
+          out="$GITHUB_WORKSPACE/target/benchmarks/peers"
+          mkdir -p "$out"
+          python -m pip freeze > "$out/versions.txt"
+          git rev-parse HEAD > "$out/revision.txt"
+          python -m unittest -v b07.tests b11.tests c06.tests c06.green_tests
+          python run.py --samples 5 --out "$out/peer.json"
+          python replay.py "$out/peer.json"
+          python sweep.py --out "$out/sweep.json"
+          python wire.py --out "$out/wire.json"
+          python audit.py "$out" > "$out/summary.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: external-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/benchmarks/peers/
           if-no-files-found: error

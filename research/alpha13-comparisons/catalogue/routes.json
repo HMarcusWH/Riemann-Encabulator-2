@@ -1,0 +1,254 @@
+{
+  "W71": {
+    "id": "C01",
+    "contract": "window_energy",
+    "rule": "window_energy_v1",
+    "subject": {
+      "predicate": "same_window_energy",
+      "scope": "literal_window",
+      "quantifiers": [
+        "one_window",
+        "all_cells"
+      ]
+    }
+  },
+  "W72": {
+    "id": "C02",
+    "contract": "paired_source",
+    "rule": "paired_source_v1",
+    "subject": {
+      "predicate": "paired_lower_margin",
+      "scope": "named_finite_slices",
+      "quantifiers": [
+        "given_source",
+        "both_slices",
+        "all_vectors"
+      ]
+    }
+  },
+  "W73": {
+    "id": "C03",
+    "contract": "green_budget",
+    "rule": "green_budget_v1",
+    "subject": {
+      "predicate": "long_quotient_upper",
+      "scope": "finite_green_budget",
+      "quantifiers": [
+        "given_order",
+        "one_window",
+        "whole_horizon"
+      ]
+    }
+  },
+  "W74": {
+    "id": "C04",
+    "contract": "strip_transfer",
+    "rule": "strip_transfer_v1",
+    "subject": {
+      "predicate": "conditional_ramp_bound",
+      "scope": "named_strip",
+      "quantifiers": [
+        "fixed_strip",
+        "all_admissible_primes",
+        "each_rate",
+        "one_prime",
+        "all_late_arguments"
+      ]
+    }
+  },
+  "W75": {
+    "id": "C05",
+    "contract": "pole_obstruction",
+    "rule": "pole_obstruction_v1",
+    "subject": {
+      "predicate": "conditional_incompatibility",
+      "scope": "named_transform",
+      "quantifiers": [
+        "given_function",
+        "all_tolerances",
+        "arbitrarily_late_windows"
+      ]
+    }
+  },
+  "W76": {
+    "id": "C06",
+    "contract": "common_window",
+    "rule": "common_window_v1",
+    "subject": {
+      "predicate": "joint_finite_witness",
+      "scope": "one_named_window",
+      "quantifiers": [
+        "fixed_parameters",
+        "exists_hit",
+        "both_receivers"
+      ]
+    }
+  },
+  "W77": {
+    "id": "B01",
+    "contract": "moment_border",
+    "rule": "moment_border_v1",
+    "subject": {
+      "predicate": "moment_border_decision",
+      "scope": "finite_atomic_quadratic",
+      "quantifiers": [
+        "one_measure",
+        "all_basis_pairs",
+        "one_border"
+      ]
+    }
+  },
+  "W78": {
+    "id": "B02",
+    "contract": "contact_crossing",
+    "rule": "contact_crossing_v1",
+    "subject": {
+      "predicate": "contact_and_inertia",
+      "scope": "analytic_local_path",
+      "quantifiers": [
+        "one_path",
+        "one_base",
+        "one_bracket"
+      ]
+    }
+  },
+  "W79": {
+    "id": "B03",
+    "contract": "moment_extremum",
+    "rule": "moment_extremum_v1",
+    "subject": {
+      "predicate": "extremal_and_measured",
+      "scope": "finite_observation",
+      "quantifiers": [
+        "one_support",
+        "admissible_weights",
+        "one_holdout"
+      ]
+    }
+  },
+  "W80": {
+    "id": "B04",
+    "contract": "confluent_transform",
+    "rule": "confluent_transform_v1",
+    "subject": {
+      "predicate": "pole_multiplicity",
+      "scope": "specified_half_plane",
+      "quantifiers": [
+        "one_function",
+        "one_convention",
+        "all_principal_terms"
+      ]
+    }
+  },
+  "W81": {
+    "id": "B05",
+    "contract": "pick_parity",
+    "rule": "pick_parity_v1",
+    "subject": {
+      "predicate": "compressed_pair_margin",
+      "scope": "finite_reflected_source",
+      "quantifiers": [
+        "one_divisor",
+        "both_parities",
+        "all_vectors_in_image"
+      ]
+    }
+  },
+  "W82": {
+    "id": "B06",
+    "contract": "moment_annihilator",
+    "rule": "moment_annihilator_v1",
+    "subject": {
+      "predicate": "shared_law_and_rank",
+      "scope": "finite_tensor_and_named_measure",
+      "quantifiers": [
+        "one_measure",
+        "one_dictionary",
+        "all_panels"
+      ]
+    }
+  },
+  "W83": {
+    "id": "B07",
+    "contract": "parameter_energy",
+    "rule": "parameter_energy_v1",
+    "subject": {
+      "predicate": "specialized_conjunction",
+      "scope": "fixed_integer_assignment",
+      "quantifiers": [
+        "one_family",
+        "one_assignment",
+        "both_conditions"
+      ]
+    }
+  },
+  "W84": {
+    "id": "B08",
+    "contract": "uniform_inertia",
+    "rule": "uniform_inertia_v1",
+    "subject": {
+      "predicate": "uniform_positive_margin",
+      "scope": "fixed_metric_closed_interval",
+      "quantifiers": [
+        "one_path",
+        "all_cells",
+        "all_parameters"
+      ]
+    }
+  },
+  "W85": {
+    "id": "B09",
+    "contract": "orbit_tail_sum",
+    "rule": "orbit_tail_sum_v1",
+    "subject": {
+      "predicate": "weighted_series_enclosure",
+      "scope": "specified_model_and_state",
+      "quantifiers": [
+        "given_model",
+        "given_initial_state",
+        "all_late_indices"
+      ]
+    }
+  },
+  "W86": {
+    "id": "B10",
+    "contract": "centered_observations",
+    "rule": "centered_observations_v1",
+    "subject": {
+      "predicate": "weighted_flag_transport",
+      "scope": "finite_ordered_nodes",
+      "quantifiers": [
+        "one_observation_map",
+        "every_requested_order"
+      ]
+    }
+  },
+  "W87": {
+    "id": "B11",
+    "contract": "lag_tail",
+    "rule": "lag_tail_v1",
+    "subject": {
+      "predicate": "weighted_inverse_tail",
+      "scope": "specified_filtered_stream",
+      "quantifiers": [
+        "fixed_operator",
+        "all_enveloped_inputs",
+        "all_late_indices"
+      ]
+    }
+  },
+  "W88": {
+    "id": "B12",
+    "contract": "integral_moment_lift",
+    "rule": "integral_moment_lift_v1",
+    "subject": {
+      "predicate": "common_integral_moment_tensor",
+      "scope": "presented_integer_panels",
+      "quantifiers": [
+        "one_window",
+        "exists_one_tensor",
+        "all_oriented_panels"
+      ]
+    }
+  }
+}

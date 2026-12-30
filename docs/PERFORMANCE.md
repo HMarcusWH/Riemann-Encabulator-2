@@ -6,6 +6,8 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
+[Independent comparison suite for Alpha 13 and MCP 0.11.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/README.md) · [Raw measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/2026-12-30-peers/README.md). The external stack ran 17 questions and a separate level sweep. The RE2 baseline uses Alpha 12. Candidate times require a matched build.
+
 **Alpha.12 and MCP 0.10.0.** [Measurements, samples and reproduction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/verification/measurements/alpha12/README.md) cover the installed workers, solver and native kernels at `5fc2ce38`. All 12 integrated routes reproduced the earlier expanded witnesses. On the 24-block panel, shared windows returned 293,105 bytes in 635 ms against 402,120 bytes in 3,179 ms for separate calls. See [request stages and batching](#request-stages-and-batching) for checked arithmetic.
 
 On the 72-case solver holdout, adaptive selection decided 45 against 36, with 12 more attempts and 9,308 additional proof bytes. The recurrence benchmark gives a reason to keep the direct route available. On 50 targets the direct median was 703 ms including replay, compared with 714 ms for automatic batching. Compare timings within each experiment on this shared Linux host.

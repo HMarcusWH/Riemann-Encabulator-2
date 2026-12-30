@@ -1,5 +1,7 @@
 # Research contributions and novelty
 
+[Reproducing the proposed Alpha 13 workflows with external libraries](research/alpha13-comparisons/README.md) separates earlier mathematics, custom implementation and independent replay. The evidence supports a comparison of integrations. It makes no claim of worldwide exclusivity.
+
 The Encabulator turns mathematics developed, adapted and assembled during the Zeta-23/RHRC research programme into executable reasoning machinery. Its contributions include finite specializations, exact decision procedures, proof-producing reductions and mechanisms for retaining useful laws and methods. Assessing those contributions requires tracing the mathematics into the implementation and then checking what the resulting system enables. The [research extraction map](docs/RESEARCH_EXTRACTION_MAP.md) supplies that trace; [provenance](docs/PROVENANCE.md) records attribution and source revisions.
 
 This catalogue separates five kinds of contribution. They can coexist in one method, but require different evidence.

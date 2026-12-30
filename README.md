@@ -286,6 +286,8 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ## Which benchmark answers your question?
 
+[Alpha 13 comparison experiments](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/README.md) reproduce three proposed workflows with SymPy, FLINT/Arb and Z3. The study distinguishes finite results, measured integration work and pending RE2 qualification.
+
 [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 
 ### Current solver
