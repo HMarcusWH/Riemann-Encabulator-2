@@ -98,3 +98,16 @@ python -B verification/run_native_api_benchmarks.py --trials 5 --json "$d/native
 For pressure tests, compare identical task sets at 1, 2, 4 and 8 clients. The default policy can return `BUSY`. The optional queue admits two additional waiters. Measure user-visible elapsed time including retries and check every expanded result and corrupted proof. Quoting p95 requires at least 20 measurements. The [monitor](monitor.py) samples the process tree about every 50 ms and tracked disk usage about every two seconds. RSS can include shared pages and short peaks can escape sampling. It does not measure allocator calls.
 
 Use at least five measured repetitions for a median. Keep cold setup, warm arithmetic, isolated checking and transport separate. A change above 15% in an inherited median calls for a repeat on the same host with the same build, inputs and proof policy. Raw measurements on shared machines describe those runs only. Retain the first failed attempt with its diagnosis and rerun the affected panel in a new directory.
+
+## Supplementary Linux runs
+
+Trigger [Measured mathematical benchmarks](../../../.github/workflows/measured-benchmarks.yml) manually with `release_panels` enabled. `compare_peers` selects independent external tests on the same revision. The supplementary panels use [hosted.sh](hosted.sh). Each runs in a separate clean checkout with an identity file, a log, data files and a completion marker. Keep failed partial artifacts distinct from completed panels.
+
+| Panel | Source | Fresh checks |
+| --- | --- | --- |
+| `native` | Candidate and [Alpha 12](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/312cd70ce7b1c7e50c802fd6eb198ad41b45606b) | Shtuka, affine support, retained research proofs, analytical and paired replay, native APIs, lattices, linear, complex and rank grids |
+| `fresh` | Candidate | Audit of six stored recurrence studies, then fresh screening, Hankel and Berlekamp–Massey runs in four method rotations |
+| `recurrence` | [Original engine](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/dc1c65393cf2e6f25d27aaace2162cd1d4782001) with current drivers | Sparse and corruption controls, dense, short prefixes, universal fits, polynomial and learning panels |
+| `structure` | [Original alpha.2](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/f8169b150b069919f16097961994059162c61d1e) | The three historical manifests, source digest check and the full structural study including implicit and wide streams |
+
+The structural study reconstructs its original local dependencies in a temporary directory. Its `core`, `implicit` and `wide` lockfiles expect alpha.2. They are outside the 16 current manifests and the twelve distribution packages. Keep their results separate from candidate measurements.
