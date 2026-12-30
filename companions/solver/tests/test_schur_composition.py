@@ -405,8 +405,97 @@ def guards(native):
     print("PASS byte, structural and arithmetic review limits remain distinguishable", flush=True)
 
 
+
+def peeled(rows, cols, diagonal):
+    """Synthetic unit lower triangular shear of a rectangular Smith form."""
+    data = [
+        [str(z) if j <= i and not (i == 58 and j < 7) else "0"
+         for j, z in enumerate(diagonal + [0] * (cols - len(diagonal)))]
+        for i in range(rows)
+    ]
+    return dict(kind="integral_schur", ring="Z", degree=0, index=None, rhs=None,
+                differentials=[data], weights=[[0]+[1]*(n-1) for n in (cols, rows)],
+                pivot=dict(rows=[0], columns=[0]))
+
+
+def source_request(source):
+    q = c.read(ROOT / "companions/solver/examples/composition/contracted_convergence.json")
+    q["objects"][q["subject"]]["source"] = source
+    q["objective"]["formal"] = False
+    q["limits"].update(construct_work=10**7, replay_work=10**7, max_result_bytes=8 << 20)
+    return q
+
+
+def schur_limits(native, binary):
+    import subprocess
+    import tempfile
+
+    for rows, cols in [(32, 1), (33, 1), (65, 1), (128, 26), (128, 128)]:
+        q = request(**peeled(rows, cols, [1]))
+        v.validate(q)
+        assert native("composition", "plan", q)["missing"] == []
+    for rows, cols in [(129, 1), (1, 129), (128, 128)]:
+        s = peeled(rows, cols, [1])
+        if rows == cols:
+            s["weights"].append([1])
+            s["differentials"].append([["0"] * rows])
+        q = request(**s)
+        rejects(v.validate, q)
+        rejects(native, "composition", "plan", q)
+
+    factors = [1]*16 + [2]*8 + [6, 9549401004022358018676]
+    core = peeled(59, 26, factors)
+    assert sum(x != "0" for row in core["differentials"][0] for x in row) == 1202
+    q = source_request(core)
+    direct = request(**core)
+    direct["limits"].update(q["limits"])
+    claim, _ = run(native, direct)
+    assert claim["cancelled"] == 1 and claim["smith_diagonal"] == list(map(str, factors))
+    answer = c.solve(q, native)
+    assert answer["status"] == "checked" and answer["objective_met"]
+    proof = answer["proof"]
+    root = replay(native, q, proof)["conclusion"]
+    assert root["torsion"] == list(map(str, factors[16:]))
+    bad = deepcopy(proof)
+    bad["candidate"]["nodes"][-1]["evidence"]["torsion"].pop()
+    rejects(v.check, q, bad)
+    rejects(native, "composition", "check", dict(request=q, candidate=bad["candidate"]))
+    print("PASS synthetic 59x26, 1202 entries, both 3-primary factors", answer["work"], flush=True)
+
+    small = source_request(peeled(31, 27, [1]*17 + [2]*8))
+    for key, limit in [("construct_work", 1000), ("max_bits", 1), ("replay_work", 10**6)]:
+        low = deepcopy(small)
+        low["limits"][key] = limit
+        stop = native("composition", "solve", low)
+        assert stop["status"] == "open" and stop["candidate"] is None
+        assert stop["missing"] == ["budget"] and any(
+            t.get("limit") == key for t in stop["trace"] if t["event"] == "interrupted"
+        ), stop["trace"]
+    leaf, = stop["checkpoint"]["leaves"].values()
+    src = small["objects"][small["subject"]]["source"]
+    assert v.load("check_integral_schur").check(src, leaf, 4096, 10**6)[1]
+    fresh = c.solve(small, native)
+    resumed, _ = c.run(small, native, None, stop["checkpoint"])
+    assert fresh["status"] == resumed["status"] == "checked"
+    assert fresh["proof"] == resumed["proof"]
+    assert fresh["verification"]["conclusion"]["torsion"] == ["2"]*8
+    print("PASS 31x27 leaf, budget diagnostics, fresh and resumed proof", fresh["work"], flush=True)
+
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "subject.json"
+        path.write_bytes(v.raw(core))
+        proc = subprocess.run([binary, "integral-solve", "--request", path],
+                              capture_output=True, timeout=30)
+        assert proc.returncode == 2 and not proc.stdout
+        error = c.decode(proc.stderr)["error"]
+        assert all(k in error for k in (*v.IC, "integral_schur", "compose-solve",
+                                       "encabulator/composition-request-v1"))
+    print("PASS Schur size boundaries and integral-solve guidance", flush=True)
+
+
 if __name__ == "__main__":
     backend = c.backend(sys.argv[1])
+    schur_limits(backend, sys.argv[1])
     attacks(backend)
     indexed(backend)
     complexes(backend)

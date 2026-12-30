@@ -57,7 +57,7 @@ fn levels(s: &V) -> Res<Vec<Vec<Level>>> {
     let mut result = vec![];
     for (j, a) in w.iter().enumerate() {
         let row = array(a)?;
-        need(row.len() <= 32, "rank")?;
+        need(row.len() <= schur::MAX_GROUP, "group too large")?;
         for block in &pieces {
             need(array(&block[j])?.len() == row.len(), "piecewise rank")?;
         }

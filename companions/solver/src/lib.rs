@@ -14,6 +14,8 @@ pub mod zeta;
 pub struct Meter {
     pub max_bits: usize,
     pub remaining: usize,
+    // A failed charge leaves the last successful balance intact.
+    work_refused: bool,
     boardman: enc_boardman::Phase,
 }
 impl Meter {
@@ -23,12 +25,17 @@ impl Meter {
     pub fn new(work: usize, max_bits: usize) -> Self {
         Self {
             remaining: work,
+            work_refused: false,
             boardman: enc_boardman::Phase::default(),
             max_bits,
         }
     }
     pub fn charge(&mut self, n: usize) -> Result<(), String> {
-        self.remaining = self.remaining.checked_sub(n).ok_or("budget")?;
+        let Some(left) = self.remaining.checked_sub(n) else {
+            self.work_refused = true;
+            return Err("budget".into());
+        };
+        self.remaining = left;
         Ok(())
     }
 }

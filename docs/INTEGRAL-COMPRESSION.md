@@ -83,7 +83,7 @@ No individual matrix entry is a unit. The combination $-2+3=1$ produces one Smit
 
 | Field | Meaning and bounds |
 |---|---|
-| `weights` | One row per free group, 2–16 groups, at most 32 generators per group and 128 generators overall. Empty groups are allowed. A generator lies in decreasing $F^s$ exactly when its weight is at least $s$. |
+| `weights` | One row per free group, 2–16 groups, at most 128 generators per group and 256 generators overall. Empty groups are allowed. A generator lies in decreasing $F^s$ exactly when its weight is at least $s$. |
 | `differentials` | One matrix from each group to the next. Target rows and source columns, with canonical decimal strings. The adjacent products must vanish. A zero target has no rows. A zero source has an empty row for each target coordinate. |
 | `degree` | The source degree $j$ of the differential to compress. The engine changes the adjoining differentials as well. |
 | `pivot` | `null` selects all coordinates. An explicit selection has equally long, nonempty lists of distinct row and column indices in the desired order. Selection limits the eligible submatrix. It does not force deletion. |
@@ -91,6 +91,29 @@ No individual matrix entry is a unit. The combination $-2+3=1$ produces one Smit
 | `index` | `null` means one finite complex. Otherwise choose `direct_sum`, `product` or `completion` in `assembly` and supply `linear` and `absolute` arrays shaped like `weights`. A coordinate then has weight $a+bn+c\lvert n\rvert$. The three coefficients are JSON integers of magnitude at most $10^9$. |
 
 The arithmetic ceiling is the smaller of the request's `max_bits` and 4,096 bits. Large matrices may require the [larger offline budgets](SOLVER_COMPOSITION.md#limits-and-delivery). A formal run also depends on the kernel finishing within its resource limits. A budget stop has no mathematical verdict.
+
+## Larger finite blocks and replay work
+
+Keep all rows of a peeled core. Removing rows can change the Smith factors.
+Use a full composition request with [integral Schur compression](../companions/solver/examples/composition/integral_schur.json)
+or the [source-to-couple example](../companions/solver/examples/composition/contracted_convergence.json).
+For the latter, replace `objects.problem.source` with the finite Schur subject, including `index: null`.
+Use `encabulator-solver compose-solve --request request.json`. The separate
+`integral-solve` command accepts a direct subject of one of the five integral provider kinds.
+
+For the synthetic 31×27 one-pivot case in [the regression suite](../companions/solver/tests/test_schur_composition.py),
+try `limits.construct_work` and `limits.replay_work` of 10,000,000 each offline.
+Keep `limits.max_bits` at 4,096 and allow sufficient output space, for example
+`limits.max_result_bytes` of 8,388,608. Costs depend on the filtration and the matrices.
+Offline work limits can each reach 1,000,000,000. The MCP profile retains its smaller limits.
+
+An open result with `missing: ["budget"]` can contain a valid reduction in the checkpoint.
+The five-node rule must also replay the source and reduced Smith sections at every
+filtration jump and bind the remaining evidence. On a Schur interruption, inspect
+`limit` on the interrupted trace event for `construct_work`, `replay_work` or `max_bits`.
+A rejected charge leaves the last successful balance intact. Retrying from the checkpoint
+counts prior work and rechecks the saved reduction. A fresh request starts with a fresh budget.
+Independent Python replay has its own cost. A successful native candidate still needs review.
 
 ## How to read the result
 

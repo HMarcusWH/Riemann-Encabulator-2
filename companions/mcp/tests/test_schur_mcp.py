@@ -176,7 +176,19 @@ class IntegralCompression(unittest.TestCase):
                 self.call(self.reviewer, self.example, proof=bad, error=Code.REJECTED)
 
     def test_admission_limits_and_unproved_scope(self):
-        for problem in ("extra", "assembly", "crossing", "basis", "scope", "quantifiers", "rank"):
+        # Planning checks domain admission independently of the MCP work ceiling.
+        for rank in (33, 128, 129):
+            q = deepcopy(self.example)
+            subject(q).update(
+                weights=[[0] * rank, [0]], index=None, pivot=None, differentials=[[["1"] * rank]], rhs=None
+            )
+            with self.subTest(rank=rank):
+                if rank == 129:
+                    self.call(self.producer, q, name="composition_plan", error=Code.INVALID)
+                else:
+                    plan = self.call(self.producer, q, name="composition_plan")
+                    self.assertEqual(plan["missing"], [])
+        for problem in ("extra", "assembly", "crossing", "basis", "scope", "quantifiers"):
             q = deepcopy(self.example)
             s = subject(q)
             if problem == "extra":
@@ -192,10 +204,6 @@ class IntegralCompression(unittest.TestCase):
                 q["objective"]["scope"] = "unrestricted_convergence"
             elif problem == "quantifiers":
                 q["objective"]["quantifiers"].pop()
-            else:
-                s.update(
-                    weights=[[0] * 33, [0]], index=None, pivot=None, differentials=[[["1"] * 33]], rhs=None
-                )
             with self.subTest(problem=problem):
                 self.call(self.producer, q, name="composition_plan", error=Code.INVALID)
         for key, limit in (("max_nodes", 2), ("max_attempts", 1), ("construct_work", 1)):
