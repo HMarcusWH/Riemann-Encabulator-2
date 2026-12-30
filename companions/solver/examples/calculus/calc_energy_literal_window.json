@@ -1,0 +1,12 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "energy.literal_window",
+  "op": "both",
+  "window": {
+    "level": 5,
+    "Y": 25,
+    "X": 125
+  },
+  "formula": "literalG-v1",
+  "precision_bits": 96
+}

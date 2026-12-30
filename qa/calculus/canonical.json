@@ -1,3 +1,6 @@
 {
+  "energy.literal_window": "V08",
+  "energy.moment": "V12",
+  "growth.bound": "V16",
   "scale.certify": "V05"
 }

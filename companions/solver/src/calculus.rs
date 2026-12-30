@@ -10,6 +10,8 @@ use num_traits::{One, Signed, ToPrimitive, Zero};
 use serde_json::{json, Value as V};
 use std::sync::OnceLock;
 
+mod energy;
+mod moment;
 mod scale;
 
 pub fn contracts() -> &'static V {
@@ -141,6 +143,9 @@ fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
     check_width(g, m.max_bits)?;
     let (mut c, witness) = match text(&g["kind"])? {
         "scale.certify" => scale::evaluate(g, m)?,
+        "energy.literal_window" => energy::evaluate(g, m)?,
+        "energy.moment" => moment::evaluate(g, m)?,
+        "growth.bound" => moment::growth(g, m)?,
         _ => return Err("unknown calculus kind".into()),
     };
     c["type"] = g["kind"].clone();

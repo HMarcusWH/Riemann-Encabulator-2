@@ -3,6 +3,8 @@
 The original input supplies each mathematical object. Every receipt is reconstructed,
 including the outward endpoints and the cost of the proof on the wire.
 """
+from functools import lru_cache
+import importlib.util
 from decimal import Decimal, localcontext
 from fractions import Fraction as Q
 from hashlib import sha256
@@ -181,6 +183,18 @@ def scale(g, ledger):
 
 
 PROVIDERS = {"scale.certify": scale}
+MODULES = {"energy.moment": "moment", "growth.bound": "moment",
+           "energy.literal_window": "energy"}
+
+
+@lru_cache(maxsize=16)
+def helper(suffix):
+    name = "check_solver_calculus_" + suffix
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name+".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
 
 
 def check(g, result, bits, *, max_work, limit_error):
@@ -191,7 +205,9 @@ def check(g, result, bits, *, max_work, limit_error):
     ledger.charge(16 + (len(raw(g))+63)//64 + p*4*((p+63)//64))
     width(g, bits)
     ledger.witness = result["proof"]["witness"]
-    conclusion, witness, assessment = PROVIDERS[g["kind"]](g, ledger)
+    ledger.q, ledger.pair, ledger.log, ledger.dyadic, ledger.helper = q, pair, log_interval, dyadic, helper
+    provider = PROVIDERS.get(g["kind"]) or helper(MODULES[g["kind"]]).evaluate
+    conclusion, witness, assessment = provider(g, ledger)
     conclusion.update(type=g["kind"], op=g["op"], assessment=assessment)
     width(conclusion, bits)
     object_data = {k:v for k,v in g.items() if k != "precision_bits"}

@@ -258,6 +258,641 @@
           }
         ]
       }
+    },
+    "energy.literal_window": {
+      "scope": "finite_window",
+      "route": "calc_energy_literal_window",
+      "variants": {
+        "full": {
+          "id": "V06",
+          "inputs": [
+            "window",
+            "formula",
+            "precision_bits"
+          ],
+          "outputs": [
+            "full",
+            "cell_counts",
+            "error"
+          ]
+        },
+        "positive": {
+          "id": "V07",
+          "inputs": [
+            "window",
+            "formula",
+            "precision_bits"
+          ],
+          "outputs": [
+            "positive",
+            "cell_counts",
+            "error"
+          ]
+        },
+        "both": {
+          "id": "V08",
+          "inputs": [
+            "window",
+            "formula",
+            "precision_bits"
+          ],
+          "outputs": [
+            "full",
+            "positive",
+            "cell_counts",
+            "error"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "window",
+              "formula",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.literal_window"
+              },
+              "op": {
+                "const": "full"
+              },
+              "window": {
+                "type": "object"
+              },
+              "formula": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "window",
+              "formula",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.literal_window"
+              },
+              "op": {
+                "const": "positive"
+              },
+              "window": {
+                "type": "object"
+              },
+              "formula": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "window",
+              "formula",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.literal_window"
+              },
+              "op": {
+                "const": "both"
+              },
+              "window": {
+                "type": "object"
+              },
+              "formula": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "energy.moment": {
+      "scope": "finite_moment",
+      "route": "calc_energy_moment",
+      "variants": {
+        "signed": {
+          "id": "V09",
+          "inputs": [
+            "function",
+            "window",
+            "measure",
+            "p",
+            "weight",
+            "convention"
+          ],
+          "outputs": [
+            "moment",
+            "remainder"
+          ]
+        },
+        "absolute": {
+          "id": "V10",
+          "inputs": [
+            "function",
+            "window",
+            "measure",
+            "p",
+            "weight"
+          ],
+          "outputs": [
+            "moment",
+            "remainder"
+          ]
+        },
+        "positive": {
+          "id": "V11",
+          "inputs": [
+            "function",
+            "window",
+            "measure",
+            "p",
+            "weight"
+          ],
+          "outputs": [
+            "moment",
+            "remainder"
+          ]
+        },
+        "mixed": {
+          "id": "V12",
+          "inputs": [
+            "left",
+            "right",
+            "window",
+            "measure",
+            "powers",
+            "weight"
+          ],
+          "outputs": [
+            "moment",
+            "remainder"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "window",
+              "measure",
+              "p",
+              "weight",
+              "convention"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.moment"
+              },
+              "op": {
+                "const": "signed"
+              },
+              "function": {
+                "type": "object"
+              },
+              "window": {
+                "type": "array"
+              },
+              "measure": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "p": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "convention": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "window",
+              "measure",
+              "p",
+              "weight"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.moment"
+              },
+              "op": {
+                "const": "absolute"
+              },
+              "function": {
+                "type": "object"
+              },
+              "window": {
+                "type": "array"
+              },
+              "measure": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "p": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "window",
+              "measure",
+              "p",
+              "weight"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.moment"
+              },
+              "op": {
+                "const": "positive"
+              },
+              "function": {
+                "type": "object"
+              },
+              "window": {
+                "type": "array"
+              },
+              "measure": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "p": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "left",
+              "right",
+              "window",
+              "powers",
+              "weight",
+              "measure"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "energy.moment"
+              },
+              "op": {
+                "const": "mixed"
+              },
+              "left": {
+                "type": "object"
+              },
+              "right": {
+                "type": "object"
+              },
+              "window": {
+                "type": "array"
+              },
+              "powers": {
+                "type": "array"
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "measure": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "growth.bound": {
+      "scope": "bound_implication",
+      "route": "calc_growth_bound",
+      "variants": {
+        "holder": {
+          "id": "V13",
+          "inputs": [
+            "functions",
+            "measure",
+            "p",
+            "dual",
+            "bounds"
+          ],
+          "outputs": [
+            "upper"
+          ]
+        },
+        "envelope": {
+          "id": "V14",
+          "inputs": [
+            "model",
+            "window",
+            "exponents",
+            "bounds",
+            "side"
+          ],
+          "outputs": [
+            "upper",
+            "side"
+          ]
+        },
+        "displacement": {
+          "id": "V15",
+          "inputs": [
+            "model",
+            "coefficient",
+            "kappa",
+            "quantifiers",
+            "suppliers"
+          ],
+          "outputs": [
+            "implication",
+            "obligations"
+          ]
+        },
+        "compare": {
+          "id": "V16",
+          "inputs": [
+            "bounds",
+            "relation",
+            "exponents",
+            "quantifiers"
+          ],
+          "outputs": [
+            "verdict",
+            "margin"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "functions",
+              "measure",
+              "p",
+              "dual",
+              "bounds"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "growth.bound"
+              },
+              "op": {
+                "const": "holder"
+              },
+              "functions": {
+                "type": "array"
+              },
+              "measure": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "p": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "dual": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "bounds": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "model",
+              "window",
+              "exponents",
+              "bounds",
+              "side"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "growth.bound"
+              },
+              "op": {
+                "const": "envelope"
+              },
+              "model": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "window": {
+                "type": "array"
+              },
+              "exponents": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "bounds": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "side": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "model",
+              "coefficient",
+              "kappa",
+              "quantifiers",
+              "suppliers"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "growth.bound"
+              },
+              "op": {
+                "const": "displacement"
+              },
+              "model": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "coefficient": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "kappa": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "quantifiers": {
+                "type": "array"
+              },
+              "suppliers": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "bounds",
+              "relation",
+              "exponents",
+              "quantifiers"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "growth.bound"
+              },
+              "op": {
+                "const": "compare"
+              },
+              "bounds": {
+                "type": "array"
+              },
+              "relation": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "exponents": {
+                "type": "array"
+              },
+              "quantifiers": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
     }
   },
   "proof": [

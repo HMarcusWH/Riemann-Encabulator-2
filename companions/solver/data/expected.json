@@ -41,6 +41,23 @@
     "target_dimension": 1,
     "type": "bounded_filtration"
   },
+  "calc_energy_literal_window": {
+    "full": [
+      "107901518203113/1000000000000000",
+      "53950759101557/500000000000000"
+    ],
+    "positive": [
+      "107901518203113/1000000000000000",
+      "53950759101557/500000000000000"
+    ]
+  },
+  "calc_energy_moment": {
+    "moment": "3"
+  },
+  "calc_growth_bound": {
+    "verdict": true,
+    "margin": "1"
+  },
   "calc_scale_certify": {
     "contained": true,
     "aperture_ok": true,

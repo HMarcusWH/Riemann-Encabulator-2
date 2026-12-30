@@ -1,0 +1,15 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "growth.bound",
+  "op": "compare",
+  "bounds": [
+    "1",
+    "2"
+  ],
+  "relation": "lt",
+  "exponents": [
+    "0",
+    "0"
+  ],
+  "quantifiers": "finite"
+}

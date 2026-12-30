@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 42,
-  "route_count": 55,
+  "goal_count": 45,
+  "route_count": 58,
   "routes": [
     {
       "phase": "P02",
@@ -717,6 +717,45 @@
       "negative_control": "K changed by one",
       "scope": "finite_scale",
       "adapter": "scale_certify",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "energy.literal_window",
+      "id": "calc_energy_literal_window",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed energy.literal_window input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite window with explicit outstanding obligations",
+      "negative_control": "repeat terminal event",
+      "scope": "finite_window",
+      "adapter": "energy_literal_window",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "energy.moment",
+      "id": "calc_energy_moment",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed energy.moment input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite moment with explicit outstanding obligations",
+      "negative_control": "replace right by left",
+      "scope": "finite_moment",
+      "adapter": "energy_moment",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "growth.bound",
+      "id": "calc_growth_bound",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed growth.bound input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "bound implication with explicit outstanding obligations",
+      "negative_control": "change strict to weak at equality",
+      "scope": "bound_implication",
+      "adapter": "growth_bound",
       "family": "calculus"
     }
   ]

@@ -873,6 +873,10 @@ def evidence_scope(record, node, evidence, results, parents, assumptions):
     record["evidence_level"] = level
 
 
+CALCULUS_HELPERS = {"energy.moment": ("moment", "energy",), "growth.bound": ("moment",),
+                   "energy.literal_window": ("energy",)}
+
+
 class SolverAdapter:
     """One typed mathematical statement per adapter, with no producer dependency."""
     version = 1
@@ -886,6 +890,8 @@ class SolverAdapter:
         self.metered = family == "calculus" or kind in ("flag.joint", "spectral.page_ranks")
         if family == "calculus":
             self.checkers.append("companions/solver/data/calculus.json")
+            self.checkers.extend("verification/check_solver_calculus_"+name+".py"
+                                 for name in CALCULUS_HELPERS.get(kind, ()))
         # convergence.strong is shared by translated and indexed providers.
         if family == "boardman" or kind == "convergence.strong":
             for check in ("verification/check_solver_boardman.py", "verification/check_boardman_couples.py",

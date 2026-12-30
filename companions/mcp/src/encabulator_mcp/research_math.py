@@ -335,6 +335,8 @@ def solver_preflight(goal):
             row = _CALCULUS[goal["kind"]]["variants"][goal["op"]]
             if set(goal) != {"kind", "format", "op", *row["inputs"]}:
                 raise ValueError
+            if goal["kind"] == "energy.literal_window" and goal["window"]["level"] > 30:
+                _limit("Use the offline solver for a literal window above level 30")
             if goal.get("precision_bits", 0) > 512:
                 raise ToolFailure(Code.CAPACITY, "Maximum calculus precision is 512 bits")
         except ToolFailure:
