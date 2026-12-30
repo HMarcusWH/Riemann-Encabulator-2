@@ -1,11 +1,11 @@
-name: Compare exact Alpha 13 scope before qualification
+name: Request alpha.13 qualification checks
 on:
   push:
     branches: ['release-control/alpha13-qualify-8db83659']
     paths: ['.github/workflows/dispatch-alpha13-qualification.yml']
 permissions:
   contents: read
-  actions: read
+  actions: write
 jobs:
   verify:
     if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
@@ -22,9 +22,14 @@ jobs:
           path: candidate
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: '6c73156c8bca923577f367810fb556f347aa0c16'
+          ref: 'a639b1e6efc36488ef02da80e9bc67b1ba87c681'
           persist-credentials: false
           path: control
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '6c73156c8bca923577f367810fb556f347aa0c16'
+          persist-credentials: false
+          path: submitted
       - name: Reconstruct and verify the owner-approved scope against Git
         working-directory: candidate
         run: |
@@ -32,21 +37,40 @@ jobs:
           test "$(git rev-parse HEAD)" = 'd24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b'
           test "$(git rev-parse HEAD^{tree})" = 'ee4290f79f59a9c42b6a29756f5546d49fe996c3'
           python3 -IB verification/production_scope.py proposal --candidate-tree 'ee4290f79f59a9c42b6a29756f5546d49fe996c3' --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' > "$RUNNER_TEMP/proposal.json"
-          sha256sum "$RUNNER_TEMP/proposal.json"
           python3 - "$RUNNER_TEMP/proposal.json" <<'PY'
-          import json,sys
-          actual=json.load(open(sys.argv[1]))
-          expected=json.load(open('../control/approval.json'))['expected']
-          for k in actual:
-              if actual[k]!=expected[k]:
-                  print('Difference in',k)
-                  if isinstance(actual[k],dict):
-                      for p in sorted(set(actual[k])|set(expected[k])):
-                          if actual[k].get(p)!=expected[k].get(p):
-                              print(p, str(actual[k].get(p))[:400], str(expected[k].get(p))[:400])
+          import hashlib, json, pathlib, sys
+          raw = pathlib.Path('../submitted/approval.json').read_bytes()
+          if hashlib.sha256(raw).hexdigest() != '8db0ee9e4c2c03514602f924b87c56a3c88fca32555f413711af8736ed057804':
+              raise SystemExit('Unexpected original approval')
+          submitted = json.loads(raw)
+          original = (json.dumps(submitted['expected'], ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+          if hashlib.sha256(original).hexdigest() != '7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f':
+              raise SystemExit('Original proposal mismatch')
+          canonical = (json.dumps(submitted, sort_keys=True, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+          if canonical != pathlib.Path('../control/approval.json').read_bytes():
+              raise SystemExit('Change beyond JSON key order')
+          if submitted['expected'] != json.loads(pathlib.Path(sys.argv[1]).read_bytes()):
+              raise SystemExit('Scope differs from Git')
           PY
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: reconstructed-scope-d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b
-          path: ${{ runner.temp }}/proposal.json
-          if-no-files-found: error
+          echo 'ec58b0be236e881214e967d031aa517000b036ebe583767c9c1e27c605eb5490  '"$RUNNER_TEMP/proposal.json" | sha256sum -c -
+          python3 -IB verification/production_scope.py check --candidate-tree 'ee4290f79f59a9c42b6a29756f5546d49fe996c3' --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' --approval ../control/approval.json --approval-sha256 'dec7a5e60e68da6590d65de2fb003ba79f65e981e63f52517742223393d4e16b' > "$RUNNER_TEMP/checked.json"
+  dispatch:
+    needs: verify
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm the selected main revision and request verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: 'd24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/contents/approval.json?ref=a639b1e6efc36488ef02da80e9bc67b1ba87c681" --jq .sha)" = '60981f351d14c1086034fa90dc97a5c05f6b2390'
+          gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate_commit="$CANDIDATE" -f trusted_commit="$CANDIDATE" \
+            -f predecessor_commit='ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' \
+            -f approval_repository="$GITHUB_REPOSITORY" -f approval_commit='a639b1e6efc36488ef02da80e9bc67b1ba87c681' \
+            -f approval_sha256='dec7a5e60e68da6590d65de2fb003ba79f65e981e63f52517742223393d4e16b'

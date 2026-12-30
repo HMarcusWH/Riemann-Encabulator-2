@@ -2,7 +2,8 @@
 
 The current candidate is [d24974c1](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b) from #81, including the Linux and Windows checks from #82. The branch name retains the original SHA for continuity.
 
-- [Candidate inputs](release-control/candidate.json) bind the new commit and tree. The reconstructed proposal digest is `7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f`.
+- [Candidate inputs](release-control/candidate.json) bind the new commit and tree. The submitted proposal digest is `7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f`.
+- The canonical proposal digest is `ec58b0be236e881214e967d031aa517000b036ebe583767c9c1e27c605eb5490`. The preflight checks the original decision digest, confirms that only JSON key order changed and compares every value to Git before dispatch.
 - [Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837597030) must complete before the independent archive replay and research dispatch. The MCP campaign runs separately.
 - [Scope draft](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837596891) is specific to the new candidate. [Technical authorization](release-control/SCOPE_AUTHORIZATION.md) and [approval inputs](release-control/scope-authorization.json) bind this candidate. The workflow rechecks the proposal against Git before dispatch.
 - Publication, tagging and public uploads remain disabled. Independent E6 review remains pending.

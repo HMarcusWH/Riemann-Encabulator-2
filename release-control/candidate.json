@@ -3,7 +3,7 @@
   "tree": "ee4290f79f59a9c42b6a29756f5546d49fe996c3",
   "run": 52837597030,
   "attempt": 1,
-  "proposal_sha256": "7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f",
+  "proposal_sha256": "ec58b0be236e881214e967d031aa517000b036ebe583767c9c1e27c605eb5490",
   "packages": [
     "riemann-encabulator-2",
     "riemann-encabulator-2-integer-lattice",
