@@ -281,7 +281,10 @@ def options(req,s):
             reserve = load("check_ic").reserve(s)
         if derived and s["source"]["kind"]=="causal_complex":
             reserve += load("check_ic").reserve(s["source"])
-        if roles:
+        if s["kind"] == "common_window" and s["data"]["selection"] is not None:
+            reserve = load("calculus_roles").window_floor(
+                s, size, len(slots), l, missing, load("check_solver_calculus"))
+        elif roles:
             reserve = load("calculus_roles").estimate(s, size, total)
         choice["estimate"] = dict(min_attempts=total+int(s["kind"]=="parameter_energy"),goal_bytes=size,min_replay_work=reserve)
         result.append(choice)

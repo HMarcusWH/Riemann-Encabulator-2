@@ -31,7 +31,7 @@ fn parameters(operator: &V, n: usize) -> Res<(Vec<Q>, Vec<Q>)> {
 fn build(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let s = &g["source"];
     let n = array(&g["basis"])?.len();
-    need((1..=40000).contains(&n), "basis dimension")?;
+    need((1..=secant::MAX_DIMENSION).contains(&n), "basis dimension")?;
     m.charge(n * 8)?;
     let x = coords(&g["basis"], n)?;
     let shift = q(&g["shift"])?;
@@ -69,7 +69,7 @@ fn build(g: &V, m: &mut Meter) -> Res<Evaluation> {
 }
 fn action(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let n = array(&g["vector"])?.len();
-    need((1..=40000).contains(&n), "action dimension")?;
+    need((1..=secant::MAX_DIMENSION).contains(&n), "action dimension")?;
     m.charge(n * 8)?;
     let (d, psi) = parameters(&g["operator"], n)?;
     let v = vector(&g["vector"], n)?;

@@ -571,7 +571,11 @@ impl<'a> CompositionRequest<'a> {
             let (mut bytes, mut reserve) = (0, n);
             if choice.engine == "python" {
                 bytes = size(self.subject)?;
-                reserve = if calculus {
+                reserve = if self.kind == "common_window"
+                    && !self.subject["data"]["selection"].is_null()
+                {
+                    window::estimate(self.subject, n, bytes, l, &mut choice.missing)?
+                } else if calculus {
                     roles::estimate(self.kind, self.subject, total)?
                 } else {
                     4096 * n

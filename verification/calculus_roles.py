@@ -6,7 +6,8 @@ and never takes a method, a new input, or a dependency edge from a proof.
 from fractions import Fraction as Q
 from copy import deepcopy
 import json
-from math import comb
+from math import comb, ceil, isqrt
+from functools import lru_cache
 
 GOAL = "encabulator/solver-goal-v1"
 
@@ -126,12 +127,7 @@ def preflight(tag, d, spec, limits):
         lo,hi = GREEN_LEVELS[d["method"]]
         need(lo<=d["level"]<=hi, "level outside the selected Green method")
     if tag == "C06":
-        z = d["selection"]
-        need(set(z) == {"origin", "stride", "after_X", "cap"}, "bad progression")
-        integer(z["origin"], 5, 400)
-        integer(z["cap"], 2, 400)
-        integer(z["stride"], 1, 2_000_000)
-        integer(z["after_X"], 0, 400**3)
+        selection_domain(d)
         premise(d["source"] == "synthetic", "canonical_source")
     if tag in ("B07", "B08", "B09", "B10", "B12"):
         transfer_domain(tag, d)
@@ -198,8 +194,95 @@ def progression(d):
     need(int(total) == int(total+term*u/(81-u)), "ambiguous aperture onset")
     return dict(origin=p["origin"], stride=p["stride"],
                 thresholds=[dict(variable="X", relation=">", threshold=p["after_X"]),
-                            dict(variable="r", relation=">=", threshold=1+int(total))],
+                            dict(variable="r", relation=">=", threshold=max(1+int(total), GREEN_LEVELS[d["method"]][0]))],
                 suppliers=[dict(origin=p["origin"], stride=p["stride"])])
+
+
+def selection_domain(d):
+    p = d["selection"]
+    need(type(p) is dict and set(p) == {"origin", "stride", "after_X", "cap"}, "bad progression")
+    integer(p["origin"], 5, 400)
+    integer(p["cap"], 2, 400)
+    integer(p["stride"], 1, 2_000_000)
+    integer(p["after_X"], 0, 400**3)
+    integer(d["n"], 1, 1_000_000)
+    need(d["method"] in GREEN_LEVELS, "unsupported common window method")
+
+
+def selected_level(d):
+    """First admissible point of the requested progression, if the bounded intersection is nonempty."""
+    selection_domain(d)
+    p = d["selection"]
+    by_x, by_r = progression(d)["thresholds"]
+    start, stride = p["origin"], p["stride"]
+    # Find the first r with r^3 strictly greater than the input floor.
+    a,b = 0,401
+    while b-a>1:
+        m = (a+b)//2
+        if m**3 <= by_x["threshold"]:
+            a = m
+        else:
+            b = m
+    first = max(start, b, by_r["threshold"])
+    hit = start + (first-start+stride-1)//stride*stride
+    if hit <= min(p["cap"], GREEN_LEVELS[d["method"]][1]):
+        return hit
+    return None
+
+
+@lru_cache(maxsize=400)
+def primes_through(x):
+    """Sieve the distinct floor quotients without allocating x entries."""
+    root = isqrt(x)
+    keys = [x//i for i in range(1,root+1)] + list(range(x//root-1,0,-1))
+    remaining = {k:k-1 for k in keys}
+    for p in range(2,root+1):
+        previous = remaining[p-1]
+        if remaining[p] == previous:
+            continue
+        for k in keys:
+            if k < p*p:
+                break
+            remaining[k] -= remaining[k//p] - previous
+    return remaining[x]
+
+
+def child_reservations(method, level, width):
+    """Charge each expanded child its full allocation, even on a cache hit."""
+    cells = level**3
+    if method == "finite_bernoulli":
+        energy = 1_000_000 + 5*cells//2
+        return dict(energy=2*energy, spectral=energy+128*width, green=4*energy+128*level**2)
+    return dict(energy=8192+12*cells, spectral=20000+8*cells+128*width,
+                green=131072+(512 if method == "projected_cells" else 2048)*cells)
+
+
+def window_floor(s, size, slots, limits, missing, solver):
+    """Mirror mandatory work before admitting a layout. Replay still bills every call."""
+    d = s["data"]
+    r = selected_level(d)
+    overhead = slots*(32+(size+15)//16)
+    if r is None:
+        missing.append("no_common_hit")
+        return overhead
+    x = r**3
+    # Primes are a subset of the prime-power events. Deliberately omit
+    # higher powers, the closing sentinel, subdivisions and framing here.
+    scan = x+2048+20*primes_through(x)
+    shared = s.get("layout")=="shared_cells_v1"
+    if shared:
+        reserve = overhead + 3*scan
+    else:
+        lo,hi = solver.log_interval(Q(r),96)
+        cutoff = ceil((2*lo)**4)
+        need(cutoff==ceil((2*hi)**4), "ambiguous common cutoff")
+        children = child_reservations(d["method"],r,2*cutoff+1)
+        reserve = overhead + sum(children.values()) + 2*scan
+    if not shared and reserve>1_000_000_000:
+        missing.append("expanded_budget_try_shared_cells_v1")
+    elif d["method"]=="finite_bernoulli":
+        missing.extend(k for k in ("replay_work","construct_work") if limits[k] < reserve)
+    return reserve
 
 
 def one_window(level):
@@ -272,9 +355,9 @@ def window_input(tag, key, d, c):
         return progression(d)
     if tag == "C06":
         level = c["selection"]["hit"]
-        premise(level is not None and level <= d["selection"]["cap"], "no_common_hit")
-        lo,hi = GREEN_LEVELS[d["method"]]
-        need(lo<=level<=hi, "common level outside the selected Green method")
+        expected = selected_level(d)
+        premise(expected is not None, "no_common_hit")
+        need(type(level) is int and level==expected, "different common level")
     else:
         level = d["level"]
     w = one_window(level)
@@ -387,18 +470,7 @@ def nested(req, tag, role, row, d, claims, registry):
     # Suballocations are deterministic. Charge the whole reservation, even
     # when a child returns early. Never treat a child as a single solver call.
     if tag == "C06":
-        cells = r**3
-        width = claims["scale"]["dimension"]
-        if d["method"]=="finite_bernoulli":
-            # Two energy passes, one spectral pass and four Green passes.
-            # These are reservations, never a discount on the work actually
-            # metered by each solver and reviewer. Include the short prefix.
-            energy = 1_000_000 + 5*cells//2
-            review = {"energy":2*energy, "spectral":energy+128*width,
-                      "green":4*energy+128*r*r}[role]
-        else:
-            review = {"energy":8192+12*cells, "spectral":20000+8*cells+128*width,
-                      "green":131072+(512 if d["method"] == "projected_cells" else 2048)*cells}[role]
+        review = child_reservations(d["method"],r,claims["scale"]["dimension"])[role]
         build = review
     else:
         review, build = 25000, 250000

@@ -7,6 +7,10 @@ use num_bigint::{BigInt as Z, BigUint};
 use num_integer::Integer;
 use num_traits::{One, Signed, Zero};
 
+/// Maximum order of a divided-difference action, including both ends
+/// of the centered basis for a spectral cutoff of 21,000.
+pub const MAX_DIMENSION: usize = 2 * 21_000 + 1;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
     Shape,
@@ -80,7 +84,7 @@ pub fn action(
     work: usize,
 ) -> Result<Action, Error> {
     let n = v.len();
-    if n == 0 || n > 40000 || d.len() != n || psi.len() != n {
+    if n == 0 || n > MAX_DIMENSION || d.len() != n || psi.len() != n {
         return Err(Error::Shape);
     }
     if !(1..=512).contains(&bits) {
@@ -141,6 +145,14 @@ pub fn review(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn centered_basis_limit_precedes_multiplication() {
+        let v = vec![Z::zero(); MAX_DIMENSION + 1];
+        let good = &v[..MAX_DIMENSION];
+        assert_eq!(action(good, good, good, 8, 256, 0), Err(Error::Budget));
+        assert_eq!(action(&v, &v, &v, 8, 256, 0), Err(Error::Shape));
+    }
 
     #[test]
     fn exact_small_products_and_budget_edges() {

@@ -10,6 +10,7 @@ mod roles;
 pub(crate) use roles::role_table;
 mod search;
 mod types;
+mod window;
 use crate::{array, digest, exact, Res};
 use serde_json::{json, Value as V};
 use std::collections::{BTreeMap, BTreeSet};

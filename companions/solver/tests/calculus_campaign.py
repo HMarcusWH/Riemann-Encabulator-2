@@ -34,6 +34,7 @@ def steps(binary, lean, full):
         return
     yield "domains", HERE/"calculus_domains.py", binary
     yield "invariants", HERE/"calculus_invariants.py", binary
+    yield "window-domains", HERE/"calculus_window_domains.py", binary
     yield ("variants", HERE/"calculus.py", binary, "--out", "@variants.json",
            "--observations", "@variants.jsonl")
     yield ("compositions", HERE/"calculus_composition.py", binary, "--lean", lean, "--out",

@@ -26,6 +26,19 @@ mod series;
 mod transform;
 mod witness;
 
+/// The expanded common-window plan reserves space for the actual
+/// centered basis. Require agreement of both logarithm endpoints.
+pub(crate) fn window_dimension(r: usize) -> Res<usize> {
+    need((5..=400).contains(&r), "invalid common level")?;
+    let (a, b) = scale::log(&int(r), 96)?;
+    let cutoff = |x: Q| (x * int(2)).pow(4).ceil().to_integer();
+    let k = cutoff(a);
+    need(k == cutoff(b), "ambiguous common cutoff")?;
+    let k = k.to_usize().ok_or("spectral dimension")?;
+    need(k <= 21_000, "spectral dimension")?;
+    Ok(2 * k + 1)
+}
+
 pub fn contracts() -> &'static V {
     static DATA: OnceLock<V> = OnceLock::new();
     DATA.get_or_init(|| {

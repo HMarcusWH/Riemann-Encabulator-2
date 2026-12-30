@@ -295,6 +295,9 @@ def large(d,p,v,bits,l):
     return y,error
 
 
+MAX_DIMENSION = 2 * 21_000 + 1
+
+
 def evaluate(g,l):
     if g["kind"]=="spectral.flow":
         return flow(g,l)
@@ -304,7 +307,7 @@ def evaluate(g,l):
     if op=="build":
         s = g["source"]
         n = len(g["basis"])
-        need(0<n<=40000)
+        need(0<n<=MAX_DIMENSION)
         l.charge(n*8)
         x = coords(g,n,l)
         shift = l.q(g["shift"])
@@ -337,7 +340,7 @@ def evaluate(g,l):
     need(set(s)=={"d","psi"} or (op=="certify" and set(s)=={"matrix"}))
     if op=="apply":
         n = len(g["vector"])
-        need(0<n<=40000)
+        need(0<n<=MAX_DIMENSION)
         l.charge(8*n)
         d,p,v = vec(s["d"],n,l),vec(s["psi"],n,l),vec(g["vector"],n,l)
         if n>128:

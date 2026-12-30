@@ -44,7 +44,7 @@ def either(*schemas):
 
 
 PAIR = items(RATIONAL,2,2)
-VECTOR = items(RATIONAL,1,42001)
+VECTOR = items(RATIONAL,1,2*21_000+1)
 BASIS = items(VECTOR,1,42001)
 WINDOW = record(level=dict(INTEGER,minimum=2,maximum=400),Y=INTEGER,X=INTEGER)
 ATOM = record(label=dict(type="string",minLength=1,maxLength=64),x=RATIONAL,weight=RATIONAL)
@@ -104,7 +104,7 @@ for variant in ("V28","V29","V30","V31","V32","V40","V57"):
     FIELDS[variant,"domain"] = items(TEXT,2,2)
 FIELDS.update({
     ("V14","window"):PAIR, ("V16","exponents"):PAIR, ("V51","bounds"):PAIR, ("V52","bounds"):PAIR,
-    ("V15","quantifiers"):items(TEXT,2,2), ("V17","basis"):VECTOR, ("V19","basis"):VECTOR,
+    ("V15","quantifiers"):items(TEXT,2,2), ("V17","basis"):VECTOR, ("V18","vector"):VECTOR, ("V19","basis"):VECTOR,
     ("V19","center"):INTEGER, ("V34","center"):PAIR, ("V35","center"):PAIR, ("V24","endpoints"):PAIR,
     ("V49","tails"):OBJECT, ("V33","series"):ARRAY, ("V36","series"):ARRAY, ("V38","neighborhood"):OBJECT,
     ("V35","multiplier"):ARRAY, ("V37","growth"):OBJECT,
