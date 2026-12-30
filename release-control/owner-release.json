@@ -1,0 +1,21 @@
+{
+  "candidate": "d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b",
+  "staging_run": "52837597030",
+  "staging_attempt": "1",
+  "qualification_run": "52840108575",
+  "qualification_attempt": "1",
+  "integration_run": "52840216914",
+  "integration_attempt": "1",
+  "release_approved": true,
+  "independent_e6": "PENDING",
+  "scope": "Technical prerelease of twelve Rust crates, tag v2.0.0-alpha.13 and seven GitHub downloads including MCP 0.11.0",
+  "assets": {
+    "encabulator-mcp-0.11.0.zip": "8129a25ad8b859b28c4886156970b482a41da4e05e2c3edec165335609512494",
+    "encabulator-full-linux-x86_64-0.11.0.zip": "b61a791b15ba3c6e81fe51fea61ca7862bcd03dec28c3fcd16a5a392056b9d75",
+    "riemann_encabulator_mcp-0.11.0-py3-none-any.whl": "4e1394d15ef5c6891e2406f315d7e585c94f1bd9016225201f27aaeeaacac63e",
+    "riemann_encabulator_mcp-0.11.0.tar.gz": "e0718b62d340d4fa58b4276575854a18f634d5b302dfe07fa825ad0f21a3d031",
+    "solver-sdk.zip": "56f7e519f7437fd5ce4e76eee28fad79c34ce5bda25d1f4d00e397395fa8c8a4",
+    "solver-sdk.zip.sha256": "a6029ecc643619acb365c247c815421d1125821836cc9e671e84cc6096dd2d42",
+    "SHA256SUMS": "4bfa9ef4eb06fc21dc938d8397be3b525d3b3dfb8eff4dd8d569862f74ba6dbc"
+  }
+}

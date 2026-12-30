@@ -8,16 +8,16 @@ import sys
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
-LOCAL = json.loads((HERE/'local-mcp.json').read_bytes())
-SHA, TREE = LOCAL['revision'], LOCAL['tree']
+LOCAL = json.loads((HERE/'candidate.json').read_bytes())
+SHA, TREE = LOCAL['commit'], LOCAL['tree']
 SDK = 'solver-sdk.zip'
 MCP = 'encabulator-mcp-0.11.0.zip'
 FULL = 'encabulator-full-linux-x86_64-0.11.0.zip'
 WHEEL = 'riemann_encabulator_mcp-0.11.0-py3-none-any.whl'
 SDIST = 'riemann_encabulator_mcp-0.11.0.tar.gz'
 SUMS = 'SHA256SUMS'
-SDK_PIN = 'ed503699386385d348683418dc93c38556beeff3245dcc1150df4ded1bd5e081'
-RUNS = {'mcp':52810465930, 'solver':52810466290, 'proof-verifier':52810466288}
+SDK_PIN = '56f7e519f7437fd5ce4e76eee28fad79c34ce5bda25d1f4d00e397395fa8c8a4'
+RUNS = {'mcp':52837596841, 'solver':52837596883, 'proof-verifier':52837596925}
 REPO = 'HMarcusWH/Riemann-Encabulator-2'
 
 
@@ -98,7 +98,7 @@ def assemble(mcp, full, solver):
     with archive(solver) as z:
         members(z,[SDK,SDK+'.sha256'])
         assets.update({n:z.read(n) for n in z.namelist()})
-    need(digest(assets[SDK]) == SDK_PIN, 'solver SDK differs from local rebuild')
+    need(digest(assets[SDK]) == SDK_PIN, 'solver SDK differs from reviewed artifact')
     need(assets[SDK+'.sha256'] == f'{SDK_PIN}  {SDK}\n'.encode(),'SDK checksum')
     with archive(assets[SDK]) as z:
         manifest = json.loads(z.read('CONTENTS.json'))
@@ -115,7 +115,7 @@ def main(receipt, out):
          [SHA,TREE] and not subprocess.check_output(['git','status','--porcelain']),'candidate checkout')
     record = json.loads(receipt.read_bytes())
     need(record['event'] == 'push' and record['head'] == record['tested'] == SHA,'wrong receipts')
-    proof = verify_proof(download(record,'proof-verifier',f'proof-verifier-ubuntu-latest-{SHA}-52810466288-1'))
+    proof = verify_proof(download(record,'proof-verifier',f'proof-verifier-ubuntu-latest-{SHA}-52837596925-1'))
     assets = assemble(download(record,'mcp','encabulator-mcp-'+SHA),
                       download(record,'mcp','encabulator-full-linux-x86_64-'+SHA),
                       download(record,'solver','encabulator-solver-sdk-'+SHA))
