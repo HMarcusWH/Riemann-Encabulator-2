@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "TECHNICAL_REVIEW_INPUTS",
+  "candidate_commit": "8db836592627b65b2084b1e029b9b1c022356c88",
+  "candidate_tree": "3a2d85bd48ac518824c11dddfaeeaf0b5dc83b25",
+  "predecessor_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "proposed_trusted_commit": "8db836592627b65b2084b1e029b9b1c022356c88",
+  "proposal_sha256": "02a3af93741251a8f2f73de0888ca853f97652d575ecc9889547a0bd3dc0e42b",
+  "graph_sha256": "9a5ed0db576c5204c596cb92fc6c1f302bec23fc3e9cbd976173220cc0c8a94e",
+  "version": "2.0.0-alpha.13",
+  "zeta_commits": [
+    "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "d649f57310bb05a306d3d488ba019e4ab45b0b20"
+  ],
+  "source_counts": {
+    "PINNED_GIT_SOURCE_BLOB_MATCH": 146,
+    "CANDIDATE_SOURCE_BLOB_MATCH": 91
+  },
+  "trusted_verifier_sha256": {
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f",
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70"
+  },
+  "review_file_sha256": {
+    ".github/workflows/mcp.yml": "a8cee4522bd2f40dc449f7a00a077828c49675a4c4ca48c19c894ae956566030",
+    ".github/workflows/production-qualification.yml": "e65122c06730adc48b8015abcec65eed570b9f8eae4768042a5e06eaa92504f2",
+    ".github/workflows/profile-packages.yml": "5bf9a22a3c2872a65bd6e84ee911502672b0ad36029b48d5384f5e204b89a4e5",
+    ".github/workflows/publish-crates.yml": "5ba5520dd5ade65d22805ae672829720dd30ebda1fdce61693f79a304327d567",
+    ".github/workflows/research-integration.yml": "5e7355b7f76d2055026a8faf8502a0612bcd41c71f0b706b182f3ac9870c6bfc",
+    ".github/workflows/solver.yml": "fd926ee3743e3dd4b684331c67037f0d5c5890f1096444bf64fdcc9959c5c617",
+    "companions/mcp/tests/interface_inventory.py": "ca1ec033f6a6ea8e56c604f9e223bf1a4522701d231023a32cc6a1bf863510e8",
+    "companions/mcp/tests/test_guidance.py": "8406f95958a8dff3bb3820c2099030f7fbaed97cb68aab6c4ccfbc2c2dc48c54",
+    "companions/mcp/tests/test_release_contracts.py": "606da4af86e1fc33c1db4b0a5a3654e63ffebb546846b203c74539b7029a1cb0",
+    "docs/ALPHA13_RELEASE_CHECKLIST.md": "3d93836f129b1ccd00836e8ed66029b5f836d47d1be473210e2f8a676479c59d",
+    "pyproject.toml": "5610696b42698778639a4435f7c0d94ad1b1477b9f972280eca87fe5dbccaedb",
+    "qa/calculus/wheel_paths.json": "38637d735fa7d8aa0bb336610f7516804ca0ad75a16c6d5608b22dbfb1274852",
+    "verification/check_policy.py": "8082293997a2c992b28b5dd25f27fb85d86abf76a26eb09f71d40e06abd6de95",
+    "verification/ci_acceptance.py": "fa4faa954862df6b7052364dcac0a477724951ac082748c2d81501c659450237",
+    "verification/epochs/production-selection.json": "bea9d0058f9b89528ea06a9a3d157edaeb2465f853007663d02da42d7f3264d8",
+    "verification/measurements/alpha13/README.md": "24f289c25fb923d902bfc9652a08664616f5f10c8abe4eb2998a9424d5180e2f",
+    "verification/measurements/alpha13/ci.json": "51c52793c11d3f839417e112c9bf823df33e51b2cad298be96985e44ca9cb320",
+    "verification/measurements/alpha13/platforms.py": "4e4237e1b23d45752ae48d59f2d4fd69aae45c7774b12b81441e0633638e5de8",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    "verification/production_qualification.py": "9cafde18c4416023439992402b668780ea77fa449dc495a0f742b6c93578756a",
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/publish_crates.py": "d1f722dd28b3bc228a29e165e469081367bef793c7531a79b69b93a710ae75e7",
+    "verification/reconcile_profile_packages.py": "c64dbbfa0e0c2bff6ae12a632fa22e44ef95597796f2907ccfd411c0d1333099",
+    "verification/rehearse_alpha2.py": "ff0345eef534b1bd8d08fbed62bb3644b412c76a335f8a4fb2a49af872b5fe52",
+    "verification/release-packages-alpha13.json": "d8dd7046c7621d97d56b6908174e45c91c148808cf88969c688f897d761b9912",
+    "verification/release_scope.json": "c53036707a47417d21e6d3dc3e7f245976a9252851a1af4a0bf2d2d45cbdbd31",
+    "verification/replay_integration.py": "3ac091172343118fb42e565df98b25ac835fe75bef9349a21992495eaab74478",
+    "verification/replay_profile_packages.py": "b54d8fbcdd9dfa418706de757326ccbd9dcfdba8cd4a8562aa029b9b2e641f92",
+    "verification/run_production_preview.py": "be83a0ba30755f88fbf3721e081906f259006299baae2901c523d80da681e8f4",
+    "verification/scope_fragments/bounded-loop-maintenance.json": "11db976fabc77f7d178ff08e277f874f418bffef21f1ea4af12b4fb8add22d50",
+    "verification/scope_fragments/kernel-projection.json": "d608707e6591e92edd54f6ff4be6161fe09db714405735ad0879ed2233423540",
+    "verification/test_docs.py": "7d4a73d72c0570ee2000ba964a4e82be91e81105d085895b9c2aee4bd99bdfbc",
+    "verification/theorem_map.json": "4e160f4348b542e463891c7f35bbf10fd59cd7a1d52f70bf86ca7983ca9c6bce"
+  },
+  "independent_e6": "PENDING",
+  "publication_authorized": false,
+  "review_input_run": 52810466114,
+  "review_input_attempt": 1,
+  "review_artifact_digest": "sha256:4addd035a39adc5834f69bdcf48c6d60449806561ef51086b45b42a4462be4ae"
+}

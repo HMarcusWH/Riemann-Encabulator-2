@@ -1,0 +1,62 @@
+{
+  "revision": "8db836592627b65b2084b1e029b9b1c022356c88",
+  "tree": "3a2d85bd48ac518824c11dddfaeeaf0b5dc83b25",
+  "python": "3.12.16",
+  "pydantic": "2.13.4",
+  "package": "0.11.0",
+  "imports": "installed",
+  "native_probe_requested": false,
+  "sdist_sha256": "2493338795259b5693b879434b3f4e78cc47681d879ba9862e903cf25c4c7cc3",
+  "wheel": {
+    "package_files": 533,
+    "wheel_sha256": "3ee6d8f6d8a2d03699708b031254f0ff8811a8ef3cbb8f8c5451ee4f78b8eb29",
+    "payload_sha256": "45c5093f753456133b3c155236d035e8c97126c63fb7b78a3cecc3799a00436b",
+    "checkout_byte_match": true
+  },
+  "components": {
+    "contract_sha256": "5cd7a4d6be7433925dc8d39f6c12320ccfc54a0d246fc637ae20b8e498a1c251",
+    "current": {
+      "rust": "2.0.0-alpha.13",
+      "mcp": "0.11.0",
+      "native": "0.5.0",
+      "solver": "0.2.0",
+      "proof_sdk": "2.0.0a3",
+      "node": "0.2.0"
+    },
+    "expected": {
+      "version": 2,
+      "solver": "0.2.0",
+      "goals": 57,
+      "routes": 70,
+      "catalogue_sha256": "4154f522873bb0cc308efcf5e646a8a436a090659928f75679508997edad7798",
+      "calculus_sha256": "043620ef08f3111084f5a14dbf00492421c002c83ef45bd244815133d072d353",
+      "composition_sha256": "88b6af7f7a3da99d553114738fd6f5dec39b7d3dc3e679511356cba1de0ac3c7",
+      "roles_sha256": "408c1d9387cde557fcff2303402cdeef54cf065a224b4f35916470815abf1f09"
+    }
+  },
+  "schema_sha256": {
+    "inputSchema": "14a4fc5be0b8957cc4f7cecf20c05e6b4b655226741f7bb91b4e5c849034bd6e",
+    "outputSchema": "d580fa987dc662c41ddeb5dcaa3e7c5341eb8607e5730684a8ef3ec54135134b"
+  },
+  "evidence": "Local sdist -> wheel -> installed inventory. Archive hashes apply only to this build.",
+  "build_backend": "setuptools 84.2.1",
+  "tools": {
+    "distinct": 160,
+    "memberships": 280,
+    "top_level_extra_field_rejections": 160
+  },
+  "profiles": {
+    "full": 157,
+    "solver-composition": 12,
+    "solver": 9,
+    "linear": 27,
+    "laws": 30,
+    "analysis": 27,
+    "formal": 18
+  },
+  "release_contracts": {
+    "MCP_REQUIRE_ALL_TOOLS": "1",
+    "passed": 9,
+    "skipped": 0
+  }
+}
