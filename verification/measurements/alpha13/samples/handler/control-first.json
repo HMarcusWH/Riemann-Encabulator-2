@@ -1,0 +1,1252 @@
+{
+  "engines": {
+    "a12": {
+      "handler_sha256": "64a28ac0375da0fb506b0a4fb7fb9b29689b79240559baaa384171f36d9e9d17",
+      "identity": {
+        "catalogue_sha256": "f8a023b5dfec135ef270d0716cb73bf52861386953782b40f6e73afab2027aa1",
+        "checker_sha256": "a877f4c7ac115c464a1f885bc7f42ac3aa48725471f0520b5e2902cebf27ca28",
+        "package": "0.11.0",
+        "schema_sha256": "fcbd87f0afff308880f6cafc6d74dc40222860aa25ff50315d6023ed4702370e",
+        "version": 2,
+        "wire": "encabulator/shtuka-v1"
+      },
+      "native_sha256": "6136a4e7d5c561d53d7c4eedb95744ccb700e93618a980cdeb246c69f8d05cde",
+      "pydantic": "2.14.4",
+      "python": "3.12.14"
+    },
+    "a13": {
+      "handler_sha256": "a0335f698f9bd3527fe5fd6d563847bb93e8936b827a3e40eabba55ad5d2db60",
+      "identity": {
+        "catalogue_sha256": "f8a023b5dfec135ef270d0716cb73bf52861386953782b40f6e73afab2027aa1",
+        "checker_sha256": "a877f4c7ac115c464a1f885bc7f42ac3aa48725471f0520b5e2902cebf27ca28",
+        "package": "0.11.0",
+        "schema_sha256": "fcbd87f0afff308880f6cafc6d74dc40222860aa25ff50315d6023ed4702370e",
+        "version": 2,
+        "wire": "encabulator/shtuka-v1"
+      },
+      "native_sha256": "6136a4e7d5c561d53d7c4eedb95744ccb700e93618a980cdeb246c69f8d05cde",
+      "pydantic": "2.14.4",
+      "python": "3.12.14"
+    }
+  },
+  "rounds": [
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 239450300,
+        "residual_ns": 303382200,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 542832500
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 242277600,
+        "residual_ns": 94900500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 337178100
+      },
+      "index": -1,
+      "kind": "warmup",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 218307100,
+        "residual_ns": 276660400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 494967500
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 239586600,
+        "residual_ns": 95059900,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 334646500
+      },
+      "index": 0,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 205411300,
+        "residual_ns": 277957800,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 483369100
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 242822000,
+        "residual_ns": 93058900,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 335880900
+      },
+      "index": 1,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 214768600,
+        "residual_ns": 280070400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 494839000
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 230769000,
+        "residual_ns": 97048400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 327817400
+      },
+      "index": 2,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 210165300,
+        "residual_ns": 306344300,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 516509600
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 232471600,
+        "residual_ns": 103785500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 336257100
+      },
+      "index": 3,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 226256300,
+        "residual_ns": 350388200,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 576644500
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 220950800,
+        "residual_ns": 84538100,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 305488900
+      },
+      "index": 4,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 245428200,
+        "residual_ns": 333942100,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 579370300
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 249585000,
+        "residual_ns": 93934700,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 343519700
+      },
+      "index": 5,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 236067500,
+        "residual_ns": 344408600,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 580476100
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 241738600,
+        "residual_ns": 102388900,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 344127500
+      },
+      "index": 6,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 223833200,
+        "residual_ns": 316969100,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 540802300
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 244986100,
+        "residual_ns": 95323200,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 340309300
+      },
+      "index": 7,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 229937800,
+        "residual_ns": 324338600,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 554276400
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 241469800,
+        "residual_ns": 96598000,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 338067800
+      },
+      "index": 8,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 245009400,
+        "residual_ns": 361301100,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 606310500
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 236088400,
+        "residual_ns": 92847500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 328935900
+      },
+      "index": 9,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 248800800,
+        "residual_ns": 356329400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 605130200
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 232516700,
+        "residual_ns": 94156000,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 326672700
+      },
+      "index": 10,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 234049000,
+        "residual_ns": 335285900,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 569334900
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 236656400,
+        "residual_ns": 94366500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 331022900
+      },
+      "index": 11,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 241177900,
+        "residual_ns": 334748400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 575926300
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 218789800,
+        "residual_ns": 81711800,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 300501600
+      },
+      "index": 12,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 215806800,
+        "residual_ns": 319488100,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 535294900
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 218365300,
+        "residual_ns": 87339100,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 305704400
+      },
+      "index": 13,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 223021300,
+        "residual_ns": 329327600,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 552348900
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 243553600,
+        "residual_ns": 120024800,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 363578400
+      },
+      "index": 14,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 241495700,
+        "residual_ns": 361634300,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 603130000
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 234617400,
+        "residual_ns": 102414400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 337031800
+      },
+      "index": 15,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 223801900,
+        "residual_ns": 317204500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 541006400
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 243193500,
+        "residual_ns": 99541300,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 342734800
+      },
+      "index": 16,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 228172600,
+        "residual_ns": 345614400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 573787000
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 246464100,
+        "residual_ns": 99862600,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 346326700
+      },
+      "index": 17,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 215616600,
+        "residual_ns": 315037000,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 530653600
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 221307600,
+        "residual_ns": 92279300,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 313586900
+      },
+      "index": 18,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 232300600,
+        "residual_ns": 329010500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 561311100
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 239434300,
+        "residual_ns": 101718900,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 341153200
+      },
+      "index": 19,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 231615100,
+        "residual_ns": 341641300,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 573256400
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 217219300,
+        "residual_ns": 87577700,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 304797000
+      },
+      "index": 20,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 236482600,
+        "residual_ns": 363006400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 599489000
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 225496200,
+        "residual_ns": 93464600,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 318960800
+      },
+      "index": 21,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 229661200,
+        "residual_ns": 342897200,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 572558400
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 225154900,
+        "residual_ns": 93944500,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 319099400
+      },
+      "index": 22,
+      "kind": "sample",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "native_ns": 264746600,
+        "residual_ns": 396045200,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 660791800
+      },
+      "a13": {
+        "calls": 8,
+        "native_ns": 245959500,
+        "residual_ns": 96898400,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 342857900
+      },
+      "index": 23,
+      "kind": "sample",
+      "order": [
+        "a13",
+        "a12"
+      ]
+    },
+    {
+      "a12": {
+        "calls": 8,
+        "functions": [
+          {
+            "calls": 8,
+            "cumulative_seconds": 1.0240903000000001,
+            "line": 39,
+            "module": "handler.py",
+            "name": "warm",
+            "self_seconds": 0.00040350000000000005
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 1.0185385,
+            "line": 148,
+            "module": "batches.py",
+            "name": "dispatch",
+            "self_seconds": 5.1000000000000006e-05
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 1.0184875,
+            "line": 139,
+            "module": "shtuka.py",
+            "name": "shtuka",
+            "self_seconds": 0.0003708
+          },
+          {
+            "calls": 24,
+            "cumulative_seconds": 0.5714627,
+            "line": 993,
+            "module": "<frozen importlib._bootstrap_external>",
+            "name": "exec_module",
+            "self_seconds": 0.0001774
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.5677752,
+            "line": 19,
+            "module": "batches.py",
+            "name": "load",
+            "self_seconds": 8.11e-05
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.5677255,
+            "line": 13,
+            "module": "shtuka.py",
+            "name": "_checker",
+            "self_seconds": 0.00018030000000000002
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.5273206,
+            "line": 136,
+            "module": "research_math.py",
+            "name": "_engine",
+            "self_seconds": 0.000115
+          },
+          {
+            "calls": 24,
+            "cumulative_seconds": 0.5075993000000001,
+            "line": 480,
+            "module": "<frozen importlib._bootstrap>",
+            "name": "_call_with_frames_removed",
+            "self_seconds": 0.00024090000000000003
+          },
+          {
+            "calls": 24,
+            "cumulative_seconds": 0.5073584,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method builtins.exec>",
+            "self_seconds": 0.00037000000000000005
+          },
+          {
+            "calls": 232,
+            "cumulative_seconds": 0.43736480000000005,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method builtins.__build_class__>",
+            "self_seconds": 0.0035824000000000003
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.2962628,
+            "line": 33,
+            "module": "handler.py",
+            "name": "measured",
+            "self_seconds": 0.00019690000000000002
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.29603090000000004,
+            "line": 48,
+            "module": "bridge.py",
+            "name": "native",
+            "self_seconds": 0.0005507
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.2795745,
+            "line": 506,
+            "module": "subprocess.py",
+            "name": "run",
+            "self_seconds": 0.0002278
+          },
+          {
+            "calls": 728,
+            "cumulative_seconds": 0.2529882,
+            "line": 663,
+            "module": "pathlib.py",
+            "name": "relative_to",
+            "self_seconds": 0.0126361
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.1993067,
+            "line": 1165,
+            "module": "subprocess.py",
+            "name": "communicate",
+            "self_seconds": 7.76e-05
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.19895880000000002,
+            "line": 1259,
+            "module": "subprocess.py",
+            "name": "wait",
+            "self_seconds": 4.13e-05
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.19891460000000002,
+            "line": 1580,
+            "module": "subprocess.py",
+            "name": "_wait",
+            "self_seconds": 9.59e-05
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.19877720000000001,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method _winapi.WaitForSingleObject>",
+            "self_seconds": 0.19877720000000001
+          },
+          {
+            "calls": 800,
+            "cumulative_seconds": 0.1726157,
+            "line": 1081,
+            "module": "pathlib.py",
+            "name": "glob",
+            "self_seconds": 0.0013605000000000002
+          },
+          {
+            "calls": 12464,
+            "cumulative_seconds": 0.1524048,
+            "line": 1022,
+            "module": "<frozen _collections_abc>",
+            "name": "__iter__",
+            "self_seconds": 0.0093121
+          },
+          {
+            "calls": 2272,
+            "cumulative_seconds": 0.144107,
+            "line": 200,
+            "module": "pathlib.py",
+            "name": "_select_from",
+            "self_seconds": 0.0812875
+          },
+          {
+            "calls": 11744,
+            "cumulative_seconds": 0.14333700000000002,
+            "line": 277,
+            "module": "pathlib.py",
+            "name": "__getitem__",
+            "self_seconds": 0.0231663
+          },
+          {
+            "calls": 11032,
+            "cumulative_seconds": 0.09452500000000001,
+            "line": 420,
+            "module": "pathlib.py",
+            "name": "_from_parsed_parts",
+            "self_seconds": 0.013599000000000002
+          },
+          {
+            "calls": 14176,
+            "cumulative_seconds": 0.0922087,
+            "line": 380,
+            "module": "pathlib.py",
+            "name": "with_segments",
+            "self_seconds": 0.0201803
+          },
+          {
+            "calls": 728,
+            "cumulative_seconds": 0.0893213,
+            "line": 690,
+            "module": "pathlib.py",
+            "name": "is_relative_to",
+            "self_seconds": 0.003317
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.0799233,
+            "line": 807,
+            "module": "subprocess.py",
+            "name": "__init__",
+            "self_seconds": 0.0001764
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.0778364,
+            "line": 1436,
+            "module": "subprocess.py",
+            "name": "_execute_child",
+            "self_seconds": 0.0002635
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.0760271,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method _winapi.CreateProcess>",
+            "self_seconds": 0.0760271
+          },
+          {
+            "calls": 3920,
+            "cumulative_seconds": 0.0651507,
+            "line": 551,
+            "module": "pathlib.py",
+            "name": "drive",
+            "self_seconds": 0.006092200000000001
+          },
+          {
+            "calls": 24,
+            "cumulative_seconds": 0.063686,
+            "line": 1066,
+            "module": "<frozen importlib._bootstrap_external>",
+            "name": "get_code",
+            "self_seconds": 0.0005716
+          },
+          {
+            "calls": 5720,
+            "cumulative_seconds": 0.0600482,
+            "line": 437,
+            "module": "pathlib.py",
+            "name": "__str__",
+            "self_seconds": 0.006948500000000001
+          },
+          {
+            "calls": 2312,
+            "cumulative_seconds": 0.05905850000000001,
+            "line": 407,
+            "module": "pathlib.py",
+            "name": "_load_parts",
+            "self_seconds": 0.0057612
+          },
+          {
+            "calls": 14208,
+            "cumulative_seconds": 0.057644100000000004,
+            "line": 1157,
+            "module": "pathlib.py",
+            "name": "__init__",
+            "self_seconds": 0.0165637
+          },
+          {
+            "calls": 144,
+            "cumulative_seconds": 0.0554552,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method nt.stat>",
+            "self_seconds": 0.0529576
+          },
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.0525786,
+            "line": 1,
+            "module": "research_case.py",
+            "name": "<module>",
+            "self_seconds": 0.0005462
+          },
+          {
+            "calls": 728,
+            "cumulative_seconds": 0.0503414,
+            "line": 1032,
+            "module": "<frozen _collections_abc>",
+            "name": "__contains__",
+            "self_seconds": 0.004325900000000001
+          },
+          {
+            "calls": 120,
+            "cumulative_seconds": 0.048648500000000004,
+            "line": 835,
+            "module": "pathlib.py",
+            "name": "stat",
+            "self_seconds": 0.00021920000000000002
+          },
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.046815800000000005,
+            "line": 776,
+            "module": "research_case.py",
+            "name": "ShtukaAdapter",
+            "self_seconds": 0.00034280000000000004
+          },
+          {
+            "calls": 192,
+            "cumulative_seconds": 0.045204400000000006,
+            "line": 1059,
+            "module": "pathlib.py",
+            "name": "_scandir",
+            "self_seconds": 0.00025560000000000003
+          },
+          {
+            "calls": 192,
+            "cumulative_seconds": 0.044948800000000004,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method nt.scandir>",
+            "self_seconds": 0.0446254
+          }
+        ],
+        "native_ns": 296226800,
+        "residual_ns": 728075300,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 1024302100
+      },
+      "a13": {
+        "calls": 8,
+        "functions": [
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.387637,
+            "line": 39,
+            "module": "handler.py",
+            "name": "warm",
+            "self_seconds": 0.00024380000000000002
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.38304780000000005,
+            "line": 148,
+            "module": "batches.py",
+            "name": "dispatch",
+            "self_seconds": 3.8100000000000005e-05
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.3830097,
+            "line": 147,
+            "module": "shtuka.py",
+            "name": "shtuka",
+            "self_seconds": 0.00031850000000000004
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.2394284,
+            "line": 33,
+            "module": "handler.py",
+            "name": "measured",
+            "self_seconds": 0.000183
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.23921640000000002,
+            "line": 48,
+            "module": "bridge.py",
+            "name": "native",
+            "self_seconds": 0.0004943
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.2254935,
+            "line": 506,
+            "module": "subprocess.py",
+            "name": "run",
+            "self_seconds": 0.00018830000000000002
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.15167080000000002,
+            "line": 1165,
+            "module": "subprocess.py",
+            "name": "communicate",
+            "self_seconds": 6.730000000000001e-05
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.15133560000000001,
+            "line": 1259,
+            "module": "subprocess.py",
+            "name": "wait",
+            "self_seconds": 3.48e-05
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.1512986,
+            "line": 1580,
+            "module": "subprocess.py",
+            "name": "_wait",
+            "self_seconds": 8.21e-05
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.1511772,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method _winapi.WaitForSingleObject>",
+            "self_seconds": 0.1511772
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.073531,
+            "line": 807,
+            "module": "subprocess.py",
+            "name": "__init__",
+            "self_seconds": 0.0001486
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.071703,
+            "line": 1436,
+            "module": "subprocess.py",
+            "name": "_execute_child",
+            "self_seconds": 0.0002177
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.0700724,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method _winapi.CreateProcess>",
+            "self_seconds": 0.0700724
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.0363614,
+            "line": 993,
+            "module": "<frozen importlib._bootstrap_external>",
+            "name": "exec_module",
+            "self_seconds": 9.340000000000001e-05
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.027502400000000003,
+            "line": 1066,
+            "module": "<frozen importlib._bootstrap_external>",
+            "name": "get_code",
+            "self_seconds": 0.00033850000000000004
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.0255007,
+            "line": 19,
+            "module": "batches.py",
+            "name": "load",
+            "self_seconds": 3.13e-05
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.025463700000000002,
+            "line": 13,
+            "module": "shtuka.py",
+            "name": "_checker",
+            "self_seconds": 0.00011750000000000001
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.0184862,
+            "line": 1187,
+            "module": "<frozen importlib._bootstrap_external>",
+            "name": "get_data",
+            "self_seconds": 0.00014460000000000002
+          },
+          {
+            "calls": 5588,
+            "cumulative_seconds": 0.0182773,
+            "line": 613,
+            "module": "fractions.py",
+            "name": "forward",
+            "self_seconds": 0.0040473
+          },
+          {
+            "calls": 64,
+            "cumulative_seconds": 0.0172315,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method _io.open>",
+            "self_seconds": 0.0107659
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.0167611,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method _io.open_code>",
+            "self_seconds": 0.0167611
+          },
+          {
+            "calls": 48,
+            "cumulative_seconds": 0.0165964,
+            "line": 1015,
+            "module": "pathlib.py",
+            "name": "read_bytes",
+            "self_seconds": 0.00023280000000000002
+          },
+          {
+            "calls": 3064,
+            "cumulative_seconds": 0.0138787,
+            "line": 186,
+            "module": "fractions.py",
+            "name": "__new__",
+            "self_seconds": 0.006964700000000001
+          },
+          {
+            "calls": 48,
+            "cumulative_seconds": 0.0131249,
+            "line": 1005,
+            "module": "pathlib.py",
+            "name": "open",
+            "self_seconds": 8.170000000000001e-05
+          },
+          {
+            "calls": 401,
+            "cumulative_seconds": 0.0121837,
+            "line": 183,
+            "module": "__init__.py",
+            "name": "dumps",
+            "self_seconds": 0.0011580000000000002
+          },
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.0110802,
+            "line": 132,
+            "module": "check_shtuka.py",
+            "name": "check",
+            "self_seconds": 1.88e-05
+          },
+          {
+            "calls": 40,
+            "cumulative_seconds": 0.010887800000000001,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method nt.stat>",
+            "self_seconds": 0.010471600000000001
+          },
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.010823300000000001,
+            "line": 115,
+            "module": "check_shtuka.py",
+            "name": "replay",
+            "self_seconds": 1.4900000000000001e-05
+          },
+          {
+            "calls": 401,
+            "cumulative_seconds": 0.010773300000000001,
+            "line": 183,
+            "module": "encoder.py",
+            "name": "encode",
+            "self_seconds": 0.0009413000000000001
+          },
+          {
+            "calls": 72,
+            "cumulative_seconds": 0.0098814,
+            "line": 299,
+            "module": "__init__.py",
+            "name": "loads",
+            "self_seconds": 0.00043480000000000005
+          },
+          {
+            "calls": 401,
+            "cumulative_seconds": 0.0094461,
+            "line": 205,
+            "module": "encoder.py",
+            "name": "iterencode",
+            "self_seconds": 0.0094461
+          },
+          {
+            "calls": 72,
+            "cumulative_seconds": 0.008807200000000001,
+            "line": 333,
+            "module": "decoder.py",
+            "name": "decode",
+            "self_seconds": 0.0003076
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.0087656,
+            "line": 480,
+            "module": "<frozen importlib._bootstrap>",
+            "name": "_call_with_frames_removed",
+            "self_seconds": 2.16e-05
+          },
+          {
+            "calls": 16,
+            "cumulative_seconds": 0.008744,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method builtins.exec>",
+            "self_seconds": 0.00012660000000000001
+          },
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.008740300000000001,
+            "line": 490,
+            "module": "check_shtuka_applications.py",
+            "name": "check",
+            "self_seconds": 1.8e-05
+          },
+          {
+            "calls": 72,
+            "cumulative_seconds": 0.0079199,
+            "line": 344,
+            "module": "decoder.py",
+            "name": "raw_decode",
+            "self_seconds": 0.007246600000000001
+          },
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.007638700000000001,
+            "line": 142,
+            "module": "check_shtuka_applications.py",
+            "name": "_jets",
+            "self_seconds": 0.0001426
+          },
+          {
+            "calls": 8,
+            "cumulative_seconds": 0.0074540000000000006,
+            "line": 1228,
+            "module": "pathlib.py",
+            "name": "resolve",
+            "self_seconds": 7.42e-05
+          },
+          {
+            "calls": 24,
+            "cumulative_seconds": 0.006711900000000001,
+            "line": 835,
+            "module": "pathlib.py",
+            "name": "stat",
+            "self_seconds": 3.3600000000000004e-05
+          },
+          {
+            "calls": 13086,
+            "cumulative_seconds": 0.0061181000000000004,
+            "line": 0,
+            "module": "~",
+            "name": "<built-in method builtins.isinstance>",
+            "self_seconds": 0.0038976
+          }
+        ],
+        "native_ns": 239397400,
+        "residual_ns": 148477600,
+        "response_sha256": "88be19594db06e93e6494f7af05d3708ecbf3e27970b7c694ae30064741c2737",
+        "total_ns": 387875000
+      },
+      "index": 24,
+      "kind": "profile",
+      "order": [
+        "a12",
+        "a13"
+      ]
+    }
+  ],
+  "same_version": true,
+  "workload": "eight_distinct/separate"
+}

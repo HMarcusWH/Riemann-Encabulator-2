@@ -261,6 +261,121 @@ def arithmetic():
     print("Checked arithmetic outcomes for", full["total"], "cutoffs")
 
 
+def paired():
+    """Recompute every timing summary after matching both releases to the reference corpus."""
+    from importlib.util import module_from_spec, spec_from_file_location
+    spec = spec_from_file_location("paired_measurement", HERE/"paired_installs.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    base = read("alpha12/integrated")
+    fixtures = {f"{name}/{route}":rows[0] for name,group in base["workloads"].items()
+                for route,rows in group["samples"].items()}
+    require(len(fixtures)==12,"reference panel")
+    for folder in ("linux-pairs","windows-pairs"):
+        results = sorted((SAMPLES/folder).glob("pair-*.json"))
+        require(len(results)>=1,"no paired measurements")
+        engines = None
+        reports = []
+        for f in results:
+            sample = json.loads(f.read_bytes())
+            require(sample["complete"] and not sample["smoke"] and len(sample["rounds"]) == 5
+                    and sample["corpus_sha256"] == base["corpus_sha256"]
+                    and sample["base"] == "312cd70ce7b1c7e50c802fd6eb198ad41b45606b"
+                    and sample["commit"] == "1adb7b54eba5ecfc6654a0599a7119cf95f85b98", f.name)
+            if folder=="linux-pairs":
+                require(int(sample["run"])==52742642996 and int(sample["attempt"])==1,"paired attempt")
+            if engines is not None:
+                require(sample["engines"]==engines,"paired provider drift")
+            engines = sample["engines"]
+            for i, row in enumerate(sample["rounds"]):
+                require(i == row["index"] and row["panels"].keys() == fixtures.keys(), "paired route drift")
+                order = []
+                for key, record in row["panels"].items():
+                    require(sorted(record["order"])==["a12","a13"],"unpaired sample")
+                    order.append(record["order"][0])
+                    for version in record["order"]:
+                        require(all(record[version][field]==fixtures[key][field] for field in module.IDS),
+                                ("paired response",key,version))
+                require(order.count("a13")==6,"unbalanced order")
+            stats,review = module.summarize(sample["rounds"],fixtures.keys())
+            require(stats==sample["summary"] and sorted(review)==sorted(sample["review"]), "paired results")
+            reports.append(set(map(tuple,review)))
+        if len(reports)>=2:
+            print(folder, "repeated median increases above 15%", sorted(set.intersection(*reports)))
+
+
+def handlers():
+    previous = dict(read("windows-pairs/profile")["engines"]["a13"],
+                    handler_sha256="64a28ac0375da0fb506b0a4fb7fb9b29689b79240559baaa384171f36d9e9d17")
+    current = None
+    response = None
+    for name in ("control-first", "optimized-first"):
+        data = read("handler/"+name)
+        control, candidate = ("a12","a13") if name=="control-first" else ("a13","a12")
+        before, after = (data["engines"][k] for k in (control, candidate))
+        require(data["same_version"] is True and before == previous, "control identity")
+        current = current or after
+        require(current == after and before["handler_sha256"] != after["handler_sha256"]
+                and dict(before, handler_sha256=after["handler_sha256"]) == after, "handler identity")
+        require(len(data["rounds"])==26,"missing handler measurements")
+        for i, row in enumerate(data["rounds"], -1):
+            require(row["index"]==i and row["order"]==(["a13","a12"] if i%2 else ["a12","a13"])
+                    and row["kind"]==("warmup" if i==-1 else "profile" if i==24 else "sample"),
+                    "handler order")
+            for key in (control,candidate):
+                result = row[key]
+                response = response or result["response_sha256"]
+                require(result["response_sha256"]==response and result["calls"]==8 and
+                        result["total_ns"]==result["native_ns"]+result["residual_ns"]
+                        and min(result["native_ns"],result["residual_ns"])>0, "handler response")
+        print(name, "control and revised median (ms)",
+              [median(x[k]["total_ns"] for x in data["rounds"][1:-1])/1e6 for k in (control,candidate)])
+
+
+def interactions():
+    report = read("interfaces/summary")
+    campaign = read("interfaces/run")
+    require(campaign["complete"] and not campaign["membership_only"] and
+            all(step["success"] and step["returncode"]==0 for step in campaign["steps"].values()), "interfaces")
+    require(sum(report["by_group"].values()) == report["total"] == 18_795 and
+            report["typed_failures"] == {"CERTIFICATE_REJECTED":296,"INVALID_INPUT":1260,"RESOURCE_LIMIT":72},
+            "interface coverage")
+    require(report["wire_exchanges"] == {p+" "+version:4879 for p in ("stdio","http-loopback")
+                                        for version in ("2025-11-25","2026-07-28")}, "transport coverage")
+    joins = report["checked_joins"]
+    for k,n in (("schema",7),("composition",42),("review",42),("handoff",70),("navigation",749),
+                ("variant_goal_sha256",62),("variant_conclusion_sha256",62),("variant_proof_sha256",62)):
+        require(joins[k]==n, k)
+    print("Verified",report["total"],"distinct interactions")
+
+
+def inherited():
+    holdout = read("installed/holdout")
+    require(not holdout["regressions"] and holdout["count"]==72 and
+            [holdout["totals"][k]["decided"] for k in ("solve","adaptive")]==[36,45], "holdout")
+    for rotation in range(4):
+        row = read(f"hosted/fresh/run-{rotation}")
+        require(row["rotation"]==rotation and row["fresh"] == {"distinct_laws":400,"laws_seen_before":0},
+                "rotation")
+        for key,n,short in (("primary",1000,909),("fresh_a",200,140),("fresh_b",200,122)):
+            methods = row["panels"][key]["arms"]
+            require({k:v["verified"] for k,v in methods.items()} ==
+                    {"BM":n,"screen_only":short,"screen_then_full":n,"wide":n}, "fresh decisions")
+    controls = read("hosted/native/research")
+    require(controls["promotion"]=="none" and len(controls["observations"]) == 6 and
+            all(len(row["pairs"])==16 for row in controls["observations"]), "paired research")
+    for name in ("alpha12/native","rust/native","hosted/native/native"):
+        d = read(name)
+        require(len(d["median_ns_per_call"]) == 22 and d["trials"] == 5, "native trials")
+    def exact_fields(d):
+        return [{k:v for k,v in row.items() if k not in ("elapsed_ns","setup_ns")} for row in d["rows"]]
+    for key in ("rust/math","hosted/math/math"):
+        d = read(key)
+        require(len(d["rows"])==30 and exact_fields(d)==exact_fields(read("alpha12/math")),key)
+        require(d["p24"]["trials"]==5 and d["p24"]["exact"]==read("rust/math")["p24"]["exact"],key)
+    print("Checked the holdout, native panels and four rotations of 1,400 models")
+
+
 def main():
     identities = verify_files()
     semantic(identities)
@@ -269,6 +384,10 @@ def main():
     actions(identities)
     installations(identities)
     arithmetic()
+    paired()
+    handlers()
+    interactions()
+    inherited()
 
 
 if __name__ == "__main__":

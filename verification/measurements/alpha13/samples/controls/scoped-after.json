@@ -1,0 +1,43 @@
+{
+  "claim_sha256": "7b23f009bfec6a0c7aa28f79d6557f3d0fc533659c480b2a19ff29112ad28b17",
+  "cold_pair_ns": {
+    "isolated": 837092600,
+    "local": 91625700
+  },
+  "isolated_environment": "718f4cdc363c36f8971b0c92c48edac8b324d94b07c1f3ae641c4a3cc7cff49e",
+  "local_environment": "0549d40ad7e8e412aa6a53ba8ffcfa15c4e0e2b81ce301486bb43e217e446061",
+  "median_ns": {
+    "isolated": 862656700,
+    "local": 83295500
+  },
+  "package": "0.11.0",
+  "platform": "Windows",
+  "python": "3.12.14",
+  "readers": {
+    "concise": "matched",
+    "full": "matched",
+    "reference": "matched"
+  },
+  "rejected": [
+    "environment_sha256",
+    "checker_sha256",
+    "evidence_sha256",
+    "claim_sha256"
+  ],
+  "samples_ns": {
+    "isolated": [
+      864839300,
+      862656700,
+      868742400,
+      748592800,
+      724612900
+    ],
+    "local": [
+      83295500,
+      80547000,
+      91850700,
+      78271100,
+      83540400
+    ]
+  }
+}

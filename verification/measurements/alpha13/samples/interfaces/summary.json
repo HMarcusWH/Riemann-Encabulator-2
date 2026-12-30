@@ -1,0 +1,145 @@
+{
+  "by_group": {
+    "case_transfer": 5208,
+    "completion": 112,
+    "composition": 1224,
+    "discovery": 684,
+    "guide": 3304,
+    "handoff": 350,
+    "inline": 2232,
+    "journey_step": 96,
+    "legacy_linked": 32,
+    "linked": 236,
+    "membership": 2240,
+    "offline_journey": 32,
+    "registry": 49,
+    "resource": 2996
+  },
+  "by_outcome": {
+    "case_transfer": {
+      "reject_evidence": 1736,
+      "replay_and_match": 1736,
+      "replay_objective_false": 1736
+    },
+    "completion": {
+      "completion": 112
+    },
+    "composition": {
+      "check_fixture": 168,
+      "plan_fixture": 168,
+      "reject_evidence": 240,
+      "replay_objective_false": 72,
+      "replay_without_producer": 168,
+      "request_and_plan": 168,
+      "resource_limit": 72,
+      "retained_objective": 168
+    },
+    "discovery": {
+      "provider_match": 684
+    },
+    "guide": {
+      "journey": 616,
+      "workflow": 2688
+    },
+    "handoff": {
+      "objective_false": 70,
+      "reject_evidence": 70,
+      "retained_semantic_expectation": 210
+    },
+    "inline": {
+      "plan_match": 744,
+      "replay_and_match": 744,
+      "replay_objective_false": 744
+    },
+    "journey_step": {
+      "all_stages_and_branches": 75,
+      "linked:J07": 1,
+      "offline_route": 2,
+      "typed_review:centered_observations": 1,
+      "typed_review:common_window": 1,
+      "typed_review:confluent_transform": 1,
+      "typed_review:contact_crossing": 1,
+      "typed_review:green_budget": 1,
+      "typed_review:integral_moment_lift": 1,
+      "typed_review:lag_tail": 1,
+      "typed_review:moment_annihilator": 1,
+      "typed_review:moment_border": 1,
+      "typed_review:moment_extremum": 1,
+      "typed_review:orbit_tail_sum": 1,
+      "typed_review:paired_source": 1,
+      "typed_review:parameter_energy": 1,
+      "typed_review:pick_parity": 1,
+      "typed_review:pole_obstruction": 1,
+      "typed_review:strip_transfer": 1,
+      "typed_review:uniform_inertia": 1,
+      "typed_review:window_energy": 1
+    },
+    "legacy_linked": {
+      "invalid_input_offline_only": 32
+    },
+    "linked": {
+      "invalid_input": 64,
+      "minimum_not_proved": 4,
+      "minimum_with_exclusion": 4,
+      "refuse": 100,
+      "review_at_exact_scope": 24,
+      "same_review": 20,
+      "stopped": 20
+    },
+    "membership": {
+      "example_matched": 1120,
+      "server_reject_schema": 1120
+    },
+    "offline_journey": {
+      "rejected": 8,
+      "replayed": 14,
+      "stopped": 10
+    },
+    "registry": {
+      "forced_identity_or_explicit_missing_premise": 49
+    },
+    "resource": {
+      "journey": 308,
+      "workflow": 2688
+    }
+  },
+  "checked_joins": {
+    "composition": 42,
+    "handoff": 70,
+    "handoff_expected": 70,
+    "handoff_goal": 70,
+    "handoff_proof": 70,
+    "linked": 18,
+    "navigation": 749,
+    "offline_request": 8,
+    "offline_resume": 8,
+    "review": 42,
+    "schema": 7,
+    "variant_conclusion_sha256": 62,
+    "variant_goal_sha256": 62,
+    "variant_proof_sha256": 62
+  },
+  "observed_sha256": "7fbba1573dde0999fc010f455966daca056ea022b7c29af62374700a1d5c6db3",
+  "plan_sha256": "05eb61309d8ca8518d8fee9d13cd8ec6cbce4d7eb07da6856522be63d42d66f5",
+  "tools_sha256": {
+    "analysis": "94cec6fcaa3a3ddced2e001ba3ce75364e6b86f2b92f28d8db1689d549623ca3",
+    "formal": "f75fa28ef50a49293805e9a4b7896851f797ab1d4c51920538c4573e859603f6",
+    "full": "513c66fa030f166a3eb7c048a18a3a96c91675dcf6ffd7dd7e2d37af8f03f7fc",
+    "laws": "17c57d5fa8e5c0a696e4cd8a6fa08eabeeac8e06338bd2f69b2b7ac39f664aee",
+    "linear": "093e8f1bcbec2ca6ac67d4901c102eaf5cf98888eb0c7de3bb1356e35c93206b",
+    "solver": "c189e410928424f950bcb31dbb0c34083d24e4df887278ef7371208153f0c705",
+    "solver-composition": "eda8d883bfc15e77246a72be90f18ca224bc03595be01bd84023d37dd3d97a29"
+  },
+  "total": 18795,
+  "typed_failures": {
+    "CERTIFICATE_REJECTED": 296,
+    "INVALID_INPUT": 1260,
+    "RESOURCE_LIMIT": 72
+  },
+  "wire_exchanges": {
+    "http-loopback 2025-11-25": 4879,
+    "http-loopback 2026-07-28": 4879,
+    "stdio 2025-11-25": 4879,
+    "stdio 2026-07-28": 4879
+  }
+}

@@ -257,6 +257,8 @@ jobs:
           tar -xzf "$package_dir/$archive" -C "$package_dir"
           cd "$package_dir/package"
           node --test
+          cp "$GITHUB_WORKSPACE/verification/measurements/alpha13/dimensions.mjs" ./dimensions.mjs
+          node dimensions.mjs after "$package_dir/$archive"
           node --input-type=module -e 'import { admitProof } from "@riemann-encabulator/proof-runtime/admission"; import { generateLeanConsumer } from "@riemann-encabulator/proof-runtime/lean-adapter"; if (typeof admitProof !== "function" || typeof generateLeanConsumer !== "function") process.exit(1);'
   compiler-preview:
     name: Finite core compiler preview

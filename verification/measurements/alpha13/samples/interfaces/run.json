@@ -1,0 +1,82 @@
+{
+  "attempt": null,
+  "commit": "9de470d59c23016eeb494f9fd5a1e75b8c78db7f",
+  "complete": true,
+  "engines": {
+    "ACCUMULATE": "b4a365d183e9bcfaee1482d5ea33c82a9f4a186535fde4e93d15904acfdecd27",
+    "LEAN": "9f17e82cc15a9b041196ed12899cee65db0791847a3777fbe1953d1aebaf7c9c",
+    "LINEAR": "e6482240e66bc49eb4ee67080cf00536ac8e45d707b7c5cd0fefecd2bd3af5f3",
+    "NATIVE": "b71cc724e919d74477a1441d975891a922dd6dd0edc6a2b860c00c1e753793dc",
+    "REFERENCE": "10a23a49e2bfe89306dc08b1d5c7141a3cc8aea72cf83d8180f62a5aa21f6cd8",
+    "SOLVER": "14f254d6c43893c806d1b281e77eeafcb9f4f4a44eba843914c7dceb278bd70e",
+    "SPARSE": "ecfdd71d662586e856b43950d4cd79c4ae5f17fd8b06a22f28d26a942806d650",
+    "VERIFIER": "8aaed58b7357215b63a9446f98835999c3412f96d5585a85cee88cb1a97ec3f9"
+  },
+  "installed_sha256": "a484bb2a2e3fc5b80ab918f466995b6a57265dace93c2cb80006e95ab47f43ab",
+  "machine": "AMD64",
+  "membership_only": false,
+  "module": "0.11.0",
+  "os": "Windows",
+  "plan": "4c1b02fa2aa8c8438c38a92a1be5b8477615639a546b33e56a8b10c9ab1dce5e",
+  "python": "3.12.14",
+  "run": null,
+  "steps": {
+    "compositions": {
+      "returncode": 0,
+      "seconds": 24.95299999997951,
+      "success": true
+    },
+    "confirm": {
+      "returncode": 0,
+      "seconds": 2.296000000089407,
+      "success": true
+    },
+    "handoff": {
+      "returncode": 0,
+      "seconds": 434.18800000008196,
+      "success": true
+    },
+    "join": {
+      "returncode": 0,
+      "seconds": 4.297000000020489,
+      "success": true
+    },
+    "linked": {
+      "returncode": 0,
+      "seconds": 58.640000000130385,
+      "success": true
+    },
+    "offline": {
+      "returncode": 0,
+      "seconds": 29.530999999959022,
+      "success": true
+    },
+    "prefixes": {
+      "returncode": 0,
+      "seconds": 34.76599999982864,
+      "success": true
+    },
+    "questions": {
+      "returncode": 0,
+      "seconds": 1014.25,
+      "success": true
+    },
+    "registry": {
+      "returncode": 0,
+      "seconds": 311.530999999959,
+      "success": true
+    },
+    "variants": {
+      "returncode": 0,
+      "seconds": 12.828999999910593,
+      "success": true
+    },
+    "wire": {
+      "returncode": 0,
+      "seconds": 6884.719000000041,
+      "success": true
+    }
+  },
+  "summary_sha256": "e4f07701a4ba41e527d4e4129140324ac5e2030cb64e6717b0f216e7066b1386",
+  "tree": "06f070a9301ef5c7c714b12b0351f954ff4adc5b"
+}

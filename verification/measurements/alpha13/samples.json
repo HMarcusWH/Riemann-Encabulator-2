@@ -129,6 +129,34 @@
       "bytes": 113557,
       "sha256": "590907227a29ee459f5414107b498e1cc114be34a58806011b78841338272020"
     },
+    "controls/dimensions-after.json": {
+      "bytes": 2544,
+      "sha256": "80769f65084d272090dea99e413320dfa65f14f3dcadc93998945038dfbb0fb6"
+    },
+    "controls/dimensions-before.json": {
+      "bytes": 2481,
+      "sha256": "2eb06d6f4156203b19784d6c71ea4bc8bb33f802b8989b1a8b475c0086bb32d8"
+    },
+    "controls/linear.json": {
+      "bytes": 2754,
+      "sha256": "19b9f7e99ab1f78fbf7ad1b3204229fb08201e83676a1989075f78cb19e881ef"
+    },
+    "controls/scoped-after.json": {
+      "bytes": 929,
+      "sha256": "bcbc3470e3247f551e53405aa3b8ca0eba9dc815cb1a5013a1e7cc920ebb8445"
+    },
+    "controls/scoped-before.json": {
+      "bytes": 537,
+      "sha256": "741c61cb990b696a5bed2558941dde5fcf99199679e47c9bd5bde131234142a7"
+    },
+    "handler/control-first.json": {
+      "bytes": 35897,
+      "sha256": "cdcf47041a8f01f9dcb6dcbd086a8bb35a5a724a0b879555e0cb7408929fe48d"
+    },
+    "handler/optimized-first.json": {
+      "bytes": 35858,
+      "sha256": "fbfbe694b731ea353b340ff27df3b34a055a307d6fb45057d16996c17b4da194"
+    },
     "hosted/fresh/run-0.json": {
       "bytes": 10879,
       "sha256": "30579c31506425768dbbd270f66cbf14ab2a3c25e4b8d6704d80a3de33e68bcf"
@@ -310,6 +338,39 @@
       "crlf_sha256": "abc4588e6453bd00cf97493129d68f2f6215a66736471831b6edd81a8f59f39b",
       "sha256": "1c47a47e1cdbc37e92cdff780422d3499453819d6302e96e21de64a5518ef5be"
     },
+    "interfaces/run.json": {
+      "bytes": 2387,
+      "crlf_sha256": "bdc3d84f29bd7a3c69f17220fa5243511fa264497878f9b3a32a008900d7b21e",
+      "sha256": "da2b03787cb37a2a2b93b4c4904186f505cc852883573c8a30d7ddb440fd3580"
+    },
+    "interfaces/summary.json": {
+      "bytes": 4101,
+      "sha256": "e4f07701a4ba41e527d4e4129140324ac5e2030cb64e6717b0f216e7066b1386"
+    },
+    "linux-pairs/a12-revision.txt": {
+      "bytes": 82,
+      "sha256": "f97bcf2942263883dfc37993b6d96b6bdd4b0b7eda9b5de6aab9e10dacc526a9"
+    },
+    "linux-pairs/a13-revision.txt": {
+      "bytes": 82,
+      "sha256": "90200dbcd9e35417b7bf202d12ca716ad02773c7f3b70f0d32ddf46505972321"
+    },
+    "linux-pairs/pair-1.json": {
+      "bytes": 145006,
+      "sha256": "e2dd2185e9ea84f7777e435eefa7f0c483155060cddbb9f0599d4198a1c615ab"
+    },
+    "linux-pairs/pair-2.json": {
+      "bytes": 144920,
+      "sha256": "24d3db67a9709d0d49fb865f1a378afa108049a72912e39ed3fb66a1f9d37695"
+    },
+    "linux-pairs/requirements.txt": {
+      "bytes": 197,
+      "sha256": "ad144b5685094b498dbb14dd99770a4d0562252460e384654ff9d87bf9de2dfc"
+    },
+    "linux-pairs/rust.txt": {
+      "bytes": 198,
+      "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
+    },
     "research/affine.json": {
       "bytes": 8601,
       "crlf_sha256": "7e0f227fc367fe726559b57adb6d83db02343c2c5c5a7e84d321970ba15106e8",
@@ -472,6 +533,18 @@
       "bytes": 2452,
       "sha256": "fb759fafb36bbeac5932861784784dba9b2689011f42c8d8ac8c3e6a3ee09206"
     },
+    "windows-pairs/pair-1.json": {
+      "bytes": 96977,
+      "sha256": "4377c7d5ae20641c967184b763e07e7f024ee720062f1283039c65e7d83ee0bd"
+    },
+    "windows-pairs/pair-2.json": {
+      "bytes": 97027,
+      "sha256": "345f1d93f6f16ea72bfaddb58044df64a6f138529d29af2b2c84bfe460020993"
+    },
+    "windows-pairs/profile.json": {
+      "bytes": 35713,
+      "sha256": "2ef060533635836a3b2d0c61dafdb954ea015481b93cc87ee8eaa1102927785f"
+    },
     "zeta/cases.jsonl": {
       "bytes": 6843,
       "selection": "One JSON record per case",
@@ -511,6 +584,14 @@
     "competition": {
       "description": "Matched Windows runs, two installations, one warmup, five alternating rounds",
       "revision": "1127cd6f7ec7c8b79dc8d4414ee34604a1d9a613"
+    },
+    "controls": {
+      "description": "Packed proof runtime, cross-version linear replay and installed scoped graph trials",
+      "revision": null
+    },
+    "handler": {
+      "description": "Matched 0.11.0 wheels with only the finite checker loading path changed. One series reverses the labels.",
+      "revision": "a70e07e34406b1f9ff907ced9b0d393de193e073"
     },
     "hosted": {
       "archives": [
@@ -554,6 +635,21 @@
       "description": "Thirteen panels on an installed Windows wheel with matching providers",
       "revision": "1127cd6f7ec7c8b79dc8d4414ee34604a1d9a613"
     },
+    "interfaces": {
+      "description": "Installed Windows profile, wire, offline and cross-client transfers",
+      "revision": "9de470d59c23016eeb494f9fd5a1e75b8c78db7f"
+    },
+    "linux-pairs": {
+      "archive": {
+        "digest": "sha256:8b769b11e3ae90639538cc0e92b136cac530f438c6cc093da30d9840ea57d864",
+        "id": 18237138537,
+        "name": "inherited-1adb7b54eba5ecfc6654a0599a7119cf95f85b98-52742642996-1"
+      },
+      "attempt": 1,
+      "description": "Two successive paired panels on one Linux host",
+      "revision": "1adb7b54eba5ecfc6654a0599a7119cf95f85b98",
+      "run": 52742642996
+    },
     "research": {
       "description": "Windows analytical, affine, node and route panels",
       "revision": "f007dc2194d0a05127d9d95dd8c323ea09797473"
@@ -573,6 +669,10 @@
     "window": {
       "description": "Level 307, full finite and unresolved stronger objectives, 135 blocks",
       "revision": "215f4d70a0a963cdceb6f88993ef6b58f5b84b2e"
+    },
+    "windows-pairs": {
+      "description": "Windows companion controls, alongside other local builds and tests",
+      "revision": "1adb7b54eba5ecfc6654a0599a7119cf95f85b98"
     },
     "zeta": {
       "description": "Window and prefix moment replays on Windows",

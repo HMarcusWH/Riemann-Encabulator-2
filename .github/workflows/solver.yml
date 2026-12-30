@@ -111,10 +111,19 @@ jobs:
           export ENCABULATOR_SOURCE="$GITHUB_WORKSPACE"
           python -IB companions/mcp/tests/lean_indices.py --out "$d/orbits.json"
           python -IB companions/mcp/tests/calculus_session.py --out "$d/sessions.json"
-          python -IB companions/mcp/tests/test_calculus_workflows.py
+          python -IB -m unittest discover -s companions/mcp/tests -p test_calculus_workflows.py -v
           git rev-parse HEAD 'HEAD^{tree}' > "$d/revision.txt"
           sha256sum "$ENCABULATOR_SOLVER" "$ENCABULATOR_NATIVE" "$RUNNER_TEMP"/wheel/*.whl > "$d/binaries.txt"
-          (cd "$d" && sha256sum *.json *.jsonl *.txt > SHA256SUMS)
+          (
+            cd "$d"
+            for record in orbits.json sessions.json offline/{variants,compositions}.jsonl \
+              offline/semantic.json structured/summary.json heap.json window/index.json \
+              window/replay.json revision.txt binaries.txt; do
+              test -s "$record"
+            done
+            find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+            sha256sum --quiet -c SHA256SUMS
+          )
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: calculus-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

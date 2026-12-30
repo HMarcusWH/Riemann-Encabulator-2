@@ -1,0 +1,108 @@
+{
+  "binaries": {
+    "alpha12": "1be58b1bea23c467c4318645261dffdfd647e872194d37954b660b7d8607cf5f",
+    "alpha13": "26b5b9cb2271b1a8123cc239f36ced784903fada57ca5fa80a786321db2ebebe"
+  },
+  "cases": [
+    {
+      "duplicate_exit": 0,
+      "mode": "rank",
+      "output_exit": 0,
+      "override_exit": 0,
+      "producer": "alpha12",
+      "proof_sha256": "83047490cf7b6efc1dab147f12c0a5ecba9def8885b484b559fec263386464ff",
+      "reader": "alpha12",
+      "replayed": {
+        "field": "F_7",
+        "rank": 0
+      }
+    },
+    {
+      "duplicate_exit": 2,
+      "mode": "rank",
+      "output_exit": 1,
+      "override_exit": 1,
+      "producer": "alpha12",
+      "proof_sha256": "83047490cf7b6efc1dab147f12c0a5ecba9def8885b484b559fec263386464ff",
+      "reader": "alpha13",
+      "replayed": {
+        "field": "F_7",
+        "rank": 0
+      }
+    },
+    {
+      "duplicate_exit": 0,
+      "mode": "lll",
+      "output_exit": 0,
+      "override_exit": 0,
+      "producer": "alpha12",
+      "proof_sha256": "90367440d87d8738342bcb2941847fe14127c894fe071da75c83f11da386aa35",
+      "reader": "alpha12",
+      "replayed": {
+        "reduced": true
+      }
+    },
+    {
+      "duplicate_exit": 2,
+      "mode": "lll",
+      "output_exit": 1,
+      "override_exit": 1,
+      "producer": "alpha12",
+      "proof_sha256": "90367440d87d8738342bcb2941847fe14127c894fe071da75c83f11da386aa35",
+      "reader": "alpha13",
+      "replayed": {
+        "reduced": true
+      }
+    },
+    {
+      "duplicate_exit": 0,
+      "mode": "rank",
+      "output_exit": 0,
+      "override_exit": 0,
+      "producer": "alpha13",
+      "proof_sha256": "83047490cf7b6efc1dab147f12c0a5ecba9def8885b484b559fec263386464ff",
+      "reader": "alpha12",
+      "replayed": {
+        "field": "F_7",
+        "rank": 0
+      }
+    },
+    {
+      "duplicate_exit": 2,
+      "mode": "rank",
+      "output_exit": 1,
+      "override_exit": 1,
+      "producer": "alpha13",
+      "proof_sha256": "83047490cf7b6efc1dab147f12c0a5ecba9def8885b484b559fec263386464ff",
+      "reader": "alpha13",
+      "replayed": {
+        "field": "F_7",
+        "rank": 0
+      }
+    },
+    {
+      "duplicate_exit": 0,
+      "mode": "lll",
+      "output_exit": 0,
+      "override_exit": 0,
+      "producer": "alpha13",
+      "proof_sha256": "90367440d87d8738342bcb2941847fe14127c894fe071da75c83f11da386aa35",
+      "reader": "alpha12",
+      "replayed": {
+        "reduced": true
+      }
+    },
+    {
+      "duplicate_exit": 2,
+      "mode": "lll",
+      "output_exit": 1,
+      "override_exit": 1,
+      "producer": "alpha13",
+      "proof_sha256": "90367440d87d8738342bcb2941847fe14127c894fe071da75c83f11da386aa35",
+      "reader": "alpha13",
+      "replayed": {
+        "reduced": true
+      }
+    }
+  ]
+}
