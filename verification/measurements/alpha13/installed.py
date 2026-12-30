@@ -100,8 +100,8 @@ def main():
         if args.only and label not in args.only:
             continue
         print("Measuring",label,flush=True)
-        path = d/(label+".json")
-        row = report["panels"][label] = dict(source=script.relative_to(ROOT).as_posix(),source_sha256=digest(script))
+        path = d/(label+(".md" if label=="listing-guide" else ".json"))
+        row = report["panels"][label] = dict(source=script.relative_to(ROOT).as_posix(),source_sha256=digest(script),path=path.name)
         save()
         start = time.monotonic_ns()
         with path.open("xb") as file, (d/(label+".log")).open("xb") as log:
@@ -109,7 +109,20 @@ def main():
         row.update(elapsed_ns=time.monotonic_ns()-start,returncode=proc.returncode,output_sha256=digest(path))
         save()
         require(proc.returncode==0, f"{label} failed, see its log")
+        if label == "listing-guide":
+            rows = path.read_text(encoding="utf-8").splitlines()
+            guide = (MCP.parent/"README.md").read_text(encoding="utf-8").splitlines()
+            require(len(rows)==len(set(rows))==7 and all(line in guide for line in rows),
+                    "generated profile table differs from the installation guide")
+            row["verified"] = True
+            save()
+            continue
         payload = json.loads(path.read_bytes())
+        if label in ("listing-typed","listing-unconstrained"):
+            require(payload["mode"] == label.removeprefix("listing-")
+                    and {k:v["tools"] for k,v in payload.items() if isinstance(v,dict)}
+                    == {"full":157,"solver-composition":12,"solver":9,"linear":27,
+                        "analysis":27,"formal":18,"laws":30}, "listing coverage")
         if label == "integrated":
             row["matched_alpha12"] = check_integration(payload)
         if label == "holdout":
