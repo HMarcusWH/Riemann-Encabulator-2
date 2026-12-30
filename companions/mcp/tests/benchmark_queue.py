@@ -150,7 +150,9 @@ async def exercise(name, packets, width, queue):
     queue_times = [t["queue_ms"] for t in attempts if t["queue_ms"] is not None]
     summary = dict(worker_slots=worker.PARALLEL_WORKERS, queue=server.queue_capacity, clients=width,
                    requests=len(packets), calls_finished=len(completed), input_sha256=digest(packets),
-                   elapsed_ms=elapsed, p95_including_retries_ms=sorted(totals)[math.ceil(.95*len(totals))-1],
+                   elapsed_ms=elapsed, completed_including_retries_ms=totals,
+                   p95_including_retries_ms=(sorted(totals)[math.ceil(.95*len(totals))-1]
+                                             if len(totals)>=20 else None),
                    max_queue_ms=max(queue_times, default=0), outcomes=dict(Counter(t["status"] for t in attempts)),
                    memory=memory, attempts=attempts)
     return summary, [completed[i] for i in range(len(packets))]
@@ -186,21 +188,27 @@ async def campaign(opts):
     configure()
     report = dict(platform=platform.platform(), python=sys.version, native=native_identity(),
                   sampling="25 ms RSS sampler, server process plus all recursive children",
-                  rows=[], original_task_sha256={})
+                  rows=[], original_task_sha256={}, repeated_task_sets=opts.sets)
     expected = {}
 
     async def measure(tag, tool, route, packets, check, logical_tasks):
         for width in opts.widths:
             for queued in (False, True):
-                row, answers = await exercise(tool, packets, width, queued)
-                row.update(case=tag, route=route, tasks=logical_tasks)
+                row, answers = await exercise(tool, packets*opts.sets, width, queued)
+                row.update(case=tag, route=route, tasks=logical_tasks*opts.sets)
                 report["rows"].append(row)
                 save(opts.out, report)  # Keep the first failure if a check raises.
                 results = [r["structuredContent"] for r in answers]
                 require(not any(r["isError"] for r in answers), str([r["structuredContent"]
                         for r in answers if r["isError"]])[:500])
-                values = check(results)
-                require(len(values) == logical_tasks, "missing expanded results")
+                values = []
+                for i in range(opts.sets):
+                    one = check(results[i*len(packets):(i+1)*len(packets)])
+                    require(len(one) == logical_tasks, "missing expanded results")
+                    require(digest(one)==expected.setdefault(tag+"-unit",digest(one)),
+                            "proof changed on repetition")
+                    values.extend(one)
+                row["single_set_sha256"] = expected[tag+"-unit"]
                 row["expanded_sha256"] = digest(values)
                 row["expanded_item_sha256"] = [digest(v) for v in values]
                 require(row["expanded_sha256"] == expected.setdefault(tag, row["expanded_sha256"]),
@@ -274,6 +282,8 @@ async def campaign(opts):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--sets", type=int, default=1, choices=range(1,11),
+                        help="repeat the fixed set for each policy, use at least 3 for tail latency")
     names = ("arithmetic", "blocks", "formal", "recurrence")
     parser.add_argument("--cases", nargs="+", choices=names, default=names)
     parser.add_argument("--widths", nargs="+", type=int, choices=(1, 2, 4, 8), default=(1, 2, 4, 8))
