@@ -15,7 +15,7 @@ def exact(obj, keys):
     need(type(obj) is dict and obj.keys() == set(keys.split()), "changed projection or surplus evidence")
 
 
-def check(req, s, choice, proofs, structural, load, raw, digest, registry, contracts, verify, lean):
+def check(req, s, choice, proofs, structural, load, raw, digest, registry, contracts, verify, lean, record=None):
     roles = load("calculus_roles")
     spec = contracts[s["kind"]]
     tag, d = spec["id"], s["data"]
@@ -32,7 +32,7 @@ def check(req, s, choice, proofs, structural, load, raw, digest, registry, contr
         need(application["objective_met"] is roles.leaf_met(question, value), "wrong child objective")
         return value
 
-    for slot in choice["slots"]:
+    for slot in choice["slots"][:len(proofs)]:
         key = slot["id"]
         row = spec["roles"][key]
         mode = row["classification"]
@@ -49,6 +49,18 @@ def check(req, s, choice, proofs, structural, load, raw, digest, registry, contr
                 claims[key] = [replay(q, call) for q, call in zip(goal, apps, strict=True)]
             else:
                 claims[key] = replay(goal, value)
+        elif mode == "child_composition" and s.get("layout") == "shared_cells_v1":
+            target, goals = roles.shared_questions(req, key, row, claims, registry, contracts, book)
+            exact(value, "subject applications conclusion objective_met")
+            need(raw(target) == raw(value["subject"]), "altered shared receiver")
+            supplied = value["applications"]
+            need(type(supplied) is dict and supplied.keys() == goals.keys(), "shared applications")
+            results = {name: replay(q, supplied[name]) for name, q in goals.items()}
+            fact = shared(key, claims, target["data"], results, supplied)
+            need(raw(fact) == raw(value["conclusion"]), "shared inference")
+            child_met[key] = roles.met(target["target"], fact)
+            need(child_met[key] is value["objective_met"], "shared comparison")
+            claims[key] = fact
         elif mode in ("child_composition", "inherited_composition"):
             exact(value, "request proof objective_met")
             request = roles.nested(req, tag, key, row, d, claims, registry)
@@ -86,6 +98,10 @@ def check(req, s, choice, proofs, structural, load, raw, digest, registry, contr
             claims[key] = expected
         else:
             raise ValueError("unrecognized role classification")
+        if record is not None:
+            record(key, claims[key], book.report())
+    if record is not None and len(proofs) < choice["nodes"]:
+        return None
     claim = claims["root"]
     return claim, roles.met(s["target"], claim)
 
@@ -227,3 +243,59 @@ def infer(tag, d, c, raw, child_met, proofs):
     return dict(level=level, X=level**3, source_kind=pair["source"], canonical=False, checks=j["checks"],
                 qualified=j["qualified"], open_obligations=j["open_obligations"], full=s5["full"],
                 positive=pair["positive"], margin=pair["margin"], upper=s5["upper"])
+
+
+def shared(key, c, d, r, applications):
+    """Infer the identical three child conclusions from a shared calculation.
+
+    All three local conclusions are checked here, including when a linked
+    prefix ends before the combined witness. That witness re-evaluates the
+    energy, physical lower bounds and transported quotient separately.
+    """
+    level, scale = d["level"], c["scale"]
+    need(scale["X"] == level**3 and scale["Y"] == level**2)
+    if key == "energy":
+        v, m = r["raw"], r["moment"]
+        need(m["measure"] == "dx/x" and v["positive"] == m["moment"])
+        need(all(Q(f) >= Q(p) >= 0 for p, f in zip(m["moment"], v["full"], strict=True)))
+        return dict(level=level, normalized_moment=m["moment"], positive=v["positive"], full=v["full"],
+                    strict=Q(v["full"][0])-Q(m["moment"][1]) > 0, cells=v["cell_counts"])
+    if key == "spectral":
+        # D = shift I + rho 11^T. The off-diagonal divided difference of
+        # psi_j = rho*j is rho and D e_0 = shift e_0 + rho 1. The lifted odd
+        # trial has sum zero, so these two trials are orthogonal for D too.
+        k = scale["cutoff"]
+        rho, shift = Q(d["rank_one"]), Q(d["shift"])
+        project, trial, pair = r["projection"], r["lift"], r["pair"]
+        need(rho >= 0 and k >= 3 and project["residual"] == "0")
+        need([project[side]["dimension"] for side in ("even","odd")] == [k,k-2])
+        entries = [shift+rho, 2*(45**2+9**2+1)*shift]
+        need(trial["even"]["sum"] == "1" and trial["odd"]["sum"] == "0"
+             and [Q(trial[side]["form"]) for side in ("even","odd")] == entries
+             and all(v == "0" for v in trial["costs"].values()))
+        need(pair["space"] == "physical" and pair["source_kind"] == "synthetic_rank_one"
+             and pair["both"] == (Q(pair["common_margin"]) >= 0))
+        signs = [(v > 0)-(v < 0) for v in entries]
+        return dict(level=level, cutoff=k, source="synthetic_rank_one", canonical=False, both=pair["both"],
+                    margin=pair["common_margin"], positive=c["energy"]["positive"],
+                    trial_inertia=[signs.count(i) for i in (1,-1,0)], physical_dimensions=[k,k-2])
+    need(key == "green")
+    split, z = r["split"], r["local"]
+    w = applications["local"]["evidence"]["result"]["proof"]["witness"]
+    # The independent project reviewer certifies both summands, including
+    # the fit and the missing interval. Use the exact split before addition.
+    need(scale["green_ok"] and r["kernel"]["value"] == "0" and split["error"] == "0")
+    need(split["short"] == "m<=M" and split["long"] == "m>M" and w["M"] == split["M"]
+         and w["degree_cap"] == 2 and w["strict_left"] is True)
+    # Direct cells may integrate from floor(A) < Y to cover the missing
+    # interval. The local *input* is always the independently checked [Y,X].
+    full = applications["local"]["question"]["goal"]["residual"]["full"]
+    need(full == c["energy"]["full"] and z["short"] == w["short"])
+    need(w["energy_start"] <= scale["Y"] and (w["energy_start"] < scale["Y"] or w["full"] == full))
+    u = Q(z["complete"])
+    need(Q(z["upper"]) >= 0 and Q(z["short"]) >= 0 and u-Q(z["short"]) >= Q(z["upper"]))
+    a,b = Q(d["epsilon"]).as_integer_ratio()
+    verdict = [v**b <= level**(3*a) for v in (u,1+u)]
+    return dict(level=level, full=full, upper=str(u), M=w["M"], method=d["method"],
+                local=z["upper"], short=z["short"], checks=dict(q=verdict[0], one_plus_q=verdict[1]),
+                qualified=verdict[1])

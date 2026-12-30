@@ -58,6 +58,8 @@ def build(req, subject, choice, native, lean, work, v, module, solve, invalid, m
                     value, fact = dict(applications=[v for v, _ in calls]), [t for _, t in calls]
                 else:
                     value, fact = ask(question)
+            elif mode == "child_composition" and subject.get("layout") == "shared_cells_v1":
+                value, fact = shared(key, row, req, facts, v, roles, ask, book)
             elif mode in ("child_composition", "inherited_composition"):
                 question = roles.nested(req, tag, key, row, d, facts, v.REGISTRY)
                 book.reserve_child(question)
@@ -170,3 +172,37 @@ def bounds(diagonal, divisor, slope, offset, base, weight, start, stop):
     return dict(alpha=str(alpha),gain=str(gain),ratio=str(r),signs=signs,first_omitted=H,
                 coarse=str(coarse),prefix=str(head),prefix_majorant=str(simple),
                 tail_factor=str(outer),worst_case=[str(low),str(high)])
+
+
+def shared(key, row, req, c, v, roles, ask, book):
+    """Use one common scale and energy integral for the three receivers."""
+    target, goals = roles.shared_questions(req, key, row, c, v.REGISTRY, v.CALCULUS, book)
+    applications, results = {}, {}
+    for name, question in goals.items():
+        applications[name], results[name] = ask(question)
+    d = target["data"]
+    level = d["level"]
+    if key == "energy":
+        energy = results["raw"]
+        claim = dict(level=level, full=energy["full"], positive=energy["positive"],
+                     cells=energy["cell_counts"], normalized_moment=results["moment"]["moment"],
+                     strict=Q(energy["positive"][1]) < Q(energy["full"][0]))
+    elif key == "spectral":
+        proj, pair = results["projection"], results["pair"]
+        forms = [Q(results["lift"][side]["form"]) for side in ("even", "odd")]
+        counts = [sum(x > 0 for x in forms), sum(x < 0 for x in forms), forms.count(0)]
+        claim = dict(level=level, cutoff=c["scale"]["cutoff"], source=pair["source_kind"],
+                     canonical=False, both=pair["both"], margin=pair["common_margin"],
+                     positive=c["energy"]["positive"], trial_inertia=counts,
+                     physical_dimensions=[proj[side]["dimension"] for side in ("even", "odd")])
+    else:
+        z = results["local"]
+        e = Q(d["epsilon"])
+        bound = c["scale"]["X"]**e.numerator
+        u = Q(z["complete"])
+        checks = dict(q=u**e.denominator <= bound, one_plus_q=(1+u)**e.denominator <= bound)
+        claim = dict(level=level, full=c["energy"]["full"], upper=z["complete"],
+                     M=results["split"]["M"], method=d["method"], local=z["upper"],
+                     short=z["short"], checks=checks, qualified=checks["one_plus_q"])
+    return dict(subject=target, applications=applications, conclusion=claim,
+                objective_met=roles.met(target["target"], claim)), claim

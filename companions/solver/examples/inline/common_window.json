@@ -1,0 +1,66 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "common_window",
+      "version": 1,
+      "data": {
+        "selection": {
+          "origin": 5,
+          "stride": 3,
+          "after_X": 0,
+          "cap": 5
+        },
+        "n": 1,
+        "delta": "1/3",
+        "epsilon": "1/4",
+        "source": "synthetic",
+        "shift": "1",
+        "rank_one": "0",
+        "energy": "full",
+        "method": "projected_cells"
+      },
+      "target": {
+        "field": "qualified",
+        "relation": "eq",
+        "value": true
+      },
+      "layout": "shared_cells_v1"
+    }
+  },
+  "objective": {
+    "predicate": "joint_finite_witness",
+    "scope": "one_named_window",
+    "quantifiers": [
+      "fixed_parameters",
+      "exists_hit",
+      "both_receivers"
+    ],
+    "required_rule": "common_window_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "calc_scale_certify",
+      "calc_witness_synchronize",
+      "common_window_v1",
+      "green_budget_v1",
+      "paired_source_v1",
+      "window_energy_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

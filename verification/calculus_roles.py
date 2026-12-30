@@ -16,7 +16,11 @@ def need(ok, message):
 
 
 def validate(s, spec, rule, objective, solver):
-    need(set(s) == {"kind", "version", "data", "target"} and type(s["version"]) is int
+    fields = {"kind", "version", "data", "target"}
+    if "layout" in s:
+        need(spec["id"] == "C06" and s["layout"] == "shared_cells_v1", "unknown proof layout")
+        fields.add("layout")
+    need(set(s) == fields and type(s["version"]) is int
          and s["version"] == 1 and objective["required_rule"] == rule["rule"],
          "versioned composition with an explicit rule required")
     d = s["data"]
@@ -377,7 +381,7 @@ def nested(req, tag, role, row, d, claims, registry):
         cells = r**3
         width = claims["scale"]["dimension"]
         review = {"energy":8192+12*cells, "spectral":20000+8*cells+128*width,
-                  "green":131072+(512 if d["method"] == "projected_cells" else 1024)*cells}[role]
+                  "green":131072+(512 if d["method"] == "projected_cells" else 2048)*cells}[role]
         build = review
     else:
         review, build = 25000, 250000
@@ -405,6 +409,10 @@ def private_units(tag, d, method):
         return 512 + 4*n*(limbs+n.bit_length())
     if method == "a13_short_proof":
         x = d["level"]**3
+        if d["method"] == "direct_cells":
+            # The signed direct reviewer visits every multiple with a
+            # 256+M charge per cell and can also integrate from floor(A).
+            return 8192 + x*(320+d["level"]**2)
         return 6400 + x*(96 if d["method"] == "projected_cells" else 128)
     if method in ("a13_recurrence_route", "a13_moment_observations"):
         return 8192
@@ -880,3 +888,29 @@ def relation(c, mode):
                 ring="Q", variables=["c0","c1","c2"], blocks=blocks)
     return dict(goal=goal, objective=dict(scope="finite_dictionary", conclusion=dict(decided=True),
                                           allowed_assumptions=[]))
+
+
+def shared_questions(req, role, row, claims, registry, contracts, book):
+    """Project a named receiver onto the one authorized shared-cell plan.
+
+    A single scale, signed integration and physical source serve all roles.
+    Each additional solver application costs one node and one attempt.
+    There are no nested proofs or reset limits in this layout.
+    """
+    s = req["objects"][req["subject"]]
+    spec = contracts["common_window"]["shared_cells_v1"]
+    child = nested(req, "C06", role, row, s["data"], claims, registry)
+    target = child["objects"]["child"]
+    profile = contracts[target["kind"]]
+    d = target["data"]
+    preflight(profile["id"], d, profile, req["limits"])
+    steps = spec["applications"][role]
+    # Account for the exact inequalities, parity trials, auxiliary projections
+    # and shared child conclusions on top of all metered solver calls.
+    cost = {"energy": 256, "spectral": 1024+64*claims["scale"]["dimension"],
+            "green": 2048+32*d["level"]**3}[role]
+    book.pay(cost, attempts=len(steps), nodes=len(steps))
+    prior = dict(scale=claims["scale"], positive=claims.get("energy"), full=claims.get("energy"))
+    goals = {name: calculation(profile["id"], name, profile["roles"][name], d, prior)
+             for name in steps}
+    return target, goals

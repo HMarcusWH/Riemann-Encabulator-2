@@ -102,8 +102,93 @@ def review_tensor(question,evidence,lean,prefix):
     return receipt
 
 
+V3 = {
+    "J09": ("common_window", "common_window_v1", "W76"),
+    "J10": ("strip_transfer", "strip_transfer_v1", "W74"),
+    "J11": ("pole_obstruction", "pole_obstruction_v1", "W75"),
+}
+ARITHMETIC = "encabulator/calculus-v1/outward-rational"
+
+
+def manifest_v3(question):
+    v.fields(question, "format journey requested_link request roles arithmetic max_evidence_bytes")
+    name = question["journey"]
+    v.need(type(name) is str and name in V3, "unsupported v3 journey")
+    kind, link, _ = V3[name]
+    req = question["request"]
+    subject = v.validate(req)
+    v.need(subject["kind"] == kind and question["requested_link"] == link
+           and req["objective"]["required_rule"] == link and not req["objective"].get("formal")
+           and question["arithmetic"] == ARITHMETIC, "crossed journey, link or arithmetic")
+    choice = v.selected(req, subject, link, "tuple")
+    ids = [slot["id"] for slot in choice["slots"]]
+    v.need(ids == question["roles"], "changed role order")
+    limit = question["max_evidence_bytes"]
+    v.need(type(limit) is int and 0 < limit <= req["limits"]["max_result_bytes"]
+           and len(v.raw(question)) <= req["limits"]["max_request_bytes"], "linked limits")
+    return ids
+
+
+def review_v3(q, evidence, ids, prefix):
+    """Check a contiguous initial segment or replay all roles and infer the root.
+
+    The saved receipt is compared after rederiving its last covered conclusion
+    and before consuming any later fact. It never substitutes for a proof node.
+    """
+    v.need(type(evidence) is dict and len(v.raw(evidence)) <= q["max_evidence_bytes"], "linked evidence size")
+    req = q["request"]
+    kind, rule, workflow = V3[q["journey"]]
+    nodes = evidence.get("candidate", {}).get("nodes")
+    v.need(type(nodes) is list and 0 < len(nodes) <= len(ids), "invalid linked prefix")
+    stop = 0
+    if prefix is not None:
+        v.strict(prefix)
+        v.need(type(prefix) is dict and type(prefix.get("records")) is list
+               and 0 < len(prefix["records"]) < len(nodes), "resume must extend a stopped receipt")
+        stop = len(prefix["records"])
+    checker = v.digest(dict(composition=v.checker_identity(kind),
+                            linked=sha256(Path(__file__).read_bytes()).hexdigest()))
+    base = dict(format="encabulator/linked-review-v3", journey=q["journey"], workflow=workflow,
+                rule=rule, request_sha256=v.digest(q), source_request_sha256=v.digest(req),
+                arithmetic=ARITHMETIC, checker_sha256=checker)
+    records = []
+
+    def receipt(count):
+        portion = dict(evidence, candidate=dict(evidence["candidate"], nodes=nodes[:count]))
+        return dict(base, status="stopped", records=list(records), pending=ids[count:],
+                    evidence_sha256=v.digest(portion))
+
+    def record(key, conclusion, work):
+        n = len(records)
+        slot = nodes[n]
+        v.need(ids[n] == key == slot["id"], "changed linked order")
+        records.append(dict(id=key, method=slot["method"], parents=slot["parents"],
+                            receipt_sha256=v.digest(slot), conclusion_sha256=v.digest(conclusion),
+                            work=work))
+        if len(records) == stop:
+            v.need(v.raw(receipt(stop)) == v.raw(prefix), "changed prefix receipt")
+
+    check = v.review_calculus_trace(req, evidence, record)
+    v.need(len(records) == len(nodes), "missing verification step")
+    out = receipt(len(nodes))
+    if len(nodes) == len(ids):
+        v.need(check and check["status"] == "verified" and check["rule"] == rule,
+               "missing linked inference")
+        conclusion = check["conclusion"]
+        obligations = conclusion.get("open_obligations", conclusion.get("obligations"))
+        v.need(type(obligations) is list, "linked scope missing")
+        out.update(status="replayed", verification=check, obligations=obligations)
+    else:
+        v.need(check is None, "premature linked conclusion")
+    if len(v.raw(out)) > req["limits"]["max_result_bytes"]:
+        raise OverflowError("linked receipt byte limit")
+    return out
+
+
 def manifest(question):
     v.strict(question)
+    if type(question) is dict and question.get("format") == "encabulator/linked-question-v3":
+        return manifest_v3(question)
     v.fields(question, "format journey goals max_evidence_bytes", ["requested_link"])
     journey = question["journey"]
     if question["format"]=="encabulator/linked-question-v2":
@@ -374,6 +459,8 @@ def review(question, evidence, *, lean=None, prefix=None):
     """Replay all supplied steps. Omitted suffixes stay named obligations."""
     slots = manifest(question)
     v.strict(evidence)
+    if question["format"] == "encabulator/linked-question-v3":
+        return review_v3(question, evidence, slots, prefix)
     if question["format"]=="encabulator/linked-question-v2":
         if question["journey"]=="J05":
             return review_tensor(question,evidence,lean,prefix)

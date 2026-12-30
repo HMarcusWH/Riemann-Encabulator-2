@@ -146,16 +146,24 @@ async def execute(name, arguments, *, profile="full"):
         question = arguments.get("request")
         objective = question.get("objective") if isinstance(question,dict) else None
         proof = arguments.get("proof")
+        objects = question.get("objects") if isinstance(question, dict) else None
+        key = question.get("subject") if isinstance(question, dict) else None
+        subject = objects.get(key) if isinstance(objects, dict) and isinstance(key, str) else None
+        child = (isinstance(subject, dict) and isinstance(objective, dict)
+                 and (subject.get("kind"), objective.get("required_rule")) in
+                 (("lag_tail","lag_tail_v1"), ("integral_moment_lift","integral_moment_lift_v1")))
+        link = arguments.get("question")
         if ((name=="shtuka" and any(isinstance(item,dict) and (
                 item.get("action")=="review" or
                 (item.get("action")=="evaluate" and isinstance(item.get("evidence"),dict)
                  and item["evidence"].get("format")=="encabulator/shtuka-composition-v1"))
                 for item in items))
-                or (name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
-                or (name=="linked_review" and isinstance(proof,dict)
-                    and (proof.get("format")=="encabulator/composition-proof-v1"
-                         or (isinstance(arguments.get("question"),dict)
-                             and arguments["question"].get("journey")=="J05")))):
+                or (name=="composition_solve" and isinstance(objective,dict)
+                    and (objective.get("formal") is True or child))
+                or (name=="linked_review" and isinstance(proof,dict) and isinstance(link,dict)
+                    and link.get("format")=="encabulator/linked-question-v2"
+                    and (link.get("journey")=="J05" or (link.get("journey")=="J06"
+                         and proof.get("format")=="encabulator/composition-proof-v1")))):
             env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if not reviewer:
         env.update({k: os.environ[k] for k in KEYS if k in os.environ})

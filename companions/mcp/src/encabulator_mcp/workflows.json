@@ -3051,6 +3051,828 @@
         "inference parents",
         "unresolved obligations"
       ]
+    },
+    "W71": {
+      "title": "Compare literal energy and its moment specialization",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete window_energy subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:window_energy. Plan, construct, then check against the retained request.",
+      "review": "Bind measure, density, sign convention, all events and window. Intersect only independently replayed enclosures. The small example tests whether the intervals are separated. Check level 28 offline for strict separation.",
+      "aliases": [
+        "window_energy",
+        "compare literal energy and its moment specialization",
+        "window_energy_v1",
+        "positive part moment",
+        "literal G energy"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "window_energy"
+        ],
+        "methods": [
+          "calc_energy_literal_window",
+          "calc_energy_moment",
+          "calc_growth_bound",
+          "calc_scale_certify"
+        ],
+        "adapters": [
+          "energy_literal_window",
+          "energy_moment",
+          "growth_bound",
+          "scale_certify"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:window_energy"
+    },
+    "W72": {
+      "title": "Certify a paired spectral source",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete paired_source subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:paired_source. Plan, construct, then check against the retained request.",
+      "review": "Reconstruct the physical basis and metric, cutoff, source normalizations, independent diagonal and both full slice inequalities. The supplied rank-one instance is synthetic. Keep the canonical source open.",
+      "aliases": [
+        "paired_source",
+        "certify a paired spectral source",
+        "paired_source_v1",
+        "parity slices",
+        "physical spectral source"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "paired_source"
+        ],
+        "methods": [
+          "calc_energy_literal_window",
+          "calc_scale_certify",
+          "calc_spectral_flow",
+          "calc_spectral_pair",
+          "calc_structured_operator"
+        ],
+        "adapters": [
+          "energy_literal_window",
+          "scale_certify",
+          "spectral_flow",
+          "spectral_pair",
+          "structured_operator"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:paired_source"
+    },
+    "W73": {
+      "title": "Verify the short and long Green bounds",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete green_budget subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:green_budget. Plan, construct, then check against the retained request.",
+      "review": "Use a direct proof or admitted real-endpoint proof for the short branch. Reconstruct the subtracted background and endpoint terms. Check both the omitted interval and the sign of the short background.",
+      "aliases": [
+        "green_budget",
+        "verify the short and long green bounds",
+        "green_budget_v1",
+        "short Green quotient",
+        "projected Green cells"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "green_budget"
+        ],
+        "methods": [
+          "calc_energy_literal_window",
+          "calc_green_quotient",
+          "calc_scale_certify",
+          "calc_series_euler_maclaurin",
+          "calc_tail_bound",
+          "calc_witness_synchronize"
+        ],
+        "adapters": [
+          "energy_literal_window",
+          "green_quotient",
+          "scale_certify",
+          "series_euler_maclaurin",
+          "tail_bound",
+          "witness_synchronize"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:green_budget"
+    },
+    "W74": {
+      "title": "Transfer an arithmetic premise through a contour",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete strip_transfer subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:strip_transfer. Plan, construct, then check against the retained request.",
+      "review": "Retain the strip as a premise unless the exact bridge proves it. A finite sample cannot fill the universal slots. Use s(s−1). Preserve the quantified hypotheses and the symbolic constant.",
+      "aliases": [
+        "strip_transfer",
+        "transfer an arithmetic premise through a contour",
+        "strip_transfer_v1",
+        "Perron strip transfer",
+        "weighted arithmetic strip"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "strip_transfer"
+        ],
+        "methods": [
+          "calc_arithmetic_weighted_transfer",
+          "calc_contour_perron",
+          "calc_growth_bound",
+          "calc_tail_bound"
+        ],
+        "adapters": [
+          "arithmetic_weighted_transfer",
+          "contour_perron",
+          "growth_bound",
+          "tail_bound"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:strip_transfer"
+    },
+    "W75": {
+      "title": "Check incompatibility of a pole with a window bound",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete pole_obstruction subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:pole_obstruction. Plan, construct, then check against the retained request.",
+      "review": "Fix the actual reweighted function, continuation, positivity at real poles and cofinal majorants. Compact test functions cannot supply a right pole.",
+      "aliases": [
+        "pole_obstruction",
+        "check incompatibility of a pole with a window bound",
+        "pole_obstruction_v1",
+        "Landau pole obstruction",
+        "filtered pole window"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "pole_obstruction"
+        ],
+        "methods": [
+          "calc_analytic_obstruction",
+          "calc_analytic_poles",
+          "calc_energy_moment",
+          "calc_transform_apply"
+        ],
+        "adapters": [
+          "analytic_obstruction",
+          "analytic_poles",
+          "energy_moment",
+          "transform_apply"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:pole_obstruction"
+    },
+    "W76": {
+      "title": "Join parity and quotient evidence at one level",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete common_window subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:common_window. Plan, construct, then check against the retained request.",
+      "review": "Construct the root first. Require identical scale and E objects. Reconcile both outcomes without changing quantifier order or losing a claim tag. Use shared_cells_v1 for the bounded example. The expanded 32-node proof requires offline review.",
+      "aliases": [
+        "common_window",
+        "join parity and quotient evidence at one level",
+        "common_window_v1",
+        "common witness window",
+        "synchronize parity with Green"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "common_window"
+        ],
+        "methods": [
+          "calc_scale_certify",
+          "calc_witness_synchronize"
+        ],
+        "adapters": [
+          "scale_certify",
+          "witness_synchronize"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:common_window"
+    },
+    "W77": {
+      "title": "Recover the moment form and detect a singular border",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete moment_border subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:moment_border. Plan, construct, then check against the retained request.",
+      "review": "Check the product grid, exact kernel, range and full-space versus directional error. Recover the orthogonal response or an explicit obstruction.",
+      "aliases": [
+        "moment_border",
+        "recover the moment form and detect a singular border",
+        "moment_border_v1",
+        "singular moment border",
+        "Hankel null vector"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "moment_border"
+        ],
+        "methods": [
+          "calc_energy_moment",
+          "calc_spectral_flow",
+          "calc_structured_operator"
+        ],
+        "adapters": [
+          "energy_moment",
+          "spectral_flow",
+          "structured_operator"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:moment_border"
+    },
+    "W78": {
+      "title": "Distinguish a flat crossing from a touch",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete contact_crossing subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:contact_crossing. Plan, construct, then check against the retained request.",
+      "review": "Prove the complement stays invertible, convert Taylor coefficients to raw derivatives and use verified endpoint inertia. Prove transversality separately.",
+      "aliases": [
+        "contact_crossing",
+        "distinguish a flat crossing from a touch",
+        "contact_crossing_v1",
+        "flat crossing or touch",
+        "cubic spectral contact"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "contact_crossing"
+        ],
+        "methods": [
+          "calc_spectral_flow"
+        ],
+        "adapters": [
+          "spectral_flow"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:contact_crossing"
+    },
+    "W79": {
+      "title": "Bound missing mass and test recovery against held-out data",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete moment_extremum subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:moment_extremum. Plan, construct, then check against the retained request.",
+      "review": "Fix training and withheld rows. Check both primal and dual, reconstruction rank, noise gain and signed residual. Refit only with a new training ID.",
+      "aliases": [
+        "moment_extremum",
+        "bound missing mass and test recovery against held-out data",
+        "moment_extremum_v1",
+        "missing atom mass",
+        "held out moment"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "moment_extremum"
+        ],
+        "methods": [
+          "calc_energy_moment",
+          "calc_growth_bound"
+        ],
+        "adapters": [
+          "energy_moment",
+          "growth_bound"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:moment_extremum"
+    },
+    "W80": {
+      "title": "Translate a Laplace Gram family through Mellin and Laurent data",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete confluent_transform subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:confluent_transform. Plan, construct, then check against the retained request.",
+      "review": "Use x=exp(−t), track orientation and multiplicity. Distinguish the local multiplier test from the compact differentiation identity.",
+      "aliases": [
+        "confluent_transform",
+        "translate a laplace gram family through mellin and laurent data",
+        "confluent_transform_v1",
+        "Laplace Gram and Mellin",
+        "confluent poles"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "confluent_transform"
+        ],
+        "methods": [
+          "calc_analytic_poles",
+          "calc_transform_apply"
+        ],
+        "adapters": [
+          "analytic_poles",
+          "transform_apply"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:confluent_transform"
+    },
+    "W81": {
+      "title": "Turn reflected poles into a structured operator and certify a subspace",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete pick_parity subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:pick_parity. Plan, construct, then check against the retained request.",
+      "review": "Translate and reflect simple atoms. Check the derivative diagonal, identity shift and parity congruence using the physical metric. Preserve the synthetic source tag.",
+      "aliases": [
+        "pick_parity",
+        "turn reflected poles into a structured operator and certify a subspace",
+        "pick_parity_v1",
+        "reflected Pick matrix",
+        "parity compression of poles"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "pick_parity"
+        ],
+        "methods": [
+          "calc_analytic_poles",
+          "calc_spectral_pair",
+          "calc_structured_operator"
+        ],
+        "adapters": [
+          "analytic_poles",
+          "spectral_pair",
+          "structured_operator"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:pick_parity"
+    },
+    "W82": {
+      "title": "Recover a common recurrence and prove a tensor rank",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete moment_annihilator subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:moment_annihilator. Plan, construct, then check against the retained request.",
+      "review": "Certify CP upper and lower bounds independently. Use the same variable labels on stacked panels. Only a source identity upgrades a prefix law.",
+      "aliases": [
+        "moment_annihilator",
+        "recover a common recurrence and prove a tensor rank",
+        "moment_annihilator_v1",
+        "tensor rank from moments",
+        "annihilator recurrence"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "moment_annihilator"
+        ],
+        "methods": [
+          "calc_energy_moment",
+          "calc_spectral_flow"
+        ],
+        "adapters": [
+          "energy_moment",
+          "spectral_flow"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:moment_annihilator"
+    },
+    "W83": {
+      "title": "Intersect a convergence condition with an energy budget",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete parameter_energy subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:parameter_energy. Plan, construct, then check against the retained request.",
+      "review": "Retain sum or product, quantifiers and variable ring. Derive a separate exact inequality over the same parameters. Preserve sufficient-only implications.",
+      "aliases": [
+        "parameter_energy",
+        "intersect a convergence condition with an energy budget",
+        "parameter_energy_v1",
+        "parametric energy condition",
+        "convergence budget intersection"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "parameter_energy"
+        ],
+        "methods": [
+          "calc_energy_moment",
+          "calc_growth_bound"
+        ],
+        "adapters": [
+          "energy_moment",
+          "growth_bound"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:parameter_energy"
+    },
+    "W84": {
+      "title": "Extend spectral margins from samples to an interval",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete uniform_inertia subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:uniform_inertia. Plan, construct, then check against the retained request.",
+      "review": "Check a common metric and dimension and bound the derivative on entire cells. Deduct radii, rounding, metric and projection errors before testing strict positivity.",
+      "aliases": [
+        "uniform_inertia",
+        "extend spectral margins from samples to an interval",
+        "uniform_inertia_v1",
+        "uniform inertia on an interval",
+        "spectral grid margin"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "uniform_inertia"
+        ],
+        "methods": [
+          "calc_growth_bound",
+          "calc_spectral_flow",
+          "calc_structured_operator"
+        ],
+        "adapters": [
+          "growth_bound",
+          "spectral_flow",
+          "structured_operator"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:uniform_inertia"
+    },
+    "W85": {
+      "title": "Sum a verified orbit with a certified remainder",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete orbit_tail_sum subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:orbit_tail_sum. Plan, construct, then check against the retained request.",
+      "review": "Prove the solution against model, initial conditions and law. Prove convergence for each geometric mode. Reconstruct the head once and price every omitted term.",
+      "aliases": [
+        "orbit_tail_sum",
+        "sum a verified orbit with a certified remainder",
+        "orbit_tail_sum_v1",
+        "orbit tail bound",
+        "recurrence remainder"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "orbit_tail_sum"
+        ],
+        "methods": [
+          "calc_scale_certify",
+          "calc_tail_bound"
+        ],
+        "adapters": [
+          "scale_certify",
+          "tail_bound"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:orbit_tail_sum"
+    },
+    "W86": {
+      "title": "Construct and re-center weighted moment flags",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete centered_observations subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:centered_observations. Plan, construct, then check against the retained request.",
+      "review": "Use the actual finite integer nodes, exact center and order caps. Check the weighted map and inverse triangular transformation. Repeated nodes retain output positions.",
+      "aliases": [
+        "centered_observations",
+        "construct and re-center weighted moment flags",
+        "centered_observations_v1",
+        "recenter moments",
+        "centered moment flags"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "centered_observations"
+        ],
+        "methods": [
+          "calc_energy_moment"
+        ],
+        "adapters": [
+          "energy_moment"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:centered_observations"
+    },
+    "W87": {
+      "title": "Bound the weighted output of a variable-lag inverse",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete lag_tail subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:lag_tail. Plan, construct, then check against the retained request.",
+      "review": "Use only a proved inverse on the exact integer stream. Establish a separate global norm induction. Never infer Boardman convergence or summability from invertibility alone. The inverse premise requires pinned Lean. Compare both endpoints of the extremal tail.",
+      "aliases": [
+        "lag_tail",
+        "bound the weighted output of a variable-lag inverse",
+        "lag_tail_v1",
+        "weighted lag tail",
+        "inverse lag remainder"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "lag_tail"
+        ],
+        "methods": [
+          "calc_growth_bound",
+          "calc_scale_certify",
+          "calc_tail_bound"
+        ],
+        "adapters": [
+          "growth_bound",
+          "scale_certify",
+          "tail_bound"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:lag_tail"
+    },
+    "W88": {
+      "title": "Lift exact mixed moments into signed tensor panels",
+      "family": "10 / Calculus and checked transfers",
+      "status": "ready",
+      "inputs": "Retain the complete integral_moment_lift subject, objective, parent roles, conventions and limits.",
+      "actions": "Resolve composition:integral_moment_lift. Plan, construct, then check against the retained request.",
+      "review": "Certify an integer value, exact degree sign and presentation before solving one common system. Preserve denominators, torsion and all panel labels. Retain the formal tensor premise and the signed panel order.",
+      "aliases": [
+        "integral_moment_lift",
+        "lift exact mixed moments into signed tensor panels",
+        "integral_moment_lift_v1",
+        "signed integral moment panels",
+        "mixed moment lift"
+      ],
+      "tools": [
+        "composition_plan",
+        "composition_solve"
+      ],
+      "links": {
+        "compositions": [
+          "integral_moment_lift"
+        ],
+        "methods": [
+          "calc_energy_moment",
+          "calc_witness_synchronize"
+        ],
+        "adapters": [
+          "energy_moment",
+          "witness_synchronize"
+        ]
+      },
+      "stages": [
+        "composition"
+      ],
+      "retain": [
+        "original request",
+        "independent expectation",
+        "parent conclusions",
+        "full evidence",
+        "verified outcome",
+        "unresolved conditions"
+      ],
+      "selector": "composition:integral_moment_lift"
     }
   },
   "protocols": {
@@ -3413,6 +4235,84 @@
         {
           "source": "F07",
           "target": "F08",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J09": {
+      "title": "Review both receivers at one level",
+      "guides": [
+        "W71",
+        "W72",
+        "W73",
+        "W76"
+      ],
+      "profiles": "Follow stage handoffs and finish in solver-composition.",
+      "steps": "Retain independently chosen inputs, then use linked:J09 with a v3 question and corresponding proof.",
+      "contract": "common_window_v1",
+      "control": "Reject a synthetic source in a canonical objective.",
+      "state": "guided",
+      "meaning": "Schedule only. The v3 reviewer reconstructs the mathematical inference.",
+      "edges": [
+        {
+          "source": "W71",
+          "target": "W72",
+          "role": "schedule"
+        },
+        {
+          "source": "W72",
+          "target": "W73",
+          "role": "schedule"
+        },
+        {
+          "source": "W73",
+          "target": "W76",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J10": {
+      "title": "Review a conditional strip transfer",
+      "guides": [
+        "W38",
+        "W74"
+      ],
+      "profiles": "Follow stage handoffs and finish in solver-composition.",
+      "steps": "Retain independently chosen inputs, then use linked:J10 with a v3 question and corresponding proof.",
+      "contract": "strip_transfer_v1",
+      "control": "Do not turn an existential constant into a numeric upper.",
+      "state": "guided",
+      "meaning": "Schedule only. The v3 reviewer reconstructs the mathematical inference.",
+      "edges": [
+        {
+          "source": "W38",
+          "target": "W74",
+          "role": "schedule"
+        }
+      ]
+    },
+    "J11": {
+      "title": "Review a filtered obstruction",
+      "guides": [
+        "W07",
+        "W80",
+        "W75"
+      ],
+      "profiles": "Follow stage handoffs and finish in solver-composition.",
+      "steps": "Retain independently chosen inputs, then use linked:J11 with a v3 question and corresponding proof.",
+      "contract": "pole_obstruction_v1",
+      "control": "Preserve the hypotheses and check positive real residues.",
+      "state": "guided",
+      "meaning": "Schedule only. The v3 reviewer reconstructs the mathematical inference.",
+      "edges": [
+        {
+          "source": "W07",
+          "target": "W80",
+          "role": "schedule"
+        },
+        {
+          "source": "W80",
+          "target": "W75",
           "role": "schedule"
         }
       ]

@@ -30,9 +30,9 @@ class Solver(unittest.TestCase):
         self.assertIn("case_replay", names)
         self.assertEqual(len(names), 9)
         catalogue = cases.case_adapters()
-        self.assertEqual(catalogue["count"], 84)
+        self.assertEqual(catalogue["count"], 100)
         methods = [m for entry in catalogue["adapters"] for m in entry.get("methods", ())]
-        self.assertEqual(len(methods), 54)
+        self.assertEqual(len(methods), 70)
         self.assertEqual(set(methods), {r["id"] for r in CHECK.ROUTES})
         uri = "encabulator://solver/v1/relation.member"
         data = json.loads(read_resource(uri, "solver")["text"])

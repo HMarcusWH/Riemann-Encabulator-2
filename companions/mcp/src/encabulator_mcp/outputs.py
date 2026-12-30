@@ -267,7 +267,36 @@ def _composition_outputs():
                       conclusion=_object(feasible={"const":True},labels=_IDS,minimum_proved={"type":"boolean"},
                                          exclusion={"type":["object","null"]},witness={"type":"array"},
                                          pairing={"const":"1"}),pending=_IDS)
-    return {"linked_review": {"oneOf":[linked,support]}, "composition_plan": plan, "composition_solve": {"oneOf": [result, checked, receipt]}}
+    signed = _object(format={"const":"encabulator/linked-review-v2"}, journey={"const":"J05"},
+                     request_sha256=HEX, status={"const":"stopped"}, coefficient=INTEGER_TEXT,
+                     pending=_IDS, records={"type":"array","minItems":1,"maxItems":2,
+                     "items":_object(id={"enum":["tensor","relation"]}, receipt_sha256=HEX, proof_sha256=HEX)},
+                     obligations={"const":["quotient_comparison","overlap","global_vanishing"]})
+    signed["properties"]["finite_comparison"] = {"const":True}
+    signed.update(additionalProperties=False, oneOf=[
+        {"properties":{"pending":{"const":["relation"]},"records":{"maxItems":1}},
+         "not":{"required":["finite_comparison"]}},
+        {"properties":{"pending":{"maxItems":0},"records":{"minItems":2}},"required":["finite_comparison"]}])
+    work = _object(attempts=NATURAL, nodes=NATURAL, construct=NATURAL, replay=NATURAL,
+                   billing={"const":"sum_with_reserved_children"})
+    record = _object(id={"type":"string"}, method={"type":"string"}, parents={"type":"array"},
+                     receipt_sha256=HEX, conclusion_sha256=HEX, work=work)
+    v3 = _object(format={"const":"encabulator/linked-review-v3"}, journey={"type":"string"},
+                 rule={"type":"string"}, workflow={"type":"string"}, request_sha256=HEX,
+                 arithmetic={"const":"encabulator/calculus-v1/outward-rational"},
+                 source_request_sha256=HEX, checker_sha256=HEX, evidence_sha256=HEX,
+                 status={"enum":["stopped","replayed"]}, pending=_IDS,
+                 records={"type":"array","minItems":1,"maxItems":16,"items":record})
+    v3["properties"].update(verification=checked, obligations={"type":"array"})
+    v3.update(additionalProperties=False, allOf=[{"oneOf":[
+        {"properties":{"journey":{"const":j},"workflow":{"const":w},"rule":{"const":r}}}
+        for j,w,r in (("J09","W76","common_window_v1"), ("J10","W74","strip_transfer_v1"),
+                      ("J11","W75","pole_obstruction_v1"))]}], oneOf=[
+        {"properties":{"status":{"const":"replayed"},"pending":{"maxItems":0}},
+         "required":["verification","obligations"]},
+        {"properties":{"status":{"const":"stopped"},"pending":{"minItems":1}},
+         "not":{"anyOf":[{"required":["verification"]},{"required":["obligations"]}]}}])
+    return {"linked_review": {"oneOf":[signed,linked,support,v3]}, "composition_plan": plan, "composition_solve": {"oneOf": [result, checked, receipt]}}
 
 
 SCHEMAS.update(_composition_outputs())

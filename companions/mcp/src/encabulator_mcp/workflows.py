@@ -31,10 +31,23 @@ def condition(key):
 def validate(book, profiles):
     """Navigation cannot create an inference or smuggle an unadvertised operation."""
     rows = book["workflows"]
-    expected = {f"{prefix}{i:02}" for prefix, n in (("W",70),("F",8)) for i in range(1,n+1)}
-    if set(rows) != expected or set(book["journeys"]) != {f"J{i:02}" for i in range(1,9)}:
+    expected = {f"{prefix}{i:02}" for prefix, n in (("W",88),("F",8)) for i in range(1,n+1)}
+    if set(rows) != expected or set(book["journeys"]) != {f"J{i:02}" for i in range(1,12)}:
         raise ValueError("incomplete workflow inventory")
+    schema = json.loads((ROOT / "companions/solver/data/calculus_roles.json").read_bytes())
+    subjects = {spec["workflow"]: name for name, spec in schema.items()}
+    if set(subjects) != {f"W{i}" for i in range(71, 89)} or len(subjects) != len(schema):
+        raise ValueError("unbound calculus guide")
+    if rows["W68"].get("selector") != "linked:J07":
+        raise ValueError("W68 must select ordered LP support")
     for key, row in rows.items():
+        if key in subjects:
+            kind = subjects[key]
+            if (row.get("selector") != "composition:" + kind or not row["links"].get("compositions")
+                    or row["links"]["compositions"][0] != kind
+                    or set(row["tools"]) != {"composition_solve", "composition_plan"}
+                    or "composition" not in row["stages"]):
+                raise ValueError("misdirected composition selector " + key)
         if (row["status"] not in ("ready", "offline", "blocked", "check_only")
                 or not all(row.get(field) for field in ("tools", "inputs", "review", "actions", "aliases"))
                 or any(not alias.strip() for alias in row["aliases"])
@@ -48,6 +61,10 @@ def validate(book, profiles):
         for branch in row.get("branches", []):
             if not branch.get("selector") or not any(names.issuperset(branch["tools"]) for names in profiles.values()):
                 raise ValueError("unreachable branch " + key)
+    for key, destination in (("J09","W76"), ("J10","W74"), ("J11","W75")):
+        path = book["journeys"][key]
+        if path["guides"][-1:] != [destination] or path["contract"] != subjects[destination] + "_v1":
+            raise ValueError("misdirected linked workflow " + key)
     for key, journey in book["journeys"].items():
         order = journey["guides"]
         if not order or len(order) != len(set(order)) or not set(order) <= rows.keys():
@@ -58,9 +75,16 @@ def validate(book, profiles):
                 raise ValueError("unauthorized inference or cycle " + key)
 
 
+def _unique(items):
+    result = dict(items)
+    if len(result) != len(items):
+        raise ValueError("duplicate workflow member")
+    return result
+
+
 @lru_cache(maxsize=1)
 def _book():
-    book = json.loads(Path(__file__).with_suffix(".json").read_bytes())
+    book = json.loads(Path(__file__).with_suffix(".json").read_bytes(), object_pairs_hook=_unique)
     if set(ORDER) != set(PROFILES) or book["format"] != "encabulator/workflows-v1":
         raise RuntimeError("workflow registry or profile mismatch")
     profiles = {p: set(advertised(p)) for p in ORDER}

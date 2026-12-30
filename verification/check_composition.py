@@ -257,6 +257,8 @@ def options(req,s):
                 slots.append(dict(id=slot,method=method,parents=parents))
         total = len(slots)
         if roles:
+            if s.get("layout") == "shared_cells_v1":
+                roles = roles["shared_cells_v1"]
             total += roles["nested_nodes"]
             if s["kind"] == "centered_observations":
                 total += 2*min(s["data"]["through"], 11)
@@ -459,16 +461,17 @@ def native_check(req,s,choice,goals,proofs,structural):
     return claim,True
 
 
-def bound_evidence(req, s, choice, candidate):
+def bound_evidence(req, s, choice, candidate, *, prefix=False):
     """Check every slot and incoming edge before using any proposed evidence."""
     strict(candidate)
     fields(candidate, "nodes rule strategy")
     need(candidate["rule"] == choice["rule"] and candidate["strategy"] == choice["strategy"], "wrong plan")
     nodes = candidate["nodes"]
-    need(type(nodes) is list and len(nodes)==choice["nodes"],"missing or surplus nodes")
+    need(type(nodes) is list and (0 < len(nodes) <= choice["nodes"] if prefix
+                                 else len(nodes) == choice["nodes"]), "missing or surplus nodes")
     goals = questions(req,s,choice)
     pins,proofs = {},{}
-    for slot,n in zip(choice["slots"], nodes, strict=True):
+    for slot,n in zip(choice["slots"][:len(nodes)], nodes, strict=True):
         fields(n,"id method goal_sha256 parents evidence")
         key = slot["id"]
         need(n["id"]==key and n["method"]==slot["method"] and n["goal_sha256"]==digest(goals[key])
@@ -488,7 +491,13 @@ def verify(req,proof,lean):
     return _verify(req, proof, lean, None)
 
 
-def _verify(req, proof, lean, derive):
+def review_calculus_trace(req, proof, record):
+    """Use only the three v3 contracts. A partial result can never be verified."""
+    need(callable(record), "missing linked recorder")
+    return _verify(req, proof, None, None, record=record)
+
+
+def _verify(req, proof, lean, derive, *, record=None):
     s = validate(req, _derive=derive)
     strict(proof)
     fields(proof,"format request_sha256 subject_sha256 registry_sha256 checker_sha256 plan_sha256 candidate formal_receipt")
@@ -513,13 +522,21 @@ def _verify(req, proof, lean, derive):
     l = req["limits"]
     if len(raw(proof)) > l["max_result_bytes"]:
         raise OverflowError("proof byte limit")
-    goals, proofs = bound_evidence(req, s, choice, candidate)
+    if record is not None:
+        need(s["kind"] in ("common_window","strip_transfer","pole_obstruction")
+             and not req["objective"].get("formal") and proof["formal_receipt"] is None and current,
+             "unsupported linked calculation")
+    goals, proofs = bound_evidence(req, s, choice, candidate, prefix=record is not None)
     structural = choice["nodes"]+len(raw(proof))//64
     if structural + choice["estimate"]["min_replay_work"] > l["replay_work"]:
         raise OverflowError("insufficient structural or provider work")
     if s["kind"] in CALCULUS:
-        claim,met=load("check_composition_calculus").check(req,s,choice,proofs,structural,
-                          load,raw,digest,REGISTRY,CALCULUS,check,lean)
+        result = load("check_composition_calculus").check(
+            req, s, choice, proofs, structural, load, raw, digest, REGISTRY, CALCULUS, check, lean, record)
+        if record is not None and len(proofs) < choice["nodes"]:
+            need(result is None, "incomplete calculation has no inference")
+            return None
+        claim,met = result
     elif s["kind"] in LINEAR:
         claim,met=load("check_composition_lift").check(req,s,proofs,load,digest,raw,structural)
     elif s["kind"]=="contracted_convergence":

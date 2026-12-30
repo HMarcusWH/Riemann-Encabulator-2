@@ -528,6 +528,11 @@ impl<'a> CompositionRequest<'a> {
             // differ from DFS at joins. All legacy plans retain DFS order.
             let (slots, h, total) = if calculus {
                 let schema = roles::schema(self.kind);
+                let schema = if self.subject["layout"] == "shared_cells_v1" {
+                    &schema["shared_cells_v1"]
+                } else {
+                    schema
+                };
                 let variable = match self.kind {
                     "centered_observations" => {
                         2 * self.subject["data"]["through"].as_u64().unwrap().min(11) as usize

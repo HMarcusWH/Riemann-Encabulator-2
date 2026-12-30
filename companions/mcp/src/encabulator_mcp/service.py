@@ -348,6 +348,8 @@ class Service:
                                   "description": "Use a goal kind from case_adapters, such as relation.member."})
             return {"resourceTemplates": templates}
         if method == "completion/complete":
+            if "cursor" in params:
+                raise RPCError(-32602, "Completion uses narrower prefixes and has no cursor.")
             ref, arg = params.get("ref"), params.get("argument")
             if (isinstance(ref,dict) and ref.get("type") == "ref/resource"
                     and ref.get("uri") == "encabulator://workflows/{id}" and isinstance(arg,dict)

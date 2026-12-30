@@ -36,7 +36,15 @@ impl Binding {
     }
 }
 pub(super) fn validate(s: &V, rule: &V, o: &V) -> Res<()> {
-    exact(s, &["kind", "version", "data", "target"])?;
+    if s.get("layout").is_some() {
+        exact(s, &["kind", "version", "data", "target", "layout"])?;
+        need(
+            s["kind"] == "common_window" && s["layout"] == "shared_cells_v1",
+            "unknown proof layout",
+        )?;
+    } else {
+        exact(s, &["kind", "version", "data", "target"])?;
+    }
     need(
         s["version"] == 1 && o["required_rule"] == rule["rule"],
         "explicit calculus rule required",

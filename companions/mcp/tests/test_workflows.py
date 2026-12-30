@@ -101,6 +101,12 @@ class Workflows(unittest.TestCase):
                 row = guidance.lookup("solver-composition","review:"+kind)
                 args = row["arguments"]
                 self.assertEqual(args["action"],"check")
+                if not row["capability"]["actions"]["check"]:
+                    self.assertIn(kind, ("lag_tail","integral_moment_lift"))
+                    with self.assertRaises(ToolFailure) as ctx:
+                        composition_solve(**args)
+                    self.assertEqual(ctx.exception.code.value, "RUNTIME_UNAVAILABLE")
+                    continue
                 result = composition_solve(**args)
                 self.assertEqual(_digest(result),row["expected_sha256"])
                 self.assertFalse(result["formal"])
@@ -112,8 +118,8 @@ class Workflows(unittest.TestCase):
         def read(path):
             return json.loads((ROOT/path).read_bytes())
         db = workflows.catalogue()
-        self.assertEqual(len(db["workflows"]), 78)
-        self.assertEqual(len(db["sequences"]), 8)
+        self.assertEqual(len(db["workflows"]), 96)
+        self.assertEqual(len(db["sequences"]), 11)
         engine = research_math._engine()
         analysis = read("companions/discovery/analysis/checker_dependencies.json")["rules"]
         contract = engine.load_module("_workflow_contract", ROOT/"verification/check_case_contract.py")
@@ -149,7 +155,7 @@ class Workflows(unittest.TestCase):
     def test_every_profile(self):
         for profile in registry.PROFILES:
             index = guidance.lookup(profile, "workflows")
-            self.assertEqual(len(index["workflows"]) + len(index["other_profiles"]), 78)
+            self.assertEqual(len(index["workflows"]) + len(index["other_profiles"]), 96)
             for key in index["workflows"]:
                 result = guidance.lookup(profile, "workflow:"+key)
                 self.assertEqual(set(result["tools"]), set(result["calls"]))

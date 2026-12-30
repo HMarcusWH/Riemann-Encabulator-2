@@ -186,8 +186,13 @@ class Execution(unittest.IsolatedAsyncioTestCase):
                     self.assertCountEqual(calls, names)
                     self.assertEqual([x["action"] for x in tower], ["solve", "check"])
                     self.assertEqual(tower[1], dict(tower[0], action="check", evidence={"probe": True}))
-                    self.assertEqual(reviews, ["composition_solve"])
-                    self.assertEqual(result["reviewed_actions"], ["composition_solve.check.rational_panels"])
+                    from encabulator_mcp.solver_composition import REGISTRY
+                    contracts = set(json.loads(REGISTRY.read_bytes())["contracts"])
+                    omitted = set(result["unavailable_reviews"])
+                    self.assertLessEqual(omitted, {"lag_tail","integral_moment_lift"})
+                    self.assertEqual(len(reviews), len(contracts - omitted))
+                    self.assertEqual(result["reviewed_actions"], sorted(
+                        "composition_solve.check." + kind for kind in contracts - omitted))
                 else:
                     self.assertFalse(tower)
                     self.assertFalse(reviews)

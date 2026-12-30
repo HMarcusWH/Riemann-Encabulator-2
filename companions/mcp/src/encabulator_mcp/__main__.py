@@ -117,16 +117,39 @@ async def check(full=False, *, profile="full", available_profile=None):
     # producer-free check when it is the only supported composition action.
     if "composition_solve" in names and (full or available_profile is not None):
         from .service import capabilities
-        from .solver_composition import _digest
+        from .solver_composition import REGISTRY, _digest
         from .workflows import review
-        kind = "rational_panels"
-        cap = capabilities(profile, ["composition_solve"], subject=kind, action="check")
-        if cap["tools"]["composition_solve"]["actions"]["check"]:
+        actions, missing = [], {}
+        jobs = []
+        for kind in sorted(json.loads(REGISTRY.read_bytes())["contracts"]):
+            cap = capabilities(profile, ["composition_solve"], subject=kind, action="check")
+            if not cap["tools"]["composition_solve"]["actions"]["check"]:
+                missing[kind] = ("formal child requires pinned Lean" if kind in ("lag_tail","integral_moment_lift")
+                                 else "checker unavailable")
+                continue
             fixture = review(kind)
-            result = await execute("composition_solve", fixture["arguments"], profile=profile)
-            if _digest(result) != fixture["expected_sha256"]:
-                raise SystemExit("Failed independent rational-panel review")
-            report["reviewed_actions"] = ["composition_solve.check.rational_panels"]
+            q = fixture["arguments"]["request"]
+            if q["objects"][q["subject"]]["kind"] != kind:
+                raise SystemExit("Misdirected independent review " + kind)
+            jobs.append((kind, fixture))
+
+        async def verify_example(kind, fixture):
+            async with slots:
+                result = await execute("composition_solve", fixture["arguments"], profile=profile)
+                if _digest(result) != fixture["expected_sha256"]:
+                    raise ValueError("Failed independent review " + kind)
+                actions.append("composition_solve.check." + kind)
+
+        try:
+            async with asyncio.TaskGroup() as group:
+                for kind, fixture in jobs:
+                    group.create_task(verify_example(kind, fixture))
+        except* ValueError as errors:
+            raise SystemExit("\n".join(map(str, errors.exceptions))) from None
+        report.update(reviewed_actions=sorted(actions), unavailable_reviews=missing)
+        required_missing = set(missing) - {"lag_tail", "integral_moment_lift"}
+        if full and required_missing:
+            raise SystemExit("Missing composition reviews: " + ", ".join(sorted(required_missing)))
     count = len(names) if available_profile is None else report["profile"]["advertised"]
     print(json.dumps({**report, "tools": count, "passed": passed}, indent=2))
 

@@ -668,7 +668,27 @@
       }
     },
     "nested_nodes": 24,
-    "depth": 15
+    "depth": 15,
+    "shared_cells_v1": {
+      "depth": 10,
+      "nested_nodes": 8,
+      "applications": {
+        "energy": [
+          "raw",
+          "moment"
+        ],
+        "spectral": [
+          "projection",
+          "lift",
+          "pair"
+        ],
+        "green": [
+          "kernel",
+          "split",
+          "local"
+        ]
+      }
+    }
   },
   "moment_border": {
     "id": "B01",

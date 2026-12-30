@@ -76,6 +76,29 @@ class Request(TypedDict):
 
 
 @with_config(_STRICT)
+class LegacyLink(TypedDict):
+    format: Literal["encabulator/linked-question-v2"]
+    journey: Literal["J05","J06","J07"]
+    requested_link: Literal["tensor_to_split","contraction_to_couple","lp_to_support"]
+    goals: Object
+    max_evidence_bytes: Annotated[int, Field(ge=1, le=64 << 20)]
+
+
+@with_config(_STRICT)
+class CalculusLink(TypedDict):
+    format: Literal["encabulator/linked-question-v3"]
+    journey: Literal["J09","J10","J11"]
+    requested_link: Literal["common_window_v1","strip_transfer_v1","pole_obstruction_v1"]
+    request: Request
+    roles: Annotated[list[str], Field(min_length=1, max_length=16)]
+    arithmetic: Literal["encabulator/calculus-v1/outward-rational"]
+    max_evidence_bytes: Annotated[int, Field(ge=1, le=RESULT_LIMIT)]
+
+
+LinkedQuestion = Annotated[LegacyLink | CalculusLink, Field(discriminator="format")]
+
+
+@with_config(_STRICT)
 class Slot(TypedDict):
     id: str
     method: str
@@ -174,7 +197,9 @@ def readiness(status, subject=None, action=None):
             return False
 
     registered = REGISTRY.is_file()
-    check = action != "plan" and registered and installed(CHECKER, ("check",))
+    child = subject in ("lag_tail", "integral_moment_lift")
+    check = (action != "plan" and registered and installed(CHECKER, ("check",))
+             and (not child or lean_runtime() is not None))
     plan = action != "check" and registered and status.get("native", False) and _supports_native() and installed(COORDINATOR, ("plan", "solve"))
     return {"composition checker": check, "composition planner": plan,
             "composition producer": plan and check and status.get("native solver", False)}
@@ -191,7 +216,8 @@ def describe():
     examples = [_SAMPLE, *sorted((_SAMPLE.parent / "composition").glob("*.json"))]
     requests = {}
     for path in examples:
-        question = json.loads(path.read_bytes())
+        bounded = _SAMPLE.parent / "inline" / path.name
+        question = json.loads((bounded if bounded.is_file() else path).read_bytes())
         subject = question["objects"][question["subject"]]
         requests[subject["kind"]] = question
     methods = {m for row in registry["rules"] for _, m, _ in row["slots"]}
@@ -440,7 +466,7 @@ def _execute(action, request, proof=None, *, include_transport=False, checkpoint
     kind = request["objects"].get(request["subject"], {}).get("kind")
     child = kind in ("lag_tail", "integral_moment_lift")
     lean = os.environ.get("ENCABULATOR_LEAN") if request["objective"].get("formal") or child else None
-    if child and action != "plan" and not lean:
+    if child and action != "plan" and not lean_runtime():
         raise ToolFailure(Code.UNAVAILABLE, "This composition requires its original formal child and the pinned Lean compiler.")
     pin = _digest(request)
     try:
@@ -541,8 +567,14 @@ def composition_solve(request: Request, action: Literal["solve", "check", "resum
 
 
 @tool
-def linked_review(question: Object, proof: Object, prefix: Object | None = None) -> dict:
-    """Replay J05, J06 or J07 v2 against the retained question without running a producer.
+def linked_review(question: LinkedQuestion, proof: Object, prefix: Object | None = None) -> dict:
+    """Replay v2 J05–J07 or v3 J09–J11 against the retained question without running a producer.
+
+    V3 checks common_window, strip_transfer or pole_obstruction in that order.
+    Use linked:J09, linked:J10 or linked:J11 for a bounded working example.
+    For a v3 stop supply the original composition proof with a nonempty
+    initial segment of candidate.nodes. Resume with a longer proof and the
+    entire stopped receipt. Retain the original roles, arithmetic and limits.
 
     Supply the exact composition proof or {"reduction": first_node} for a stopped prefix.
     Retain the prefix receipt to compare during full review. Full review requires pinned Lean.
@@ -552,20 +584,37 @@ def linked_review(question: Object, proof: Object, prefix: Object | None = None)
     For J07 provide lp, export and ordered labels. A primal establishes feasibility.
     Include exclusion for smaller supports. Report conclusion.minimum_proved separately.
     """
-    if question.get("format") != "encabulator/linked-question-v2":
-        raise ToolFailure(Code.INVALID, "Use a linked-question-v2 envelope with the original goal.")
+    question = _validate(LinkedQuestion, question, Code.INVALID)
+    version = question.get("format")
+    if version not in ("encabulator/linked-question-v2", "encabulator/linked-question-v3"):
+        raise ToolFailure(Code.INVALID, "Use a linked-question-v2 or v3 envelope with the original goal.")
+    v3 = version == "encabulator/linked-question-v3"
+    if v3:
+        request = _validate(Request, question.get("request"), Code.INVALID)
+        args = dict(question=question, proof=proof, prefix=prefix)
+        if call_bytes("linked_review", args) > request["limits"]["max_request_bytes"]:
+            raise ToolFailure(Code.LIMIT, "Linked review exceeds the retained request limit.")
+        try:
+            _composition_preflight(args)
+        except _CaseLimit as exc:
+            raise exc.for_route("python -IB verification/check_linked_workflow.py") from exc
     try:
         linked = _load(CHECKER.with_name("check_linked_workflow.py"))
         linked.manifest(question)
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ToolFailure(Code.INVALID, str(exc)) from exc
     lean = None
-    if question["journey"]=="J05" or proof.get("format") == "encabulator/composition-proof-v1":
+    if not v3 and (question["journey"]=="J05" or proof.get("format") == "encabulator/composition-proof-v1"):
         lean = lean_runtime()
         if not lean:
             raise ToolFailure(Code.UNAVAILABLE, "Full linked review requires pinned Lean.")
     try:
-        return linked.review(question,proof,lean=lean,prefix=prefix)
+        result = linked.review(question, proof, lean=lean, prefix=prefix)
+        if v3 and result_bytes(result) > request["limits"]["max_result_bytes"]:
+            raise ToolFailure(Code.LIMIT, "Linked receipt exceeds the retained result limit.")
+        return result
+    except ToolFailure:
+        raise
     except OverflowError as exc:
         raise ToolFailure(Code.LIMIT, str(exc)) from exc
     except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
