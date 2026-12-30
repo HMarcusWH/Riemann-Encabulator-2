@@ -57,7 +57,9 @@ python3 -IB companions/solver/tests/calculus.py "$solver" --only "$id"
 
 Use reduced rational strings such as `"-3/2"` and `"0"`. Indices and counts are JSON integers. Intervals list their lower endpoint first. Supply exactly the fields for one operation along with `format`, `kind` and `op`. The request names its scope, a nonempty conclusion projection and an empty assumptions list. The [example collection](../qa/calculus/examples.json) contains the nested data. The [machine catalogue](../companions/solver/data/calculus.json) identifies the routes, output names and discovery schemas. The native provider and [independent reviewers](../verification/check_solver_calculus.py) enforce the mathematical constraints.
 
-The wire format allows a requested precision through 65,536 bits. The current finite implementation supports at most 512 precision bits and checks the separate integer bit budget. The base work charge includes the input size and a precision-dependent term. Arithmetic, parent replay and serialized evidence add to it. A budget is a ceiling, never a proof of admissibility. The standalone calculation may exceed the [inline MCP limits](../companions/mcp/README.md). Never truncate an input or a certificate to fit.
+The wire format allows a requested precision through 65,536 bits. The current finite implementation supports at most 512 precision bits and checks the separate integer bit budget. The producer also checks the returned conclusion and every witness against the replay limits. A rational token may contain at most 2,050 characters. A small final value can still require an oversized intermediate witness. If the solver reports `capacity`, keep the original input and adjust the requested calculation or the supported bit budget before retrying.
+
+The base work charge includes the input size and a precision-dependent term. Arithmetic, parent replay and serialized evidence add to it. A budget is a ceiling, never a proof of admissibility. The standalone calculation may exceed the [inline MCP limits](../companions/mcp/README.md). Never truncate an input or a certificate to fit.
 
 ## Move an earlier calculation
 
@@ -77,7 +79,7 @@ The identifier in the first column selects the example, offline command and inde
 
 ### `scale.certify`
 
-Use a positive argument for log. The power routine requires a real branch. Rounding an interval succeeds only when the endpoint integers agree. A scale level lies between 2 and 2,000,000. [Example goal](../companions/solver/examples/calculus/calc_scale_certify.json) · `calc_scale_certify` · `finite_scale`
+Use a positive argument for log. The power routine requires a real branch. Rounding an interval succeeds only when the endpoint integers agree. A point and its degenerate closed interval have the same integer-tie flag. Near one, the reviewer bounds log(x) between (x−1)/x and x−1 before falling back to integer logarithms. A scale level lies between 2 and 2,000,000. [Example goal](../companions/solver/examples/calculus/calc_scale_certify.json) · `calc_scale_certify` · `finite_scale`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |
@@ -99,7 +101,7 @@ For 2 ≤ r ≤ 400, pass the consistent triple (r, r², r³) and the literalG-v
 
 ### `energy.moment`
 
-The function, weight, measure and interval belong to the question. Signed and absolute moments use different power conventions. The positive family includes its normalization. [Example goal](../companions/solver/examples/calculus/calc_energy_moment.json) · `calc_energy_moment` · `finite_moment`
+The function, weight, measure and interval belong to the question. For signed powers use p > 0. The integer convention at p = 0 gives the unit integrand even for the zero polynomial. Positive moments raise max(f(x), 0)/√x to the specified power before weighting. Every atom must have x > 0. A unit mass with x = 4, f(x) = 2 and p = 2 contributes 1. [Example goal](../companions/solver/examples/calculus/calc_energy_moment.json) · `calc_energy_moment` · `finite_moment`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |
@@ -132,7 +134,7 @@ A divided difference fixes each off-diagonal entry. Supply diagonal data separat
 
 ### `spectral.flow`
 
-Use symmetric path coefficients and a valid basis for the stated restriction. The inverse check is two-sided. Jets report ordinary derivatives. An inertia change on a continuous path establishes existence and leaves uniqueness open. [Example goal](../companions/solver/examples/calculus/calc_spectral_flow.json) · `calc_spectral_flow` · `finite_flow`
+Use symmetric path coefficients and a valid basis for the stated restriction. The inverse check is two-sided. Jets report ordinary derivatives. A change in endpoint inertia or a singular endpoint proves existence. Equal endpoint counts alone cannot exclude a root. Bracketing returns `unique: null` in either case. An unknown value cannot satisfy a requested Boolean. Check `objective_met` even for a verified bracket. [Example goal](../companions/solver/examples/calculus/calc_spectral_flow.json) · `calc_spectral_flow` · `finite_flow`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |
@@ -153,7 +155,7 @@ Bind the reflection, metric, slice and cutoff before transport. Trial vectors co
 
 ### `transform.apply`
 
-Supply the transform convention and support. Translations, differentiation, boundary terms and omitted tails are part of the proof. A change of variable must include its Jacobian. [Example goal](../companions/solver/examples/calculus/calc_transform_apply.json) · `calc_transform_apply` · `finite_transform`
+Supply the transform convention and support. Translations, differentiation, boundary terms and omitted tails are part of the proof. A change of variable must include its Jacobian. Combine terms with the same exponent and power before checking convergence. A shift moves the surviving poles. The matching `pole_orders` record their orders. For the zero transform both arrays are empty. [Example goal](../companions/solver/examples/calculus/calc_transform_apply.json) · `calc_transform_apply` · `finite_transform`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |
@@ -186,7 +188,7 @@ Local exclusion requires an extension on the stated region. A finite sample of z
 
 ### `arithmetic.weighted_transfer`
 
-Use the original arithmetic support, centering, character and endpoint policy. A symbolic rate carries its assumptions. An unspecified constant cannot be substituted into a numeric inequality. [Example goal](../companions/solver/examples/calculus/calc_arithmetic_weighted_transfer.json) · `calc_arithmetic_weighted_transfer` · `arithmetic_transfer`
+Use the original arithmetic support, centering, character and endpoint policy. In normalization, `error` covers the published interval after outward rounding. A symbolic rate carries its assumptions. An unspecified constant cannot be substituted into a numeric inequality. [Example goal](../companions/solver/examples/calculus/calc_arithmetic_weighted_transfer.json) · `calc_arithmetic_weighted_transfer` · `arithmetic_transfer`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |
@@ -197,7 +199,7 @@ Use the original arithmetic support, centering, character and endpoint policy. A
 
 ### `green.quotient`
 
-A valid background supplies an upper bound. Only a separate optimality argument can establish a minimum. Cover the full horizon including the part between A and Y when A < Y. Bind the same short and long backgrounds throughout. [Example goal](../companions/solver/examples/calculus/calc_green_quotient.json) · `calc_green_quotient` · `quotient_bound`
+A valid background supplies an upper bound. Only a separate optimality argument can establish a minimum. Cover the full horizon including the part between A and Y when A < Y. Bind the same short and long backgrounds throughout. The split residual includes the widths of all three reported intervals. See [method ranges and the level-307 replay](SOLVER_COMPOSITION.md#choose-a-green-method). [Example goal](../companions/solver/examples/calculus/calc_green_quotient.json) · `calc_green_quotient` · `quotient_bound`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |
@@ -239,7 +241,7 @@ Each tail includes its first omitted index and convergence condition. The merge 
 
 ### `witness.synchronize`
 
-Convert thresholds to the same selection variable before testing a progression. Report each receiver separately. A failure at one loose upper bound leaves the true quotient undecided. [Example goal](../companions/solver/examples/calculus/calc_witness_synchronize.json) · `calc_witness_synchronize` · `synchronized_window`
+Convert thresholds to the same selection variable before testing a progression. Finite selection tests its explicit endpoint. A cofinal arithmetic progression has no implicit last level. A strict threshold of 2⁶⁴−1 on the level may require a result above 2⁶⁴−1. Use a lossless integer reader. Report each receiver separately. A failure at one loose upper bound leaves the true quotient undecided. [Example goal](../companions/solver/examples/calculus/calc_witness_synchronize.json) · `calc_witness_synchronize` · `synchronized_window`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |

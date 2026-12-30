@@ -120,6 +120,36 @@ def alternative(objective):
     raise AssertionError(objective)
 
 
+def spectral_decisions(full,reviewer,tmp):
+    # A sign change alone does not distinguish one root from three.
+    # An even-order zero and a positive polynomial can agree at both ends.
+    guide = full.call("engine_status",{"guide":"solver:calc_spectral_flow"})
+    req = guide["arguments"]
+    req["goal"] = dict(format="encabulator/solver-goal-v1",kind="spectral.flow",op="bracket",
+                       endpoints=["-1","1"],subspace="full",continuity="polynomial")
+    count = 0
+    for coefs,existence in (([0,1],True),([0,"-1/4",0,1],True),([0,0,1],None),([1,0,1],None)):
+        req["goal"]["path"] = [[[str(c)]] for c in coefs]
+        for field,target in (("existence",True),("existence",False),("unique",True),("unique",False)):
+            req["objective"]["conclusion"]={field:target}
+            expected = field=="existence" and target is True and existence is True
+            path = tmp/"bracket.request.json"
+            path.write_bytes(raw(req))
+            case = tmp/("bracket-"+str(count))
+            command(CLI,"solve","--request",path,"--out",case)
+            answer = full.call("goal_solve",req)
+            assert raw(answer)==raw(read(case/"answer.json"))
+            assert answer["status"]=="checked" and answer["objective_met"] is expected
+            claim = answer["conclusion"]
+            assert claim["unique"] is None and claim["existence"] is existence
+            bundle = read(case/"replay.json")
+            result = reviewer.call("case_replay",bundle)
+            assert result["replayed"] is True and result["objectives"]["complete"] is expected
+            count += 1
+    assert count==16
+    print("PASS 16 installed spectral decisions",flush=True)
+
+
 def run(log=None):
     catalogue = read(BASE/"data/catalogue.json")
     want = read(BASE/"data/expected.json")
@@ -229,6 +259,7 @@ def run(log=None):
             times.append(dict(route=name,cli_ms=round(native*1000,2),solve_ms=round(elapsed*1000,2),
                          replay_ms=round(replay_time*1000,2),answer_bytes=len(raw(answer)),replay_bytes=len(raw(inputs))))
             print("PASS",name, flush=True)
+        spectral_decisions(full,reviewer,tmp)
         request["goal"]=read(BASE/"examples/homological/gap_witness.json")
         del request["goal"]["method"]
         request["objective"].update(scope="finite_complex",conclusion={"exact":False,"gap":1})

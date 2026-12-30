@@ -77,6 +77,8 @@ The same scale gives `Y = 94,249`, `X = 28,934,443` and cutoff `K = 17,211`. The
 
 The centered direct-source action has 34,423 coordinates. The [independent review](../verification/check_weil_action.py) regenerates the source and recomputes the action. The combined check uses the same scale, cutoff and positive energy for C1, and the same full energy for S5. C1 still needs strict positivity on **both complete physical slices**, of dimensions 17,211 and 17,209. The canonical result reports `complete_physical_slices` as open. A passing small synthetic pair, an isolated eigenvalue or one successful vector action cannot supply this condition.
 
+The [integrated Bernoulli comparison](SOLVER_COMPOSITION.md#choose-a-green-method) runs the arithmetic bound as C03 and through both C06 layouts. In the latter pair the source is synthetic. The common bound is approximately 0.193981175713 and the synthetic proof keeps `canonical_source` open.
+
 See the [reproduction commands](../verification/measurements/alpha13/README.md#level-307) for the two different objectives. Keep the finite action, the arithmetic inequalities, and any proposed global theorem separate.
 
 ## Review a result across sessions

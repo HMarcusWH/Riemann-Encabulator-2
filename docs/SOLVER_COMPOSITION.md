@@ -113,6 +113,31 @@ python3 -IB companions/solver/tests/calculus_shared_window.py "$solver"
 
 The compact path checks 16 nodes in place of 32. It shares the event stream and the spectral calculation and checks every typed projection independently. For the level-5 example, a rank-one update to a negative diagonal still misses the requested positive margin. Changing the energy convention, level, source, sign or input vector invalidates the corresponding link. The direct-cell alternative exceeds the inline replay limit on this example. Request offline evaluation for the larger proof.
 
+### Choose a Green method
+
+C03 certifies the Green bound. C06 uses it with the energy and spectral calculations on a common window. Start with the level selected by the question. The method then determines whether the bound is available.
+
+| Method | Eligible C03 levels | Divisor calculation |
+| --- | --- | --- |
+| `direct_cells` | 4–16 | Enumerate multiples and integrate the cells directly. |
+| `projected_cells` | 5–28 | Bound the projection residual with a separate contribution for the omitted interval. |
+| `finite_bernoulli` | 289–400 | Check the finite Bernoulli bound with a squarefree divisor identity. |
+
+The ranges cover the arithmetic preconditions. Composition, data, dimension and work limits still apply. In particular, C06 keeps its explicit progression cap. Expanding a proof can exhaust a budget that suffices for the shared layout. Use the [standalone C03 request](../companions/solver/examples/composition/green_budget.json) to separate a bound from the other C06 premises.
+
+For the larger horizons, `squarefree_subsets_v1` verifies the divisor sum without constructing an array of length X. For n > 1, each divisor with nonzero Möbius weight corresponds to a subset of the distinct primes dividing n. Toggling one fixed prime pairs the even and odd subsets. For n = 1 only the empty subset remains. The reviewer recomputes the parity totals from binomial coefficients, checks the prime-power contributions to the logarithm and recomputes the prefix of Möbius values through M. The split and the short sum must bind to the same prefix.
+
+To repeat the level-307 comparison, use a matching installation with `jsonschema` and a fresh output directory. The second command reads the three requests and proofs without calling the producer.
+
+```sh
+python3 -IB companions/solver/tests/calculus_bernoulli.py --produce "$solver" --installed-schemas --out "$work/bernoulli"
+python3 -IB companions/solver/tests/calculus_bernoulli.py --review "$work/bernoulli"
+```
+
+C03 uses M = 5,539. Both C06 layouts use a **synthetic rank-one source**. They must return the same full energy, Green bound and open `canonical_source` obligation. The [canonical calculation](ALPHA13.md#what-level-307-establishes) has its own source and still requires two positivity proofs.
+
+For B04 and B05 the local Laurent radius uses every distinct singularity. For example, nodes 1 and 9/8 produce poles at −1/2 and −9/16, with gap 1/16. A radius of 1/48 keeps the two neighborhoods disjoint. The reviewer checks separation again at the original, filtered and remaining terms.
+
 ### Two refinements from the comparison suite
 
 For C06 the projected-cell bound integrates the squared residual after fitting a six-dimensional basis. The proof includes the contribution from the omitted interval between A and Y. The reviewer encloses the fit again and recomputes the bound. The full-energy denominator must agree with the parent. Substituting the smaller positive-part energy changes the question. See [the projection controls](../companions/solver/tests/calculus_projection.py).

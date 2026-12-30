@@ -4,9 +4,9 @@ The [release record](RELEASE_STATUS.md#alpha13-release-evidence) identifies the 
 
 ## Reproduce the source checks
 
-Use a [clean checkout](ALPHA13.md#select-the-source) with the matching native tools and the Python package built from its source distribution. Set `ENCABULATOR_SOLVER` to the absolute path of the new solver and `ENCABULATOR_LEAN` to the trusted Lean 4.37.1 executable. Keep output files outside the checkout. The immutable [test plan](../qa/calculus/test-plan.csv) defines 372 operation checks and 108 composition checks.
+Use a [clean checkout](ALPHA13.md#select-the-source) with the matching native tools and the Python package built from its source distribution. Set `ENCABULATOR_SOLVER` to the absolute path of the new solver and `ENCABULATOR_LEAN` to the trusted Lean 4.37.1 executable. Install `jsonschema>=4.23,<5` in the same environment for the installed discovery checks. Keep output files outside the checkout. The immutable [test plan](../qa/calculus/test-plan.csv) defines 372 operation checks and 108 composition checks.
 
-Run the [campaign](../companions/solver/tests/calculus_campaign.py) once to retain all 480 observations, the two archives, 331 scales, the projected-cell sweep, analytic controls, causal regressions and sharp endpoints. Without `--full` it runs a five-operation smoke check. For failure diagnosis, the individual commands below reproduce selected steps in separate paths.
+Run the [campaign](../companions/solver/tests/calculus_campaign.py) once to retain all 480 observations, the two archives, 331 scales, the projected-cell sweep, analytic controls, causal regressions and sharp endpoints. The full campaign also compares the Rust and Python input domains, checks mathematical invariants, validates emitted goals against the installed schemas and replays the [Bernoulli comparison](SOLVER_COMPOSITION.md#choose-a-green-method) in a second process. These are additional checks outside the 480 planned observations. Without `--full` the campaign runs a five-operation smoke check. For failure diagnosis, the individual commands below reproduce selected steps in separate paths.
 
 ```sh
 set -eu
@@ -25,12 +25,14 @@ python3 -IBS verification/test_alpha13_acceptance.py
 python3 -IBS "$t/test_lag_tail.py"
 python3 -IB "$t/calculus.py" "$ENCABULATOR_SOLVER" --out "$d/operations.json" --observations "$d/operations.jsonl"
 python3 -IB "$t/calculus_composition.py" "$ENCABULATOR_SOLVER" --lean "$ENCABULATOR_LEAN" \
-  --out "$d/compositions.json" --observations "$d/compositions.jsonl"
+  --installed-schemas --out "$d/compositions.json" --observations "$d/compositions.jsonl"
 python3 -IBS verification/alpha13_acceptance.py --solver "$ENCABULATOR_SOLVER" \
   --out "$d/semantic.json" "$d/operations.jsonl" "$d/compositions.jsonl"
 python3 -IB "$t/test_nonseparation.py" "$ENCABULATOR_SOLVER" --out "$d/causal.json"
 python3 -IB "$t/calculus_shared_window.py" "$ENCABULATOR_SOLVER"
 ```
+
+The installed route test exercises 70 routes and checks 16 additional Boolean requests on scalar polynomial brackets. It runs each decision through the CLI, MCP and a reviewer without the producer. Keep the extra assertions distinct from the 350 planned route observations.
 
 Read all six observations for each operation. Inspect the positive case, valid unmet objective, rejected proof, domain or missing-premise control, exact work boundary and moved replay without the producer. Keep the [sharp sum](ALPHA13.md#recover-the-sharp-sum), [level-307 objectives](ALPHA13.md#what-level-307-establishes) and [measured comparison](../verification/measurements/alpha13/README.md) separate. An open canonical positivity result is the expected outcome.
 
@@ -53,7 +55,7 @@ Set `REVIEW_PYTHON` to the absolute interpreter path in a separate installation 
 The [development inventory](../verification/measurements/alpha13/SURFACE.md) compares named Alpha 12 and Alpha 13 calls and explains the changed refusals. Repeat the checks against the selected candidate before relying on its artifacts.
 
 1. Compare the wheel built from the sdist against the [reviewed installed inventory](../qa/calculus/wheel_paths.json). Check the version and four registry hashes. Exercise both stale pairings, the working pair and the previous pair in their own installations.
-2. Run the [MCP workflow](../.github/workflows/mcp.yml) on Linux, Windows and Apple Silicon. Keep each suite's named complete, partially skipped and wholly skipped tests. The Alpha 12 comparison is 513 complete on Linux, 351 complete plus 1 partial and 161 skipped on Apple Silicon, and 340 complete plus 1 partial and 172 skipped on Windows. Explain provider differences individually. A runner that never started provides no platform result.
+2. Run the [MCP workflow](../.github/workflows/mcp.yml) on Linux, Windows and Apple Silicon. Compare the [528 named tests](../verification/measurements/alpha13/platforms.py) against the original 513, including both polynomial regressions. Keep each suite's named complete, partially skipped and wholly skipped tests. The Alpha 12 comparison is 513 complete on Linux, 351 complete plus 1 partial and 161 skipped on Apple Silicon, and 340 complete plus 1 partial and 172 skipped on Windows. Explain provider differences individually. A runner that never started provides no platform result.
 3. On the full Linux installation test all seven profiles, the installer, its own bundle, the SDK and the [interface plan](../qa/calculus/interface-plan.csv). Check all 18,795 planned interactions, including 280 tool memberships across two transports and two protocol versions. Check both success and refusal. Keep the 160 distinct names, 107 workflow resources and aliases separate from invocation counts.
 4. Exercise W68, W71–W88 and J09–J11 with the original mathematical input in a new session. Check the [recovery path](SOLVER_COMPOSITION.md#how-to-review-a-partial-proof) for interrupted review. Test both direct and queued delivery under load, with exact proof comparison and an accounting of every retry.
 5. Check native and WASI proof verification, the installed Python SDK, Node public exports and dimension refusals. Inspect the [Lean receipts](LEAN_CHECKS.md) and compiler configuration for any formal claim.
