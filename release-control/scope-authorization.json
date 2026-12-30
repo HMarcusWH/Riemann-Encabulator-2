@@ -7,8 +7,8 @@
   "approval_commit": "a639b1e6efc36488ef02da80e9bc67b1ba87c681",
   "approval_sha256": "dec7a5e60e68da6590d65de2fb003ba79f65e981e63f52517742223393d4e16b",
   "decision_commit": "9bc7cea021bf98ffd401e72bb7ac185c90e33f26",
-  "qualification_run": null,
-  "qualification_attempt": null,
+  "qualification_run": 52840108575,
+  "qualification_attempt": 1,
   "technical_qualification_authorized": true,
   "independent_e6": "PENDING",
   "publication_authorized": false
