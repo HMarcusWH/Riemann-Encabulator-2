@@ -1,0 +1,48 @@
+name: Reconcile Alpha 13 evidence and assemble unpublished MCP downloads
+on:
+  push:
+    branches: ['release-control/alpha13-qualify-8db83659']
+    paths: ['.github/workflows/alpha13-reconcile.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '8db836592627b65b2084b1e029b9b1c022356c88'
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - name: Replay completed qualification, research integration and installed clients
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REKG_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IBu ../control/release-control/verify_candidate.py "$RUNNER_TEMP/alpha13"
+          (cd "$RUNNER_TEMP/alpha13/delivery/assets" && sha256sum --check SHA256SUMS)
+      - name: Retain the checked archives and review record without publishing
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: alpha13-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/alpha13/
+          if-no-files-found: error
+      - name: Preserve partial evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: incomplete-alpha13-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/alpha13/*.json
+            !${{ runner.temp }}/alpha13/publisher-inputs.json
+          if-no-files-found: ignore
