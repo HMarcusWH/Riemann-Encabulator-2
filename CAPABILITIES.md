@@ -12,7 +12,7 @@ Choose the result you need first. The tables below describe the inputs, the impl
 | Choose a workflow without resource access | Call `engine_status` with `{"guide":"start"}` and select a [profile-specific example](companions/mcp/README.md#get-guidance-inside-a-client). |
 | Check whether a verified calculation meets my objective | [Reconstruct a signed chain and change the request](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) |
 | Find one proof that satisfies several requirements | [Solver composition](docs/SOLVER_COMPOSITION.md) · [MCP workflow](companions/mcp/README.md#compose-several-checked-steps) |
-| Review a result, recover work or reuse a method | [Research cases](#portable-research-cases) · [Worked handoff](README.md#continue-a-research-campaign) |
+| Review a result, recover work or reuse a method | [Research cases](#portable-research-cases) · [Worked handoff](docs/AGENT_EXAMPLES.md#continue-a-research-campaign) |
 | Calculate with exact data or verify a portable proof | [Core, profiles and proof tools](#exact-libraries-and-portable-proofs) |
 | Decide a finite Fourier gap or bound a hidden rank | [Native analytical decisions](#native-analytical-decisions) |
 | Find a recurrence, prove it or reuse it | [Discovery and memory](#discovery-recurrence-proofs-and-memory) · [Which recurrence solver should I use?](docs/RECURRENCE_SOLVERS.md) |

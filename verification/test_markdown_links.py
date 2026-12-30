@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import subprocess
 import unittest
 
+from document_index import INDEX, render
 from check_markdown_links import GUIDE_REVISION, PinnedTree, check, check_core_links
 
 
@@ -183,6 +184,61 @@ name = "riemann_encabulator"
                 PinnedTree(root, revision[:12])
             with self.assertRaisesRegex(ValueError, "Pinned navigation unavailable"):
                 PinnedTree(root, "0" * 40)
+
+
+class CompleteIndex(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.files = {
+            "README.md": "# Project\n\n[All files](docs/DOCUMENT_INDEX.md)\n",
+            "docs/README.md": "# Guides\n\n[All files](DOCUMENT_INDEX.md)\n",
+            "docs/a (1).md": "# Arithmetic [and](README.md) `arrays`\n",
+            "reports/One [trial].pdf": "", "docs/map.html": "", "LICENSE": "",
+            "component/NOTICE": "", "CITATION.cff": "", "record.txt": "", "trial.log": "",
+            "tools/replay.py": "",
+        }
+        for name, content in self.files.items():
+            (self.root / name).parent.mkdir(exist_ok=True, parents=True)
+            self.put(name, content)
+        self.put(INDEX, render(self.root, self.files))
+
+    def put(self, name, content):
+        self.files[name] = content
+        (self.root / name).write_text(content, encoding="utf-8", newline="\n")
+
+    def errors(self):
+        return "\n".join(check(self.root, set(self.files), {})[1])
+
+    def test_inventory_includes_downloads_and_notices_and_skips_source(self):
+        self.assertEqual(self.errors(), "")
+        self.assertEqual(self.files[INDEX], render(self.root, reversed(self.files)))
+        for text in ("One%20%5Btrial%5D.pdf", "map.html", "component/NOTICE", "CITATION.cff",
+                     "record.txt", "trial.log", "LICENSE", "a%20%281%29.md"):
+            self.assertIn(text, self.files[INDEX])
+        self.assertNotIn("replay.py", self.files[INDEX])
+        self.assertNotIn("](DOCUMENT_INDEX.md)", self.files[INDEX])
+
+    def test_entries_must_be_visible_and_up_to_date(self):
+        self.put("docs/a (1).md", "# New title\n")
+        self.assertIn("stale index", self.errors())
+        self.put("new report.pdf", "")
+        self.assertIn("missing direct link to new report.pdf", self.errors())
+        self.put(INDEX, "```\n" + render(self.root, self.files) + "```\n")
+        self.assertIn("missing direct link to docs/map.html", self.errors())
+
+    def test_other_paths_do_not_replace_the_direct_link(self):
+        self.put("README.md", "[Other guides](docs/README.md)\n\n`[All](docs/DOCUMENT_INDEX.md)`\n")
+        self.assertIn("README.md: missing direct link to " + INDEX, self.errors())
+        self.put("docs/README.md", "# Guides\n")
+        self.assertIn("docs/README.md: missing direct link to " + INDEX, self.errors())
+
+    def test_new_markdown_titles_are_escaped(self):
+        self.put("extra.md", "# [Title](README.md) *x* <tag> [brackets]\n")
+        self.put(INDEX, render(self.root, self.files))
+        self.assertEqual(self.errors(), "")
+        self.assertIn(r"Title \*x\* &lt;tag&gt; \[brackets\]", self.files[INDEX])
 
 
 if __name__ == "__main__":

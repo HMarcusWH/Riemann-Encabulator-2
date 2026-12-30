@@ -14,7 +14,7 @@ For the [Rust 2.0.0-alpha.10 release](https://github.com/HMarcusWH/Riemann-Encab
 | Find one witness for several equations | [Check a composed answer](#check-a-composed-answer) | The same vector works in both panels |
 | Compress a filtered complex over the integers | [Run the integral example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay) | One pair cancels and the order-two obstruction survives |
 | Reduce interacting periods | [Compare a completion with a direct sum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/SOLVER_COMPOSITION.md#compare-three-integral-questions) | The same inverse works on the completion and fails to preserve finite support |
-| Transfer a method to another researcher | [Run the installed demo](../README.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
+| Transfer a method to another researcher | [Run the installed demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/AGENT_EXAMPLES.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
 | Calculate with fractions using the alpha.13 core | [Build a local application](#install-from-a-local-checkout) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
 | Check the alpha.13 package set | [Select the source revision](#install-from-a-local-checkout) | Twelve manifests and lockfiles validate |
@@ -40,7 +40,7 @@ python3 -IB companions/discovery/research_case.py check --case "$case_dir" --exp
 
 Read the second report alongside the [three problems](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/tensor-transfer.md#run-the-three-cases). `lifts` establishes a common choice. `gain` depends on an upper bound and `flags` depends on the given geometric identifications. The report lists both under `conditional`.
 
-The [expected file](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/tensor-transfer/expected.json) fixes the goals and allowed assumptions. It asks for replay only, so all three objectives are `unspecified`. To require a particular outcome, [write an objective](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#decide-what-the-calculation-must-establish) before searching and use `check --require-objectives`. Try the [signed reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) to see the same evidence pass one request and leave another unmet. The [installed example](../README.md#continue-a-research-campaign) checks minimality.
+The [expected file](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/qa/integration/tensor-transfer/expected.json) fixes the goals and allowed assumptions. It asks for replay only, so all three objectives are `unspecified`. To require a particular outcome, [write an objective](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/CASES.md#decide-what-the-calculation-must-establish) before searching and use `check --require-objectives`. Try the [signed reconstruction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8f62b8da511d9404dcdd9f0f69584643a788719/docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) to see the same evidence pass one request and leave another unmet. The [installed example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/AGENT_EXAMPLES.md#continue-a-research-campaign) checks minimality.
 
 For a local client, choose a [server installation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md#install-from-source) and use `encabulator-mcp --check-available` to test the tools on this machine. Its `profile` report separates advertised, Python base and available counts.
 
@@ -109,7 +109,7 @@ cargo +1.100.1 install --locked --version "=2.0.0-alpha.13" riemann-encabulator-
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
-Expect `999900`. The solver receives aggregate constraints. See the [rank example](../README.md#minimum-rank-in-a-billion-dimensions) for the assumptions.
+Expect `999900`. The solver receives aggregate constraints. See the [rank example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/DISCOVERY_EXAMPLES.md#minimum-rank-in-a-billion-dimensions) for the assumptions.
 
 ```sh
 cargo +1.100.1 install --locked --version "=2.0.0-alpha.13" riemann-encabulator-2-proof-verifier

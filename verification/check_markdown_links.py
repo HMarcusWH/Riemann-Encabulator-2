@@ -20,6 +20,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from check_docs import ROOT, check_links, inventory
+import document_index
 from production_scope import REPOSITORY, package_policy
 
 
@@ -236,6 +237,8 @@ def check(root, tracked, packages, pinned=None):
     headings = {}
     links = {}
     navigation = {name: set() for name in documents}
+    # These three pages promise a current, two-click route even for PDFs and text files.
+    direct = {name: set() for name in ("README.md", "docs/README.md", document_index.INDEX)}
     counts = {"documents": len(documents), "local": 0, "current-main": 0, "release-guide": 0, "external": 0}
     for name in documents:
         issues = []
@@ -300,8 +303,13 @@ def check(root, tracked, packages, pinned=None):
             else:
                 page = posixpath.join(target, "README.md") if directory and not fragment else target
                 page = posixpath.normpath(page)
+                if name in direct and snapshot is None and target == page and not directory:
+                    direct[name].add(page)
                 if page in navigation:
                     navigation[name].add(page)
+
+    if document_index.INDEX in tracked:
+        errors.extend(document_index.check(root, tracked, direct))
 
     # A cycle of valid links can still be invisible to a reader starting at the root.
     if "README.md" in navigation:
@@ -318,6 +326,8 @@ def check(root, tracked, packages, pinned=None):
 
 if __name__ == "__main__":
     files = inventory(ROOT)
+    if document_index.INDEX not in files:
+        raise SystemExit("Missing tracked document index: " + document_index.INDEX)
     counts, errors = check(ROOT, files, package_memberships(ROOT, files), PinnedTree(ROOT, GUIDE_REVISION))
     print(f"Markdown navigation: {counts['documents']} documents, {counts['local']} local targets, "
           f"{counts['current-main']} current-main targets, {counts['release-guide']} release guide targets, "

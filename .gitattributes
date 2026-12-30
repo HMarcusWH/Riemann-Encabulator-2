@@ -8,6 +8,8 @@
 *.tsv text eol=lf
 *.md text eol=lf
 *.toml text eol=lf
+# Embedded profile archives include their ignore files.
+/profiles/*/.gitignore text eol=lf
 *.cff text eol=lf
 *.yml text eol=lf
 Cargo.lock text eol=lf

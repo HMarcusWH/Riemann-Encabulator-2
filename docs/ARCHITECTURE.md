@@ -117,7 +117,7 @@ The [theorem library](../companions/theorems/README.md) consumes borrowed coeffi
 
 ### Source checkout recurrence search
 
-The [MCP planner](../companions/mcp/PLANNER.md) reserves the affordable direct search before attempting a transferred factor or pattern of powers. The caller can request a direct control with equal limits. On a native arithmetic limit a bounded rational fit can recover an integral law, subject to the same target and degree checks. This is the route used in the [current handoff](../README.md#continue-a-research-campaign).
+The [MCP planner](../companions/mcp/PLANNER.md) reserves the affordable direct search before attempting a transferred factor or pattern of powers. The caller can request a direct control with equal limits. On a native arithmetic limit a bounded rational fit can recover an integral law, subject to the same target and degree checks. This is the route used in the [current handoff](AGENT_EXAMPLES.md#continue-a-research-campaign).
 
 The [screened worker](RESEARCH_METHODS.md#screened-recurrence-search) uses a separate research implementation. Python reads a frozen snapshot and sends candidate searches to a Rust process. The Rust `accumulation` crate above exposes storage and transfer operations. Installing it alone supplies neither the worker nor the snapshot.
 
