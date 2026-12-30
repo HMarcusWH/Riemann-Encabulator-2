@@ -1,3 +1,16 @@
+# Alpha 13 technical replay
+
+The current candidate is [d24974c1](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b) from #81, including the Linux and Windows checks from #82. The branch name retains the original SHA for continuity.
+
+- [Candidate inputs](release-control/candidate.json) bind the new commit and tree. The reconstructed proposal digest is `7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f`.
+- [Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837597030) must complete before the independent archive replay and research dispatch. The MCP campaign runs separately.
+- [Scope draft](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837596891) is specific to the new candidate. The original approval and receipts apply only to 8db83659.
+- Publication, tagging and public uploads remain disabled. Independent E6 review remains pending.
+
+## Archived review for 8db83659
+
+The following record and its linked release inputs describe the previous candidate only.
+
 # Rust 2.0.0-alpha.13 and MCP 0.11.0
 
 **Release preparation only.** This branch holds evidence outside the candidate. Keep it separate from main. [Draft release notes](release-control/RELEASE_NOTES.md) · [Checklist](docs/ALPHA13_RELEASE_CHECKLIST.md) · [Release manifest](verification/release-packages-alpha13.json)

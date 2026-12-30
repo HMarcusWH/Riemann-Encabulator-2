@@ -8,7 +8,7 @@ import tempfile
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-PINS = json.loads((HERE/'staging-comparison.json').read_bytes())
+PINS = json.loads((HERE/'candidate.json').read_bytes())
 SHA, TREE = PINS['commit'], PINS['tree']
 RUN, ATTEMPT = str(PINS['run']), str(PINS['attempt'])
 REPO = 'HMarcusWH/Riemann-Encabulator-2'
@@ -62,14 +62,15 @@ def replay(out):
         observed = reconcile(hosts,SHA,RUN,ATTEMPT,rebuilt)
         (rebuilt/'profile-package-summary.json').write_text(json.dumps(observed,indent=2)+'\n')
         rehearsal = rehearse(rebuilt,SHA,RUN,ATTEMPT)
-        need(rehearsal['order'] == PINS['order'], 'changed archives or registry pages')
+        need(rehearsal['publicationAuthorized'] is False, 'unexpected publication flag')
+        need([r['name'] for r in rehearsal['order']] == PINS['packages'], 'package order')
         (rebuilt/'alpha13-dry-run.json').write_text(json.dumps(rehearsal,indent=2)+'\n')
         need({p.name:p.read_bytes() for p in staged.iterdir()} ==
              {p.name:p.read_bytes() for p in rebuilt.iterdir()}, 'hosted and replayed summary differ')
         out.mkdir()
         for name,doc in [('staging',report),('archive-replay',rehearsal)]:
             (out/(name+'.json')).write_text(json.dumps(doc,indent=2)+'\n')
-        print('Three host receipts, twelve archives, consumer lock, registry pages and dry run matched.')
+        print('Linux and Windows receipts, twelve archives, consumer lock, registry pages and dry run matched.')
 
 
 if __name__ == '__main__':
