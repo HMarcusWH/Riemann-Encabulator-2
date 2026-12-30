@@ -1,0 +1,23 @@
+name: Request alpha.13 mcp checks
+on:
+  push:
+    branches: ['release-control/alpha13-qualify-8db83659']
+    paths: ['.github/workflows/dispatch-alpha13-mcp.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm the selected main revision and request verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: '8db836592627b65b2084b1e029b9b1c022356c88'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          gh workflow run mcp.yml --repo "$GITHUB_REPOSITORY" --ref main
