@@ -103,6 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/calculus"
+          export ENCABULATOR_SOURCE="$GITHUB_WORKSPACE"
           python -IB companions/mcp/tests/lean_indices.py --out "$d/orbits.json"
           python -IB companions/mcp/tests/calculus_session.py --out "$d/sessions.json"
           python -IB companions/mcp/tests/test_calculus_workflows.py

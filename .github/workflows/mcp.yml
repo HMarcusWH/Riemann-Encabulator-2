@@ -346,6 +346,9 @@ jobs:
             (cd "$RUNNER_TEMP" && "$py" -IB -m encabulator_mcp --profile "$profile" --check-full) > "$d/$profile.json"
           done
           "$py" -IB verification/measurements/alpha13/interfaces.py --out "$RUNNER_TEMP/interaction-results"
+          uv pip install --python "$py" --only-binary=:all: psutil==7.2.2
+          "$py" -IB verification/measurements/alpha13/installed.py --out "$d/panels"
+          "$py" -IB companions/mcp/tests/benchmark_queue.py --sets 3 --out "$d/load.json"
       - name: Preserve installed checks and initial failures
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
