@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
 QA = ROOT / "qa/calculus"
 sys.path.insert(0,str(ROOT/"companions/discovery"))
 import composition as api
+sys.path.insert(0,str(ROOT/"verification"))
+from alpha13_acceptance import Journal
 
 v = api.v
 
@@ -142,7 +144,7 @@ def expect_error(error, func, *args, **kw):
     raise AssertionError("incorrectly accepted altered or over-budget evidence")
 
 
-def exercise(key, info, native, lean, root, repo):
+def exercise(key, info, native, lean, root, repo, audit):
     req = read(ROOT/"companions/solver/examples/composition"/(info["kind"]+".json"))
     original = deepcopy(req)
     plan = api.plan(req,native)
@@ -155,11 +157,16 @@ def exercise(key, info, native, lean, root, repo):
     handoff = v.load("check_composition_handoff")
     doc = handoff.documents(req,proof,receipt)
     assert not doc["handoff"]["case_projection"] and not receipt["formal"]
+    spent = work["replay"] + work["structural_replay"]
+    audit.done("A","replay_and_match",req,proof,spent,objective_met=result["objective_met"],
+               conclusion_sha256=v.digest(receipt["conclusion"]))
     wrong = unmet(key,req,info)
     alt = api.solve(wrong,native,lean=lean)
     assert alt["status"] == "checked" and alt["objective_met"] is False
     assert v.check(wrong,alt["proof"],lean=lean)["objective_met"] is False
     expect_error(ValueError,v.check,req,alt["proof"],lean=lean)
+    audit.done("B","replay_objective_false",wrong,alt["proof"],alt["work"]["replay"]+alt["work"]["structural_replay"],
+               objective_met=alt["objective_met"])
     changed = deepcopy(proof)
     mutate(key,changed)
     repin(req,changed)
@@ -182,6 +189,7 @@ def exercise(key, info, native, lean, root, repo):
             nodes[-1]["evidence"][info["goal"]["field"]] = None
         assert v.digest(bad) != v.digest(proof), (mode,key)
         expect_error(ValueError,v.check,req,bad,lean=lean)
+    audit.done("C","reject_evidence",req,changed,spent,rejected=True)
     missing = deepcopy(req)
     object_of(missing)["data"][info["missing"]] = None
     opened = api.solve(missing,native,lean=lean)
@@ -194,17 +202,20 @@ def exercise(key, info, native, lean, root, repo):
         short = deepcopy(req)
         short["limits"][field] = n-1
         assert field in api.plan(short,native)["missing"]
-    spent = work["replay"] + work["structural_replay"]
+    audit.done("D","refuse_stronger_claim",missing,None,0,objective_met=opened["objective_met"],
+               missing=opened["missing"])
     for limit in (spent-1,spent,spent+1):
         cap = deepcopy(req)
         cap["limits"]["replay_work"] = limit
         bounded = deepcopy(proof)
         repin(cap,bounded)
         if limit<spent:
+            limited, altered = cap, bounded
             expect_error(OverflowError,v.check,cap,bounded,lean=lean)
             expect_error(OverflowError,api.solve,cap,native,lean=lean)
         else:
             assert v.check(cap,bounded,lean=lean)["objective_met"] is True
+    audit.done("E","resource_limit",limited,altered,spent,limit=spent-1,equality_passed=True)
     package = root/key
     package.mkdir()
     for name,obj in dict(request=req,proof=proof,verification=receipt,files=doc,expectation=doc["expectation"]).items():
@@ -214,6 +225,7 @@ def exercise(key, info, native, lean, root, repo):
                          cwd=repo, capture_output=True,timeout=240)
     assert out.returncode == 0, out.stderr.decode("utf-8","replace")
     assert out.stdout.strip().decode("ascii")==v.digest(proof)
+    audit.done("F","replay_and_match",req,proof,spent,producer_removed=True)
     return dict(cases=[key+x for x in "ABCDEF"], positive=v.digest(proof), unmet=v.digest(alt["proof"]),
                 work=work, bytes=len(v.raw(proof)), missing=opened["missing"], conclusion=receipt["conclusion"])
 
@@ -225,18 +237,21 @@ def main():
     p.add_argument("binary",type=Path)
     p.add_argument("--lean", required=True)
     p.add_argument("--out",type=Path)
+    p.add_argument("--observations",type=Path)
     p.add_argument("--only",nargs="+")
     args = p.parse_args()
     native = api.backend(args.binary.resolve())
     examples = read(QA/"compositions.json")
     report = {}
+    audit = Journal(args.observations,args.binary)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         repo = isolate(root)
         for key, info in examples.items():
             if args.only and key not in args.only:
                 continue
-            report[key] = exercise(key,info,native,args.lean,root,repo)
+            with audit.start(key):
+                report[key] = exercise(key,info,native,args.lean,root,repo,audit)
             print("PASS",key,info["kind"],report[key]["work"]["nodes"],flush=True)
     assert set(report)==set(args.only or examples)
     if not args.only:
