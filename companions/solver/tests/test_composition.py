@@ -20,9 +20,9 @@ if not __debug__:
     raise RuntimeError("Enable assertions for qualification")
 
 
-def rejects(func, *args):
+def rejects(func, *args, **kwargs):
     try:
-        func(*args)
+        func(*args, **kwargs)
     except (ValueError, KeyError, TypeError, ArithmeticError, RuntimeError):
         return
     raise AssertionError("an invalid change was accepted")
@@ -176,7 +176,11 @@ def deliver(tmp, solver, lean):
         req = c.read(path)
         root = tmp/path.stem
         formal = req["objective"].get("formal")
-        flags = ["--lean", lean] if formal else []
+        child = req["objects"][req["subject"]]["kind"] in ("lag_tail", "integral_moment_lift")
+        flags = ["--lean", lean] if formal or child else []
+        if child:
+            opened = invoke("solve", "--request", path, "--solver", solver, "--out", tmp/(path.stem+"-missing"))
+            assert opened["status"]=="open" and opened["missing"]==["formal_child"]
         receipt = invoke("solve", "--request", path, "--solver", solver, "--out", root, *flags)
         assert receipt["objective_met"] and receipt["formal"] == bool(formal), receipt
         proof = c.read(root/"proof.json")
@@ -186,8 +190,9 @@ def deliver(tmp, solver, lean):
         # Fresh process, no native tool path or producer required.
         check = ["check", "--request", path, "--proof", root/"proof.json", "--expect", root/"expectation.json"]
         assert invoke(*check, *flags) == receipt
-        if formal:
+        if formal or child:
             rejects(invoke, *check)
+        if formal:
             bad = deepcopy(proof)
             formal_record = bad["formal_receipt"]
             if "proof" in formal_record:
@@ -208,7 +213,7 @@ def deliver(tmp, solver, lean):
         else:
             bad = deepcopy(proof)
             bad["candidate"]["nodes"][-1]["evidence"]["extra"] = True
-            rejects(v.check, req, bad)
+            rejects(v.check, req, bad, lean=lean if child else None)
         if (root/"case-request.json").exists():
             args = ["--expect", root/"case-expected.json"]
             revision = subprocess.check_output(["git","rev-parse","HEAD"], cwd=ROOT, text=True).strip()
