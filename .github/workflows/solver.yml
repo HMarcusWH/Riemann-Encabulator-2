@@ -51,6 +51,10 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
+      - name: Validate stored measurements and detect altered reports
+        run: |
+          python -IBS verification/measurements/alpha13/verify_results.py
+          python -IBS verification/measurements/alpha13/test_results.py
       - name: Install pinned compilers, the sdist wheel and matching native providers
         shell: bash
         run: |
@@ -96,7 +100,8 @@ jobs:
           bin="$CARGO_TARGET_DIR/release/examples"
           "$op" -IB "$t/weil_controls.py" "$bin/weil_kernel" --extended
           "$op" -IB "$t/weil_blocks.py" "$bin/weil_kernel"
-          "$op" -IB "$m/structured.py" "$bin/secant_benchmark" --out "$d/structured"
+          "$op" -IB "$m/structured.py" "$bin/secant_benchmark" --samples 20 --out "$d/structured"
+          RUSTUP_TOOLCHAIN=1.100.1 "$op" -IBS "$m/allocations.py" --out "$d/heap.json"
           "$op" -IB "$m/window.py" --kernel "$bin/weil_kernel" --solver "$ENCABULATOR_SOLVER" --out "$d/window"
       - name: Exercise installed workers and review without native construction
         shell: bash

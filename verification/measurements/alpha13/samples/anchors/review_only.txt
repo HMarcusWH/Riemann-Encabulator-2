@@ -1,0 +1,4 @@
+direct_sum_colimit verified incomplete_target
+product_colimit verified strong
+product_limit verified nonzero_colimit
+All six mismatched combinations rejected.

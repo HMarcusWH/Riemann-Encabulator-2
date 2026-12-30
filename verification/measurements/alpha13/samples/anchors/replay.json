@@ -1,0 +1,344 @@
+{
+  "source_pin": "312cd70ce7b1c7e50c802fd6eb198ad41b45606b",
+  "solver_sha256": "378b9cc98f2100b8c9782195e7aca8d1a208a73522567080203007574630da1f",
+  "sources_sha256": {
+    "docs/BOARDMAN-CERTIFICATES.md": "8034833e29966571f1a65d5b686c09f156448b2c2c4a4c240707b14e11f08b80",
+    "companions/solver/tests/test_boardman.py": "086fb2b994292faed7fe73f6c1760d735264bdca9c583fbb54d3b6307b1298e5",
+    "docs/BOARDMAN-COUPLES.md": "43c8f1b4265a0bf647282b24873c86e533af7ced3abd5175da246a6b75964bff",
+    "companions/solver/examples/boardman/convergence_boardman.json": "a00a2ba829428daec45e289bf79da4735ddf0b52c4286e2bd181370b8c705c3b"
+  },
+  "cases": [
+    {
+      "case": "grid_colimit",
+      "bar": {
+        "model": "recurrence_grid",
+        "prime": 5,
+        "u": [
+          1
+        ],
+        "v": [
+          0,
+          0
+        ],
+        "seed": [
+          [
+            1,
+            2
+          ]
+        ],
+        "degree": 0
+      },
+      "request_sha256": "d2f71b88461342a41028697dc234ab6e1644da6e2c3e56871dc1e11a805846d3",
+      "review": {
+        "conclusion": {
+          "boardman_applied": true,
+          "conditional": true,
+          "missing": [],
+          "obstruction_route": "crossing",
+          "scope": "all_degrees_of_input_family",
+          "status": "proved",
+          "strong_convergence": true,
+          "target": "colimit",
+          "theorem": "8.2",
+          "type": "convergence_boardman"
+        },
+        "objective_met": true,
+        "verified": true
+      },
+      "nested_crossing_cap": 2,
+      "RE_zero": true,
+      "W_zero": true,
+      "derived_limit_zero": true,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "grid_limit",
+      "bar": {
+        "model": "recurrence_grid",
+        "prime": 5,
+        "u": [
+          1
+        ],
+        "v": [
+          0,
+          0
+        ],
+        "seed": [
+          [
+            1,
+            2
+          ]
+        ],
+        "degree": 0
+      },
+      "request_sha256": "31eb27943d78f38da00c740713ec819dac35351e2e06b0cd0a028491edd27384",
+      "review": {
+        "conclusion": {
+          "boardman_applied": true,
+          "conditional": true,
+          "missing": [],
+          "obstruction_route": "crossing",
+          "scope": "all_degrees_of_input_family",
+          "status": "proved",
+          "strong_convergence": true,
+          "target": "limit",
+          "theorem": "8.2",
+          "type": "convergence_boardman"
+        },
+        "objective_met": true,
+        "verified": true
+      },
+      "nested_crossing_cap": 2,
+      "RE_zero": true,
+      "W_zero": true,
+      "derived_limit_zero": true,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "transpose",
+      "bar": {
+        "model": "recurrence_grid",
+        "prime": 5,
+        "u": [
+          0,
+          0
+        ],
+        "v": [
+          1
+        ],
+        "seed": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "degree": 0
+      },
+      "request_sha256": "8c21c7a906e4d1167917617a51db2aa1d1701380463bf727be9d3b0c3f034926",
+      "review": {
+        "conclusion": {
+          "boardman_applied": false,
+          "conditional": true,
+          "missing": [
+            "RE_infty_zero"
+          ],
+          "obstruction_route": "crossing",
+          "scope": "all_degrees_of_input_family",
+          "status": "inconclusive",
+          "strong_convergence": null,
+          "target": "limit",
+          "theorem": "8.2",
+          "type": "convergence_boardman"
+        },
+        "objective_met": false,
+        "verified": true
+      },
+      "nested_crossing_cap": 2,
+      "RE_zero": false,
+      "W_zero": true,
+      "derived_limit_zero": false,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "full_quadrant",
+      "bar": {
+        "model": "recurrence_grid",
+        "prime": 5,
+        "u": [
+          1
+        ],
+        "v": [
+          1
+        ],
+        "seed": [
+          [
+            1
+          ]
+        ],
+        "degree": 0
+      },
+      "request_sha256": "a653490e9b191d7d9dc9cea1d2f32e20e5bbb3729675e1ac0db4f8f2b036497c",
+      "review": {
+        "conclusion": {
+          "boardman_applied": false,
+          "conditional": true,
+          "missing": [
+            "RE_infty_zero",
+            "crossing_bound"
+          ],
+          "obstruction_route": "crossing",
+          "scope": "all_degrees_of_input_family",
+          "status": "inconclusive",
+          "strong_convergence": null,
+          "target": "limit",
+          "theorem": "8.2",
+          "type": "convergence_boardman"
+        },
+        "objective_met": false,
+        "verified": true
+      },
+      "nested_crossing_cap": null,
+      "RE_zero": false,
+      "W_zero": false,
+      "derived_limit_zero": false,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "fold_product",
+      "bar": {
+        "model": "boardman_fold",
+        "completion": "product"
+      },
+      "request_sha256": "78e5a26c6d4b4150c87b8a53e9d9548556cbd4b7e2b046472a045332241f5773",
+      "review": {
+        "conclusion": {
+          "boardman_applied": true,
+          "conditional": true,
+          "missing": [
+            "W_zero"
+          ],
+          "obstruction_route": "direct",
+          "scope": "all_degrees_of_input_family",
+          "status": "disproved",
+          "strong_convergence": false,
+          "target": "colimit",
+          "theorem": "8.10",
+          "type": "convergence_boardman"
+        },
+        "objective_met": false,
+        "verified": true
+      },
+      "nested_crossing_cap": null,
+      "RE_zero": true,
+      "W_zero": false,
+      "derived_limit_zero": true,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "fold_sum",
+      "bar": {
+        "model": "boardman_fold",
+        "completion": "sum"
+      },
+      "request_sha256": "4dbf0ce927526e326f7ae7d42324ca2d0d49d19fa3dbd5eb93fd6d66b124bf50",
+      "review": {
+        "conclusion": {
+          "boardman_applied": false,
+          "conditional": false,
+          "missing": [
+            "RA_infty_zero",
+            "W_zero"
+          ],
+          "obstruction_route": "direct",
+          "scope": "all_degrees_of_input_family",
+          "status": "inconclusive",
+          "strong_convergence": null,
+          "target": "colimit",
+          "theorem": "8.10",
+          "type": "convergence_boardman"
+        },
+        "objective_met": false,
+        "verified": true
+      },
+      "nested_crossing_cap": null,
+      "RE_zero": true,
+      "W_zero": false,
+      "derived_limit_zero": false,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "fixed_left",
+      "bar": {
+        "module": "Q",
+        "degree": [
+          0,
+          0,
+          0
+        ],
+        "domain": "N",
+        "left": [
+          0,
+          0,
+          0
+        ],
+        "right": [
+          0,
+          1,
+          0
+        ]
+      },
+      "request_sha256": "0eb2150b89e18851893512312e9ef7835b5105a8184e6b79710a40a9c5eaf891",
+      "review": {
+        "conclusion": {
+          "boardman_applied": false,
+          "conditional": true,
+          "missing": [
+            "RE_infty_zero"
+          ],
+          "obstruction_route": "direct",
+          "scope": "all_degrees_of_input_family",
+          "status": "inconclusive",
+          "strong_convergence": null,
+          "target": "limit",
+          "theorem": "8.2",
+          "type": "convergence_boardman"
+        },
+        "objective_met": false,
+        "verified": true
+      },
+      "nested_crossing_cap": null,
+      "RE_zero": false,
+      "W_zero": true,
+      "derived_limit_zero": false,
+      "changed_target_rejected": true
+    },
+    {
+      "case": "receding_left",
+      "bar": {
+        "module": "Q",
+        "degree": [
+          0,
+          0,
+          0
+        ],
+        "domain": "N",
+        "left": [
+          0,
+          -1,
+          0
+        ],
+        "right": [
+          0,
+          1,
+          0
+        ]
+      },
+      "request_sha256": "24864db2d1846fc9bda95b7962d1bc981541d7462c6b2e6a81357f86bdf37c33",
+      "review": {
+        "conclusion": {
+          "boardman_applied": false,
+          "conditional": true,
+          "missing": [
+            "W_zero"
+          ],
+          "obstruction_route": "direct",
+          "scope": "all_degrees_of_input_family",
+          "status": "inconclusive",
+          "strong_convergence": null,
+          "target": "limit",
+          "theorem": "8.2",
+          "type": "convergence_boardman"
+        },
+        "objective_met": false,
+        "verified": true
+      },
+      "nested_crossing_cap": null,
+      "RE_zero": true,
+      "W_zero": false,
+      "derived_limit_zero": false,
+      "changed_target_rejected": true
+    }
+  ]
+}

@@ -57,7 +57,7 @@ python -IB "$t/calculus_shared_window.py" "$ENCABULATOR_SOLVER"
 python -IB "$m/structured.py" "$bin/secant_benchmark" --samples 5 --out "$d/secant"
 ~~~
 
-The [frozen row references](../../../qa/calculus/secant.json) cover 257, 1,025, 4,097 and 34,423 coordinates. The driver checks every row against power sums and a packed product and checks the dense sum through 1,025. Keep the initial run separate from the five repeats. Inspect work, maximum width, digest, scratch and review before comparing times. A 34,423-square dense allocation is unnecessary. The synthetic secant exercise and the canonical source below have different coefficients.
+The [frozen row references](../../../qa/calculus/secant.json) cover 257, 1,025, 4,097 and 34,423 coordinates. The driver checks every row against power sums and a packed product and checks the dense sum through 1,025. Keep the initial run separate from the warm repeats. The reporting campaign uses 20 measured repeats. Inspect work, maximum width, digest, scratch and review before comparing times. A 34,423-square dense allocation is unnecessary. The synthetic secant exercise and the canonical source below have different coefficients.
 
 ## Level 307
 
@@ -114,9 +114,15 @@ python -B verification/run_native_api_benchmarks.py --trials 5 --json "$d/native
 
 [installed.py](installed.py) checks all four inherited expanded hashes. Three groupings at five repetitions give 60 samples on the same inputs as the archived 36. It also records standalone worker and stage costs, finite shtukas, batching, retrieval, recurrence, the 72-question holdout and listing sizes. Repeat the three [Rust component commands](../alpha12/README.md) five times. Preserve the signed window and prefix coverage, all [semantic controls](../../../docs/ALPHA13_RELEASE_CHECKLIST.md) and the [interface plan](../../../qa/calculus/interface-plan.csv) separately. A benchmark sample never stands in for a missing test.
 
-For pressure tests, compare identical task sets at 1, 2, 4 and 8 clients. The default policy can return `BUSY`. The optional queue admits two additional waiters. Measure user-visible elapsed time including retries and check every expanded result and corrupted proof. Quoting p95 requires at least 20 measurements. The [monitor](monitor.py) samples the process tree about every 50 ms and tracked disk usage about every two seconds. RSS can include shared pages and short peaks can escape sampling. It does not measure allocator calls.
+For pressure tests, compare identical task sets at 1, 2, 4 and 8 clients. The default policy can return `BUSY`. The optional queue admits two additional waiters. Measure user-visible elapsed time including retries and check every expanded result and corrupted proof. Quoting p95 requires at least 20 measurements. The [monitor](monitor.py) samples the process tree about every 50 ms and tracked disk usage about every two seconds. RSS can include shared pages and short peaks can escape sampling. The [separate allocation probe](allocations.py) links a counting observer into a standalone Rust consumer. It counts successful allocations, reallocations at their new size, maximum single request, cumulative requested bytes, peak additional live bytes and retained output bytes during each action. Initial vectors, the later independent checks and allocator overhead are excluded. The timed benchmark and distributed crates do not link the observer. The probe checks every result against the power sums before writing counts.
 
 Use at least five measured repetitions for a median. Keep cold setup, warm arithmetic, isolated checking and transport separate. A change above 15% in an inherited median calls for a repeat on the same host with the same build, inputs and proof policy. Raw measurements on shared machines describe those runs only. Retain the first failed attempt with its diagnosis and rerun the affected panel in a new directory.
+
+## Checking the stored observations
+
+Run `python -IBS verification/measurements/alpha13/verify_results.py` from the repository root, followed by `python -IBS verification/measurements/alpha13/test_results.py`. The [index](samples.json) identifies the source groups, original GitHub artifacts and hashes. The repository uses LF. When a file was originally saved with CRLF the verifier reconstructs those bytes and checks the original hash as well. The verifier compares outcomes, inputs, proof identities and timing summaries. Independent proof construction and checking use the commands above.
+
+Use `python -IBS "$m/allocations.py" --out "$d/heap.json"` under the same Rust toolchain as the synthetic panel. On a self-contained Windows GNU installation, add `--rust-flag=-Clink-self-contained=yes`. This command uses Cargo's dependency paths from a locked build and leaves the observer outside the distribution.
 
 ## Supplementary Linux runs
 

@@ -1,0 +1,275 @@
+"""Recheck the stored observations and recompute the comparisons in RESULTS.md.
+
+This is an integrity and aggregation check. Run the independent proof reviewers
+and the fresh installation procedures in README.md to regenerate observations.
+"""
+from collections import Counter
+import csv
+from fractions import Fraction as Q
+from hashlib import sha256
+import json
+from pathlib import Path
+from statistics import median
+
+HERE = Path(__file__).resolve().parent
+SAMPLES = HERE / "samples"
+ROOT = HERE.parents[2]
+
+
+def require(condition, label):
+    if not condition:
+        raise ValueError(str(label)[:240])
+
+
+def read(name):
+    return json.loads((SAMPLES / (name + ".json")).read_bytes())
+
+
+def lines(name):
+    return [json.loads(row) for row in (SAMPLES / (name + ".jsonl")).read_bytes().splitlines()]
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def verify_files():
+    index = json.loads((HERE / "samples.json").read_bytes())
+    files = index["files"]
+    require(index["format"] == "alpha13-observations/v1", "unknown observation set")
+    actual = {f.relative_to(SAMPLES).as_posix() for f in SAMPLES.rglob("*") if f.is_file()}
+    require(set(files) == actual, set(files) ^ actual)
+    require(set(index["groups"]) == {key.split("/")[0] for key in files}, "unindexed group")
+    identities = {}
+    for key, meta in files.items():
+        data = (SAMPLES / key).read_bytes()
+        require(len(data) == meta["bytes"] and digest(data) == meta["sha256"], key)
+        if "crlf_sha256" in meta:
+            data = data.replace(b"\n", b"\r\n")
+            require(digest(data) == meta["crlf_sha256"], key)
+        identities[key] = digest(data)
+    for group, name in (("semantic", "campaign"), ("installed", "index"), ("window", "index"),
+                        ("competition", "report")):
+        row = read(f"{group}/{name}")
+        require(row["complete"] is True and row["commit"] == index["groups"][group]["revision"], group)
+    print("Verified", len(files), "indexed observations including original Windows byte identities")
+    return identities
+
+
+def semantic(identities):
+    run = read("semantic/campaign")
+    require(run["full"] and run["first_failure"] is None, "partial campaign")
+    for name, metadata in run["outputs"].items():
+        if name.endswith((".json", ".jsonl")):
+            require(identities["semantic/" + name] == metadata["sha256"], name)
+    rows = lines("semantic/variants") + lines("semantic/compositions")
+    expected = read("semantic/semantic")
+    with (ROOT / "qa/calculus/test-plan.csv").open(encoding="utf-8", newline="") as file:
+        plan = list(csv.DictReader(file))
+    require(len(rows) == len(plan) == expected["cases"] == 480, "semantic coverage")
+    actual = {r["case_id"]: r["actual"] for r in rows}
+    require(len(actual) == 480 and Counter(actual.values()) == expected["counts"]
+            and actual == {r["case_id"]:r["expected"] for r in plan}, "missing or repeated case")
+    require(all(row["commit"] == run["commit"] and row["tree"] == run["tree"]
+                and row["solver"] == run["solver"] and row["plan"] == run["plan"]
+                and row["actual"] == row["expectation"] and not row["first_failure"]
+                for row in rows), "different subject, cost or result")
+    require(digest((ROOT / "qa/calculus/test-plan.csv").read_bytes()) == run["plan"], "plan identity")
+    require(all(sum(key.startswith(code) for key in actual) == 6
+                for code in list(read("semantic/variants")) + list(read("semantic/compositions"))),
+            "expected six cases per target")
+    require(len(read("semantic/variants")) == 62 and len(read("semantic/compositions")) == 18, "target count")
+    print("Semantic campaign", dict(Counter(actual.values())))
+
+
+def comparisons(identities):
+    data = read("competition/report")
+    ids = set(data["questions"])
+    require(len(ids) == 17 and set(read("competition/questions")) == ids
+            and identities["competition/questions.json"] == data["inputs"], "comparison IDs")
+    require(data["samples"] == 5 and data["warmups"] == 1 and len(data["rounds"]) == 6, "rounds")
+    for index, row in enumerate(data["rounds"]):
+        require(row["index"] == index and row["order"] == (["re2","peer"] if index % 2 else ["peer","re2"]),
+                "run order")
+        for side in ("peer", "re2"):
+            cases = row["sides"][side]["cases"]
+            first = data["rounds"][0]["sides"][side]["cases"]
+            require(set(cases) == ids, side)
+            for key, case in cases.items():
+                for field in ("decision","proof_sha256","proof_bytes","wire_status","work"):
+                    require(case.get(field) == first[key].get(field), (key,field,"drift"))
+    for side, records in data["summary"].items():
+        for key in ids:
+            for field, summary in records[key].items():
+                times = [r["sides"][side]["cases"][key][field] for r in data["rounds"][1:]]
+                if summary is None:
+                    require(times == [None]*5, (field,"missing timing"))
+                    continue
+                require(summary["samples"] == 5 and median(times) == summary["median"]
+                        and median(abs(t-median(times)) for t in times) == summary["mad"], (side,key,field))
+    first = data["rounds"][0]["sides"]
+    for side,field,target in (("peer","rejected",44),("re2","rejected",60),("re2","wire_rejected",44)):
+        require(sum(len(x[field]) for x in first[side]["cases"].values()) == target,(side,field))
+    cases = first["re2"]["cases"]
+    require(Counter(c["decision"] for c in cases.values()) == {"same_decision":13,"strictly_tighter":2,"open":2},
+            "decisions")
+    require(Counter(c["wire_status"] for c in cases.values()) == {"checked":11,"offline_required":4,"open":2},
+            "client outcomes")
+    require({k for k,c in cases.items() if c["decision"] == "open"} == {"C06-no-hit","B11-missing"},
+            "unresolved controls")
+    require({k for k,c in cases.items() if c["decision"] == "strictly_tighter"} == {"B11-default","B11-later"},
+            "bound comparisons")
+    for c in cases.values():
+        if c["wire_status"] == "offline_required":
+            require(c["work"]["replay"] > 100_000 and c["proof_bytes"] > 0, "offline boundary")
+    reference = read("hosted/peer/peer")["cases"]["B11-default"]["review"]
+    candidate = read("semantic/compositions")["B11"]["conclusion"]
+    lo, hi = map(Q, candidate["worst_case"])
+    require(reference["worst_case_interval"] == [candidate["prefix"],candidate["prefix_majorant"]]
+            and Q(candidate["prefix"]) < lo < hi < Q(candidate["prefix_majorant"]) < Q(candidate["coarse"])
+            and candidate["coarse"] == reference["upper"] == "1/72", "lag bounds")
+    print(f"B11  upper {float(hi):.14f}  width {float(hi-lo):.6g}  reduction {float(100*(1-72*hi)):.6f}%")
+    peer = read("hosted/peer/sweep")
+    levels = read("semantic/projected")
+    require(len(levels) == len(peer["rows"]) == 24 and peer["denominator"] == 10**12, "sweep length")
+    for r, (a, b) in enumerate(zip(levels,peer["rows"],strict=True),5):
+        require(a["r"] == b["r"] == r, "level alignment")
+        for field in ("q","extra","short_squared"):
+            require(Q(a[field])*10**12 == b[field], (field,r))
+        for field in ("full","positive"):
+            left,right = map(Q,a[field])
+            lower,upper = b[field]
+            require(lower <= left*10**12 <= right*10**12 <= upper, (field,r))
+    require(peer["rejected"] == "underpaid full energy" and peer["regenerated_wrong_q"] < b["q"],
+            "full versus positive regression")
+    print("C06  24 matching projections, level 28 upper",float(Q(a["q"])))
+    profiles = read("competition/profiles")
+    require(len(profiles)==7 and all(len(v["workflows"])==19 and v["server"]=="0.11.0"
+                                  for v in profiles.values()), "workflow routing")
+
+
+def causal():
+    panels = [read("causal/"+k) for k in ("original","projection","before-optimization")]
+    current = read("semantic/direct-sum")
+    ids = [(r["id"],r["request_sha256"]) for r in current]
+    require(len(set(ids)) == len(current) == 240, "direct sum questions")
+    for p in panels:
+        require([(r["id"],r["request_sha256"]) for r in p] == ids, "changed request")
+    require([r["proof_sha256"] for r in panels[2]] == [r["proof_sha256"] for r in current], "causal digest")
+    require(sum(r["mutations_refused"] for r in current) == 1056, "causal mutations")
+    for index in (0,1):
+        outcomes = [Counter(r["status"] for r in panel[index::2]) for panel in [*panels,current]]
+        require(outcomes[0] == dict(certified=6,obstructed=18 if index else 90,open=96 if index else 24)
+                and outcomes[1] == dict(certified=6,obstructed=90,open=24)
+                and outcomes[2] == outcomes[3] == dict(certified=6,incomplete_target=90,nonseparated_target=24),
+                "causal statuses")
+    counts = [tuple(sum(r["work"][field] for r in p[1::2]) for field in ("attempts","construct"))
+              for p in (panels[2],current)]
+    require(counts == [(744,11_019_688),(600,6_492_760)], "automatic work")
+    print("Causal automatic attempts and construction work", counts)
+
+
+def actions(identities):
+    rows = read("structured/summary")["rows"]
+    heap = read("structured/heap")
+    require(heap["implementation_sha256"] == digest((ROOT/"profiles/arbitrary-precision/src/secant.rs").read_bytes()),
+            "secant implementation")
+    require(heap["source_sha256"] == digest((HERE/"allocations.rs").read_bytes()),"heap instrumentation")
+    require(len(rows) == len(heap["rows"]) == 4, "sizes")
+    for n in ("257","1025","4097","34423"):
+        r, stats = rows[n],heap["rows"][n]
+        times = sorted(r["warm_action_ns"])
+        require(len(times) == 20 and r["warm_median_ns"] == median(times), "synthetic repeat count")
+        require(r["checked"] == int(n) and stats["work"] == r["work"] and r["fractional_bits"] == 128
+                and 0 < 2*Q(r["max_radius"]) == Q(r["max_width"]) < 1 and
+                0 < stats["largest_request_bytes"] <= stats["peak_additional_live_bytes"] < 8192*int(n)
+                and 0 < r["rss"]["sampled_peak_sum_rss_bytes"] < 2**31, "synthetic action "+n)
+        print(n, "median and p95 in ms", median(times)/1e6, times[18]/1e6)
+    index = read("window/index")
+    require(not index["smoke"] and len(index["phases"]) == 6, "window phases")
+    for k, item in index["phases"].items():
+        name = "window/"+k
+        require(item["success"] and item["usage_sha256"] == identities[name+"-usage.json"]
+                and item["result_sha256"] == identities[name+".json"], name)
+        rss = read(name+"-usage")
+        require(rss["returncode"] == 0 and 0 < rss["sampled_peak_sum_rss_bytes"] < 2**31, "campaign RSS")
+    source = read("window/source")
+    require(source["ledger"]["events"] == 9195 and source["ledger"]["positive_pairs"] == 158255145,
+            "source terms")
+    export, replay = read("window/export"), read("window/replay")
+    require(replay["verified"] and replay["coordinates"] == 34423 and
+            replay["proof_sha256"] == index["proof_sha256"] == source["sha256"]
+            and replay["blocks"] == 135 and replay["bytes"] == 42597831
+            and all(export[x] == replay[x] for x in ("blocks","bytes","proof_sha256","work","max_radius")),
+            "streaming replay")
+    for k, met in (("finite_action",True),("complete_spectral_positivity",False)):
+        result = read("window/"+k)
+        require(result["request"] == k and result["verified"] and result["objective_met"] is met
+                and result["checks"] == {"c1":False,"common_energy":True,"s5":True}
+                and Q(result["quotient_upper"]) < Q(result["requested_upper"]) == Q(97,500)
+                and result["open_obligations"] == ["complete_physical_slices"]
+                and result["action"]["proof_sha256"] == index["proof_sha256"], k)
+    print("Level 307 verified finite action, spectral positivity unresolved")
+
+
+def installations(identities):
+    inv = read("compatibility/installed")
+    tools = inv["tools"]
+    require(inv["package"] == "0.11.0" and tools["distinct"] == 160 and tools["memberships"] == 280
+            and tools["generic_output_count"] == 0 and tools["enum_occurrences"] ==
+            {"direct_or_optional":310,"nested_or_repeated":62}, "installation inventory")
+    lean = [r["result"] for r in read("compatibility/lean")]
+    require(len(lean) == 28 and sum(r.get("code") == "INVALID_INPUT" for r in lean) == 4 and
+            {r["index"] for r in lean if r.get("kernel_checked") is True and r["status"] == "verified"
+             and r["group"] == "orbit"} == set(range(24)), "Lean orbit")
+    sessions = read("compatibility/sessions")
+    require(not sessions["failures"] and {r["workflow"] for r in sessions["results"]} ==
+            {f"W{i}" for i in range(71,89)}, "sessions")
+    require(Counter(r["outcome"] for r in lines("compatibility/end-to-end")) ==
+            dict(retained_semantic_expectation=210,objective_false=70,reject_evidence=70), "solver routes")
+    panels = read("installed/index")["panels"]
+    require(len(panels)==13 and all(p["verified"] and p["returncode"] == 0
+            and identities["installed/"+p["path"]] == p["output_sha256"] for p in panels.values()), "panels")
+    base, current = (read(name+"/integrated") for name in ("alpha12","installed"))
+    require(base["corpus_sha256"] == current["corpus_sha256"] and base["rounds"] == current["rounds"] == 5,
+            "integrated questions")
+    for name in base["workloads"]:
+        for route, rows in base["workloads"][name]["samples"].items():
+            for a,b in zip(rows,current["workloads"][name]["samples"][route],strict=True):
+                require(all(a[k] == b[k] for k in ("expanded_sha256","worker_calls","proposals","replays",
+                                                    "request_bytes","response_bytes")), (name,route))
+    proofs = set()
+    for tag in ("development","holdout"):
+        d = read("archives/"+tag)
+        require(d["counts"] == dict(proved=72,refuted=24,open=24) and d["mutations"] == 384 and
+                len(d["results"]) == 120 and all(x["expected"]==x["actual"] for x in d["results"]),tag)
+        require(all(("proof_sha256" in x) == (x["actual"] != "open") for x in d["results"]), tag)
+        proofs.update(x["proof_sha256"] for x in d["results"] if x["actual"] != "open")
+    require(len(proofs) == 192, "archive proof identities")
+    print("Checked installed, integrated and archived controls")
+
+
+def arithmetic():
+    probe,grid,full = [read("analytic/"+k) for k in ("arb","grid","cutoffs")]
+    require(probe["enclosures"] == 612 and probe["rejected"] == 14 and
+            probe["probe_sha256"] == grid["probe_sha256"] == full["probe_sha256"]
+            and probe["rustc"].startswith("rustc 1.100.1"), "Arb probe")
+    require(grid["outcomes"] == dict(euler=15372,ramp=2205,outside=3833) and
+            len(grid["recovered_endpoints"]) == 6, "endpoint grid")
+    require(full["total"] == 1_496_105 and sum(p["ok"] for p in full["by_exponent"].values()) == 1_195_020
+            and sum(p.get("err",0) for p in full["by_exponent"].values()) == 301_085, "cutoffs")
+    print("Checked arithmetic outcomes for", full["total"], "cutoffs")
+
+
+def main():
+    identities = verify_files()
+    semantic(identities)
+    comparisons(identities)
+    causal()
+    actions(identities)
+    installations(identities)
+    arithmetic()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,33 @@
+{
+  "commit": "215f4d70a0a963cdceb6f88993ef6b58f5b84b2e",
+  "final_bytes": 0,
+  "initial_bytes": 0,
+  "machine": "AMD64",
+  "pins": {
+    "action.json": "5a791f902243854902cf3524b7f9fdb3a78f7c58b7ba8f78c6f344ed5ed84831",
+    "calculus_window_307.py": "6a667b124a342d606df08985ae84e704a431155f89ee563e73e1321bbc56b80d",
+    "check_solver_calculus.py": "f02de6458fb1d65202f4b9f33dc5c12e52fd77af1db96990416c44d4c9a155f2",
+    "check_weil_action.py": "965c4746ebc8bbbdb37f8b16d4e13ecf114abf65d7275533591141e2360757fe",
+    "question.json": "a7cd763005c4e248b96b19c106f15cdf99a4229e22a78def6ddf29aa32a10c15",
+    "weil_contract.py": "61bf35ebc0d6f901adb7ca9cf18d1fdad55a2374327706a024cb430baa5a6a61",
+    "window.json": "fb759fafb36bbeac5932861784784dba9b2689011f42c8d8ac8c3e6a3ee09206"
+  },
+  "processes": {
+    "43156@1798629531.7465644": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4927488
+    },
+    "47560@1798629531.7691772": {
+      "name": "python.exe",
+      "peak_rss_bytes": 227926016
+    }
+  },
+  "python": "3.12.14",
+  "returncode": 0,
+  "sample_interval_ms": 50,
+  "sampled_peak_sum_rss_bytes": 232853504,
+  "sampled_peak_tracked_bytes": 0,
+  "samples": 7547,
+  "seconds": 399.65921539999545,
+  "system": "Windows"
+}

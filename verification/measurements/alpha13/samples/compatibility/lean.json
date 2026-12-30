@@ -1,0 +1,690 @@
+[
+  {
+    "arguments": {
+      "group": "local",
+      "index": 1
+    },
+    "result": {
+      "code": "INVALID_INPUT",
+      "alternatives": [],
+      "tool": "lean_replay",
+      "message": "Only orbit accepts a nonzero index, from 0 through 23",
+      "mathematical_status": "undetermined",
+      "recovery": {
+        "action": "correct_input",
+        "instruction": "Compare the request with the schema and example. Correct the input before resubmitting.",
+        "check": "Restore the pinned compiler and source digests. Audit the requested declarations and axioms in a fresh process.",
+        "automatic_retry": false,
+        "requires": "lean",
+        "example": "encabulator://examples/lean_replay"
+      }
+    },
+    "seconds": 0.670262600062415
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 24
+    },
+    "result": {
+      "code": "INVALID_INPUT",
+      "alternatives": [],
+      "tool": "lean_replay",
+      "message": "Invalid index: Input should be less than or equal to 23",
+      "mathematical_status": "undetermined",
+      "recovery": {
+        "action": "correct_input",
+        "instruction": "Compare the request with the schema and example. Correct the input before resubmitting.",
+        "check": "Restore the pinned compiler and source digests. Audit the requested declarations and axioms in a fresh process.",
+        "automatic_retry": false,
+        "requires": "lean",
+        "example": "encabulator://examples/lean_replay"
+      }
+    },
+    "seconds": 0.6604286001529545
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": -1
+    },
+    "result": {
+      "code": "INVALID_INPUT",
+      "alternatives": [],
+      "tool": "lean_replay",
+      "message": "Invalid index: Input should be greater than or equal to 0",
+      "mathematical_status": "undetermined",
+      "recovery": {
+        "action": "correct_input",
+        "instruction": "Compare the request with the schema and example. Correct the input before resubmitting.",
+        "check": "Restore the pinned compiler and source digests. Audit the requested declarations and axioms in a fresh process.",
+        "automatic_retry": false,
+        "requires": "lean",
+        "example": "encabulator://examples/lean_replay"
+      }
+    },
+    "seconds": 0.6837243000045419
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": true
+    },
+    "result": {
+      "code": "INVALID_INPUT",
+      "alternatives": [],
+      "tool": "lean_replay",
+      "message": "Invalid index: Input should be a valid integer",
+      "mathematical_status": "undetermined",
+      "recovery": {
+        "action": "correct_input",
+        "instruction": "Compare the request with the schema and example. Correct the input before resubmitting.",
+        "check": "Restore the pinned compiler and source digests. Audit the requested declarations and axioms in a fresh process.",
+        "automatic_retry": false,
+        "requires": "lean",
+        "example": "encabulator://examples/lean_replay"
+      }
+    },
+    "seconds": 0.6971644000150263
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 0
+    },
+    "result": {
+      "group": "orbit",
+      "index": 0,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "4fc6da84ee83c1f2347376921700cc485c91288597544241da6a00f31e89fe6a"
+      },
+      "axioms": {
+        "orbit_376527d8246f9161f5c5e290": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 31.988034799927846
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 1
+    },
+    "result": {
+      "group": "orbit",
+      "index": 1,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "9b72da03eb07210e135fc3bb5b77d96531fcc07efe96998fe096fdcca9042f80"
+      },
+      "axioms": {
+        "orbit_666d7e6c8206c71dbfae252b": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.343868999974802
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 2
+    },
+    "result": {
+      "group": "orbit",
+      "index": 2,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "63c0d51e8c44c3e3fe87bc58da30a950b4dc7d67680598ee7ceef65761264968"
+      },
+      "axioms": {
+        "orbit_4fda3c6deaced7c78a0410d3": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.441366200102493
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 3
+    },
+    "result": {
+      "group": "orbit",
+      "index": 3,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "a9251bf4ff005ff08ac117a493e6a81492f5794d1cfc584593bdf13b6f983d96"
+      },
+      "axioms": {
+        "orbit_bdcc81520142823ca305b702": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.5264104001689702
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 4
+    },
+    "result": {
+      "group": "orbit",
+      "index": 4,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "b697a243643605c00367098cfef25cd6199c5868a6d0bc79c2380c79525a8208"
+      },
+      "axioms": {
+        "orbit_d33e132ef9da7483b9ac3ed9": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.628269199980423
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 5
+    },
+    "result": {
+      "group": "orbit",
+      "index": 5,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "eaadb19cd7103b7bd5df8f05274f041e08f62feaf05e31b68666b5b4f7042979"
+      },
+      "axioms": {
+        "orbit_aeb33ca36fca82a5a3b522de": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.5443913999479264
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 6
+    },
+    "result": {
+      "group": "orbit",
+      "index": 6,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "ab73f70a5ac1c82dec868dc230d91a349c9f0c3f2932bc6303736273bd2f5204"
+      },
+      "axioms": {
+        "orbit_5502a19418a58e058cfbc505": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 4.890963200014085
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 7
+    },
+    "result": {
+      "group": "orbit",
+      "index": 7,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "cfa41d33de4204cd977cbad9f59b251c201c78ab39dceb1bdcc36ddffc73f47a"
+      },
+      "axioms": {
+        "orbit_27defc1b44cfd4049cd541b2": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.1856505000032485
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 8
+    },
+    "result": {
+      "group": "orbit",
+      "index": 8,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "6a9f64729317ffd0efad8b34a70261ef7e1e3f45e5fdc5fe4ce94928cb0e4a3d"
+      },
+      "axioms": {
+        "orbit_ef363f85143b16237b63ba2f": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.7296426000539213
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 9
+    },
+    "result": {
+      "group": "orbit",
+      "index": 9,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "c049af8569a853e9baec8ec5e916c0273f17e389c5caad75d4e129bdd40d6dcb"
+      },
+      "axioms": {
+        "orbit_cac0ef3e2dbb49bec58d013d": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.288672899827361
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 10
+    },
+    "result": {
+      "group": "orbit",
+      "index": 10,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "b24638f36f6cc49dd19d59be4abb8b13499c1574a96e2f70d37898f10f0ec305"
+      },
+      "axioms": {
+        "orbit_3969ec20b59ebfd0e7d11b71": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.544298900058493
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 11
+    },
+    "result": {
+      "group": "orbit",
+      "index": 11,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "1b27cdd17762fabcca3d6949bc8039abaeadf3353840b0635de418d01f84c1e3"
+      },
+      "axioms": {
+        "orbit_2d738eb247b21cd01e961bc1": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.772158799925819
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 12
+    },
+    "result": {
+      "group": "orbit",
+      "index": 12,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "6d7b2ac0c46643de11258973b5bd84071f798b55aa63c28a6166ebf5bb3b75a8"
+      },
+      "axioms": {
+        "orbit_e2f743f3d8dae6e8f9fd0ab2": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.112634099787101
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 13
+    },
+    "result": {
+      "group": "orbit",
+      "index": 13,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "58fb6feb511beb6e30ce57c1a796a035880529e60ae2233f51b2e549d8c6a724"
+      },
+      "axioms": {
+        "orbit_1409d8ead5f9f9a8a1b5ec73": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 5.373384500155225
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 14
+    },
+    "result": {
+      "group": "orbit",
+      "index": 14,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "3c2c08962bf6b092cde9a43552f0b4174e8f6f8062a0494d4cb24f469f439b62"
+      },
+      "axioms": {
+        "orbit_7377b1229c4a07b24c7bd79d": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.9598169999662787
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 15
+    },
+    "result": {
+      "group": "orbit",
+      "index": 15,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "1fd64e8dc776cb01c5acd16df15ec1c742ae90ecf647992afffc39f0455d5aeb"
+      },
+      "axioms": {
+        "orbit_8b343ae4dd46d2886c0e3c0e": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.460490999976173
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 16
+    },
+    "result": {
+      "group": "orbit",
+      "index": 16,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "96b40adb5bc5524de97e756a62389b4c704d97918328a7c61b5dc2c312637367"
+      },
+      "axioms": {
+        "orbit_965c092887b26403f038ee9a": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.766326399985701
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 17
+    },
+    "result": {
+      "group": "orbit",
+      "index": 17,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "3eef1fd846c404cd05ec6aedc1434cdedd325d65b793bfc2b931e2371770f17b"
+      },
+      "axioms": {
+        "orbit_b3b86b1f3b2e0addb81a40db": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.50446470011957
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 18
+    },
+    "result": {
+      "group": "orbit",
+      "index": 18,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "785c448026d93cee7258735dda3e0b91244e15d7f712efdd679a5c19040404b2"
+      },
+      "axioms": {
+        "orbit_c7e1464c8e4609d1f0e48ff7": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.7077406998723745
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 19
+    },
+    "result": {
+      "group": "orbit",
+      "index": 19,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "49e39a338580e159142a8e0f47772e26f400f2322d84c7ef5df445ee292d8359"
+      },
+      "axioms": {
+        "orbit_0c69f0f4f7340943f3324f7c": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.303225100040436
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 20
+    },
+    "result": {
+      "group": "orbit",
+      "index": 20,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "e1bebc620f3c67fa6de51efafcf467346720b92d57442bb586c4938677348a8e"
+      },
+      "axioms": {
+        "orbit_f4d8b96ac640204cb62a42cd": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 2.6587233999744058
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 21
+    },
+    "result": {
+      "group": "orbit",
+      "index": 21,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "fd7bf8961aeee1de20641f6422870642ac4fb569147c857b3be7bb3a75930cc2"
+      },
+      "axioms": {
+        "orbit_3d7164118e605cf76a2108de": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.420027800137177
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 22
+    },
+    "result": {
+      "group": "orbit",
+      "index": 22,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "ac2e1be29eef85f805e031fdb0c230dbbed0d3a258c3c9613568d35eb53475ee"
+      },
+      "axioms": {
+        "orbit_969af3ac56d1fd53a44c4af0": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 3.302707100054249
+  },
+  {
+    "arguments": {
+      "group": "orbit",
+      "index": 23
+    },
+    "result": {
+      "group": "orbit",
+      "index": 23,
+      "status": "verified",
+      "kernel_checked": true,
+      "compiler": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+      "trust": 0,
+      "source_sha256": {
+        "Orbit.lean": "5d6d7c4ef42dd8d532f449db46f44d3d999d14808895f9ae9b880629f24854e4"
+      },
+      "axioms": {
+        "orbit_905c1bd217a34085e27411b0": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    "seconds": 4.435251799877733
+  }
+]

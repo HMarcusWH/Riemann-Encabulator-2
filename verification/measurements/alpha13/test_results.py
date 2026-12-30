@@ -1,0 +1,69 @@
+"""Negative controls for release measurements. No worker, network or filesystem mutation."""
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import verify_results as verify
+
+
+class Results(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ids = verify.verify_files()
+
+    def altered(self, checker, name, mutate, *args):
+        original = verify.read
+        def read(key):
+            row = original(key)
+            if name == key:
+                mutate(row)
+            return row
+        with patch.object(verify,"read",read),redirect_stdout(StringIO()):
+            with self.assertRaises((ValueError, KeyError)):
+                checker(*args)
+
+    def test_incomplete_or_foreign_campaign(self):
+        for key,value in (("commit","1"*40),("tree","2"*40),("full",False),("first_failure","V01A")):
+            with self.subTest(key=key):
+                self.altered(verify.semantic,"semantic/campaign",lambda x:x.update({key:value}),self.ids)
+        original = verify.lines
+        def repeated(name):
+            records = original(name)
+            return [records[0],*records[:-1]]
+        with patch.object(verify,"lines",repeated),self.assertRaises(ValueError):
+            verify.semantic(self.ids)
+
+    def test_comparison(self):
+        for mutate in (lambda x:x["rounds"][2].update(order=["re2","peer"]),
+                       lambda x:x["rounds"][1]["sides"]["re2"]["cases"]["C06-split"].update(proof_sha256="0"*64),
+                       lambda x:x["summary"]["peer"]["B11-default"]["construct_ns"].update(median=1),
+                       lambda x:x.update(inputs="0"*64)):
+            self.altered(verify.comparisons,"competition/report",mutate,self.ids)
+        self.altered(verify.comparisons,"semantic/projected",lambda x:x[-1].update(q="1/2"),self.ids)
+        self.altered(verify.comparisons,"hosted/peer/sweep",lambda x:x["rows"][3].update(full=[0,1]),self.ids)
+        self.altered(verify.comparisons,"semantic/compositions",
+                     lambda x:x["B11"]["conclusion"].update(worst_case=["0","1/72"]),self.ids)
+
+    def test_causal(self):
+        self.altered(verify.causal,"causal/original",lambda x:x.reverse())
+        self.altered(verify.causal,"causal/before-optimization",lambda x:x[1].update(proof_sha256="f"*64))
+        self.altered(verify.causal,"semantic/direct-sum",lambda x:x[23].update(mutations_refused=-1))
+
+    def test_action_and_claim(self):
+        self.altered(verify.actions,"structured/summary",lambda x:x["rows"]["34423"]["warm_action_ns"].pop(),self.ids)
+        self.altered(verify.actions,"window/replay",lambda x:x.update(blocks=134),self.ids)
+        self.altered(verify.actions,"window/complete_spectral_positivity",lambda x:x.update(objective_met=True),self.ids)
+
+    def test_installation(self):
+        self.altered(verify.installations,"compatibility/installed",lambda x:x["tools"].update(distinct=159),self.ids)
+        self.altered(verify.installations,"installed/index",lambda x:x["panels"]["worker"].update(verified=False),self.ids)
+        self.altered(verify.installations,"archives/holdout",lambda x:x.update(mutations=383),self.ids)
+        self.altered(verify.arithmetic,"analytic/arb",lambda x:x.update(rustc="rustc 1.85.1"))
+
+
+if __name__=="__main__":
+    unittest.main()

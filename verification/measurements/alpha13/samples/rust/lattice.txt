@@ -1,0 +1,73 @@
+BENCHMARK	elimination_narrow	2 columns mod 6	0	1000	1000	0	300	251100	96	3
+BENCHMARK	elimination_narrow	2 columns mod 6	1	1000	1000	0	300	258700	96	3
+BENCHMARK	elimination_narrow	2 columns mod 6	2	1000	1000	0	300	260300	96	3
+BENCHMARK	elimination_wide	2 columns mod 2^64+13	0	1000	1000	0	400	349300	96	18446744073709551629
+BENCHMARK	elimination_wide	2 columns mod 2^64+13	1	1000	1000	0	400	322500	96	18446744073709551629
+BENCHMARK	elimination_wide	2 columns mod 2^64+13	2	1000	1000	0	400	332700	96	18446744073709551629
+BENCHMARK	unitary_split_narrow	modulus 6	0	1000	1000	0	0	249100	0	2,3
+BENCHMARK	unitary_split_narrow	modulus 6	1	1000	1000	0	0	249100	0	2,3
+BENCHMARK	unitary_split_narrow	modulus 6	2	1000	1000	0	0	248100	0	2,3
+BENCHMARK	unitary_split_wide	92-bit modulus	0	1000	1000	0	0	2885900	0	2305843009213693951,2147483647
+BENCHMARK	unitary_split_wide	92-bit modulus	1	1000	1000	0	0	2369700	0	2305843009213693951,2147483647
+BENCHMARK	unitary_split_wide	92-bit modulus	2	1000	1000	0	0	2787600	0	2305843009213693951,2147483647
+BENCHMARK	primitive_extract_wide	3 columns, 92-bit modulus	0	1000	1000	0	3600	4709100	240	true
+BENCHMARK	primitive_extract_wide	3 columns, 92-bit modulus	1	1000	1000	0	3600	4376500	240	true
+BENCHMARK	primitive_extract_wide	3 columns, 92-bit modulus	2	1000	1000	0	3600	4565300	240	true
+BENCHMARK	obstruction_divisor	modulus 6	0	1000	1000	0	0	111200	0	3
+BENCHMARK	obstruction_divisor	modulus 6	1	1000	1000	0	0	97200	0	3
+BENCHMARK	obstruction_divisor	modulus 6	2	1000	1000	0	0	111800	0	3
+BENCHMARK	pinning_accept	2x1x2 mod 2	0	1000	1000	0	0	1084000	0	Pinned
+BENCHMARK	pinning_accept	2x1x2 mod 2	1	1000	1000	0	0	1132000	0	Pinned
+BENCHMARK	pinning_accept	2x1x2 mod 2	2	1000	1000	0	0	1130100	0	Pinned
+BENCHMARK	pinning_refuse	2x2x2 mod 2	0	1000	0	1000	0	1686100	0	PremiseUnmet(Swap)
+BENCHMARK	pinning_refuse	2x2x2 mod 2	1	1000	0	1000	0	1634100	0	PremiseUnmet(Swap)
+BENCHMARK	pinning_refuse	2x2x2 mod 2	2	1000	0	1000	0	1208800	0	PremiseUnmet(Swap)
+BENCHMARK	pinning_swap_sweep	2x8x16 mod 2	0	1000	1000	0	4000	461346500	0	Pinned
+BENCHMARK	pinning_swap_sweep	2x8x16 mod 2	1	1000	1000	0	4000	502587500	0	Pinned
+BENCHMARK	pinning_swap_sweep	2x8x16 mod 2	2	1000	1000	0	4000	465411600	0	Pinned
+BENCHMARK	lift_construct	64x64 mod 2^64+13	0	1000	1000	0	0	54546800	4080	true
+BENCHMARK	lift_construct	64x64 mod 2^64+13	1	1000	1000	0	0	56012500	4080	true
+BENCHMARK	lift_construct	64x64 mod 2^64+13	2	1000	1000	0	0	52999000	4080	true
+BENCHMARK	lift_verify	64x64 mod 2^64+13	0	1000	1000	0	56600	336375600	4080	true
+BENCHMARK	lift_verify	64x64 mod 2^64+13	1	1000	1000	0	56600	337025500	4080	true
+BENCHMARK	lift_verify	64x64 mod 2^64+13	2	1000	1000	0	56600	326028500	4080	true
+BENCHMARK	lift_entry	entry 63,63 mod 2^64+13	0	1000	1000	0	56600	120700	4080	8879921038454242805
+BENCHMARK	lift_entry	entry 63,63 mod 2^64+13	1	1000	1000	0	56600	120100	4080	8879921038454242805
+BENCHMARK	lift_entry	entry 63,63 mod 2^64+13	2	1000	1000	0	56600	120400	4080	8879921038454242805
+BENCHMARK	rank_floor_accept	rank 8, 4 measurements	0	1000	1000	0	0	136200	0	Guaranteed(0,7)
+BENCHMARK	rank_floor_accept	rank 8, 4 measurements	1	1000	1000	0	0	177700	0	Guaranteed(0,7)
+BENCHMARK	rank_floor_accept	rank 8, 4 measurements	2	1000	1000	0	0	202400	0	Guaranteed(0,7)
+BENCHMARK	rank_floor_scan	rank 12, 5 measurements	0	1000	1000	0	0	215900	0	Guaranteed(4,12)
+BENCHMARK	rank_floor_scan	rank 12, 5 measurements	1	1000	1000	0	0	217500	0	Guaranteed(4,12)
+BENCHMARK	rank_floor_scan	rank 12, 5 measurements	2	1000	1000	0	0	214300	0	Guaranteed(4,12)
+BENCHMARK	rank_floor_refuse	rank 2, 2 measurements	0	1000	0	1000	0	139900	0	PremiseUnmet(Window)
+BENCHMARK	rank_floor_refuse	rank 2, 2 measurements	1	1000	0	1000	0	155600	0	PremiseUnmet(Window)
+BENCHMARK	rank_floor_refuse	rank 2, 2 measurements	2	1000	0	1000	0	124200	0	PremiseUnmet(Window)
+BENCHMARK	uniform_order_wide	order 6, 92-bit modulus	0	1000	1000	0	0	2440000	0	Uniform
+BENCHMARK	uniform_order_wide	order 6, 92-bit modulus	1	1000	1000	0	0	2106100	0	Uniform
+BENCHMARK	uniform_order_wide	order 6, 92-bit modulus	2	1000	1000	0	0	2142500	0	Uniform
+BENCHMARK	uniform_order_split	order 2, 92-bit modulus	0	1000	1000	0	0	482400	0	Split(2,2147483647)
+BENCHMARK	uniform_order_split	order 2, 92-bit modulus	1	1000	1000	0	0	492100	0	Split(2,2147483647)
+BENCHMARK	uniform_order_split	order 2, 92-bit modulus	2	1000	1000	0	0	482200	0	Split(2,2147483647)
+BENCHMARK	least_exponent_scan	limit 2730, 12-bit modulus	0	1000	1000	0	0	33212600	0	2730
+BENCHMARK	least_exponent_scan	limit 2730, 12-bit modulus	1	1000	1000	0	0	32132100	0	2730
+BENCHMARK	least_exponent_scan	limit 2730, 12-bit modulus	2	1000	1000	0	0	32004600	0	2730
+BENCHMARK	order_merge_wide	orders 2 and 3, 92-bit modulus	0	1000	1000	0	0	845000	0	2343336084049216500812730215,6
+BENCHMARK	order_merge_wide	orders 2 and 3, 92-bit modulus	1	1000	1000	0	0	735400	0	2343336084049216500812730215,6
+BENCHMARK	order_merge_wide	orders 2 and 3, 92-bit modulus	2	1000	1000	0	0	482000	0	2343336084049216500812730215,6
+BENCHMARK	modulus_split_wide	92-bit modulus	0	1000	1000	0	0	2042500	0	2147483647,2305843009213693951
+BENCHMARK	modulus_split_wide	92-bit modulus	1	1000	1000	0	0	2687700	0	2147483647,2305843009213693951
+BENCHMARK	modulus_split_wide	92-bit modulus	2	1000	1000	0	0	2757000	0	2147483647,2305843009213693951
+BENCHMARK	digit_shift_16	16 positions, split 512	0	1000	1000	0	10600	641200	512	Centred,189,293
+BENCHMARK	digit_shift_16	16 positions, split 512	1	1000	1000	0	10600	762000	512	Centred,189,293
+BENCHMARK	digit_shift_16	16 positions, split 512	2	1000	1000	0	10600	829700	512	Centred,189,293
+BENCHMARK	digit_shift_64	64 positions, split 2048	0	1000	1000	0	43000	2426500	2048	Centred,764,1205
+BENCHMARK	digit_shift_64	64 positions, split 2048	1	1000	1000	0	43000	3236900	2048	Centred,764,1205
+BENCHMARK	digit_shift_64	64 positions, split 2048	2	1000	1000	0	43000	1991500	2048	Centred,764,1205
+BENCHMARK	digit_shift_256	256 positions, split 8192	0	1000	1000	0	51200	7948500	8192	Centred,3069,4854
+BENCHMARK	digit_shift_256	256 positions, split 8192	1	1000	1000	0	51200	8621300	8192	Centred,3069,4854
+BENCHMARK	digit_shift_256	256 positions, split 8192	2	1000	1000	0	51200	8215200	8192	Centred,3069,4854
+BENCHMARK	digit_shift_refuse	64 positions, split 2048	0	1000	0	1000	0	482300	0	NotApproximate(32)
+BENCHMARK	digit_shift_refuse	64 positions, split 2048	1	1000	0	1000	0	384800	0	NotApproximate(32)
+BENCHMARK	digit_shift_refuse	64 positions, split 2048	2	1000	0	1000	0	380400	0	NotApproximate(32)
+SUMMARY	24	63000	9000	3

@@ -1,0 +1,42 @@
+[
+  [
+    "test certified_rank_at_two_thousand ... rank 1998 certified in 2.3142972s; with the check 3.8227786s",
+    "test zero_product_timing ... | n | dense loop (ms) | indexed (ms) | products formed | logical charge |",
+    "| ---: | ---: | ---: | ---: | ---: |",
+    "| 120 | 4.568 | 0.072 | 240 | 28920 |",
+    "| 240 | 15.761 | 0.160 | 480 | 115440 |",
+    "| 480 | 64.619 | 0.597 | 960 | 461280 |"
+  ],
+  [
+    "test certified_rank_at_two_thousand ... rank 1998 certified in 2.8028807s; with the check 4.8063326s",
+    "test zero_product_timing ... | n | dense loop (ms) | indexed (ms) | products formed | logical charge |",
+    "| ---: | ---: | ---: | ---: | ---: |",
+    "| 120 | 5.017 | 0.148 | 240 | 28920 |",
+    "| 240 | 19.367 | 0.226 | 480 | 115440 |",
+    "| 480 | 75.161 | 0.627 | 960 | 461280 |"
+  ],
+  [
+    "test certified_rank_at_two_thousand ... rank 1998 certified in 2.7306136s; with the check 4.6695671s",
+    "test zero_product_timing ... | n | dense loop (ms) | indexed (ms) | products formed | logical charge |",
+    "| ---: | ---: | ---: | ---: | ---: |",
+    "| 120 | 5.558 | 0.186 | 240 | 28920 |",
+    "| 240 | 18.194 | 0.345 | 480 | 115440 |",
+    "| 480 | 77.652 | 0.614 | 960 | 461280 |"
+  ],
+  [
+    "test certified_rank_at_two_thousand ... rank 1998 certified in 2.8962684s; with the check 4.7937392s",
+    "test zero_product_timing ... | n | dense loop (ms) | indexed (ms) | products formed | logical charge |",
+    "| ---: | ---: | ---: | ---: | ---: |",
+    "| 120 | 5.313 | 0.081 | 240 | 28920 |",
+    "| 240 | 15.927 | 0.307 | 480 | 115440 |",
+    "| 480 | 73.026 | 0.634 | 960 | 461280 |"
+  ],
+  [
+    "test certified_rank_at_two_thousand ... rank 1998 certified in 2.7533293s; with the check 4.7468842s",
+    "test zero_product_timing ... | n | dense loop (ms) | indexed (ms) | products formed | logical charge |",
+    "| ---: | ---: | ---: | ---: | ---: |",
+    "| 120 | 5.188 | 0.146 | 240 | 28920 |",
+    "| 240 | 19.228 | 0.325 | 480 | 115440 |",
+    "| 480 | 80.795 | 0.621 | 960 | 461280 |"
+  ]
+]

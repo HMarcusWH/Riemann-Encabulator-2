@@ -1,0 +1,976 @@
+{
+  "pin": "312cd70ce7b1c7e50c802fd6eb198ad41b45606b",
+  "solver_sha256": "378b9cc98f2100b8c9782195e7aca8d1a208a73522567080203007574630da1f",
+  "cases": {
+    "direct_sum_colimit": {
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "delay": 1,
+          "formal_scope": "computational",
+          "head_free": 2,
+          "reason": "incomplete_target",
+          "source_sha256": "fab215d1723ea184b2332932c049f2d788b43c746f4a64d7f2d18e7dfabb1378",
+          "status": "obstructed",
+          "strong_convergence": false,
+          "target": "colimit",
+          "torsion": [
+            "2"
+          ]
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": false,
+        "proof_sha256": "bbbf5983c346f3b9747a5609938dd5f32732a0552547133a24bc7dd43d6f5646",
+        "request_sha256": "747139c8e906b29d0ce2301dbe680644bb86aa6313273a1db18ed39867ebe0ff",
+        "rule": "projected_cokernel_v1",
+        "scope": "original_filtered_complex",
+        "status": "verified"
+      },
+      "swaps": {
+        "product_colimit": "not an admitted derivation for this objective",
+        "product_limit": "not an admitted derivation for this objective"
+      },
+      "proof": {
+        "candidate": {
+          "nodes": [
+            {
+              "evidence": {
+                "conclusion": {
+                  "compression": false,
+                  "convergence": null,
+                  "obstruction": "incomplete_target",
+                  "pivot_obstruction": "infinite_inverse",
+                  "projected_target": {
+                    "cokernel_free": 0,
+                    "complete": false,
+                    "delay": 1,
+                    "head_free": 2,
+                    "kernel_free": 0,
+                    "re_zero": true,
+                    "smith": [
+                      "1",
+                      "2"
+                    ],
+                    "strong": false,
+                    "torsion": [
+                      "2"
+                    ],
+                    "w_zero": true
+                  },
+                  "status": "obstructed"
+                },
+                "witness": {
+                  "adj": [
+                    [
+                      [
+                        "1"
+                      ]
+                    ]
+                  ],
+                  "det": [
+                    "1",
+                    "-2"
+                  ],
+                  "numerator": [
+                    [
+                      [
+                        "0",
+                        "0"
+                      ],
+                      [
+                        "0",
+                        "0"
+                      ]
+                    ],
+                    [
+                      [
+                        "2",
+                        "4"
+                      ],
+                      [
+                        "6",
+                        "13"
+                      ]
+                    ],
+                    [
+                      [
+                        "-4",
+                        "-8"
+                      ],
+                      [
+                        "-12",
+                        "-26"
+                      ]
+                    ]
+                  ],
+                  "projection": {
+                    "correction": [
+                      [
+                        [
+                          "-1"
+                        ],
+                        [
+                          "-1"
+                        ]
+                      ],
+                      [
+                        [
+                          "0"
+                        ],
+                        [
+                          "-1"
+                        ]
+                      ]
+                    ],
+                    "residual": [
+                      [
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "0",
+                          "0"
+                        ]
+                      ],
+                      [
+                        [
+                          "2",
+                          "4"
+                        ],
+                        [
+                          "6",
+                          "13"
+                        ]
+                      ]
+                    ]
+                  }
+                }
+              },
+              "goal_sha256": "43608567ddef47119612316c51d1569023100770c56f3594affbc791b49b35a5",
+              "id": "projection",
+              "method": "polynomial_projection_v1",
+              "parents": []
+            },
+            {
+              "evidence": {
+                "cokernel_free": 0,
+                "complete": false,
+                "delay": 1,
+                "head_free": 2,
+                "kernel_free": 0,
+                "re_zero": true,
+                "smith": [
+                  "1",
+                  "2"
+                ],
+                "strong": false,
+                "torsion": [
+                  "2"
+                ],
+                "w_zero": true
+              },
+              "goal_sha256": "c9cf3434aedbff3caf949f846e2e13ca4c2db3b6e98612b0de23acfd303f39d5",
+              "id": "cokernel",
+              "method": "repeated_cokernel_v1",
+              "parents": [
+                {
+                  "id": "projection",
+                  "receipt_sha256": "d476431fce0de706310ba60663ec03d4ad157cdaef95eef4681b5815496e4924",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "criterion": "incomplete_target",
+                "support": "direct_sum"
+              },
+              "goal_sha256": "625de22f18c9649696ec18396f8665e37e9f516945438c766d9f523c03718c2f",
+              "id": "incomplete",
+              "method": "lifted_incompleteness_v1",
+              "parents": [
+                {
+                  "id": "projection",
+                  "receipt_sha256": "d476431fce0de706310ba60663ec03d4ad157cdaef95eef4681b5815496e4924",
+                  "role": "inference"
+                },
+                {
+                  "id": "cokernel",
+                  "receipt_sha256": "31e9df0e4364c9e5fe72c969d62f790b32b1fae32605fbc3c15a4c73bad05b07",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "delay": 1,
+                "formal_scope": "computational",
+                "head_free": 2,
+                "reason": "incomplete_target",
+                "source_sha256": "fab215d1723ea184b2332932c049f2d788b43c746f4a64d7f2d18e7dfabb1378",
+                "status": "obstructed",
+                "strong_convergence": false,
+                "target": "colimit",
+                "torsion": [
+                  "2"
+                ]
+              },
+              "goal_sha256": "ef5f2ababa6d3d069407a847c4bf585ee2b87c823312b1abca27c6af23b2ec9c",
+              "id": "root",
+              "method": "projected_refutation_v1",
+              "parents": [
+                {
+                  "id": "projection",
+                  "receipt_sha256": "d476431fce0de706310ba60663ec03d4ad157cdaef95eef4681b5815496e4924",
+                  "role": "inference"
+                },
+                {
+                  "id": "cokernel",
+                  "receipt_sha256": "31e9df0e4364c9e5fe72c969d62f790b32b1fae32605fbc3c15a4c73bad05b07",
+                  "role": "inference"
+                },
+                {
+                  "id": "incomplete",
+                  "receipt_sha256": "87bf489f2db5421e8cbbfc30c6bf123cb16fbe6b4e6c4612c4c7f15b0131660c",
+                  "role": "inference"
+                }
+              ]
+            }
+          ],
+          "rule": "projected_cokernel_v1",
+          "strategy": "projected_refutation"
+        },
+        "checker_sha256": "f02664ae561125164cc90c80dbcd2d29063b02d35068c007f3786a645fbfc388",
+        "formal_receipt": null,
+        "format": "encabulator/composition-proof-v1",
+        "plan_sha256": "cce4cb6d2f4968dc64f41a03c68a17377883f0d94a0001a37a81578db8a6c962",
+        "registry_sha256": "865ce5e2fa6b83e1f53baeefab0f233f3494113f3f3f8f958d088c25d2bac9f8",
+        "request_sha256": "747139c8e906b29d0ce2301dbe680644bb86aa6313273a1db18ed39867ebe0ff",
+        "subject_sha256": "ad26a912a2bad94d19d86e78e6b0daddb7ae015c154d4b791bf247ccaa8bd0d8"
+      }
+    },
+    "product_colimit": {
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "delay": 1,
+          "formal_scope": "computational",
+          "head_free": 2,
+          "source_sha256": "ab7842a07c6a5ef79a006f683d43a71756882c603622610062e1f8aafe51bc8c",
+          "status": "certified",
+          "strong_convergence": true,
+          "target": "colimit",
+          "torsion": [
+            "2"
+          ]
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": true,
+        "proof_sha256": "420bc16a57a7566f2dbae886462bf7ec1aa19aa218596c90879426d4e4deab90",
+        "request_sha256": "9bccb0b58ed39918d8758a18b814d1370d7141697c37ca960d4890a03cb84c87",
+        "rule": "contraction_to_couple_v1",
+        "scope": "original_filtered_complex",
+        "status": "verified"
+      },
+      "swaps": {
+        "direct_sum_colimit": "changed request, scope, checker or selected plan",
+        "product_limit": "changed request, scope, checker or selected plan"
+      },
+      "proof": {
+        "candidate": {
+          "nodes": [
+            {
+              "evidence": {
+                "conclusion": {
+                  "compression": true,
+                  "convergence": {
+                    "cokernel_free": 0,
+                    "complete": true,
+                    "delay": 1,
+                    "head_free": 2,
+                    "kernel_free": 0,
+                    "re_zero": true,
+                    "smith": [
+                      "1",
+                      "2"
+                    ],
+                    "strong": true,
+                    "torsion": [
+                      "2"
+                    ],
+                    "w_zero": true
+                  },
+                  "obstruction": null,
+                  "status": "certified"
+                },
+                "witness": {
+                  "adj": [
+                    [
+                      [
+                        "1"
+                      ]
+                    ]
+                  ],
+                  "det": [
+                    "1",
+                    "-2"
+                  ],
+                  "numerator": [
+                    [
+                      [
+                        "0",
+                        "0"
+                      ],
+                      [
+                        "0",
+                        "0"
+                      ]
+                    ],
+                    [
+                      [
+                        "2",
+                        "4"
+                      ],
+                      [
+                        "6",
+                        "13"
+                      ]
+                    ],
+                    [
+                      [
+                        "-4",
+                        "-8"
+                      ],
+                      [
+                        "-12",
+                        "-26"
+                      ]
+                    ]
+                  ]
+                }
+              },
+              "goal_sha256": "5003915360b25283bf5bbfe1105ab95060c782ad3f24d83da9098127f6cadee3",
+              "id": "reduction",
+              "method": "source_reduction_v1",
+              "parents": []
+            },
+            {
+              "evidence": {
+                "assembly": "product",
+                "connecting_degree": 1,
+                "delay": 1,
+                "kernel": [
+                  {
+                    "A": {
+                      "coordinates": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          1
+                        ]
+                      ],
+                      "smith": [
+                        {
+                          "diagonal": [
+                            "1",
+                            "2"
+                          ],
+                          "rank": 2,
+                          "u": [
+                            [
+                              "-2",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "0"
+                            ]
+                          ],
+                          "u_inverse": [
+                            [
+                              "0",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ],
+                          "v": [
+                            [
+                              "-2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "-2"
+                            ]
+                          ],
+                          "v_inverse": [
+                            [
+                              "2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "E": {
+                      "coordinates": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          1
+                        ]
+                      ],
+                      "smith": [
+                        {
+                          "diagonal": [
+                            "1",
+                            "2"
+                          ],
+                          "rank": 2,
+                          "u": [
+                            [
+                              "-2",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "0"
+                            ]
+                          ],
+                          "u_inverse": [
+                            [
+                              "0",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ],
+                          "v": [
+                            [
+                              "-2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "-2"
+                            ]
+                          ],
+                          "v_inverse": [
+                            [
+                              "2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "level": 0
+                  }
+                ],
+                "pivot": null
+              },
+              "goal_sha256": "b7ac74a46151507d0fd9555e2259c406788cd4bb2190d511733ec9c879e3e0b8",
+              "id": "couples",
+              "method": "contraction_to_couple_v1",
+              "parents": [
+                {
+                  "id": "reduction",
+                  "receipt_sha256": "d09458bc5f0ffff0c775437620212ebf1275c8c00f60e3b98631488e0075e429",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "cokernel_free": 0,
+                "complete": true,
+                "delay": 1,
+                "head_free": 2,
+                "kernel_free": 0,
+                "re_zero": true,
+                "smith": [
+                  "1",
+                  "2"
+                ],
+                "strong": true,
+                "torsion": [
+                  "2"
+                ],
+                "w_zero": true
+              },
+              "goal_sha256": "89fd5e2a21772f5b7d38b406550bd892bec268e4b24e7c60e4e1433995be9590",
+              "id": "target",
+              "method": "residual_target_compare_v1",
+              "parents": [
+                {
+                  "id": "reduction",
+                  "receipt_sha256": "d09458bc5f0ffff0c775437620212ebf1275c8c00f60e3b98631488e0075e429",
+                  "role": "inference"
+                },
+                {
+                  "id": "couples",
+                  "receipt_sha256": "cbad483b7952dd76328cef8cb30a37c5d82399bd12d7cf49d4ab1d90bf078886",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "criterion": "delayed",
+                "support": "product"
+              },
+              "goal_sha256": "cf100bf637cef70a94490de777c153ade6f546e015f95c6031933ff692f0efdd",
+              "id": "premises",
+              "method": "boardman_premises_v1",
+              "parents": [
+                {
+                  "id": "couples",
+                  "receipt_sha256": "cbad483b7952dd76328cef8cb30a37c5d82399bd12d7cf49d4ab1d90bf078886",
+                  "role": "inference"
+                },
+                {
+                  "id": "target",
+                  "receipt_sha256": "546259a7d1d325cde0fd85de65e87791256ea85cbce93fdc3c933493d2e41f0b",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "delay": 1,
+                "formal_scope": "computational",
+                "head_free": 2,
+                "source_sha256": "ab7842a07c6a5ef79a006f683d43a71756882c603622610062e1f8aafe51bc8c",
+                "status": "certified",
+                "strong_convergence": true,
+                "target": "colimit",
+                "torsion": [
+                  "2"
+                ]
+              },
+              "goal_sha256": "f91f87a7e345b83ab5c5098f77d5c37819ca573a4682d9ba2c33f871c3cccaa0",
+              "id": "root",
+              "method": "source_verdict_v1",
+              "parents": [
+                {
+                  "id": "reduction",
+                  "receipt_sha256": "d09458bc5f0ffff0c775437620212ebf1275c8c00f60e3b98631488e0075e429",
+                  "role": "inference"
+                },
+                {
+                  "id": "couples",
+                  "receipt_sha256": "cbad483b7952dd76328cef8cb30a37c5d82399bd12d7cf49d4ab1d90bf078886",
+                  "role": "inference"
+                },
+                {
+                  "id": "target",
+                  "receipt_sha256": "546259a7d1d325cde0fd85de65e87791256ea85cbce93fdc3c933493d2e41f0b",
+                  "role": "inference"
+                },
+                {
+                  "id": "premises",
+                  "receipt_sha256": "805456216c56c10c5da135294e017f0f3028bc2bacda2ede5691dbde8ef895e6",
+                  "role": "inference"
+                }
+              ]
+            }
+          ],
+          "rule": "contraction_to_couple_v1",
+          "strategy": "derived_source"
+        },
+        "checker_sha256": "f02664ae561125164cc90c80dbcd2d29063b02d35068c007f3786a645fbfc388",
+        "formal_receipt": null,
+        "format": "encabulator/composition-proof-v1",
+        "plan_sha256": "121becbf58a888ba4a6dac6eb88d3df00f683de0c3f75fcc0a962c978ab33669",
+        "registry_sha256": "865ce5e2fa6b83e1f53baeefab0f233f3494113f3f3f8f958d088c25d2bac9f8",
+        "request_sha256": "9bccb0b58ed39918d8758a18b814d1370d7141697c37ca960d4890a03cb84c87",
+        "subject_sha256": "e454b8facdcb3f076a1019c70747e34c4fbeb6b114a6c0890ead18eeee225028"
+      }
+    },
+    "product_limit": {
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "delay": 1,
+          "formal_scope": "computational",
+          "head_free": 2,
+          "reason": "nonzero_colimit",
+          "source_sha256": "ab7842a07c6a5ef79a006f683d43a71756882c603622610062e1f8aafe51bc8c",
+          "status": "obstructed",
+          "strong_convergence": false,
+          "target": "limit",
+          "torsion": [
+            "2"
+          ]
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": false,
+        "proof_sha256": "513f0a1112b6d179f60d1afb1e3b1471cf147d5dd0c10cf9a733beea039b910e",
+        "request_sha256": "408925fbe6a37597e9b7e640e805620f4de5a9bb8b28d5c08b7cd1104e5e1456",
+        "rule": "contraction_to_couple_v1",
+        "scope": "original_filtered_complex",
+        "status": "verified"
+      },
+      "swaps": {
+        "direct_sum_colimit": "changed request, scope, checker or selected plan",
+        "product_colimit": "changed request, scope, checker or selected plan"
+      },
+      "proof": {
+        "candidate": {
+          "nodes": [
+            {
+              "evidence": {
+                "conclusion": {
+                  "compression": true,
+                  "convergence": {
+                    "cokernel_free": 0,
+                    "complete": true,
+                    "delay": 1,
+                    "head_free": 2,
+                    "kernel_free": 0,
+                    "re_zero": true,
+                    "smith": [
+                      "1",
+                      "2"
+                    ],
+                    "strong": true,
+                    "torsion": [
+                      "2"
+                    ],
+                    "w_zero": true
+                  },
+                  "obstruction": null,
+                  "status": "certified"
+                },
+                "witness": {
+                  "adj": [
+                    [
+                      [
+                        "1"
+                      ]
+                    ]
+                  ],
+                  "det": [
+                    "1",
+                    "-2"
+                  ],
+                  "numerator": [
+                    [
+                      [
+                        "0",
+                        "0"
+                      ],
+                      [
+                        "0",
+                        "0"
+                      ]
+                    ],
+                    [
+                      [
+                        "2",
+                        "4"
+                      ],
+                      [
+                        "6",
+                        "13"
+                      ]
+                    ],
+                    [
+                      [
+                        "-4",
+                        "-8"
+                      ],
+                      [
+                        "-12",
+                        "-26"
+                      ]
+                    ]
+                  ]
+                }
+              },
+              "goal_sha256": "559927fd68925916d3a2059606c2441b96d843d4904da25a83936622a5272541",
+              "id": "reduction",
+              "method": "source_reduction_v1",
+              "parents": []
+            },
+            {
+              "evidence": {
+                "assembly": "product",
+                "connecting_degree": 1,
+                "delay": 1,
+                "kernel": [
+                  {
+                    "A": {
+                      "coordinates": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          1
+                        ]
+                      ],
+                      "smith": [
+                        {
+                          "diagonal": [
+                            "1",
+                            "2"
+                          ],
+                          "rank": 2,
+                          "u": [
+                            [
+                              "-2",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "0"
+                            ]
+                          ],
+                          "u_inverse": [
+                            [
+                              "0",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ],
+                          "v": [
+                            [
+                              "-2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "-2"
+                            ]
+                          ],
+                          "v_inverse": [
+                            [
+                              "2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "E": {
+                      "coordinates": [
+                        [
+                          0,
+                          1
+                        ],
+                        [
+                          0,
+                          1
+                        ]
+                      ],
+                      "smith": [
+                        {
+                          "diagonal": [
+                            "1",
+                            "2"
+                          ],
+                          "rank": 2,
+                          "u": [
+                            [
+                              "-2",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "0"
+                            ]
+                          ],
+                          "u_inverse": [
+                            [
+                              "0",
+                              "1"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ],
+                          "v": [
+                            [
+                              "-2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "-2"
+                            ]
+                          ],
+                          "v_inverse": [
+                            [
+                              "2",
+                              "5"
+                            ],
+                            [
+                              "1",
+                              "2"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "level": 0
+                  }
+                ],
+                "pivot": null
+              },
+              "goal_sha256": "9e8221ea063d153d2b22661201b9b11849f7efa6fc03bd7256b4118de142c021",
+              "id": "couples",
+              "method": "contraction_to_couple_v1",
+              "parents": [
+                {
+                  "id": "reduction",
+                  "receipt_sha256": "adf510b71dcc67128c27bef7ce49d825be8aa69e7e57b0923cbeda81da33d59c",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "colimit": {
+                  "cokernel_free": 0,
+                  "complete": true,
+                  "delay": 1,
+                  "head_free": 2,
+                  "kernel_free": 0,
+                  "re_zero": true,
+                  "smith": [
+                    "1",
+                    "2"
+                  ],
+                  "strong": true,
+                  "torsion": [
+                    "2"
+                  ],
+                  "w_zero": true
+                },
+                "limit": "zero_threads"
+              },
+              "goal_sha256": "ea15adc9c9464d887aa401a21ebd64ab132a5a8c29df735dc2902ba8f66da165",
+              "id": "target",
+              "method": "residual_target_compare_v1",
+              "parents": [
+                {
+                  "id": "reduction",
+                  "receipt_sha256": "adf510b71dcc67128c27bef7ce49d825be8aa69e7e57b0923cbeda81da33d59c",
+                  "role": "inference"
+                },
+                {
+                  "id": "couples",
+                  "receipt_sha256": "9ccc7a4ed6383276c183fbf4c65d418079cc774ffef494951d489cb3091c7698",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "criterion": "zero_colimit",
+                "support": "product"
+              },
+              "goal_sha256": "c0052b5fd2c80614815999706e02dddd68ca5ffcebeedbbb5b8eb818d6487fcd",
+              "id": "premises",
+              "method": "boardman_premises_v1",
+              "parents": [
+                {
+                  "id": "couples",
+                  "receipt_sha256": "9ccc7a4ed6383276c183fbf4c65d418079cc774ffef494951d489cb3091c7698",
+                  "role": "inference"
+                },
+                {
+                  "id": "target",
+                  "receipt_sha256": "21661cecc9b7bdfb872760908df24cd41131708fa7bca83162792efef5588305",
+                  "role": "inference"
+                }
+              ]
+            },
+            {
+              "evidence": {
+                "delay": 1,
+                "formal_scope": "computational",
+                "head_free": 2,
+                "reason": "nonzero_colimit",
+                "source_sha256": "ab7842a07c6a5ef79a006f683d43a71756882c603622610062e1f8aafe51bc8c",
+                "status": "obstructed",
+                "strong_convergence": false,
+                "target": "limit",
+                "torsion": [
+                  "2"
+                ]
+              },
+              "goal_sha256": "5b521799ff22ed42a30e61456eb0cd838e5cc5e3e9d3bd743ea40239ab0ba556",
+              "id": "root",
+              "method": "source_verdict_v1",
+              "parents": [
+                {
+                  "id": "reduction",
+                  "receipt_sha256": "adf510b71dcc67128c27bef7ce49d825be8aa69e7e57b0923cbeda81da33d59c",
+                  "role": "inference"
+                },
+                {
+                  "id": "couples",
+                  "receipt_sha256": "9ccc7a4ed6383276c183fbf4c65d418079cc774ffef494951d489cb3091c7698",
+                  "role": "inference"
+                },
+                {
+                  "id": "target",
+                  "receipt_sha256": "21661cecc9b7bdfb872760908df24cd41131708fa7bca83162792efef5588305",
+                  "role": "inference"
+                },
+                {
+                  "id": "premises",
+                  "receipt_sha256": "0996e3229bf5936a4ec873bcbcb7291adc4adc95aff59bffb89e104ffaf5f21b",
+                  "role": "inference"
+                }
+              ]
+            }
+          ],
+          "rule": "contraction_to_couple_v1",
+          "strategy": "derived_source"
+        },
+        "checker_sha256": "f02664ae561125164cc90c80dbcd2d29063b02d35068c007f3786a645fbfc388",
+        "formal_receipt": null,
+        "format": "encabulator/composition-proof-v1",
+        "plan_sha256": "1c014bc38991e64a53175311cd19b9143443dd09b71b610fcb354e8422f14754",
+        "registry_sha256": "865ce5e2fa6b83e1f53baeefab0f233f3494113f3f3f8f958d088c25d2bac9f8",
+        "request_sha256": "408925fbe6a37597e9b7e640e805620f4de5a9bb8b28d5c08b7cd1104e5e1456",
+        "subject_sha256": "3e8a5019a62eef17f1548a9d23a0962e625f4a06d89260d78d4c9cbcf498fbd4"
+      }
+    }
+  }
+}

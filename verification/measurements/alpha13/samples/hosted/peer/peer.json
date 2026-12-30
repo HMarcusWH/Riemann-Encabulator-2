@@ -1,0 +1,2646 @@
+{
+  "arch": "x86_64",
+  "cases": {
+    "B07-product-0": {
+      "ns_produce_json_review": [
+        [
+          3891236,
+          80862,
+          15469143
+        ],
+        [
+          3695459,
+          56476,
+          15226679
+        ],
+        [
+          3822417,
+          54833,
+          15381068
+        ],
+        [
+          3621850,
+          54843,
+          15741384
+        ],
+        [
+          3741014,
+          56726,
+          15436332
+        ]
+      ],
+      "payload_bytes": 692,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            0,
+            7
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": true
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": []
+        },
+        "joined": {
+          "both": true,
+          "point": [
+            0,
+            7
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "0"
+        },
+        "question": {
+          "assignment": [
+            0,
+            7
+          ],
+          "family": {
+            "assembly": "product",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": true,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          0,
+          7
+        ],
+        "family": {
+          "assembly": "product",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "product",
+        "energy": "0",
+        "objective_met": true,
+        "point": [
+          0,
+          7
+        ],
+        "status": "verified",
+        "within": true,
+        "z3_counterexample": "unsat",
+        "zero_products": []
+      }
+    },
+    "B07-product-1": {
+      "ns_produce_json_review": [
+        [
+          3739902,
+          59271,
+          15425472
+        ],
+        [
+          3703504,
+          56305,
+          15370028
+        ],
+        [
+          3881869,
+          57457,
+          15401227
+        ],
+        [
+          3676062,
+          55965,
+          15226739
+        ],
+        [
+          3722549,
+          62207,
+          15442373
+        ]
+      ],
+      "payload_bytes": 692,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            1,
+            0
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": true
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": []
+        },
+        "joined": {
+          "both": true,
+          "point": [
+            1,
+            0
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "1"
+        },
+        "question": {
+          "assignment": [
+            1,
+            0
+          ],
+          "family": {
+            "assembly": "product",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": true,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          1,
+          0
+        ],
+        "family": {
+          "assembly": "product",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "product",
+        "energy": "1",
+        "objective_met": true,
+        "point": [
+          1,
+          0
+        ],
+        "status": "verified",
+        "within": true,
+        "z3_counterexample": "unsat",
+        "zero_products": []
+      }
+    },
+    "B07-product-2": {
+      "ns_produce_json_review": [
+        [
+          4078757,
+          66214,
+          16012963
+        ],
+        [
+          3808931,
+          58630,
+          15379015
+        ],
+        [
+          3871849,
+          56466,
+          15441792
+        ],
+        [
+          3669029,
+          57828,
+          15321477
+        ],
+        [
+          3718842,
+          57518,
+          15487949
+        ]
+      ],
+      "payload_bytes": 695,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            2,
+            0
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": false
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": []
+        },
+        "joined": {
+          "both": false,
+          "point": [
+            2,
+            0
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "4"
+        },
+        "question": {
+          "assignment": [
+            2,
+            0
+          ],
+          "family": {
+            "assembly": "product",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": false,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          2,
+          0
+        ],
+        "family": {
+          "assembly": "product",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "product",
+        "energy": "4",
+        "objective_met": false,
+        "point": [
+          2,
+          0
+        ],
+        "status": "verified",
+        "within": false,
+        "z3_counterexample": "unsat",
+        "zero_products": []
+      }
+    },
+    "B07-product-3": {
+      "ns_produce_json_review": [
+        [
+          3633814,
+          91972,
+          15362704
+        ],
+        [
+          3727459,
+          56025,
+          15208755
+        ],
+        [
+          3847083,
+          55323,
+          15392049
+        ],
+        [
+          3709125,
+          61455,
+          15237920
+        ],
+        [
+          3713572,
+          56586,
+          15490765
+        ]
+      ],
+      "payload_bytes": 692,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            1,
+            1
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": true
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": []
+        },
+        "joined": {
+          "both": true,
+          "point": [
+            1,
+            1
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "1"
+        },
+        "question": {
+          "assignment": [
+            1,
+            1
+          ],
+          "family": {
+            "assembly": "product",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": true,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          1,
+          1
+        ],
+        "family": {
+          "assembly": "product",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "product",
+        "energy": "1",
+        "objective_met": true,
+        "point": [
+          1,
+          1
+        ],
+        "status": "verified",
+        "within": true,
+        "z3_counterexample": "unsat",
+        "zero_products": []
+      }
+    },
+    "B07-sum-0": {
+      "ns_produce_json_review": [
+        [
+          4656551,
+          71944,
+          16789059
+        ],
+        [
+          4339016,
+          59832,
+          15844317
+        ],
+        [
+          3961237,
+          55815,
+          15796647
+        ],
+        [
+          3885124,
+          55314,
+          15541108
+        ],
+        [
+          3942362,
+          60794,
+          15720945
+        ]
+      ],
+      "payload_bytes": 692,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            0,
+            7
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": true
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "joined": {
+          "both": true,
+          "point": [
+            0,
+            7
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "0"
+        },
+        "question": {
+          "assignment": [
+            0,
+            7
+          ],
+          "family": {
+            "assembly": "sum",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": true,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          0,
+          7
+        ],
+        "family": {
+          "assembly": "sum",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [
+        "other assembly",
+        "changed bound",
+        "unbound assignment",
+        "unauthorized carrier",
+        "nonadvancing law",
+        "sufficient only",
+        "wrong point",
+        "wrong energy",
+        "substituted comparison",
+        "reversed objective"
+      ],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "sum",
+        "energy": "0",
+        "objective_met": true,
+        "point": [
+          0,
+          7
+        ],
+        "status": "verified",
+        "within": true,
+        "z3_counterexample": "unsat",
+        "zero_products": [
+          "ab"
+        ]
+      }
+    },
+    "B07-sum-1": {
+      "ns_produce_json_review": [
+        [
+          3924809,
+          69240,
+          16032590
+        ],
+        [
+          4123502,
+          59090,
+          15966156
+        ],
+        [
+          3998237,
+          81473,
+          16017592
+        ],
+        [
+          4035236,
+          57458,
+          16237865
+        ],
+        [
+          4407333,
+          87103,
+          16088325
+        ]
+      ],
+      "payload_bytes": 692,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            1,
+            0
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": true
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "joined": {
+          "both": true,
+          "point": [
+            1,
+            0
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "1"
+        },
+        "question": {
+          "assignment": [
+            1,
+            0
+          ],
+          "family": {
+            "assembly": "sum",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": true,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          1,
+          0
+        ],
+        "family": {
+          "assembly": "sum",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "sum",
+        "energy": "1",
+        "objective_met": true,
+        "point": [
+          1,
+          0
+        ],
+        "status": "verified",
+        "within": true,
+        "z3_counterexample": "unsat",
+        "zero_products": [
+          "ab"
+        ]
+      }
+    },
+    "B07-sum-2": {
+      "ns_produce_json_review": [
+        [
+          4102873,
+          59501,
+          16310301
+        ],
+        [
+          4057728,
+          58930,
+          15947811
+        ],
+        [
+          4035677,
+          58880,
+          16210464
+        ],
+        [
+          4232796,
+          58319,
+          15814101
+        ],
+        [
+          3929778,
+          79179,
+          16372467
+        ]
+      ],
+      "payload_bytes": 695,
+      "proof": {
+        "assignment": {
+          "admissible": true,
+          "point": [
+            2,
+            0
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": false
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "joined": {
+          "both": false,
+          "point": [
+            2,
+            0
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "4"
+        },
+        "question": {
+          "assignment": [
+            2,
+            0
+          ],
+          "family": {
+            "assembly": "sum",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": false,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          2,
+          0
+        ],
+        "family": {
+          "assembly": "sum",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": true,
+        "assembly": "sum",
+        "energy": "4",
+        "objective_met": false,
+        "point": [
+          2,
+          0
+        ],
+        "status": "verified",
+        "within": false,
+        "z3_counterexample": "unsat",
+        "zero_products": [
+          "ab"
+        ]
+      }
+    },
+    "B07-sum-3": {
+      "ns_produce_json_review": [
+        [
+          4107721,
+          63289,
+          16022812
+        ],
+        [
+          3922554,
+          57869,
+          16202318
+        ],
+        [
+          4303528,
+          59271,
+          16271609
+        ],
+        [
+          4126237,
+          59421,
+          16155911
+        ],
+        [
+          4019586,
+          56957,
+          15999347
+        ]
+      ],
+      "payload_bytes": 695,
+      "proof": {
+        "assignment": {
+          "admissible": false,
+          "point": [
+            1,
+            1
+          ]
+        },
+        "energy": {
+          "abs_a_at_most": 1,
+          "within": true
+        },
+        "family": {
+          "equivalence": true,
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "joined": {
+          "both": false,
+          "point": [
+            1,
+            1
+          ]
+        },
+        "moment": {
+          "coefficient": "1",
+          "value": "1"
+        },
+        "question": {
+          "assignment": [
+            1,
+            1
+          ],
+          "family": {
+            "assembly": "sum",
+            "d": [
+              1,
+              1
+            ],
+            "filtration": "tail",
+            "index": "N",
+            "operator": "I-T",
+            "q": [
+              2,
+              2
+            ],
+            "ring": "Z",
+            "successor": [
+              1,
+              0
+            ],
+            "variables": [
+              "a",
+              "b"
+            ],
+            "weights": [
+              "a",
+              "b"
+            ]
+          },
+          "goal": "B07/specialized_conjunction/v1",
+          "moment": {
+            "affine_factor": [
+              1,
+              0
+            ],
+            "amplitude": "a",
+            "interval": [
+              1,
+              2
+            ],
+            "measure": "Lebesgue",
+            "upper": 1
+          },
+          "scope": [
+            "one_family",
+            "one_assignment",
+            "both_conditions"
+          ]
+        },
+        "root": {
+          "objective_met": false,
+          "predicate": "B07/specialized_conjunction/v1"
+        }
+      },
+      "question": {
+        "assignment": [
+          1,
+          1
+        ],
+        "family": {
+          "assembly": "sum",
+          "d": [
+            1,
+            1
+          ],
+          "filtration": "tail",
+          "index": "N",
+          "operator": "I-T",
+          "q": [
+            2,
+            2
+          ],
+          "ring": "Z",
+          "successor": [
+            1,
+            0
+          ],
+          "variables": [
+            "a",
+            "b"
+          ],
+          "weights": [
+            "a",
+            "b"
+          ]
+        },
+        "goal": "B07/specialized_conjunction/v1",
+        "moment": {
+          "affine_factor": [
+            1,
+            0
+          ],
+          "amplitude": "a",
+          "interval": [
+            1,
+            2
+          ],
+          "measure": "Lebesgue",
+          "upper": 1
+        },
+        "scope": [
+          "one_family",
+          "one_assignment",
+          "both_conditions"
+        ]
+      },
+      "rejected": [],
+      "review": {
+        "abs_a_at_most": 1,
+        "admissible": false,
+        "assembly": "sum",
+        "energy": "1",
+        "objective_met": false,
+        "point": [
+          1,
+          1
+        ],
+        "status": "verified",
+        "within": true,
+        "z3_counterexample": "unsat",
+        "zero_products": [
+          "ab"
+        ]
+      }
+    },
+    "B11-default": {
+      "ns_produce_json_review": [
+        [
+          22120374,
+          48992,
+          3492979
+        ],
+        [
+          21253028,
+          85310,
+          3911213
+        ],
+        [
+          21244862,
+          41117,
+          3563362
+        ],
+        [
+          20975137,
+          39865,
+          3505462
+        ],
+        [
+          21108948,
+          38752,
+          3381731
+        ]
+      ],
+      "payload_bytes": 713,
+      "proof": {
+        "alpha": "7/16",
+        "gain": "16/9",
+        "inverse": [
+          -1,
+          -1
+        ],
+        "open": null,
+        "question": {
+          "diagonal": -1,
+          "divisor": 2,
+          "input_base": 16,
+          "objective": "all_enveloped_inputs_absolute_weighted_tail",
+          "offset": 1,
+          "problem": "prefix_filtered_integer_product",
+          "slope": 3,
+          "start": 8,
+          "stop": 64,
+          "weight_base": 32
+        },
+        "ratio": "1/2",
+        "refined_upper": "36674598215196313029939096927033759330591018644977426508071480545997785961834787454989939741/4693330889474655942762498866095207283062583179006317121465667595312494514654727771046547554304",
+        "upper": "1/72",
+        "worst_prefix": "4074955357244034680590377751166775842660299807178127378266636149520097711508045821463179381/521481209941628438084722096232800809229175908778479680162851955034721612739414196782949728256"
+      },
+      "question": {
+        "diagonal": -1,
+        "divisor": 2,
+        "input_base": 16,
+        "objective": "all_enveloped_inputs_absolute_weighted_tail",
+        "offset": 1,
+        "problem": "prefix_filtered_integer_product",
+        "slope": 3,
+        "start": 8,
+        "stop": 64,
+        "weight_base": 32
+      },
+      "rejected": [
+        "change_diagonal_to_1",
+        "change_divisor_to_3",
+        "change_slope_to_4",
+        "change_offset_to_-1",
+        "change_start_to_9",
+        "change_stop_to_63",
+        "change_input_base_to_None",
+        "change_weight_base_to_16",
+        "change_problem_to_direct_sum",
+        "change_diagonal_to_True",
+        "forge_inverse",
+        "forge_gain",
+        "forge_alpha",
+        "forge_ratio",
+        "forge_upper",
+        "forge_worst_prefix",
+        "forge_refined_upper",
+        "forge_open",
+        "erase_envelope",
+        "upgrade_claim"
+      ],
+      "review": {
+        "filtered_inverse": true,
+        "start": 8,
+        "status": "bounded",
+        "stop": 64,
+        "upper": "1/72",
+        "worst_case_interval": [
+          "4074955357244034680590377751166775842660299807178127378266636149520097711508045821463179381/521481209941628438084722096232800809229175908778479680162851955034721612739414196782949728256",
+          "36674598215196313029939096927033759330591018644977426508071480545997785961834787454989939741/4693330889474655942762498866095207283062583179006317121465667595312494514654727771046547554304"
+        ]
+      }
+    },
+    "B11-later": {
+      "ns_produce_json_review": [
+        [
+          21696029,
+          38332,
+          3369617
+        ],
+        [
+          20930524,
+          37640,
+          3296531
+        ],
+        [
+          21184490,
+          38372,
+          3348668
+        ],
+        [
+          21200459,
+          42680,
+          3618835
+        ],
+        [
+          21291350,
+          41047,
+          3463063
+        ]
+      ],
+      "payload_bytes": 714,
+      "proof": {
+        "alpha": "7/16",
+        "gain": "16/9",
+        "inverse": [
+          -1,
+          -1
+        ],
+        "open": null,
+        "question": {
+          "diagonal": -1,
+          "divisor": 2,
+          "input_base": 16,
+          "objective": "all_enveloped_inputs_absolute_weighted_tail",
+          "offset": 1,
+          "problem": "prefix_filtered_integer_product",
+          "slope": 3,
+          "start": 9,
+          "stop": 64,
+          "weight_base": 32
+        },
+        "ratio": "1/2",
+        "refined_upper": "18333731456556282791469619903658943146181672688378628835907730979497991334311076651235324957/4693330889474655942762498866095207283062583179006317121465667595312494514654727771046547554304",
+        "upper": "1/144",
+        "worst_prefix": "2037081272950697987427102526347351822170372478667149859137330642131231641783189065490444405/521481209941628438084722096232800809229175908778479680162851955034721612739414196782949728256"
+      },
+      "question": {
+        "diagonal": -1,
+        "divisor": 2,
+        "input_base": 16,
+        "objective": "all_enveloped_inputs_absolute_weighted_tail",
+        "offset": 1,
+        "problem": "prefix_filtered_integer_product",
+        "slope": 3,
+        "start": 9,
+        "stop": 64,
+        "weight_base": 32
+      },
+      "rejected": [],
+      "review": {
+        "filtered_inverse": true,
+        "start": 9,
+        "status": "bounded",
+        "stop": 64,
+        "upper": "1/144",
+        "worst_case_interval": [
+          "2037081272950697987427102526347351822170372478667149859137330642131231641783189065490444405/521481209941628438084722096232800809229175908778479680162851955034721612739414196782949728256",
+          "18333731456556282791469619903658943146181672688378628835907730979497991334311076651235324957/4693330889474655942762498866095207283062583179006317121465667595312494514654727771046547554304"
+        ]
+      }
+    },
+    "B11-missing": {
+      "ns_produce_json_review": [
+        [
+          4133299,
+          29555,
+          30357
+        ],
+        [
+          4188342,
+          29125,
+          29596
+        ],
+        [
+          4024866,
+          28143,
+          29395
+        ],
+        [
+          4040375,
+          27923,
+          29705
+        ],
+        [
+          4168466,
+          28193,
+          29936
+        ]
+      ],
+      "payload_bytes": 262,
+      "proof": {
+        "inverse": [
+          -1,
+          -1
+        ],
+        "open": "missing_envelope",
+        "question": {
+          "diagonal": -1,
+          "divisor": 2,
+          "input_base": null,
+          "objective": "all_enveloped_inputs_absolute_weighted_tail",
+          "offset": 1,
+          "problem": "prefix_filtered_integer_product",
+          "slope": 3,
+          "start": 8,
+          "stop": 64,
+          "weight_base": 32
+        }
+      },
+      "question": {
+        "diagonal": -1,
+        "divisor": 2,
+        "input_base": null,
+        "objective": "all_enveloped_inputs_absolute_weighted_tail",
+        "offset": 1,
+        "problem": "prefix_filtered_integer_product",
+        "slope": 3,
+        "start": 8,
+        "stop": 64,
+        "weight_base": 32
+      },
+      "rejected": [],
+      "review": {
+        "filtered_inverse": true,
+        "reason": "missing_envelope",
+        "status": "open"
+      }
+    },
+    "C06-default": {
+      "ns_produce_json_review": [
+        [
+          25898307,
+          87354,
+          56393033
+        ],
+        [
+          25731365,
+          74720,
+          57388289
+        ],
+        [
+          26201707,
+          71955,
+          57007966
+        ],
+        [
+          25736073,
+          72035,
+          57202992
+        ],
+        [
+          25766961,
+          70683,
+          56835843
+        ]
+      ],
+      "payload_bytes": 1337,
+      "proof": {
+        "energy": {
+          "at_X": true,
+          "events": 117,
+          "full": [
+            46126658832,
+            46126658833
+          ],
+          "grid": 1000000000000,
+          "initial": 27,
+          "level": 8,
+          "positive": [
+            46126658832,
+            46126658833
+          ]
+        },
+        "green": {
+          "background": "B_local - B_short",
+          "cutoff": 6,
+          "extra": 204946364620,
+          "fit": [
+            -3102245574024,
+            619098940584,
+            65621348672,
+            14292517826162,
+            -352355374849,
+            114287452579
+          ],
+          "floor_A": 13,
+          "full": "46126658833/1000000000000",
+          "grid": 1000000000000,
+          "level": 8,
+          "long": "local - short",
+          "order": 1,
+          "q": 969204054663,
+          "short_squared": 29601465,
+          "support": "A < mk <= x"
+        },
+        "pair": {
+          "K": 300,
+          "ambient": "Euclidean",
+          "diagonal": "2",
+          "established": true,
+          "even": {
+            "dim": 301,
+            "exceptional": "602",
+            "lower": "1"
+          },
+          "level": 8,
+          "odd": {
+            "dim": 300,
+            "lower": "1"
+          },
+          "positive": [
+            46126658832,
+            46126658833
+          ],
+          "psi_slope": 1,
+          "shifted_lower": true,
+          "source": "synthetic",
+          "tolerance": true
+        },
+        "question": {
+          "after_X": 125,
+          "cap": 28,
+          "delta": "1/3",
+          "epsilon_den": 8,
+          "n": 1,
+          "objective": "pair_and_both_S5_tests",
+          "origin": 5,
+          "problem": "C06/finite/v1",
+          "rank_one": 1,
+          "shift_100": 100,
+          "source": "synthetic",
+          "stride": 3
+        },
+        "root": {
+          "C1": true,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "finite_joint_bound",
+          "level": 8,
+          "missing_canonical_source": false,
+          "objective_met": true,
+          "q": "969204054663/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "scale": {
+          "K": 300,
+          "X": 512,
+          "Y": 64,
+          "dim": 601,
+          "eta": "1/36",
+          "level": 8,
+          "log_Y": [
+            4158883083359,
+            4158883083360
+          ],
+          "slack": "1/4"
+        }
+      },
+      "question": {
+        "after_X": 125,
+        "cap": 28,
+        "delta": "1/3",
+        "epsilon_den": 8,
+        "n": 1,
+        "objective": "pair_and_both_S5_tests",
+        "origin": 5,
+        "problem": "C06/finite/v1",
+        "rank_one": 1,
+        "shift_100": 100,
+        "source": "synthetic",
+        "stride": 3
+      },
+      "rejected": [
+        "changed source",
+        "changed onset",
+        "wrong epsilon",
+        "wrong aperture",
+        "wrong cutoff",
+        "missing parity",
+        "copied parity",
+        "stale moment",
+        "missing event",
+        "dropped extra interval",
+        "wrong sign",
+        "swapped level",
+        "dropped remainder",
+        "claim upgrade"
+      ],
+      "review": {
+        "C1": true,
+        "S5_one_plus_q": true,
+        "S5_q": true,
+        "conclusion": "finite_joint_bound",
+        "level": 8,
+        "missing_canonical_source": false,
+        "objective_met": true,
+        "q": "969204054663/1000000000000",
+        "source": "synthetic",
+        "status": "verified",
+        "synthetic_C1": true
+      }
+    },
+    "C06-left": {
+      "ns_produce_json_review": [
+        [
+          6652794,
+          69430,
+          13952370
+        ],
+        [
+          6531165,
+          81192,
+          13453054
+        ],
+        [
+          6542517,
+          67417,
+          13493799
+        ],
+        [
+          6565019,
+          68148,
+          13374305
+        ],
+        [
+          6571561,
+          68468,
+          13514829
+        ]
+      ],
+      "payload_bytes": 1343,
+      "proof": {
+        "energy": {
+          "at_X": true,
+          "events": 42,
+          "full": [
+            107901518203,
+            107901518204
+          ],
+          "grid": 1000000000000,
+          "initial": 14,
+          "level": 5,
+          "positive": [
+            107901518203,
+            107901518204
+          ]
+        },
+        "green": {
+          "background": "B_local - B_short",
+          "cutoff": 3,
+          "extra": 495410464037,
+          "fit": [
+            -3199011567957,
+            865020090525,
+            58978401484,
+            7158488640797,
+            -465790296407,
+            751932475832
+          ],
+          "floor_A": 5,
+          "full": "26975379551/250000000000",
+          "grid": 1000000000000,
+          "level": 5,
+          "long": "local - short",
+          "order": 1,
+          "q": 1390489555118,
+          "short_squared": 46861823,
+          "support": "A < mk <= x"
+        },
+        "pair": {
+          "K": 108,
+          "ambient": "Euclidean",
+          "diagonal": "49/50",
+          "established": true,
+          "even": {
+            "dim": 109,
+            "exceptional": "10849/50",
+            "lower": "-1/50"
+          },
+          "level": 5,
+          "odd": {
+            "dim": 108,
+            "lower": "-1/50"
+          },
+          "positive": [
+            107901518203,
+            107901518204
+          ],
+          "psi_slope": 1,
+          "shifted_lower": true,
+          "source": "synthetic",
+          "tolerance": true
+        },
+        "question": {
+          "after_X": 124,
+          "cap": 28,
+          "delta": "1/3",
+          "epsilon_den": 8,
+          "n": 1,
+          "objective": "pair_and_both_S5_tests",
+          "origin": 5,
+          "problem": "C06/finite/v1",
+          "rank_one": 1,
+          "shift_100": -2,
+          "source": "synthetic",
+          "stride": 3
+        },
+        "root": {
+          "C1": true,
+          "S5_one_plus_q": false,
+          "S5_q": true,
+          "conclusion": "open",
+          "level": 5,
+          "missing_canonical_source": false,
+          "objective_met": false,
+          "q": "695244777559/500000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "scale": {
+          "K": 108,
+          "X": 125,
+          "Y": 25,
+          "dim": 217,
+          "eta": "1/36",
+          "level": 5,
+          "log_Y": [
+            3218875824868,
+            3218875824869
+          ],
+          "slack": "1/4"
+        }
+      },
+      "question": {
+        "after_X": 124,
+        "cap": 28,
+        "delta": "1/3",
+        "epsilon_den": 8,
+        "n": 1,
+        "objective": "pair_and_both_S5_tests",
+        "origin": 5,
+        "problem": "C06/finite/v1",
+        "rank_one": 1,
+        "shift_100": -2,
+        "source": "synthetic",
+        "stride": 3
+      },
+      "rejected": [],
+      "review": {
+        "C1": true,
+        "S5_one_plus_q": false,
+        "S5_q": true,
+        "conclusion": "open",
+        "level": 5,
+        "missing_canonical_source": false,
+        "objective_met": false,
+        "q": "695244777559/500000000000",
+        "source": "synthetic",
+        "status": "verified",
+        "synthetic_C1": true
+      }
+    },
+    "C06-no-hit": {
+      "ns_produce_json_review": [
+        [
+          40216,
+          36528,
+          43742
+        ],
+        [
+          38472,
+          22372,
+          28033
+        ],
+        [
+          21461,
+          15990,
+          25036
+        ],
+        [
+          19617,
+          15138,
+          23554
+        ],
+        [
+          18655,
+          14798,
+          23253
+        ]
+      ],
+      "payload_bytes": 302,
+      "proof": {
+        "question": {
+          "after_X": 125,
+          "cap": 5,
+          "delta": "1/3",
+          "epsilon_den": 8,
+          "n": 1,
+          "objective": "pair_and_both_S5_tests",
+          "origin": 5,
+          "problem": "C06/finite/v1",
+          "rank_one": 1,
+          "shift_100": 100,
+          "source": "synthetic",
+          "stride": 3
+        },
+        "root": {
+          "conclusion": "no_admissible_level_in_range",
+          "objective_met": false,
+          "status": "verified"
+        }
+      },
+      "question": {
+        "after_X": 125,
+        "cap": 5,
+        "delta": "1/3",
+        "epsilon_den": 8,
+        "n": 1,
+        "objective": "pair_and_both_S5_tests",
+        "origin": 5,
+        "problem": "C06/finite/v1",
+        "rank_one": 1,
+        "shift_100": 100,
+        "source": "synthetic",
+        "stride": 3
+      },
+      "rejected": [],
+      "review": {
+        "conclusion": "no_admissible_level_in_range",
+        "objective_met": false,
+        "status": "verified"
+      }
+    },
+    "C06-right": {
+      "ns_produce_json_review": [
+        [
+          25859164,
+          69921,
+          56537514
+        ],
+        [
+          25814330,
+          70081,
+          56426897
+        ],
+        [
+          25993656,
+          71043,
+          56071230
+        ],
+        [
+          26174164,
+          70403,
+          56484033
+        ],
+        [
+          26748953,
+          85991,
+          61755537
+        ]
+      ],
+      "payload_bytes": 1344,
+      "proof": {
+        "energy": {
+          "at_X": true,
+          "events": 117,
+          "full": [
+            46126658832,
+            46126658833
+          ],
+          "grid": 1000000000000,
+          "initial": 27,
+          "level": 8,
+          "positive": [
+            46126658832,
+            46126658833
+          ]
+        },
+        "green": {
+          "background": "B_local - B_short",
+          "cutoff": 6,
+          "extra": 204946364620,
+          "fit": [
+            -3102245574024,
+            619098940584,
+            65621348672,
+            14292517826162,
+            -352355374849,
+            114287452579
+          ],
+          "floor_A": 13,
+          "full": "46126658833/1000000000000",
+          "grid": 1000000000000,
+          "level": 8,
+          "long": "local - short",
+          "order": 1,
+          "q": 969204054663,
+          "short_squared": 29601465,
+          "support": "A < mk <= x"
+        },
+        "pair": {
+          "K": 300,
+          "ambient": "Euclidean",
+          "diagonal": "49/50",
+          "established": false,
+          "even": {
+            "dim": 301,
+            "exceptional": "30049/50",
+            "lower": "-1/50"
+          },
+          "level": 8,
+          "odd": {
+            "dim": 300,
+            "lower": "-1/50"
+          },
+          "positive": [
+            46126658832,
+            46126658833
+          ],
+          "psi_slope": 1,
+          "shifted_lower": false,
+          "source": "synthetic",
+          "tolerance": true
+        },
+        "question": {
+          "after_X": 125,
+          "cap": 28,
+          "delta": "1/3",
+          "epsilon_den": 8,
+          "n": 1,
+          "objective": "pair_and_both_S5_tests",
+          "origin": 5,
+          "problem": "C06/finite/v1",
+          "rank_one": 1,
+          "shift_100": -2,
+          "source": "synthetic",
+          "stride": 3
+        },
+        "root": {
+          "C1": false,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "open",
+          "level": 8,
+          "missing_canonical_source": false,
+          "objective_met": false,
+          "q": "969204054663/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": false
+        },
+        "scale": {
+          "K": 300,
+          "X": 512,
+          "Y": 64,
+          "dim": 601,
+          "eta": "1/36",
+          "level": 8,
+          "log_Y": [
+            4158883083359,
+            4158883083360
+          ],
+          "slack": "1/4"
+        }
+      },
+      "question": {
+        "after_X": 125,
+        "cap": 28,
+        "delta": "1/3",
+        "epsilon_den": 8,
+        "n": 1,
+        "objective": "pair_and_both_S5_tests",
+        "origin": 5,
+        "problem": "C06/finite/v1",
+        "rank_one": 1,
+        "shift_100": -2,
+        "source": "synthetic",
+        "stride": 3
+      },
+      "rejected": [],
+      "review": {
+        "C1": false,
+        "S5_one_plus_q": true,
+        "S5_q": true,
+        "conclusion": "open",
+        "level": 8,
+        "missing_canonical_source": false,
+        "objective_met": false,
+        "q": "969204054663/1000000000000",
+        "source": "synthetic",
+        "status": "verified",
+        "synthetic_C1": false
+      }
+    },
+    "C06-split": {
+      "ns_produce_json_review": [
+        [
+          2806885778,
+          98144,
+          2615691378
+        ],
+        [
+          2771261436,
+          139541,
+          2624813319
+        ],
+        [
+          2756856315,
+          94226,
+          2617355499
+        ],
+        [
+          2759368424,
+          103334,
+          2647905786
+        ],
+        [
+          2774975503,
+          101681,
+          2612741482
+        ]
+      ],
+      "payload_bytes": 1349,
+      "proof": {
+        "energy": {
+          "at_X": false,
+          "events": 2526,
+          "full": [
+            4381728563,
+            4381728564
+          ],
+          "grid": 1000000000000,
+          "initial": 160,
+          "level": 28,
+          "positive": [
+            4381525358,
+            4381525359
+          ]
+        },
+        "green": {
+          "background": "B_local - B_short",
+          "cutoff": 57,
+          "extra": 10989153208,
+          "fit": [
+            -6166304341504,
+            916725752069,
+            8031014868,
+            214288581631195,
+            1353108077049,
+            -145593123911
+          ],
+          "floor_A": 219,
+          "full": "1095432141/250000000000",
+          "grid": 1000000000000,
+          "level": 28,
+          "long": "local - short",
+          "order": 1,
+          "q": 271897180877,
+          "short_squared": 7461040,
+          "support": "A < mk <= x"
+        },
+        "pair": {
+          "K": 1973,
+          "ambient": "Euclidean",
+          "diagonal": "2",
+          "established": true,
+          "even": {
+            "dim": 1974,
+            "exceptional": "3948",
+            "lower": "1"
+          },
+          "level": 28,
+          "odd": {
+            "dim": 1973,
+            "lower": "1"
+          },
+          "positive": [
+            4381525358,
+            4381525359
+          ],
+          "psi_slope": 1,
+          "shifted_lower": true,
+          "source": "synthetic",
+          "tolerance": true
+        },
+        "question": {
+          "after_X": 125,
+          "cap": 28,
+          "delta": "1/3",
+          "epsilon_den": 32,
+          "n": 1,
+          "objective": "pair_and_both_S5_tests",
+          "origin": 28,
+          "problem": "C06/finite/v1",
+          "rank_one": 1,
+          "shift_100": 100,
+          "source": "synthetic",
+          "stride": 3
+        },
+        "root": {
+          "C1": true,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "finite_joint_bound",
+          "level": 28,
+          "missing_canonical_source": false,
+          "objective_met": true,
+          "q": "271897180877/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "scale": {
+          "K": 1973,
+          "X": 21952,
+          "Y": 784,
+          "dim": 3947,
+          "eta": "1/36",
+          "level": 28,
+          "log_Y": [
+            6664409020350,
+            6664409020351
+          ],
+          "slack": "1/4"
+        }
+      },
+      "question": {
+        "after_X": 125,
+        "cap": 28,
+        "delta": "1/3",
+        "epsilon_den": 32,
+        "n": 1,
+        "objective": "pair_and_both_S5_tests",
+        "origin": 28,
+        "problem": "C06/finite/v1",
+        "rank_one": 1,
+        "shift_100": 100,
+        "source": "synthetic",
+        "stride": 3
+      },
+      "rejected": [],
+      "review": {
+        "C1": true,
+        "S5_one_plus_q": true,
+        "S5_q": true,
+        "conclusion": "finite_joint_bound",
+        "level": 28,
+        "missing_canonical_source": false,
+        "objective_met": true,
+        "q": "271897180877/1000000000000",
+        "source": "synthetic",
+        "status": "verified",
+        "synthetic_C1": true
+      }
+    },
+    "C06-upgrade": {
+      "ns_produce_json_review": [
+        [
+          25767673,
+          71744,
+          58251638
+        ],
+        [
+          25634523,
+          73248,
+          56310809
+        ],
+        [
+          25783472,
+          73688,
+          56792502
+        ],
+        [
+          25725965,
+          71905,
+          56810175
+        ],
+        [
+          25678976,
+          76013,
+          56305428
+        ]
+      ],
+      "payload_bytes": 1323,
+      "proof": {
+        "energy": {
+          "at_X": true,
+          "events": 117,
+          "full": [
+            46126658832,
+            46126658833
+          ],
+          "grid": 1000000000000,
+          "initial": 27,
+          "level": 8,
+          "positive": [
+            46126658832,
+            46126658833
+          ]
+        },
+        "green": {
+          "background": "B_local - B_short",
+          "cutoff": 6,
+          "extra": 204946364620,
+          "fit": [
+            -3102245574024,
+            619098940584,
+            65621348672,
+            14292517826162,
+            -352355374849,
+            114287452579
+          ],
+          "floor_A": 13,
+          "full": "46126658833/1000000000000",
+          "grid": 1000000000000,
+          "level": 8,
+          "long": "local - short",
+          "order": 1,
+          "q": 969204054663,
+          "short_squared": 29601465,
+          "support": "A < mk <= x"
+        },
+        "pair": {
+          "K": 300,
+          "ambient": "Euclidean",
+          "diagonal": "2",
+          "established": true,
+          "even": {
+            "dim": 301,
+            "exceptional": "602",
+            "lower": "1"
+          },
+          "level": 8,
+          "odd": {
+            "dim": 300,
+            "lower": "1"
+          },
+          "positive": [
+            46126658832,
+            46126658833
+          ],
+          "psi_slope": 1,
+          "shifted_lower": true,
+          "source": "synthetic",
+          "tolerance": true
+        },
+        "question": {
+          "after_X": 125,
+          "cap": 28,
+          "delta": "1/3",
+          "epsilon_den": 8,
+          "n": 1,
+          "objective": "pair_and_both_S5_tests",
+          "origin": 5,
+          "problem": "C06/finite/v1",
+          "rank_one": 1,
+          "shift_100": 100,
+          "source": "canonical",
+          "stride": 3
+        },
+        "root": {
+          "C1": null,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "open",
+          "level": 8,
+          "missing_canonical_source": true,
+          "objective_met": false,
+          "q": "969204054663/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "scale": {
+          "K": 300,
+          "X": 512,
+          "Y": 64,
+          "dim": 601,
+          "eta": "1/36",
+          "level": 8,
+          "log_Y": [
+            4158883083359,
+            4158883083360
+          ],
+          "slack": "1/4"
+        }
+      },
+      "question": {
+        "after_X": 125,
+        "cap": 28,
+        "delta": "1/3",
+        "epsilon_den": 8,
+        "n": 1,
+        "objective": "pair_and_both_S5_tests",
+        "origin": 5,
+        "problem": "C06/finite/v1",
+        "rank_one": 1,
+        "shift_100": 100,
+        "source": "canonical",
+        "stride": 3
+      },
+      "rejected": [],
+      "review": {
+        "C1": null,
+        "S5_one_plus_q": true,
+        "S5_q": true,
+        "conclusion": "open",
+        "level": 8,
+        "missing_canonical_source": true,
+        "objective_met": false,
+        "q": "969204054663/1000000000000",
+        "source": "synthetic",
+        "status": "verified",
+        "synthetic_C1": true
+      }
+    }
+  },
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "protocol": "peer-panel/v1",
+  "python": "3.12.3",
+  "samples": 5,
+  "sha256": {
+    "b07/peer.py": "6d42344f8b746ebcb85f7ccc2c3e1a74dc07232f6a57ce3a996932a5729fd192",
+    "b11/peer.py": "6125e6d8b9abc3ef02977a4dd42ad64eb15a10e339453087d470e7da88ed79fb",
+    "c06/green.py": "e89b69e7041e957529c668c78ffb5889488c4f3d2c2de3a6aa854ed71b7e2036",
+    "c06/peer.py": "e93eef839c40b837d79febbf9d94539fc0f2afcad9a37fa3b78e7824783d6971",
+    "c06/window.py": "2ef4341ed7e0e84f7320a74f5a7e9c170783253d77567f21b8f79b01e1e1dd49",
+    "panel.py": "ca73438aa4263642f0382db35eac2888fbef578ca428deb0d0dc345062d0fe1e",
+    "run.py": "0af98a5a997539b222fd40551f53d5a1d9b7112b7eec0ce59e12daf086bb201b",
+    "z3bridge.py": "4b76a4f4e8e43fd23d4278e994dd34a1c66853ed28f66119c2358485fce95e2c"
+  },
+  "system": "Linux",
+  "versions": {
+    "flint": "0.9.0",
+    "sympy": "1.14.0",
+    "z3": "4.13.3.0"
+  },
+  "warmups": 1
+}

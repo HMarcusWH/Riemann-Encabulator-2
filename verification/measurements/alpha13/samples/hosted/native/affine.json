@@ -1,0 +1,358 @@
+{
+  "results": [
+    {
+      "n": 3,
+      "shape": [
+        6,
+        6
+      ],
+      "certificate_sha256": "79c41352b79eb2dc5c4f14c250692a91c6f1105f360d32e96f17933cc339d64f",
+      "warm": {
+        "wall_ns": {
+          "base": [
+            260243,
+            249186,
+            270388,
+            237328,
+            260042,
+            235525,
+            243888,
+            236617,
+            234734,
+            236406,
+            234944,
+            236307,
+            235005,
+            235034,
+            235365,
+            234353
+          ],
+          "candidate": [
+            250558,
+            308155,
+            244078,
+            240302,
+            237108,
+            236286,
+            235495,
+            237988,
+            243588,
+            235555,
+            256587,
+            237368,
+            258610,
+            236266,
+            254494,
+            236326
+          ]
+        },
+        "wall_ns_paired_speedup": 0.994512371835998,
+        "wall_ns_wins": 5
+      },
+      "cold": {
+        "wall_ns": {
+          "base": [
+            28921565,
+            28540741,
+            28612178,
+            28495391,
+            28586659,
+            28794914,
+            28647802,
+            28543174
+          ],
+          "candidate": [
+            28506549,
+            28460289,
+            28457464,
+            28348411,
+            29250781,
+            29173395,
+            28599930,
+            28657236
+          ]
+        },
+        "wall_ns_paired_speedup": 1.002250333119898,
+        "wall_ns_wins": 5
+      },
+      "rejections": {
+        "objective": "wrong support or cost",
+        "lower_bound": "wrong bound",
+        "directions": "wrong directions",
+        "kernel": "a kernel vector is not annihilated",
+        "minor": "minor indices invalid",
+        "rhs_0": "affine input mismatch",
+        "rhs_3": "affine input mismatch",
+        "rhs_5": "affine input mismatch"
+      }
+    },
+    {
+      "n": 4,
+      "shape": [
+        36,
+        24
+      ],
+      "certificate_sha256": "567519b4b8f8aaa10ab25bcd050bae624aeef708d7ea2af3a75f0f96fd433743",
+      "warm": {
+        "wall_ns": {
+          "base": [
+            885685,
+            894209,
+            877273,
+            885255,
+            908540,
+            877634,
+            873638,
+            896512,
+            891695,
+            877183,
+            889071,
+            931555,
+            904193,
+            953367,
+            890393,
+            875090
+          ],
+          "candidate": [
+            885506,
+            899576,
+            866186,
+            881910,
+            888069,
+            884794,
+            885425,
+            871585,
+            901058,
+            879216,
+            894268,
+            876752,
+            887298,
+            881309,
+            887188,
+            876943
+          ]
+        },
+        "wall_ns_paired_speedup": 1.0019073409506951,
+        "wall_ns_wins": 9
+      },
+      "cold": {
+        "wall_ns": {
+          "base": [
+            28948275,
+            29257541,
+            29254467,
+            29158062,
+            29248487,
+            29415720,
+            29182539,
+            29260566
+          ],
+          "candidate": [
+            29275739,
+            29377042,
+            29219474,
+            29281518,
+            30239031,
+            29367997,
+            29321879,
+            29356931
+          ]
+        },
+        "wall_ns_paired_speedup": 0.9958579943840644,
+        "wall_ns_wins": 2
+      },
+      "rejections": {
+        "objective": "wrong support or cost",
+        "lower_bound": "wrong bound",
+        "directions": "wrong directions",
+        "kernel": "a kernel vector is not annihilated",
+        "minor": "minor indices invalid",
+        "singular": "the minor is singular",
+        "rhs_0": "affine input mismatch",
+        "rhs_18": "affine input mismatch",
+        "rhs_35": "affine input mismatch"
+      }
+    },
+    {
+      "n": 5,
+      "shape": [
+        240,
+        120
+      ],
+      "certificate_sha256": "29ef389c6d5301a567f88eeadb1913e454ebcac6f0215b4da55bee2e5c60d836",
+      "warm": {
+        "wall_ns": {
+          "base": [
+            4991727,
+            4962434,
+            4930937,
+            4957996,
+            4914541,
+            4899799,
+            4913119,
+            4916504,
+            4906850,
+            4983615,
+            4941172,
+            4954592,
+            4956885,
+            4963525,
+            5033430,
+            4981101
+          ],
+          "candidate": [
+            4986460,
+            4908642,
+            4937505,
+            4982153,
+            4934271,
+            4905418,
+            4977777,
+            4918527,
+            4933750,
+            4926890,
+            4938648,
+            4939018,
+            4991877,
+            5051348,
+            4945658,
+            4991989
+          ]
+        },
+        "wall_ns_paired_speedup": 0.9987621526827825,
+        "wall_ns_wins": 6
+      },
+      "cold": {
+        "wall_ns": {
+          "base": [
+            34159724,
+            34288819,
+            34024741,
+            34126654,
+            33869526,
+            34581951,
+            34330651,
+            34565996
+          ],
+          "candidate": [
+            34112132,
+            33950388,
+            34178071,
+            40606796,
+            34615802,
+            34731536,
+            34314317,
+            34604866
+          ]
+        },
+        "wall_ns_paired_speedup": 0.997284927416024,
+        "wall_ns_wins": 3
+      },
+      "rejections": {
+        "objective": "wrong support or cost",
+        "lower_bound": "wrong bound",
+        "directions": "wrong directions",
+        "kernel": "a kernel vector is not annihilated",
+        "minor": "minor indices invalid",
+        "singular": "the minor is singular",
+        "rhs_0": "affine input mismatch",
+        "rhs_120": "affine input mismatch",
+        "rhs_239": "affine input mismatch"
+      }
+    },
+    {
+      "n": 6,
+      "shape": [
+        1800,
+        720
+      ],
+      "certificate_sha256": "e0d09e2b15e0f12cb3d4733fac10e4e7b5690761fdaa064fce95480fcfea6866",
+      "warm": {
+        "wall_ns": {
+          "base": [
+            34866980,
+            37092687,
+            35540186,
+            49878850,
+            45123357,
+            37155572,
+            35031118,
+            44944447,
+            52656648,
+            38074608,
+            34989235,
+            37191145,
+            35048414,
+            39047264,
+            36167652,
+            37194049
+          ],
+          "candidate": [
+            35625274,
+            37880555,
+            34977066,
+            36317488,
+            34986461,
+            34900691,
+            35144930,
+            35069877,
+            35246994,
+            35327455,
+            34893411,
+            34914623,
+            35136376,
+            35091469,
+            35224390,
+            35144619
+          ]
+        },
+        "wall_ns_paired_speedup": 1.0614613409257596,
+        "wall_ns_wins": 12
+      },
+      "cold": {
+        "wall_ns": {
+          "base": [
+            67449997,
+            68393669,
+            66956532,
+            69016689,
+            67707155,
+            67416667,
+            67611210,
+            66957404
+          ],
+          "candidate": [
+            67885584,
+            67260831,
+            66960319,
+            68511828,
+            66503749,
+            66849031,
+            66591422,
+            66640957
+          ]
+        },
+        "wall_ns_paired_speedup": 1.0079301367395939,
+        "wall_ns_wins": 6
+      },
+      "rejections": {
+        "objective": "wrong support or cost",
+        "lower_bound": "wrong bound",
+        "directions": "wrong directions",
+        "kernel": "a kernel vector is not annihilated",
+        "minor": "minor indices invalid",
+        "singular": "the minor is singular",
+        "rhs_0": "affine input mismatch",
+        "rhs_900": "affine input mismatch",
+        "rhs_1799": "affine input mismatch"
+      }
+    }
+  ],
+  "native_sha256": "c7c4bcab67da8c5765b7a791c6512c1f1866e649b142af98635e9a2611227358",
+  "checker_sha256": {
+    "base": "4a1b0db4ce3f8cc2a0c248c02779548d799c8bfb909aa1a0b1e9e90617540a47",
+    "candidate": "4a1b0db4ce3f8cc2a0c248c02779548d799c8bfb909aa1a0b1e9e90617540a47"
+  },
+  "baseline": "312cd70ce7b1c7e50c802fd6eb198ad41b45606b",
+  "python": "3.12.16"
+}

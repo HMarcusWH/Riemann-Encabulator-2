@@ -1,0 +1,211 @@
+{
+  "cases": {
+    "delayed": {
+      "differential_nonzeros": 3,
+      "filtered_lifts": {
+        "checked_solve_median_us": 7249.2,
+        "construct_work": 6158,
+        "distinct_matrices": 55,
+        "evidence_bytes": 3831,
+        "matrix_queries": 263,
+        "replay_median_us": 10430.9,
+        "replay_peak_rss_kib": 24960,
+        "replay_units": 82,
+        "replay_work": 6158,
+        "requests": 5,
+        "solve_peak_rss_kib": 6412
+      },
+      "filtered_page_ranks": {
+        "checked_solve_median_us": 1128.4,
+        "construct_work": 914,
+        "distinct_matrices": 6,
+        "evidence_bytes": 896,
+        "matrix_queries": 8,
+        "replay_median_us": 2271.5,
+        "replay_peak_rss_kib": 24744,
+        "replay_units": 155,
+        "replay_work": 946,
+        "requests": 1,
+        "solve_peak_rss_kib": 6316
+      },
+      "generators": 4,
+      "goal_sha256": "9f674f9d768aa40967371adaa33674c5b3680ba0ed24b8185c332d4436c20c87",
+      "page_ranks": [
+        1,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "dense": {
+      "differential_nonzeros": 25,
+      "filtered_lifts": {
+        "checked_solve_median_us": 98479.1,
+        "construct_work": 270535,
+        "distinct_matrices": 311,
+        "evidence_bytes": 46805,
+        "matrix_queries": 1491,
+        "replay_median_us": 643213.5,
+        "replay_peak_rss_kib": 25132,
+        "replay_units": 843,
+        "replay_work": 270535,
+        "requests": 10,
+        "solve_peak_rss_kib": 7180
+      },
+      "filtered_page_ranks": {
+        "checked_solve_median_us": 1601.8,
+        "construct_work": 3887,
+        "distinct_matrices": 30,
+        "evidence_bytes": 2292,
+        "matrix_queries": 35,
+        "replay_median_us": 3109.8,
+        "replay_peak_rss_kib": 25088,
+        "replay_units": 1444,
+        "replay_work": 4089,
+        "requests": 1,
+        "solve_peak_rss_kib": 6432
+      },
+      "generators": 10,
+      "goal_sha256": "247c43280a3aae6fe960dbfdd628c2382060c7fd4ecfc1634cc0589a81a532cb",
+      "page_ranks": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    "sparse": {
+      "differential_nonzeros": 4,
+      "filtered_lifts": {
+        "checked_solve_median_us": 22730.8,
+        "construct_work": 71848,
+        "distinct_matrices": 162,
+        "evidence_bytes": 18565,
+        "matrix_queries": 520,
+        "replay_median_us": 181204.1,
+        "replay_peak_rss_kib": 25072,
+        "replay_units": 331,
+        "replay_work": 71848,
+        "requests": 4,
+        "solve_peak_rss_kib": 7172
+      },
+      "filtered_page_ranks": {
+        "checked_solve_median_us": 1354.4,
+        "construct_work": 2550,
+        "distinct_matrices": 25,
+        "evidence_bytes": 1320,
+        "matrix_queries": 29,
+        "replay_median_us": 2566.4,
+        "replay_peak_rss_kib": 24816,
+        "replay_units": 1259,
+        "replay_work": 2801,
+        "requests": 1,
+        "solve_peak_rss_kib": 6452
+      },
+      "generators": 10,
+      "goal_sha256": "90fe68a014ccb126b5127078bcb341b2f00203b7864fa8364c22ff22d0bae237",
+      "page_ranks": [
+        0,
+        1,
+        3,
+        0
+      ]
+    },
+    "tied": {
+      "differential_nonzeros": 8,
+      "filtered_lifts": {
+        "checked_solve_median_us": 3922.9,
+        "construct_work": 6271,
+        "distinct_matrices": 24,
+        "evidence_bytes": 2259,
+        "matrix_queries": 59,
+        "replay_median_us": 11817.3,
+        "replay_peak_rss_kib": 24944,
+        "replay_units": 51,
+        "replay_work": 6271,
+        "requests": 2,
+        "solve_peak_rss_kib": 6352
+      },
+      "filtered_page_ranks": {
+        "checked_solve_median_us": 1176.2,
+        "construct_work": 1132,
+        "distinct_matrices": 2,
+        "evidence_bytes": 639,
+        "matrix_queries": 3,
+        "replay_median_us": 2435.8,
+        "replay_peak_rss_kib": 24744,
+        "replay_units": 624,
+        "replay_work": 1202,
+        "requests": 1,
+        "solve_peak_rss_kib": 6280
+      },
+      "generators": 8,
+      "goal_sha256": "dbe52068aadf312996e0adc35a0b62b4ea3712cc2d37508766f2a2284ec25fc7",
+      "page_ranks": [
+        3,
+        0
+      ]
+    },
+    "zero": {
+      "differential_nonzeros": 0,
+      "filtered_lifts": {
+        "checked_solve_median_us": 3759.3,
+        "construct_work": 9838,
+        "distinct_matrices": 60,
+        "evidence_bytes": 3812,
+        "matrix_queries": 122,
+        "replay_median_us": 20008.6,
+        "replay_peak_rss_kib": 24948,
+        "replay_units": 68,
+        "replay_work": 9838,
+        "requests": 1,
+        "solve_peak_rss_kib": 6728
+      },
+      "filtered_page_ranks": {
+        "checked_solve_median_us": 1130.1,
+        "construct_work": 1275,
+        "distinct_matrices": 13,
+        "evidence_bytes": 793,
+        "matrix_queries": 15,
+        "replay_median_us": 2354.0,
+        "replay_peak_rss_kib": 24960,
+        "replay_units": 654,
+        "replay_work": 1305,
+        "requests": 1,
+        "solve_peak_rss_kib": 6372
+      },
+      "generators": 8,
+      "goal_sha256": "eb1fc046a17d07767d586a47f77f51eab3926204c32ae3b3e25600539758dee9",
+      "page_ranks": [
+        0
+      ]
+    }
+  },
+  "measurement": {
+    "architecture": "x86_64",
+    "bytes": "Sum of canonical UTF-8 evidence envelopes including one newline per envelope.",
+    "limits": {
+      "construct_work": 10000000,
+      "max_attempts": 1,
+      "max_bits": 65536,
+      "replay_work": 10000000
+    },
+    "matrices": "Untimed Python trace counts Span.rank prefix queries for ranks and reduced calls for lifts. Distinct ordered rational matrices include shape, except empty lift inputs whose unavailable row count is recorded as null.",
+    "memory": "KiB. Largest Linux VmHWM sampled 25 ms after launching each solve with output held in a separate untimed run. Replay uses worker VmHWM through timed checks including interpreter and batch. Neither metric sums process peaks.",
+    "mode": "auto",
+    "python": "3.12.16",
+    "repeats": 7,
+    "scope": "One rank schedule versus individual lift requests from page 0 through first stability inclusive. Shared objectives are page dimensions and outgoing ranks. Lifts also supply representatives and maps. No automatic route change.",
+    "solver_sha256": "5c3c886793bc0d4ebafb65c19d216347994f0f0e3c6abdd2618745c3a20a7127",
+    "system": "Linux",
+    "timing": "Median wall microseconds after one warm-up per route. Checked solve includes CLI startup, construction, native replay and JSON output. Independent Python replay uses check_solver.check on decoded inputs in a warmed, isolated process.",
+    "work": "Sum of minimum successful native per-request construction and replay limits by binary search with the other limit fixed. Independent replay_units are checker charges. Unit scales differ by method."
+  }
+}

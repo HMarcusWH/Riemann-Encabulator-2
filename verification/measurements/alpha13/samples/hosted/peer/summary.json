@@ -1,0 +1,185 @@
+{
+  "catalogue": {
+    "entries": 60,
+    "planned": 480,
+    "sources": 88,
+    "tasks": 34
+  },
+  "line_counts": {
+    "B07": {
+      "control_spans": 26,
+      "nonblank_noncomment": 193,
+      "physical": 216
+    },
+    "B11": {
+      "control_spans": 12,
+      "nonblank_noncomment": 130,
+      "physical": 153
+    },
+    "C06": {
+      "control_spans": 20,
+      "nonblank_noncomment": 358,
+      "physical": 423
+    },
+    "Z3": {
+      "control_spans": 0,
+      "nonblank_noncomment": 37,
+      "physical": 44
+    },
+    "measurement": {
+      "control_spans": 0,
+      "nonblank_noncomment": 551,
+      "physical": 620
+    },
+    "server": {
+      "control_spans": 0,
+      "nonblank_noncomment": 26,
+      "physical": 35
+    },
+    "tests": {
+      "control_spans": 0,
+      "nonblank_noncomment": 244,
+      "physical": 289
+    }
+  },
+  "observations": {
+    "B07-product-0": {
+      "median_ms": [
+        3.741,
+        0.0565,
+        15.4363
+      ],
+      "proof_bytes": 692
+    },
+    "B07-product-1": {
+      "median_ms": [
+        3.7225,
+        0.0575,
+        15.4012
+      ],
+      "proof_bytes": 692
+    },
+    "B07-product-2": {
+      "median_ms": [
+        3.8089,
+        0.0578,
+        15.4418
+      ],
+      "proof_bytes": 695
+    },
+    "B07-product-3": {
+      "median_ms": [
+        3.7136,
+        0.0566,
+        15.3627
+      ],
+      "proof_bytes": 692
+    },
+    "B07-sum-0": {
+      "median_ms": [
+        3.9612,
+        0.0598,
+        15.7966
+      ],
+      "proof_bytes": 692
+    },
+    "B07-sum-1": {
+      "median_ms": [
+        4.0352,
+        0.0692,
+        16.0326
+      ],
+      "proof_bytes": 692
+    },
+    "B07-sum-2": {
+      "median_ms": [
+        4.0577,
+        0.0589,
+        16.2105
+      ],
+      "proof_bytes": 695
+    },
+    "B07-sum-3": {
+      "median_ms": [
+        4.1077,
+        0.0593,
+        16.1559
+      ],
+      "proof_bytes": 695
+    },
+    "B11-default": {
+      "median_ms": [
+        21.2449,
+        0.0411,
+        3.5055
+      ],
+      "proof_bytes": 713
+    },
+    "B11-later": {
+      "median_ms": [
+        21.2005,
+        0.0384,
+        3.3696
+      ],
+      "proof_bytes": 714
+    },
+    "B11-missing": {
+      "median_ms": [
+        4.1333,
+        0.0282,
+        0.0297
+      ],
+      "proof_bytes": 262
+    },
+    "C06-default": {
+      "median_ms": [
+        25.767,
+        0.072,
+        57.008
+      ],
+      "proof_bytes": 1337
+    },
+    "C06-left": {
+      "median_ms": [
+        6.565,
+        0.0685,
+        13.4938
+      ],
+      "proof_bytes": 1343
+    },
+    "C06-no-hit": {
+      "median_ms": [
+        0.0215,
+        0.016,
+        0.025
+      ],
+      "proof_bytes": 302
+    },
+    "C06-right": {
+      "median_ms": [
+        25.9937,
+        0.0704,
+        56.484
+      ],
+      "proof_bytes": 1344
+    },
+    "C06-split": {
+      "median_ms": [
+        2771.2614,
+        0.1017,
+        2617.3555
+      ],
+      "proof_bytes": 1349
+    },
+    "C06-upgrade": {
+      "median_ms": [
+        25.726,
+        0.0732,
+        56.7925
+      ],
+      "proof_bytes": 1323
+    }
+  },
+  "samples": 5,
+  "substitutions": 44
+}
