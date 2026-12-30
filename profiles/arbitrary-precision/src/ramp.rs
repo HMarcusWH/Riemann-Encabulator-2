@@ -60,7 +60,9 @@ pub struct Logs {
     unit: Z,
 }
 impl Default for Logs {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 impl Logs {
     /// Allocate the fixed reduction table once per stream.
@@ -72,15 +74,21 @@ impl Logs {
     }
     /// Enclose ln(x) in units of 2^-192. The same domain as the
     /// integer event stream makes the absolute rounding allowance uniform.
-    pub fn integer(&self, x: u64) -> Result<(Z,Z), Error> {
-        if !(1..1<<26).contains(&x) {return Err(Error::Domain)}
-        let l=self.at(x,0);
-        let h=&l+LOG_ERROR;
-        Ok((l,h))
+    pub fn integer(&self, x: u64) -> Result<(Z, Z), Error> {
+        if !(1..1 << 26).contains(&x) {
+            return Err(Error::Domain);
+        }
+        let l = self.at(x, 0);
+        let h = &l + LOG_ERROR;
+        Ok((l, h))
     }
     /// Recompute both endpoints at the original argument.
-    pub fn review_integer(&self,x:u64, endpoints:&(Z,Z))->Result<(),Error>{
-        if self.integer(x)?==*endpoints {Ok(())}else{Err(Error::Mismatch)}
+    pub fn review_integer(&self, x: u64, endpoints: &(Z, Z)) -> Result<(), Error> {
+        if self.integer(x)? == *endpoints {
+            Ok(())
+        } else {
+            Err(Error::Mismatch)
+        }
     }
     fn at(&self, x: u64, shift: usize) -> Z {
         let exponent = x.ilog2() as usize;
@@ -110,7 +118,7 @@ impl Logs {
         ];
         for (i, (a, b)) in bern.into_iter().enumerate() {
             let k = 2 * (i + 1);
-            y += (&self.unit * a).div_floor(&(Z::from(b) * k << (10 * k)));
+            y += (&self.unit * a).div_floor(&((Z::from(b) * k) << (10 * k)));
         }
         y
     }
@@ -151,7 +159,7 @@ impl State<'_> {
         }
         let high_b = &self.b + self.count * LOG_ERROR;
         let primitive = |d: &Z, b: &Z, other: &Z| {
-            (((d + t).pow(2) + t * t) * x >> (P + shift)) + ((b * d * d) >> (2 * P))
+            ((((d + t).pow(2) + t * t) * x) >> (P + shift)) + ((b * d * d) >> (2 * P))
                 - ((((other * other) << shift) / x) >> P)
         };
         Ok(Endpoint {

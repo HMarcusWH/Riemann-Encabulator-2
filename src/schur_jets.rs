@@ -208,9 +208,9 @@ fn check_coefficients(
     for (degree, &value) in values.iter().enumerate() {
         for (row, &expected) in block(series.couplings, degree, order).iter().enumerate() {
             let mut coefficient = Q::ZERO;
-            for i in 0..=degree {
+            for (i, &matrix) in series.matrices[..=degree].iter().enumerate() {
                 coefficient = coefficient.checked_add(row_product(
-                    series.matrices[i],
+                    matrix,
                     row,
                     block(responses, degree - i, order),
                 )?)?;
@@ -264,9 +264,9 @@ pub fn schur_series_into(
         let current = &mut remaining[..order];
         for (row, slot) in rhs.iter_mut().enumerate() {
             let mut value = block(series.couplings, degree, order)[row];
-            for i in 1..=degree {
+            for (i, &matrix) in series.matrices[..=degree].iter().enumerate().skip(1) {
                 value = value.checked_sub(row_product(
-                    series.matrices[i],
+                    matrix,
                     row,
                     block(previous, degree - i, order),
                 )?)?;

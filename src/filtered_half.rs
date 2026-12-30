@@ -43,7 +43,7 @@ impl<'a> FilteredHalfBasis<'a> {
     /// The half-aperture inertia predicted by the finite parity decomposition.
     pub const fn expected_inertia(self) -> Inertia {
         let even_parameters = self.degree / 2 + 1;
-        let odd_parameters = (self.degree + 1) / 2;
+        let odd_parameters = self.degree.div_ceil(2);
         match self.parity {
             Parity::Even => Inertia {
                 positive: even_parameters,
