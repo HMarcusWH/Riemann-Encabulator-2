@@ -6,6 +6,7 @@ mod contracted;
 mod indexed;
 pub(crate) mod integral;
 mod lift;
+mod roles;
 mod search;
 mod types;
 use crate::{array, digest, exact, Res};

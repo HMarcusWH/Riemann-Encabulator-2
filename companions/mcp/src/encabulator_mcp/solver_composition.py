@@ -347,6 +347,8 @@ def _leaf(module, op, args):
     try:
         if (module, op) == ("solver", "solve"):
             solver_preflight(args["goal"])
+        elif (module, op) == ("shtuka", "solve") and args.get("operation") == "moment_observations":
+            return native(module, op, args)
         elif module != "composition" or op not in ("capabilities", "plan", "solve", "check", "continue", "solve_adaptive"):
             raise ToolFailure(Code.INVALID, "Unsupported composition operation")
         return native(module, op, args)
@@ -435,7 +437,11 @@ def _execute(action, request, proof=None, *, include_transport=False, checkpoint
     if adaptive and (request["policy"]["version"] != 2 or
                      request["objects"][request["subject"]]["kind"] != "rational_panels"):
         raise ToolFailure(Code.INVALID, "Adaptive search requires a version 2 rational_panels request")
-    lean = os.environ.get("ENCABULATOR_LEAN") if request["objective"].get("formal") else None
+    kind = request["objects"].get(request["subject"], {}).get("kind")
+    child = kind in ("lag_tail", "integral_moment_lift")
+    lean = os.environ.get("ENCABULATOR_LEAN") if request["objective"].get("formal") or child else None
+    if child and action != "plan" and not lean:
+        raise ToolFailure(Code.UNAVAILABLE, "This composition requires its original formal child and the pinned Lean compiler.")
     pin = _digest(request)
     try:
         if action == "check":

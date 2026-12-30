@@ -1,0 +1,61 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "centered_observations",
+      "version": 1,
+      "data": {
+        "nodes": [
+          1,
+          2,
+          4
+        ],
+        "masses": [
+          "1",
+          "2",
+          "1"
+        ],
+        "center": 2,
+        "through": 2
+      },
+      "target": {
+        "field": "full_rank",
+        "relation": "eq",
+        "value": true
+      }
+    }
+  },
+  "objective": {
+    "predicate": "weighted_flag_transport",
+    "scope": "finite_ordered_nodes",
+    "quantifiers": [
+      "one_observation_map",
+      "every_requested_order"
+    ],
+    "required_rule": "centered_observations_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_binomial_basis",
+      "a13_flag_equivalence",
+      "a13_moment_observations",
+      "calc_energy_moment",
+      "centered_observations_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

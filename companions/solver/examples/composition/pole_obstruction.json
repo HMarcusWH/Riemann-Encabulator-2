@@ -1,0 +1,58 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "pole_obstruction",
+      "version": 1,
+      "data": {
+        "rate": "7/8",
+        "weight": "16/5",
+        "shift": "1/8",
+        "theta": "5/8",
+        "c": "1",
+        "L": "2",
+        "continuation": "complete_exp_sum"
+      },
+      "target": {
+        "field": "conditional",
+        "relation": "eq",
+        "value": true
+      }
+    }
+  },
+  "objective": {
+    "predicate": "conditional_incompatibility",
+    "scope": "named_transform",
+    "quantifiers": [
+      "given_function",
+      "all_tolerances",
+      "arbitrarily_late_windows"
+    ],
+    "required_rule": "pole_obstruction_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_landau_premises",
+      "calc_analytic_obstruction",
+      "calc_analytic_poles",
+      "calc_energy_moment",
+      "calc_transform_apply",
+      "pole_obstruction_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

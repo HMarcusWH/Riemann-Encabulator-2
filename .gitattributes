@@ -36,3 +36,7 @@ research/recurrence-benchmarks/**/*.json linguist-generated=true
 research/recurrence-benchmarks/**/*.sha256 text eol=lf
 research/recurrence-benchmarks/**/*.sh text eol=lf
 research/recurrence-benchmarks/**/*.gz binary
+
+# Keep qualification plans identical across Linux and Windows.
+qa/calculus/*.csv text eol=lf
+qa/calculus/interface-plan.csv linguist-generated=true

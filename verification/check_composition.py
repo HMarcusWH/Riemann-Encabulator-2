@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = ROOT / "companions/solver/data"
 REGISTRY = json.loads((DATA / "composition.json").read_bytes())
+CALCULUS = json.loads((DATA / "calculus_roles.json").read_bytes())
 ALPHA12_REGISTRY = "865ce5e2fa6b83e1f53baeefab0f233f3494113f3f3f8f958d088c25d2bac9f8"
 CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
@@ -119,7 +120,10 @@ def validate(req, *, _derive=None):
          "unapproved rule policy")
     need(names(p["allowed_operations"]) <= {k for r in rules for k in r["requires"]} and
          names(p.get("preferred_strategies",[])) <= {r["strategy"] for r in rules}, "unknown operation or hint")
-    if kind in LINEAR:
+    if kind in CALCULUS:
+        need(p["version"] == 2, "calculus requires policy 2")
+        load("calculus_roles").validate(s, CALCULUS[kind], rules[0], o, load("check_solver_calculus"))
+    elif kind in LINEAR:
         load("check_composition_lift").compile_system(s)
     elif kind=="contracted_convergence":
         fields(s,"kind source target grading")
@@ -216,7 +220,9 @@ def options(req,s):
         if r["kind"] != s["kind"]:
             continue
         derived=s["kind"]=="contracted_convergence"
-        need(r["predicate"] == o["predicate"] and r["binding"] == ("derived_from_source" if derived else "identical_subject")
+        roles = CALCULUS.get(s["kind"])
+        binding = "calculus_roles_v1" if roles else "derived_from_source" if derived else "identical_subject"
+        need(r["predicate"] == o["predicate"] and r["binding"] == binding
              and set(r["projections"]) == {item[0] for item in r["slots"][:-1]}, "invalid rule signature")
         missing = []
         if derived and r["strategy"]=="projected_refutation" and s["source"].get("assembly")!="direct_sum":
@@ -235,7 +241,7 @@ def options(req,s):
             missing.append("formal_instance")
         slots, depths = [], {}
         for name,method,parents in r["slots"]:
-            if name == "panels":
+            if s["kind"] == "rational_panels" and name == "panels":
                 ids = ["row_"+str(i) for i in range(len(s["rows"]))]
                 if len(ids) < 2:
                     missing.append("distinct_panels")
@@ -243,15 +249,23 @@ def options(req,s):
                 ids = [name]
             # A caller may edit a returned plan. Never expose the registry's
             # edge lists, which independent replay uses to authorize that plan.
-            parents = list(depths) if parents == ["panels"] else list(parents)
+            parents = list(depths) if s["kind"] == "rational_panels" and parents == ["panels"] else list(parents)
             need(len(parents) == len(set(parents)) and set(parents) <= depths.keys(), "illegal edge")
             for slot in ids:
                 need(slot not in depths, "repeated slot")
                 depths[slot] = 1+max((depths[x] for x in parents),default=0)
                 slots.append(dict(id=slot,method=method,parents=parents))
+        total = len(slots)
+        if roles:
+            total += roles["nested_nodes"]
+            if s["kind"] == "centered_observations":
+                total += 2*min(s["data"]["through"], 11)
+            if s["kind"] == "uniform_inertia":
+                total += max(0, len(s["data"]["grid"])-1)
+            depths["root"] = max(depths["root"], roles["depth"])
         if depths["root"] > l["max_depth"]:
             missing.append("max_depth")
-        if len(slots) > l["max_nodes"]:
+        if total > l["max_nodes"]:
             missing.append("max_nodes")
         choice = dict(rule=r["rule"],strategy=r["strategy"],engine=r["engine"],missing=missing,
                       slots=slots,nodes=len(slots),depth=depths["root"])
@@ -265,7 +279,9 @@ def options(req,s):
             reserve = load("check_ic").reserve(s)
         if derived and s["source"]["kind"]=="causal_complex":
             reserve += load("check_ic").reserve(s["source"])
-        choice["estimate"] = dict(min_attempts=len(slots),goal_bytes=size,min_replay_work=reserve)
+        if roles:
+            reserve = load("calculus_roles").estimate(s, size, total)
+        choice["estimate"] = dict(min_attempts=total+int(s["kind"]=="parameter_energy"),goal_bytes=size,min_replay_work=reserve)
         result.append(choice)
     hints = p.get("preferred_strategies",[])
     def rank(r):
@@ -282,7 +298,24 @@ def checker_identity(kind):
     """Pin checker sources and the data they interpret, excluding producers."""
     paths = [HERE/"check_composition.py", DATA/"composition.json", DATA/"catalogue.json",
              HERE/"check_case_contract.py", HERE/"check_solver.py", HERE/"check_linear.py"]
-    if kind in LINEAR:
+    if kind in CALCULUS:
+        paths.extend([DATA/"calculus.json", DATA/"calculus_roles.json", HERE/"calculus_roles.py",
+                      HERE/"check_composition_calculus.py"])
+        paths.extend(HERE.glob("check_solver_calculus*.py"))
+        paths.extend(HERE.glob("check_calculus_*.py"))
+        if kind == "orbit_tail_sum":
+            paths.extend([HERE/"check_recurrence_route.py",HERE/"check_law_support.py"])
+        if kind == "centered_observations":
+            paths.extend(HERE.glob("check_shtuka*.py"))
+            paths.extend((DATA/"shtuka").glob("*.json"))
+        # Bind every inherited reviewer's complete dependency closure.
+        inherited = {"parameter_energy":["parametric"], "lag_tail":["variable_lag"],
+                     "integral_moment_lift":["joint_tensor_lift"],
+                     "common_window":["window_energy","paired_source","green_budget"]}
+        extra = {child:checker_identity(child) for child in inherited.get(kind, ())}
+        return digest(dict(children=extra, files={
+            p.relative_to(ROOT).as_posix():sha256(p.read_bytes()).hexdigest() for p in paths}))
+    elif kind in LINEAR:
         paths.extend(HERE/name for name in ("check_composition_lift.py","check_integral_schur.py",
                      "check_composition_schur.py","check_composition_formal.py"))
     elif kind=="contracted_convergence":
@@ -345,6 +378,11 @@ def questions(req,s,choice):
     # Project onto detached objects so exported goals cannot edit either
     # the caller's question or the installed filtered-family presentation.
     s = deepcopy(s)
+    if s["kind"] in CALCULUS:
+        rows = CALCULUS[s["kind"]]["roles"]
+        return {key:dict(role=key, rule=choice["rule"], subject_sha256=digest(s),
+                         request_sha256=digest(req), **deepcopy(rows[key]))
+                for key in (slot["id"] for slot in choice["slots"])}
     if s["kind"]=="contracted_convergence":
         return {slot["id"]:dict(method=slot["method"],source=s,rule=choice["rule"],
                 request_sha256=digest(req),source_sha256=digest(s["source"])) for slot in choice["slots"]}
@@ -479,7 +517,10 @@ def _verify(req, proof, lean, derive):
     structural = choice["nodes"]+len(raw(proof))//64
     if structural + choice["estimate"]["min_replay_work"] > l["replay_work"]:
         raise OverflowError("insufficient structural or provider work")
-    if s["kind"] in LINEAR:
+    if s["kind"] in CALCULUS:
+        claim,met=load("check_composition_calculus").check(req,s,choice,proofs,structural,
+                          load,raw,digest,REGISTRY,CALCULUS,check,lean)
+    elif s["kind"] in LINEAR:
         claim,met=load("check_composition_lift").check(req,s,proofs,load,digest,raw,structural)
     elif s["kind"]=="contracted_convergence":
         claim,met,ctx=load("check_contracted_convergence").check(req,s,choice,proofs,load,digest,raw,structural)

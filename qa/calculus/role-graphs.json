@@ -1,0 +1,1919 @@
+[
+  {
+    "id": "C01",
+    "workflow": "W71",
+    "contract": "window_energy",
+    "rule": "window_energy_v1",
+    "title": "Compare literal energy and its moment specialization",
+    "subject": {
+      "predicate": "same_window_energy",
+      "scope": "literal_window",
+      "quantifiers": [
+        "one_window",
+        "all_cells"
+      ]
+    },
+    "check": "Bind measure, density, sign convention, all events and window. Intersect only independently replayed enclosures.",
+    "consulted_files": [
+      "companions/discovery/analysis/ramp.py",
+      "verification/check_analysis_graph.py"
+    ],
+    "nodes": [
+      {
+        "role": "scale",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V05",
+        "kind": "scale.certify",
+        "op": "window",
+        "method": "calc_scale_certify",
+        "scope": "finite_scale"
+      },
+      {
+        "role": "raw",
+        "parents": [
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V08",
+        "kind": "energy.literal_window",
+        "op": "both",
+        "method": "calc_energy_literal_window",
+        "scope": "finite_window"
+      },
+      {
+        "role": "moment",
+        "parents": [
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V11",
+        "kind": "energy.moment",
+        "op": "positive",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "agreement",
+        "parents": [
+          "raw",
+          "moment"
+        ],
+        "classification": "calculus",
+        "variant": "V16",
+        "kind": "growth.bound",
+        "op": "compare",
+        "method": "calc_growth_bound",
+        "scope": "bound_implication"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "agreement"
+        ],
+        "classification": "inference",
+        "method": "window_energy_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 5,
+    "local_depth": 4,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "C02",
+    "workflow": "W72",
+    "contract": "paired_source",
+    "rule": "paired_source_v1",
+    "title": "Certify a paired spectral source",
+    "subject": {
+      "predicate": "paired_lower_margin",
+      "scope": "named_finite_slices",
+      "quantifiers": [
+        "given_source",
+        "both_slices",
+        "all_vectors"
+      ]
+    },
+    "check": "Reconstruct the physical basis and metric, cutoff, source normalizations, independent diagonal and both full slice inequalities.",
+    "consulted_files": [
+      "companions/discovery/analysis/weil_source.py",
+      "src/moment_space.rs",
+      "src/metric.rs"
+    ],
+    "nodes": [
+      {
+        "role": "scale",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V05",
+        "kind": "scale.certify",
+        "op": "window",
+        "method": "calc_scale_certify",
+        "scope": "finite_scale"
+      },
+      {
+        "role": "source",
+        "parents": [
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V17",
+        "kind": "structured.operator",
+        "op": "build",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "action",
+        "parents": [
+          "source"
+        ],
+        "classification": "calculus",
+        "variant": "V18",
+        "kind": "structured.operator",
+        "op": "apply",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "projection",
+        "parents": [
+          "source"
+        ],
+        "classification": "calculus",
+        "variant": "V25",
+        "kind": "spectral.pair",
+        "op": "project",
+        "method": "calc_spectral_pair",
+        "scope": "finite_pair"
+      },
+      {
+        "role": "lift",
+        "parents": [
+          "projection",
+          "action"
+        ],
+        "classification": "calculus",
+        "variant": "V26",
+        "kind": "spectral.pair",
+        "op": "transport",
+        "method": "calc_spectral_pair",
+        "scope": "finite_pair"
+      },
+      {
+        "role": "inertia",
+        "parents": [
+          "lift"
+        ],
+        "classification": "calculus",
+        "variant": "V21",
+        "kind": "spectral.flow",
+        "op": "inertia",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "positive",
+        "parents": [
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V07",
+        "kind": "energy.literal_window",
+        "op": "positive",
+        "method": "calc_energy_literal_window",
+        "scope": "finite_window"
+      },
+      {
+        "role": "pair",
+        "parents": [
+          "inertia",
+          "positive"
+        ],
+        "classification": "calculus",
+        "variant": "V27",
+        "kind": "spectral.pair",
+        "op": "compare",
+        "method": "calc_spectral_pair",
+        "scope": "finite_pair"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "pair"
+        ],
+        "classification": "inference",
+        "method": "paired_source_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 9,
+    "local_depth": 7,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "C03",
+    "workflow": "W73",
+    "contract": "green_budget",
+    "rule": "green_budget_v1",
+    "title": "Verify the short and long Green bounds",
+    "subject": {
+      "predicate": "long_quotient_upper",
+      "scope": "finite_green_budget",
+      "quantifiers": [
+        "given_order",
+        "one_window",
+        "whole_horizon"
+      ]
+    },
+    "check": "Use a direct proof or admitted real-endpoint proof for the short branch. Reconstruct the subtracted background and endpoint terms.",
+    "consulted_files": [
+      "src/energy_bounds.rs",
+      "src/transport_budget.rs"
+    ],
+    "nodes": [
+      {
+        "role": "scale",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V05",
+        "kind": "scale.certify",
+        "op": "window",
+        "method": "calc_scale_certify",
+        "scope": "finite_scale"
+      },
+      {
+        "role": "full",
+        "parents": [
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V06",
+        "kind": "energy.literal_window",
+        "op": "full",
+        "method": "calc_energy_literal_window",
+        "scope": "finite_window"
+      },
+      {
+        "role": "kernel",
+        "parents": [
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V44",
+        "kind": "green.quotient",
+        "op": "kernel",
+        "method": "calc_green_quotient",
+        "scope": "quotient_bound"
+      },
+      {
+        "role": "split",
+        "parents": [
+          "kernel"
+        ],
+        "classification": "calculus",
+        "variant": "V46",
+        "kind": "green.quotient",
+        "op": "split",
+        "method": "calc_green_quotient",
+        "scope": "quotient_bound"
+      },
+      {
+        "role": "local",
+        "parents": [
+          "split",
+          "full"
+        ],
+        "classification": "calculus",
+        "variant": "V45",
+        "kind": "green.quotient",
+        "op": "project",
+        "method": "calc_green_quotient",
+        "scope": "quotient_bound"
+      },
+      {
+        "role": "short",
+        "parents": [
+          "split"
+        ],
+        "classification": "private_translation",
+        "method": "a13_short_proof"
+      },
+      {
+        "role": "cost",
+        "parents": [
+          "short"
+        ],
+        "classification": "calculus",
+        "variant": "V57",
+        "kind": "tail.bound",
+        "op": "merge",
+        "method": "calc_tail_bound",
+        "scope": "tail_bound"
+      },
+      {
+        "role": "long",
+        "parents": [
+          "local",
+          "short",
+          "cost"
+        ],
+        "classification": "calculus",
+        "variant": "V47",
+        "kind": "green.quotient",
+        "op": "transport",
+        "method": "calc_green_quotient",
+        "scope": "quotient_bound"
+      },
+      {
+        "role": "limit",
+        "parents": [
+          "long",
+          "scale"
+        ],
+        "classification": "calculus",
+        "variant": "V61",
+        "kind": "witness.synchronize",
+        "op": "s5",
+        "method": "calc_witness_synchronize",
+        "scope": "synchronized_window"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "limit"
+        ],
+        "classification": "inference",
+        "method": "green_budget_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 10,
+    "local_depth": 8,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "C04",
+    "workflow": "W74",
+    "contract": "strip_transfer",
+    "rule": "strip_transfer_v1",
+    "title": "Transfer an arithmetic premise through a contour",
+    "subject": {
+      "predicate": "conditional_ramp_bound",
+      "scope": "named_strip",
+      "quantifiers": [
+        "fixed_strip",
+        "all_admissible_primes",
+        "each_rate",
+        "one_prime",
+        "all_late_arguments"
+      ]
+    },
+    "check": "Retain the strip as a premise unless the exact bridge proves it. A finite sample cannot fill the universal slots. Use s(s−1).",
+    "consulted_files": [
+      "src/prime_log.rs",
+      "profiles/validated-real/src/euler_maclaurin.rs"
+    ],
+    "nodes": [
+      {
+        "role": "sum",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V40",
+        "kind": "arithmetic.weighted_transfer",
+        "op": "sum",
+        "method": "calc_arithmetic_weighted_transfer",
+        "scope": "arithmetic_transfer"
+      },
+      {
+        "role": "centered",
+        "parents": [
+          "sum"
+        ],
+        "classification": "calculus",
+        "variant": "V41",
+        "kind": "arithmetic.weighted_transfer",
+        "op": "normalize",
+        "method": "calc_arithmetic_weighted_transfer",
+        "scope": "arithmetic_transfer"
+      },
+      {
+        "role": "principal",
+        "parents": [
+          "centered"
+        ],
+        "classification": "calculus",
+        "variant": "V43",
+        "kind": "arithmetic.weighted_transfer",
+        "op": "principal",
+        "method": "calc_arithmetic_weighted_transfer",
+        "scope": "arithmetic_transfer"
+      },
+      {
+        "role": "rate",
+        "parents": [
+          "centered"
+        ],
+        "classification": "calculus",
+        "variant": "V42",
+        "kind": "arithmetic.weighted_transfer",
+        "op": "rate",
+        "method": "calc_arithmetic_weighted_transfer",
+        "scope": "arithmetic_transfer"
+      },
+      {
+        "role": "bridge",
+        "parents": [
+          "principal",
+          "rate"
+        ],
+        "classification": "private_translation",
+        "method": "a13_strip_premise"
+      },
+      {
+        "role": "line",
+        "parents": [
+          "bridge"
+        ],
+        "classification": "calculus",
+        "variant": "V48",
+        "kind": "contour.perron",
+        "op": "truncate",
+        "method": "calc_contour_perron",
+        "scope": "contour_bound"
+      },
+      {
+        "role": "shift",
+        "parents": [
+          "line"
+        ],
+        "classification": "calculus",
+        "variant": "V49",
+        "kind": "contour.perron",
+        "op": "shift",
+        "method": "calc_contour_perron",
+        "scope": "contour_bound"
+      },
+      {
+        "role": "tails",
+        "parents": [
+          "shift"
+        ],
+        "classification": "calculus",
+        "variant": "V57",
+        "kind": "tail.bound",
+        "op": "merge",
+        "method": "calc_tail_bound",
+        "scope": "tail_bound"
+      },
+      {
+        "role": "strip",
+        "parents": [
+          "bridge",
+          "tails"
+        ],
+        "classification": "calculus",
+        "variant": "V50",
+        "kind": "contour.perron",
+        "op": "strip",
+        "method": "calc_contour_perron",
+        "scope": "contour_bound"
+      },
+      {
+        "role": "energy",
+        "parents": [
+          "strip"
+        ],
+        "classification": "calculus",
+        "variant": "V14",
+        "kind": "growth.bound",
+        "op": "envelope",
+        "method": "calc_growth_bound",
+        "scope": "bound_implication"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "energy"
+        ],
+        "classification": "inference",
+        "method": "strip_transfer_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 11,
+    "local_depth": 10,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "C05",
+    "workflow": "W75",
+    "contract": "pole_obstruction",
+    "rule": "pole_obstruction_v1",
+    "title": "Check incompatibility of a pole with a window bound",
+    "subject": {
+      "predicate": "conditional_incompatibility",
+      "scope": "named_transform",
+      "quantifiers": [
+        "given_function",
+        "all_tolerances",
+        "arbitrarily_late_windows"
+      ]
+    },
+    "check": "Fix the actual reweighted function, continuation, positivity at real poles and cofinal majorants. Compact test functions cannot supply a right pole.",
+    "consulted_files": [
+      "src/laurent.rs",
+      "src/laplace_gram.rs"
+    ],
+    "nodes": [
+      {
+        "role": "transform",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V30",
+        "kind": "transform.apply",
+        "op": "laplace",
+        "method": "calc_transform_apply",
+        "scope": "finite_transform"
+      },
+      {
+        "role": "shifted",
+        "parents": [
+          "transform"
+        ],
+        "classification": "calculus",
+        "variant": "V31",
+        "kind": "transform.apply",
+        "op": "shift",
+        "method": "calc_transform_apply",
+        "scope": "finite_transform"
+      },
+      {
+        "role": "series",
+        "parents": [
+          "shifted"
+        ],
+        "classification": "calculus",
+        "variant": "V33",
+        "kind": "analytic.poles",
+        "op": "laurent",
+        "method": "calc_analytic_poles",
+        "scope": "finite_divisor"
+      },
+      {
+        "role": "filtered",
+        "parents": [
+          "series"
+        ],
+        "classification": "calculus",
+        "variant": "V36",
+        "kind": "analytic.poles",
+        "op": "filter",
+        "method": "calc_analytic_poles",
+        "scope": "finite_divisor"
+      },
+      {
+        "role": "pole",
+        "parents": [
+          "filtered"
+        ],
+        "classification": "calculus",
+        "variant": "V38",
+        "kind": "analytic.obstruction",
+        "op": "detect",
+        "method": "calc_analytic_obstruction",
+        "scope": "obstruction_implication"
+      },
+      {
+        "role": "moment",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V11",
+        "kind": "energy.moment",
+        "op": "positive",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "window",
+        "parents": [
+          "moment",
+          "shifted"
+        ],
+        "classification": "private_translation",
+        "method": "a13_landau_premises"
+      },
+      {
+        "role": "conflict",
+        "parents": [
+          "window",
+          "pole"
+        ],
+        "classification": "calculus",
+        "variant": "V37",
+        "kind": "analytic.obstruction",
+        "op": "landau",
+        "method": "calc_analytic_obstruction",
+        "scope": "obstruction_implication"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "conflict"
+        ],
+        "classification": "inference",
+        "method": "pole_obstruction_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 9,
+    "local_depth": 7,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "C06",
+    "workflow": "W76",
+    "contract": "common_window",
+    "rule": "common_window_v1",
+    "title": "Join parity and quotient evidence at one level",
+    "subject": {
+      "predicate": "joint_finite_witness",
+      "scope": "one_named_window",
+      "quantifiers": [
+        "fixed_parameters",
+        "exists_hit",
+        "both_receivers"
+      ]
+    },
+    "check": "Construct the root first. Require identical scale and E objects. Reconcile both outcomes without changing quantifier order or losing a claim tag.",
+    "consulted_files": [
+      "companions/solver/src/zeta/graph.rs",
+      "verification/check_solver_zeta.py"
+    ],
+    "nodes": [
+      {
+        "role": "selection",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V59",
+        "kind": "witness.synchronize",
+        "op": "progression",
+        "method": "calc_witness_synchronize",
+        "scope": "synchronized_window"
+      },
+      {
+        "role": "scale",
+        "parents": [
+          "selection"
+        ],
+        "classification": "calculus",
+        "variant": "V05",
+        "kind": "scale.certify",
+        "op": "window",
+        "method": "calc_scale_certify",
+        "scope": "finite_scale"
+      },
+      {
+        "role": "energy",
+        "parents": [
+          "scale"
+        ],
+        "classification": "child_composition",
+        "id": "C01",
+        "kind": "window_energy",
+        "method": "window_energy_v1"
+      },
+      {
+        "role": "spectral",
+        "parents": [
+          "scale",
+          "energy"
+        ],
+        "classification": "child_composition",
+        "id": "C02",
+        "kind": "paired_source",
+        "method": "paired_source_v1"
+      },
+      {
+        "role": "green",
+        "parents": [
+          "scale",
+          "energy"
+        ],
+        "classification": "child_composition",
+        "id": "C03",
+        "kind": "green_budget",
+        "method": "green_budget_v1"
+      },
+      {
+        "role": "c1",
+        "parents": [
+          "spectral",
+          "energy"
+        ],
+        "classification": "calculus",
+        "variant": "V60",
+        "kind": "witness.synchronize",
+        "op": "c1",
+        "method": "calc_witness_synchronize",
+        "scope": "synchronized_window"
+      },
+      {
+        "role": "joined",
+        "parents": [
+          "c1",
+          "green",
+          "selection"
+        ],
+        "classification": "calculus",
+        "variant": "V62",
+        "kind": "witness.synchronize",
+        "op": "combined",
+        "method": "calc_witness_synchronize",
+        "scope": "synchronized_window"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "joined"
+        ],
+        "classification": "inference",
+        "method": "common_window_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 8,
+    "local_depth": 7,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B01",
+    "workflow": "W77",
+    "contract": "moment_border",
+    "rule": "moment_border_v1",
+    "title": "Recover the moment form and detect a singular border",
+    "subject": {
+      "predicate": "moment_border_decision",
+      "scope": "finite_atomic_quadratic",
+      "quantifiers": [
+        "one_measure",
+        "all_basis_pairs",
+        "one_border"
+      ]
+    },
+    "check": "Check the product grid, exact kernel, range and full-space versus directional error. Recover the orthogonal response or an explicit obstruction.",
+    "consulted_files": [
+      "src/hankel.rs",
+      "src/moment_kernel.rs",
+      "src/canonical_response.rs",
+      "src/schur_construct.rs"
+    ],
+    "nodes": [
+      {
+        "role": "mixed",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V12",
+        "kind": "energy.moment",
+        "op": "mixed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "block",
+        "parents": [
+          "mixed"
+        ],
+        "classification": "private_translation",
+        "method": "a13_moment_gram"
+      },
+      {
+        "role": "masks",
+        "parents": [
+          "block"
+        ],
+        "classification": "private_translation",
+        "method": "a13_product_kernel"
+      },
+      {
+        "role": "rank",
+        "parents": [
+          "block"
+        ],
+        "classification": "calculus",
+        "variant": "V21",
+        "kind": "spectral.flow",
+        "op": "inertia",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "range",
+        "parents": [
+          "rank"
+        ],
+        "classification": "private_translation",
+        "method": "a13_canonical_response"
+      },
+      {
+        "role": "decision",
+        "parents": [
+          "range",
+          "masks"
+        ],
+        "classification": "calculus",
+        "variant": "V20",
+        "kind": "structured.operator",
+        "op": "certify",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "decision"
+        ],
+        "classification": "inference",
+        "method": "moment_border_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 7,
+    "local_depth": 6,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B02",
+    "workflow": "W78",
+    "contract": "contact_crossing",
+    "rule": "contact_crossing_v1",
+    "title": "Distinguish a flat crossing from a touch",
+    "subject": {
+      "predicate": "contact_and_inertia",
+      "scope": "analytic_local_path",
+      "quantifiers": [
+        "one_path",
+        "one_base",
+        "one_bracket"
+      ]
+    },
+    "check": "Prove the complement stays invertible, convert Taylor coefficients to raw derivatives and use verified endpoint inertia. Prove transversality separately.",
+    "consulted_files": [
+      "src/contact.rs",
+      "src/schur_jets.rs",
+      "src/spectral_transport.rs"
+    ],
+    "nodes": [
+      {
+        "role": "inverse",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V22",
+        "kind": "spectral.flow",
+        "op": "resolvent",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "jets",
+        "parents": [
+          "inverse"
+        ],
+        "classification": "calculus",
+        "variant": "V23",
+        "kind": "spectral.flow",
+        "op": "jets",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "series",
+        "parents": [
+          "jets"
+        ],
+        "classification": "private_translation",
+        "method": "a13_schur_series"
+      },
+      {
+        "role": "stationary",
+        "parents": [
+          "series"
+        ],
+        "classification": "private_translation",
+        "method": "a13_stationary_response"
+      },
+      {
+        "role": "inertia",
+        "parents": [
+          "stationary"
+        ],
+        "classification": "calculus",
+        "variant": "V21",
+        "kind": "spectral.flow",
+        "op": "inertia",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "bracket",
+        "parents": [
+          "inertia"
+        ],
+        "classification": "calculus",
+        "variant": "V24",
+        "kind": "spectral.flow",
+        "op": "bracket",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "bracket"
+        ],
+        "classification": "inference",
+        "method": "contact_crossing_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 7,
+    "local_depth": 7,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B03",
+    "workflow": "W79",
+    "contract": "moment_extremum",
+    "rule": "moment_extremum_v1",
+    "title": "Bound missing mass and test recovery against held-out data",
+    "subject": {
+      "predicate": "extremal_and_measured",
+      "scope": "finite_observation",
+      "quantifiers": [
+        "one_support",
+        "admissible_weights",
+        "one_holdout"
+      ]
+    },
+    "check": "Fix training and withheld rows. Check both primal and dual, reconstruction rank, noise gain and signed residual. Refit only with a new training ID.",
+    "consulted_files": [
+      "src/recovery.rs",
+      "src/least_squares.rs",
+      "companions/proof-runtime/planner.mjs"
+    ],
+    "nodes": [
+      {
+        "role": "moments",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V12",
+        "kind": "energy.moment",
+        "op": "mixed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "bound",
+        "parents": [
+          "moments"
+        ],
+        "classification": "private_translation",
+        "method": "a13_lp_duality"
+      },
+      {
+        "role": "recovered",
+        "parents": [
+          "moments"
+        ],
+        "classification": "private_translation",
+        "method": "a13_minimum_norm"
+      },
+      {
+        "role": "unknown",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V09",
+        "kind": "energy.moment",
+        "op": "signed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "check",
+        "parents": [
+          "bound",
+          "recovered",
+          "unknown"
+        ],
+        "classification": "calculus",
+        "variant": "V16",
+        "kind": "growth.bound",
+        "op": "compare",
+        "method": "calc_growth_bound",
+        "scope": "bound_implication"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "check"
+        ],
+        "classification": "inference",
+        "method": "moment_extremum_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 6,
+    "local_depth": 4,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B04",
+    "workflow": "W80",
+    "contract": "confluent_transform",
+    "rule": "confluent_transform_v1",
+    "title": "Translate a Laplace Gram family through Mellin and Laurent data",
+    "subject": {
+      "predicate": "pole_multiplicity",
+      "scope": "specified_half_plane",
+      "quantifiers": [
+        "one_function",
+        "one_convention",
+        "all_principal_terms"
+      ]
+    },
+    "check": "Use x=exp(−t), track orientation and multiplicity. Distinguish the local multiplier test from the compact differentiation identity.",
+    "consulted_files": [
+      "src/laplace_gram.rs",
+      "src/atomic_spectral.rs",
+      "src/laurent.rs",
+      "profiles/exact-complex/src/poles.rs"
+    ],
+    "nodes": [
+      {
+        "role": "laplace",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V30",
+        "kind": "transform.apply",
+        "op": "laplace",
+        "method": "calc_transform_apply",
+        "scope": "finite_transform"
+      },
+      {
+        "role": "mellin",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V29",
+        "kind": "transform.apply",
+        "op": "mellin",
+        "method": "calc_transform_apply",
+        "scope": "finite_transform"
+      },
+      {
+        "role": "gram",
+        "parents": [
+          "laplace"
+        ],
+        "classification": "private_translation",
+        "method": "a13_laplace_gram"
+      },
+      {
+        "role": "identity",
+        "parents": [
+          "gram",
+          "mellin"
+        ],
+        "classification": "private_translation",
+        "method": "a13_change_of_variable"
+      },
+      {
+        "role": "part",
+        "parents": [
+          "identity"
+        ],
+        "classification": "calculus",
+        "variant": "V33",
+        "kind": "analytic.poles",
+        "op": "laurent",
+        "method": "calc_analytic_poles",
+        "scope": "finite_divisor"
+      },
+      {
+        "role": "filter",
+        "parents": [
+          "part"
+        ],
+        "classification": "calculus",
+        "variant": "V36",
+        "kind": "analytic.poles",
+        "op": "filter",
+        "method": "calc_analytic_poles",
+        "scope": "finite_divisor"
+      },
+      {
+        "role": "remaining",
+        "parents": [
+          "filter"
+        ],
+        "classification": "calculus",
+        "variant": "V34",
+        "kind": "analytic.poles",
+        "op": "residue",
+        "method": "calc_analytic_poles",
+        "scope": "finite_divisor"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "remaining"
+        ],
+        "classification": "inference",
+        "method": "confluent_transform_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 8,
+    "local_depth": 7,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B05",
+    "workflow": "W81",
+    "contract": "pick_parity",
+    "rule": "pick_parity_v1",
+    "title": "Turn reflected poles into a structured operator and certify a subspace",
+    "subject": {
+      "predicate": "compressed_pair_margin",
+      "scope": "finite_reflected_source",
+      "quantifiers": [
+        "one_divisor",
+        "both_parities",
+        "all_vectors_in_image"
+      ]
+    },
+    "check": "Translate and reflect simple atoms. Check the derivative diagonal, identity shift and parity congruence using the physical metric. Preserve the synthetic source tag.",
+    "consulted_files": [
+      "src/atomic_spectral.rs",
+      "src/metric.rs",
+      "src/moment_space.rs"
+    ],
+    "nodes": [
+      {
+        "role": "poles",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V34",
+        "kind": "analytic.poles",
+        "op": "residue",
+        "method": "calc_analytic_poles",
+        "scope": "finite_divisor"
+      },
+      {
+        "role": "pick",
+        "parents": [
+          "poles"
+        ],
+        "classification": "private_translation",
+        "method": "a13_signed_pick"
+      },
+      {
+        "role": "source",
+        "parents": [
+          "pick"
+        ],
+        "classification": "calculus",
+        "variant": "V17",
+        "kind": "structured.operator",
+        "op": "build",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "action",
+        "parents": [
+          "source"
+        ],
+        "classification": "calculus",
+        "variant": "V18",
+        "kind": "structured.operator",
+        "op": "apply",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "proj",
+        "parents": [
+          "action"
+        ],
+        "classification": "calculus",
+        "variant": "V25",
+        "kind": "spectral.pair",
+        "op": "project",
+        "method": "calc_spectral_pair",
+        "scope": "finite_pair"
+      },
+      {
+        "role": "basis",
+        "parents": [
+          "proj"
+        ],
+        "classification": "private_translation",
+        "method": "a13_physical_gram"
+      },
+      {
+        "role": "bound",
+        "parents": [
+          "basis"
+        ],
+        "classification": "calculus",
+        "variant": "V20",
+        "kind": "structured.operator",
+        "op": "certify",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "pair",
+        "parents": [
+          "bound"
+        ],
+        "classification": "calculus",
+        "variant": "V27",
+        "kind": "spectral.pair",
+        "op": "compare",
+        "method": "calc_spectral_pair",
+        "scope": "finite_pair"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "pair"
+        ],
+        "classification": "inference",
+        "method": "pick_parity_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 9,
+    "local_depth": 9,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B06",
+    "workflow": "W82",
+    "contract": "moment_annihilator",
+    "rule": "moment_annihilator_v1",
+    "title": "Recover a common recurrence and prove a tensor rank",
+    "subject": {
+      "predicate": "shared_law_and_rank",
+      "scope": "finite_tensor_and_named_measure",
+      "quantifiers": [
+        "one_measure",
+        "one_dictionary",
+        "all_panels"
+      ]
+    },
+    "check": "Certify CP upper and lower bounds independently. Use the same variable labels on stacked panels. Only a source identity upgrades a prefix law.",
+    "consulted_files": [
+      "companions/solver/src/relation.rs",
+      "verification/check_solver.py",
+      "companions/proof-runtime/domains/tensors.mjs"
+    ],
+    "nodes": [
+      {
+        "role": "moments",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V12",
+        "kind": "energy.moment",
+        "op": "mixed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "hankel",
+        "parents": [
+          "moments"
+        ],
+        "classification": "private_translation",
+        "method": "a13_moment_gram"
+      },
+      {
+        "role": "pencil",
+        "parents": [
+          "hankel"
+        ],
+        "classification": "calculus",
+        "variant": "V21",
+        "kind": "spectral.flow",
+        "op": "inertia",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "batch",
+        "parents": [
+          "hankel"
+        ],
+        "classification": "private_translation",
+        "method": "a13_relation_batch"
+      },
+      {
+        "role": "joint",
+        "parents": [
+          "batch"
+        ],
+        "classification": "private_translation",
+        "method": "a13_joint_rows"
+      },
+      {
+        "role": "tensor",
+        "parents": [
+          "hankel"
+        ],
+        "classification": "private_translation",
+        "method": "a13_cp_bounds"
+      },
+      {
+        "role": "law",
+        "parents": [
+          "joint",
+          "pencil"
+        ],
+        "classification": "private_translation",
+        "method": "a13_annihilator"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "tensor",
+          "law"
+        ],
+        "classification": "inference",
+        "method": "moment_annihilator_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 8,
+    "local_depth": 6,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B07",
+    "workflow": "W83",
+    "contract": "parameter_energy",
+    "rule": "parameter_energy_v1",
+    "title": "Intersect a convergence condition with an energy budget",
+    "subject": {
+      "predicate": "specialized_conjunction",
+      "scope": "fixed_integer_assignment",
+      "quantifiers": [
+        "one_family",
+        "one_assignment",
+        "both_conditions"
+      ]
+    },
+    "check": "Retain sum or product, quantifiers and variable ring. Derive a separate exact inequality over the same parameters. Preserve sufficient-only implications.",
+    "consulted_files": [
+      "verification/check_composition_conditions.py",
+      "companions/discovery/composition.py"
+    ],
+    "nodes": [
+      {
+        "role": "family",
+        "parents": [],
+        "classification": "inherited_composition",
+        "kind": "parametric",
+        "method": "derive_conditions_v1"
+      },
+      {
+        "role": "assignment",
+        "parents": [
+          "family"
+        ],
+        "classification": "private_translation",
+        "method": "a13_specialize"
+      },
+      {
+        "role": "moment",
+        "parents": [
+          "assignment"
+        ],
+        "classification": "calculus",
+        "variant": "V12",
+        "kind": "energy.moment",
+        "op": "mixed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "energy",
+        "parents": [
+          "moment"
+        ],
+        "classification": "calculus",
+        "variant": "V16",
+        "kind": "growth.bound",
+        "op": "compare",
+        "method": "calc_growth_bound",
+        "scope": "bound_implication"
+      },
+      {
+        "role": "joined",
+        "parents": [
+          "assignment",
+          "energy"
+        ],
+        "classification": "private_translation",
+        "method": "a13_condition_join"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "joined"
+        ],
+        "classification": "inference",
+        "method": "parameter_energy_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 6,
+    "local_depth": 6,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B08",
+    "workflow": "W84",
+    "contract": "uniform_inertia",
+    "rule": "uniform_inertia_v1",
+    "title": "Extend spectral margins from samples to an interval",
+    "subject": {
+      "predicate": "uniform_positive_margin",
+      "scope": "fixed_metric_closed_interval",
+      "quantifiers": [
+        "one_path",
+        "all_cells",
+        "all_parameters"
+      ]
+    },
+    "check": "Check a common metric and dimension and bound the derivative on entire cells. Deduct radii, rounding, metric and projection errors before testing strict positivity.",
+    "consulted_files": [
+      "src/spectral_bounds.rs",
+      "src/spectral_transport.rs",
+      "src/piecewise.rs",
+      "src/transport_budget.rs"
+    ],
+    "nodes": [
+      {
+        "role": "action",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V18",
+        "kind": "structured.operator",
+        "op": "apply",
+        "method": "calc_structured_operator",
+        "scope": "finite_operator"
+      },
+      {
+        "role": "samples",
+        "parents": [
+          "action"
+        ],
+        "classification": "calculus",
+        "variant": "V21",
+        "kind": "spectral.flow",
+        "op": "inertia",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "jets",
+        "parents": [
+          "action"
+        ],
+        "classification": "calculus",
+        "variant": "V23",
+        "kind": "spectral.flow",
+        "op": "jets",
+        "method": "calc_spectral_flow",
+        "scope": "finite_flow"
+      },
+      {
+        "role": "modulus",
+        "parents": [
+          "jets"
+        ],
+        "classification": "private_translation",
+        "method": "a13_norm_majorant"
+      },
+      {
+        "role": "coverage",
+        "parents": [
+          "samples",
+          "modulus"
+        ],
+        "classification": "private_translation",
+        "method": "a13_interval_cover"
+      },
+      {
+        "role": "bound",
+        "parents": [
+          "coverage"
+        ],
+        "classification": "calculus",
+        "variant": "V16",
+        "kind": "growth.bound",
+        "op": "compare",
+        "method": "calc_growth_bound",
+        "scope": "bound_implication"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "bound"
+        ],
+        "classification": "inference",
+        "method": "uniform_inertia_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 7,
+    "local_depth": 6,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B09",
+    "workflow": "W85",
+    "contract": "orbit_tail_sum",
+    "rule": "orbit_tail_sum_v1",
+    "title": "Sum a verified orbit with a certified remainder",
+    "subject": {
+      "predicate": "weighted_series_enclosure",
+      "scope": "specified_model_and_state",
+      "quantifiers": [
+        "given_model",
+        "given_initial_state",
+        "all_late_indices"
+      ]
+    },
+    "check": "Prove the solution against model, initial conditions and law. Prove convergence for each geometric mode. Reconstruct the head once and price every omitted term.",
+    "consulted_files": [
+      "companions/discovery/recurrence_route.py",
+      "verification/check_recurrence_route.py",
+      "src/energy_bounds.rs"
+    ],
+    "nodes": [
+      {
+        "role": "orbit",
+        "parents": [],
+        "classification": "private_translation",
+        "method": "a13_recurrence_route"
+      },
+      {
+        "role": "law",
+        "parents": [
+          "orbit"
+        ],
+        "classification": "private_translation",
+        "method": "a13_model_identity"
+      },
+      {
+        "role": "weight",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V02",
+        "kind": "scale.certify",
+        "op": "power",
+        "method": "calc_scale_certify",
+        "scope": "finite_scale"
+      },
+      {
+        "role": "head",
+        "parents": [
+          "law",
+          "weight"
+        ],
+        "classification": "private_translation",
+        "method": "a13_finite_accumulate"
+      },
+      {
+        "role": "tails",
+        "parents": [
+          "law",
+          "weight"
+        ],
+        "classification": "calculus",
+        "variant": "V54",
+        "kind": "tail.bound",
+        "op": "geometric",
+        "method": "calc_tail_bound",
+        "scope": "tail_bound"
+      },
+      {
+        "role": "total",
+        "parents": [
+          "tails",
+          "head"
+        ],
+        "classification": "calculus",
+        "variant": "V57",
+        "kind": "tail.bound",
+        "op": "merge",
+        "method": "calc_tail_bound",
+        "scope": "tail_bound"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "total"
+        ],
+        "classification": "inference",
+        "method": "orbit_tail_sum_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 7,
+    "local_depth": 5,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B10",
+    "workflow": "W86",
+    "contract": "centered_observations",
+    "rule": "centered_observations_v1",
+    "title": "Construct and re-center weighted moment flags",
+    "subject": {
+      "predicate": "weighted_flag_transport",
+      "scope": "finite_ordered_nodes",
+      "quantifiers": [
+        "one_observation_map",
+        "every_requested_order"
+      ]
+    },
+    "check": "Use the actual finite integer nodes, exact center and order caps. Check the weighted map and inverse triangular transformation. Repeated nodes retain output positions.",
+    "consulted_files": [
+      "companions/solver/src/shtuka/integrated/observations.rs",
+      "verification/check_shtuka_integrated.py",
+      "src/moment_filtration.rs"
+    ],
+    "nodes": [
+      {
+        "role": "raw",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V09",
+        "kind": "energy.moment",
+        "op": "signed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "observation",
+        "parents": [],
+        "classification": "private_translation",
+        "method": "a13_moment_observations"
+      },
+      {
+        "role": "centered",
+        "parents": [
+          "observation"
+        ],
+        "classification": "calculus",
+        "variant": "V12",
+        "kind": "energy.moment",
+        "op": "mixed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "change",
+        "parents": [
+          "raw",
+          "centered"
+        ],
+        "classification": "private_translation",
+        "method": "a13_binomial_basis"
+      },
+      {
+        "role": "flags",
+        "parents": [
+          "observation",
+          "change"
+        ],
+        "classification": "private_translation",
+        "method": "a13_flag_equivalence"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "flags"
+        ],
+        "classification": "inference",
+        "method": "centered_observations_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 6,
+    "local_depth": 5,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B11",
+    "workflow": "W87",
+    "contract": "lag_tail",
+    "rule": "lag_tail_v1",
+    "title": "Bound the weighted output of a variable-lag inverse",
+    "subject": {
+      "predicate": "weighted_inverse_tail",
+      "scope": "specified_filtered_stream",
+      "quantifiers": [
+        "fixed_operator",
+        "all_enveloped_inputs",
+        "all_late_indices"
+      ]
+    },
+    "check": "Use only a proved inverse on the exact integer stream. Establish a separate global norm induction. Never infer Boardman convergence or summability from invertibility alone.",
+    "consulted_files": [
+      "verification/check_composition_lift.py",
+      "companions/solver/examples/composition/variable_lag.json"
+    ],
+    "nodes": [
+      {
+        "role": "inverse",
+        "parents": [],
+        "classification": "inherited_composition",
+        "kind": "variable_lag",
+        "method": "variable_lag_v1"
+      },
+      {
+        "role": "weight",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V02",
+        "kind": "scale.certify",
+        "op": "power",
+        "method": "calc_scale_certify",
+        "scope": "finite_scale"
+      },
+      {
+        "role": "majorant",
+        "parents": [
+          "inverse",
+          "weight"
+        ],
+        "classification": "private_translation",
+        "method": "a13_lag_domination"
+      },
+      {
+        "role": "bound",
+        "parents": [
+          "majorant"
+        ],
+        "classification": "calculus",
+        "variant": "V16",
+        "kind": "growth.bound",
+        "op": "compare",
+        "method": "calc_growth_bound",
+        "scope": "bound_implication"
+      },
+      {
+        "role": "tail",
+        "parents": [
+          "bound"
+        ],
+        "classification": "calculus",
+        "variant": "V54",
+        "kind": "tail.bound",
+        "op": "geometric",
+        "method": "calc_tail_bound",
+        "scope": "tail_bound"
+      },
+      {
+        "role": "sum",
+        "parents": [
+          "tail"
+        ],
+        "classification": "calculus",
+        "variant": "V57",
+        "kind": "tail.bound",
+        "op": "merge",
+        "method": "calc_tail_bound",
+        "scope": "tail_bound"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "sum"
+        ],
+        "classification": "inference",
+        "method": "lag_tail_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 7,
+    "local_depth": 6,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  },
+  {
+    "id": "B12",
+    "workflow": "W88",
+    "contract": "integral_moment_lift",
+    "rule": "integral_moment_lift_v1",
+    "title": "Lift exact mixed moments into signed tensor panels",
+    "subject": {
+      "predicate": "common_integral_moment_tensor",
+      "scope": "presented_integer_panels",
+      "quantifiers": [
+        "one_window",
+        "exists_one_tensor",
+        "all_oriented_panels"
+      ]
+    },
+    "check": "Certify an integer value, exact degree sign and presentation before solving one common system. Preserve denominators, torsion and all panel labels.",
+    "consulted_files": [
+      "verification/check_composition_lift.py",
+      "companions/solver/examples/composition/joint_tensor_lift.json"
+    ],
+    "nodes": [
+      {
+        "role": "mixed",
+        "parents": [],
+        "classification": "calculus",
+        "variant": "V12",
+        "kind": "energy.moment",
+        "op": "mixed",
+        "method": "calc_energy_moment",
+        "scope": "finite_moment"
+      },
+      {
+        "role": "exact",
+        "parents": [
+          "mixed"
+        ],
+        "classification": "private_translation",
+        "method": "a13_integer_image"
+      },
+      {
+        "role": "panels",
+        "parents": [
+          "exact"
+        ],
+        "classification": "private_translation",
+        "method": "a13_oriented_panels"
+      },
+      {
+        "role": "joint",
+        "parents": [
+          "panels"
+        ],
+        "classification": "inherited_composition",
+        "kind": "joint_tensor_lift",
+        "method": "joint_tensor_lift_v1"
+      },
+      {
+        "role": "witness",
+        "parents": [
+          "joint",
+          "exact"
+        ],
+        "classification": "calculus",
+        "variant": "V58",
+        "kind": "witness.synchronize",
+        "op": "finite",
+        "method": "calc_witness_synchronize",
+        "scope": "synchronized_window"
+      },
+      {
+        "role": "root",
+        "parents": [
+          "witness"
+        ],
+        "classification": "inference",
+        "method": "integral_moment_lift_v1"
+      }
+    ],
+    "root": "root",
+    "local_node_count": 6,
+    "local_depth": 6,
+    "producer": "native leaves, registered coordinator",
+    "case_tuple_export": false
+  }
+]

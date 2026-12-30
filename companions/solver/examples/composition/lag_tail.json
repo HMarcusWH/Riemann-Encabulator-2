@@ -1,0 +1,63 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "lag_tail",
+      "version": 1,
+      "data": {
+        "operator": {
+          "kind": "variable_lag",
+          "ring": "Z",
+          "diagonal": "-1",
+          "divisor": 2,
+          "slope": "3",
+          "offset": "1"
+        },
+        "input_base": 16,
+        "weight_base": 32,
+        "start": 8,
+        "stop": 64
+      },
+      "target": {
+        "field": "upper",
+        "relation": "le",
+        "value": "1/72"
+      }
+    }
+  },
+  "objective": {
+    "predicate": "weighted_inverse_tail",
+    "scope": "specified_filtered_stream",
+    "quantifiers": [
+      "fixed_operator",
+      "all_enveloped_inputs",
+      "all_late_indices"
+    ],
+    "required_rule": "lag_tail_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_lag_domination",
+      "calc_growth_bound",
+      "calc_scale_certify",
+      "calc_tail_bound",
+      "lag_tail_v1",
+      "variable_lag_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

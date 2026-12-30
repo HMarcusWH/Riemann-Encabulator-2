@@ -1,0 +1,10 @@
+{
+  "id": "sharp_sum_01",
+  "predicate": "interval_polynomial_sandwich_v1",
+  "measure": "finite_nonnegative",
+  "support": ["0", "5"],
+  "moments": ["4", "9", "25", "81", "289", "1089"],
+  "kernel": {"numerator": "8", "denominator": ["8", "-1"]},
+  "assumed_law": null,
+  "tail_from": 32
+}

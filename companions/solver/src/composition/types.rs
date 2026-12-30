@@ -1,3 +1,4 @@
+use super::roles::Binding;
 use super::*;
 use std::sync::OnceLock;
 pub fn registry() -> &'static V {
@@ -340,6 +341,13 @@ impl<'a> CompositionRequest<'a> {
             }
             "parametric" => crate::conditions::validate(s)?,
             k if crate::ic::KINDS.contains(&k) => q.integral = Some(crate::ic::prepare(s)?),
+            k if roles::schema(k).is_object() => {
+                need(
+                    input["policy"]["version"] == 2,
+                    "calculus requires policy 2",
+                )?;
+                roles::validate(s, family[0], o)?
+            }
             _ => pilot_shape(k, s)?,
         }
         Ok(q)
@@ -430,16 +438,9 @@ impl<'a> CompositionRequest<'a> {
             let mut slots: Vec<Slot> = vec![];
 
             let mut missing = Vec::new();
-            let derived = self.kind == "contracted_convergence";
-            need(
-                r["binding"]
-                    == if derived {
-                        "derived_from_source"
-                    } else {
-                        "identical_subject"
-                    },
-                "bad rule binding",
-            )?;
+            let binding = Binding::parse(self.kind, r)?;
+            let derived = binding == Binding::Derived;
+            let calculus = binding == Binding::Calculus;
             if derived
                 && r["strategy"] == "projected_refutation"
                 && self.subject["source"]["assembly"] != "direct_sum"
@@ -487,14 +488,14 @@ impl<'a> CompositionRequest<'a> {
             }
             for s in array(&r["slots"])? {
                 let mut ids = vec![label(&s[0])?.to_owned()];
-                if ids[0] == "panels" {
+                if self.kind == "rational_panels" && ids[0] == "panels" {
                     let n = array(&self.subject["rows"])?.len();
                     if n < 2 {
                         missing.push("distinct_panels".to_owned());
                     }
                     ids = (0..n).map(|i| format!("row_{i}")).collect();
                 }
-                let links = if s[2] == json!(["panels"]) {
+                let links = if self.kind == "rational_panels" && s[2] == json!(["panels"]) {
                     slots.iter().map(|x| x.id.clone()).collect()
                 } else {
                     unique(&s[2])?
@@ -523,11 +524,29 @@ impl<'a> CompositionRequest<'a> {
                 ordered.len() == slots.len(),
                 "duplicate or disconnected premise",
             )?;
-            let slots = ordered;
+            // The producer uses the reviewed topological order, which can
+            // differ from DFS at joins. All legacy plans retain DFS order.
+            let (slots, h, total) = if calculus {
+                let schema = roles::schema(self.kind);
+                let variable = match self.kind {
+                    "centered_observations" => {
+                        2 * self.subject["data"]["through"].as_u64().unwrap().min(11) as usize
+                    }
+                    "uniform_inertia" => array(&self.subject["data"]["grid"])?
+                        .len()
+                        .saturating_sub(1),
+                    _ => 0,
+                };
+                let n = slots.len() + variable + schema["nested_nodes"].as_u64().unwrap() as usize;
+                (slots, h.max(schema["depth"].as_u64().unwrap() as usize), n)
+            } else {
+                let n = ordered.len();
+                (ordered, h, n)
+            };
             if h > l["max_depth"].as_u64().unwrap() as usize {
                 missing.push("max_depth".into());
             }
-            if slots.len() > l["max_nodes"].as_u64().unwrap() as usize {
+            if total > l["max_nodes"].as_u64().unwrap() as usize {
                 missing.push("max_nodes".into());
             }
             let priority = hints
@@ -547,7 +566,11 @@ impl<'a> CompositionRequest<'a> {
             let (mut bytes, mut reserve) = (0, n);
             if choice.engine == "python" {
                 bytes = size(self.subject)?;
-                reserve = 4096 * n;
+                reserve = if calculus {
+                    roles::estimate(self.kind, self.subject, total)?
+                } else {
+                    4096 * n
+                };
             } else {
                 for slot in &choice.slots {
                     let goal = self.goal(&choice, slot)?;
@@ -569,8 +592,9 @@ impl<'a> CompositionRequest<'a> {
             } else if derived && self.subject["source"]["kind"] == "causal_complex" {
                 reserve = indexed::reserve(&self.subject["source"]) + n;
             }
+            let attempts = total + usize::from(self.kind == "parameter_energy");
             choice.estimate =
-                json!({"min_attempts":n,"goal_bytes":bytes,"min_replay_work":reserve});
+                json!({"min_attempts":attempts,"goal_bytes":bytes,"min_replay_work":reserve});
             result.push(choice);
         }
         // Keep the declared policy classes (composed before fallback,

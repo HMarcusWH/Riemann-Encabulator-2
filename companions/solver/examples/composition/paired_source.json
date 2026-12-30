@@ -1,0 +1,58 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "paired_source",
+      "version": 1,
+      "data": {
+        "level": 5,
+        "n": 1,
+        "delta": "1/3",
+        "shift": "1",
+        "rank_one": "0",
+        "metric": "euclidean",
+        "complement": "complete"
+      },
+      "target": {
+        "field": "margin",
+        "relation": "ge",
+        "value": "1"
+      }
+    }
+  },
+  "objective": {
+    "predicate": "paired_lower_margin",
+    "scope": "named_finite_slices",
+    "quantifiers": [
+      "given_source",
+      "both_slices",
+      "all_vectors"
+    ],
+    "required_rule": "paired_source_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "calc_energy_literal_window",
+      "calc_scale_certify",
+      "calc_spectral_flow",
+      "calc_spectral_pair",
+      "calc_structured_operator",
+      "paired_source_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

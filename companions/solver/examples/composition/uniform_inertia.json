@@ -1,0 +1,63 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "uniform_inertia",
+      "version": 1,
+      "data": {
+        "diagonal": "2",
+        "slope": "1",
+        "domain": [
+          "-1",
+          "1"
+        ],
+        "grid": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "norm": "derivative"
+      },
+      "target": {
+        "field": "lower",
+        "relation": "ge",
+        "value": "1/2"
+      }
+    }
+  },
+  "objective": {
+    "predicate": "uniform_positive_margin",
+    "scope": "fixed_metric_closed_interval",
+    "quantifiers": [
+      "one_path",
+      "all_cells",
+      "all_parameters"
+    ],
+    "required_rule": "uniform_inertia_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_interval_cover",
+      "a13_norm_majorant",
+      "calc_growth_bound",
+      "calc_spectral_flow",
+      "calc_structured_operator",
+      "uniform_inertia_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

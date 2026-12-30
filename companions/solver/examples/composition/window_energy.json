@@ -1,0 +1,54 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "window_energy",
+      "version": 1,
+      "data": {
+        "level": 28,
+        "n": 1,
+        "formula": "literalG-v1",
+        "measure": "dx/x^2",
+        "sign": "refined"
+      },
+      "target": {
+        "field": "strict",
+        "relation": "eq",
+        "value": true
+      }
+    }
+  },
+  "objective": {
+    "predicate": "same_window_energy",
+    "scope": "literal_window",
+    "quantifiers": [
+      "one_window",
+      "all_cells"
+    ],
+    "required_rule": "window_energy_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "calc_energy_literal_window",
+      "calc_energy_moment",
+      "calc_growth_bound",
+      "calc_scale_certify",
+      "window_energy_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 64,
+    "max_depth": 32,
+    "max_attempts": 128,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 1000000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}
