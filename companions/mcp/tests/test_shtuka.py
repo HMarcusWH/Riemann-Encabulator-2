@@ -33,8 +33,9 @@ class Portable(unittest.TestCase):
             self.assertIn("shtuka", registry.advertised(profile))
         self.assertNotIn("shtuka", registry.advertised("analysis"))
         with patch.dict(os.environ, ENCABULATOR_NATIVE=""), patch.object(api, "native", side_effect=AssertionError):
-            book = api.shtuka("catalogue")
-            self.assertEqual(set(book["operations"]),set(api._checker().catalogue()))
+            with patch("encabulator_mcp.research_math._engine", side_effect=AssertionError):
+                book = api.shtuka("catalogue")
+                self.assertEqual(set(book["operations"]),set(api._checker().catalogue()))
             self.assertTrue({"compressed_tower","select_candidates","family_pages","block_window","transport_page"} <= book["operations"].keys())
             validate("shtuka", book)
             status = service.capabilities("solver", ["shtuka"])["tools"]["shtuka"]
