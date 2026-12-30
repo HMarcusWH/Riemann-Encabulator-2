@@ -134,7 +134,15 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
                 }
             };
             let (lo, hi) = (round(a), round(b));
-            need(lo == hi, "input interval does not determine one integer")?;
+            if lo != hi {
+                let left = lo.to_integer().to_i64().ok_or("capacity")?;
+                let right = hi.to_integer().to_i64().ok_or("capacity")?;
+                return answer(
+                    json!({"integer":null, "reason":"different_endpoint_integers"}),
+                    json!({"endpoints":[left,right]}),
+                    "unresolved",
+                );
+            }
             answer(
                 json!({"integer":lo.to_integer().to_i64().ok_or("capacity")?}),
                 json!({"tie":expr.as_str()==Some(lo.to_string().as_str())}),

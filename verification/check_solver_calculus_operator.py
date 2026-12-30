@@ -137,6 +137,11 @@ def flow(g,l):
     # Verify a two-sided inverse and all differentiated identities, without
     # constructing an inverse or using the producer's elimination algorithm.
     if op=="resolvent":
+        if l.claim["inverse"] is None:
+            l.charge(k**3)
+            nullity = inertia(base)[2]
+            need(nullity > 0)
+            return dict(inverse=None,residual=None,reason="singular",nullity=nullity),w,"unresolved"
         inv = matrix(l.claim["inverse"],k,l)
         need(times(base,inv)==times(inv,base)==eye(k))
         return dict(inverse=show(inv),residual="0"),w,"exact"

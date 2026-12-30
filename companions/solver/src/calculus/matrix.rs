@@ -214,7 +214,19 @@ pub(super) fn flow(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let gram = congruence(&eye(n), &b);
     add(&mut a[0], &(-z), &gram);
     let base = value(&t, &a);
-    let inv = inverse(base.clone())?;
+    let inv = match inverse(base.clone()) {
+        Err(_) if op == "resolvent" => {
+            m.charge(b.len().pow(3))?;
+            let nullity = inertia(base.clone())[2];
+            need(nullity > 0, "could not certify singularity")?;
+            return answer(
+                json!({"inverse":null,"residual":null,"reason":"singular","nullity":nullity}),
+                json!({"matrix":wire(&base)}),
+                "unresolved",
+            );
+        }
+        other => other?,
+    };
     need(mul(&base, &inv) == eye(b.len()), "resolvent product failed")?;
     if op == "resolvent" {
         return answer(

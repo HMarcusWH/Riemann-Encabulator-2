@@ -145,7 +145,10 @@ def scale(g, ledger):
         lo, hi = pair(value) if type(value) is list else (q(value), q(value))
         rounded = floor if op == "floor" else ceil
         i = rounded(lo)
-        require(i == rounded(hi) and -2**63 <= i < 2**63, "indeterminate rounding")
+        j = rounded(hi)
+        require(-2**63 <= i <= j < 2**63, "integer out of range")
+        if i != j:
+            return dict(integer=None,reason="different_endpoint_integers"), dict(endpoints=[i,j]), "unresolved"
         return dict(integer=i), dict(tie=value == str(i)), "exact"
     if op == "power":
         x, e = q(g["base"]), q(g["exponent"])

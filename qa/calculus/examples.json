@@ -42,7 +42,8 @@
         "19/10",
         "21/10"
       ]
-    }
+    },
+    "boundary": "unresolved"
   },
   "V04": {
     "input": {
@@ -57,7 +58,8 @@
         "39/10",
         "41/10"
       ]
-    }
+    },
+    "boundary": "unresolved"
   },
   "V05": {
     "input": {
@@ -667,12 +669,13 @@
     },
     "invalid": {
       "costs": {
-        "source": "-1",
+        "source": "2",
         "action": "0",
         "truncation": "0",
         "compression": "0"
       }
-    }
+    },
+    "boundary": "unresolved"
   },
   "V21": {
     "input": {
@@ -759,7 +762,8 @@
     },
     "invalid": {
       "z": "2"
-    }
+    },
+    "boundary": "unresolved"
   },
   "V23": {
     "input": {
