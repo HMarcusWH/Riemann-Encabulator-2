@@ -21,23 +21,118 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def describe(name, example):
-    if name == "precision_bits":
-        return {"type": "integer", "minimum": 1, "maximum": 65536}
-    if name in ("level", "n"):
-        return {"type": "integer", "minimum": 2 if name == "level" else 1}
-    if name == "expression":
-        return {"oneOf": [{"type": "string"}, {"type": "array", "minItems": 2, "maxItems": 2,
-                                                "items": {"type": "string"}}]}
-    if type(example) is bool:
-        return {"type": "boolean"}
-    if type(example) is int:
-        return {"type": "integer"}
-    if type(example) is list:
-        return {"type": "array"}
-    if type(example) is dict:
-        return {"type": "object"}
-    return {"type": "string", "maxLength": 2050}
+# Discovery is a structural contract. Examples are not the domain.
+# Name the exceptional wire shapes by variant, including forms produced
+# only by a composition. Exact range and mathematical checks stay in replay.
+TEXT = dict(type="string", maxLength=2050)
+RATIONAL = dict(TEXT, pattern=r"^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$")
+INTEGER = dict(type="integer")
+OBJECT = dict(type="object")
+ARRAY = dict(type="array")
+
+
+def items(schema, minimum, maximum):
+    return dict(type="array", minItems=minimum, maxItems=maximum, items=schema)
+
+
+def record(**fields):
+    return dict(type="object", required=list(fields), properties=fields, additionalProperties=False)
+
+
+def either(*schemas):
+    return dict(oneOf=list(schemas))
+
+
+PAIR = items(RATIONAL,2,2)
+VECTOR = items(RATIONAL,1,42001)
+BASIS = items(VECTOR,1,42001)
+WINDOW = record(level=dict(INTEGER,minimum=2,maximum=400),Y=INTEGER,X=INTEGER)
+ATOM = record(label=dict(type="string",minLength=1,maxLength=64),x=RATIONAL,weight=RATIONAL)
+MEASURE = either(dict(enum=["dx","dx/x","dx/x^2"]),
+                 record(kind=dict(const="atomic_v1"),normalization=dict(const="mass"),
+                        atoms=items(ATOM,1,1024)))
+MODELS = [
+    record(kind=dict(const="power"),coefficient=RATIONAL,exponent=RATIONAL),
+    record(kind=dict(const="polynomial"),coefficients=items(RATIONAL,1,17)),
+    record(kind=dict(const="exp_poly"),coefficients=items(RATIONAL,1,17),rate=RATIONAL),
+    record(kind=dict(const="observations"),values=items(RATIONAL,1,1024)),
+]
+CHARACTER = record(modulus=dict(const=18480),**{"class":dict(const=1)},d=INTEGER)
+QUOTIENT = record(method=dict(enum=["direct_cells","projected_cells","finite_bernoulli"]),
+                  energy=dict(const="full"),full=PAIR)
+FIELDS = {
+    ("V12","powers"):PAIR, ("V13","functions"):PAIR, ("V13","bounds"):PAIR, ("V16","bounds"):PAIR,
+    ("V20","test"):either(dict(const="positive"),record(direction=VECTOR),
+                          record(kind=dict(const="lower"),margin=RATIONAL)),
+    ("V27","even"):either(dict(enum=["ambient_even","physical_even"]),BASIS),
+    ("V27","odd"):either(dict(enum=["ambient_odd","physical_odd"]),BASIS),
+    ("V36","trial"):either(dict(const="local"),record(domain=PAIR,coefficients=items(RATIONAL,1,33))),
+    ("V40","character"):either(dict(const="trivial"),CHARACTER),
+    ("V41","sum"):either(RATIONAL,PAIR,record(weight=TEXT,support=TEXT,character=CHARACTER,
+                                              domain=PAIR,endpoints=TEXT)),
+    ("V41","centering"):either(RATIONAL,PAIR,dict(const="Re(logDerivMean(d,18480,1))")),
+    ("V42","supplier"):either(record(energy=RATIONAL,prime=INTEGER),dict(const="exists_fixed_d_K_before_late_Y")),
+    ("V45","background"):either(OBJECT,dict(const="local_centered")),
+    ("V45","residual"):either(dict(const="reconstruct"),QUOTIENT),
+    ("V46","divisors"):either(items(INTEGER,1,100000),dict(enum=["all","squarefree_subsets_v1"])),
+    ("V47","background"):either(OBJECT,dict(const="local-short")),
+}
+for variant in ("V09","V10","V11","V12"):
+    FIELDS[variant,"measure"] = MEASURE
+    FIELDS[variant,"window"] = either(PAIR,WINDOW) if variant=="V11" else PAIR
+    for name in (("left","right") if variant=="V12" else ("function",)):
+        models = MODELS + ([record(kind=dict(const="literalG-v1"))] if variant=="V11" else [])
+        FIELDS[variant,name] = either(*models)
+for variant in ("V20","V21","V22","V23","V24"):
+    FIELDS[variant,"subspace"] = either(dict(const="full"),BASIS)
+for variant in ("V21","V25"):
+    FIELDS[variant,"metric"] = either(dict(const="identity"),BASIS)
+for variant in ("V45","V46","V47"):
+    FIELDS[variant,"horizon"] = either(PAIR,WINDOW)
+
+for variant in ("V03","V04"):
+    FIELDS[variant,"expression"] = either(RATIONAL,PAIR)
+for variant in ("V06","V07","V08"):
+    FIELDS[variant,"window"] = WINDOW
+for variant in ("V60","V61","V62"):
+    FIELDS[variant,"scale"] = WINDOW
+for variant in ("V26","V27"):
+    FIELDS[variant,"scale"] = record(level=INTEGER,cutoff=INTEGER)
+for variant in ("V28","V32"):
+    FIELDS[variant,"argument"] = OBJECT
+for variant in ("V28","V29","V30","V31","V32","V40","V57"):
+    FIELDS[variant,"domain"] = items(TEXT,2,2)
+FIELDS.update({
+    ("V14","window"):PAIR, ("V16","exponents"):PAIR, ("V51","bounds"):PAIR, ("V52","bounds"):PAIR,
+    ("V15","quantifiers"):items(TEXT,2,2), ("V17","basis"):VECTOR, ("V19","basis"):VECTOR,
+    ("V19","center"):INTEGER, ("V34","center"):PAIR, ("V35","center"):PAIR, ("V24","endpoints"):PAIR,
+    ("V49","tails"):OBJECT, ("V33","series"):ARRAY, ("V36","series"):ARRAY, ("V38","neighborhood"):OBJECT,
+    ("V35","multiplier"):ARRAY, ("V37","growth"):OBJECT,
+})
+TYPES = {}
+for shape,names in (
+    (ARRAY,"centers coefficients coverage matrix multiplicities orders parts path pole_data predicates "
+           "singularities suppliers thresholds tolerance vector"),
+    (OBJECT,"c1 class contour costs error function integrand majorant maps operator pair parents quotient "
+            "region s5 selection series source split summand transform trials window_rule zero_free"),
+    (INTEGER,"cutoff order origin prime stride tail threshold"),
+    (TEXT,"argument base basis beta bounds c coefficient continuity convention delta derivative_bound "
+          "derivatives domain dual endpoints energy epsilon exponent exponents first formula growth height "
+          "hypotheses inclusion isolation kappa measure model monotone multiplier neighborhood onset "
+          "orientation p parameter periodic primes quantifiers rate_constant ratio reflection regularity "
+          "relation scale shift side sigma slices support tails u weight z"),
+):
+    for name in names.split():
+        assert name not in TYPES
+        TYPES[name] = shape
+TYPES.update(precision_bits=dict(INTEGER,minimum=1,maximum=512),
+             level=dict(INTEGER,minimum=2,maximum=2_000_000),n=dict(INTEGER,minimum=1,maximum=1_000_000))
+
+
+def describe(variant, name):
+    if (variant,name) in FIELDS:
+        return FIELDS[variant,name]
+    return TYPES[name]
 
 
 def generate():
@@ -62,7 +157,7 @@ def generate():
                                                schema=dict(oneOf=[])))
         assert v["scope"] == meta["scope"] and v["route"] == meta["route"] == "calc_" + kind.replace(".", "_")
         meta["variants"][op] = dict(id=key, inputs=fields, outputs=v["output_fields"].split(", "))
-        properties = {k: {"const": example[k]} if k in {"format", "kind", "op"} else describe(k, x)
+        properties = {k: {"const": example[k]} if k in {"format", "kind", "op"} else describe(key, k)
                       for k, x in example.items()}
         meta["schema"]["oneOf"].append(dict(type="object", required=list(example), properties=properties,
                                             additionalProperties=False))

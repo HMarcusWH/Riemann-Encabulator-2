@@ -40,6 +40,11 @@ def check(req, s, choice, proofs, structural, load, raw, digest, registry, contr
         book.begin(s, raw)
         if mode == "calculus":
             goal = roles.application(s, row, key, tag, claims)
+            if tag == "B04" and key in ("part","filter","remaining"):
+                load("check_calculus_bridges").isolation(tag,key,d,goal["goal"])
+            if tag == "B05" and key == "poles":
+                for i, part in enumerate(goal):
+                    load("check_calculus_bridges").isolation(tag,key,d,part["goal"],i)
             if type(goal) is list:
                 exact(value, "applications")
                 extra = len(goal)-1
@@ -180,6 +185,15 @@ def lag(d, c, t, raw, invertible):
     need(raw(expected) == raw(t), "unproved residual domination")
 
 
+def split_binding(d, split, local):
+    """The short sum and the divisor split must refer to the same prefix."""
+    if d["method"] == "finite_bernoulli":
+        a,b = (x["evidence"]["result"]["proof"]["witness"] for x in (split,local))
+        need(a["construction"]=="squarefree_subsets_v1" and a["through"]==d["level"]**3
+             and b["proof"]["method"]=="finite_bernoulli" and b["proof"]["T"]==a["through"]
+             and a["prefix_end"]==b["M"] and a["mu"]==b["proof"]["mu"], "unlinked divisor prefix")
+
+
 def infer(tag, d, c, raw, child_met, proofs):
     if tag == "B11":
         m = c["majorant"]
@@ -217,6 +231,7 @@ def infer(tag, d, c, raw, child_met, proofs):
                     margin=pair["common_margin"], positive=c["positive"]["positive"],
                     trial_inertia=c["inertia"]["counts"], physical_dimensions=[k, k-2])
     if tag == "C03":
+        split_binding(d,proofs["split"],proofs["local"])
         u = c["limit"]["upper"]
         need(c["kernel"]["value"] == "0" and c["scale"]["green_ok"]
              and c["short"]["upper"] == c["cost"]["upper"] == c["local"]["short"]
@@ -280,6 +295,7 @@ def shared(key, c, d, r, applications):
                     margin=pair["common_margin"], positive=c["energy"]["positive"],
                     trial_inertia=[signs.count(i) for i in (1,-1,0)], physical_dimensions=[k,k-2])
     need(key == "green")
+    split_binding(d,applications["split"],applications["local"])
     split, z = r["split"], r["local"]
     w = applications["local"]["evidence"]["result"]["proof"]["witness"]
     # The independent project reviewer certifies both summands, including

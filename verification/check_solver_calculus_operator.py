@@ -125,8 +125,8 @@ def flow(g,l):
         a,z = l.pair(g["endpoints"])
         need(g["continuity"]=="polynomial" and a<z)
         left,right = inertia(at(a)),inertia(at(z))
-        exists = left!=right or bool(left[2])
-        return (dict(existence=exists,conditions=[] if exists else ["no_inertia_change"],unique=False),
+        exists = bool(left[2] or right[2] or left[0]!=right[0])
+        return (dict(existence=True if exists else None,conditions=[] if exists else ["no_inertia_change"],unique=None),
                 dict(left=left,right=right),"exact" if exists else "unresolved")
     t = l.q(g["parameter"])
     if op=="inertia":
@@ -206,7 +206,8 @@ def pair(g,l):
                         metric=show(restrict(h,b)) if b else [])
 
         return dict(even=projected(False),odd=projected(True),residual="0"),w,"exact"
-    need(g["scale"]==dict(level=s["level"],cutoff=s["cutoff"]))
+    need(g["scale"]==dict(level=s["level"],cutoff=s["cutoff"])
+         and all(type(v) is int for v in g["scale"].values()))
     if g["op"]=="transport":
         need(set(g["trials"])==set(g["maps"])=={"even","odd"})
         need(set(g["error"])=={"padding","complement","truncation"} and all(l.q(x)>=0 for x in g["error"].values()))
@@ -395,7 +396,7 @@ def rank_one(g,l):
     s = g["source"]
     need(set(s)=={"kind","level","cutoff","shift","rho"})
     r,k = s["level"],s["cutoff"]
-    need(type(r) is type(k) is int and 2<=r<=400 and 3<=k<=20000)
+    need(type(r) is type(k) is int and 2<=r<=400 and 3<=k<=21000)
     a,b = l.log(Q(r*r),128)
     need(k-1<a**4<=b**4<=k)
     c,rho = l.q(s["shift"]),l.q(s["rho"])
@@ -407,7 +408,7 @@ def rank_one(g,l):
     if g["op"]=="project":
         need((g["basis"],g["metric"],g["slices"],g["reflection"])==("centered","identity","physical","reversal"))
         return dict(even=dict(dimension=k,moments=[4]),odd=dict(dimension=k-2,moments=[3,5]),residual="0"),w,"exact"
-    need(g["scale"]==dict(level=r,cutoff=k))
+    need(g["scale"]==dict(level=r,cutoff=k) and all(type(v) is int for v in g["scale"].values()))
     if g["op"]=="transport":
         need(g["maps"]==dict(even="physical_even",odd="physical_odd") and set(g["trials"])=={"even","odd"}
              and g["error"]==dict(padding="0",complement="0",truncation="0"))

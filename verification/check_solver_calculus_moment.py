@@ -81,20 +81,25 @@ def adjust(x, p, g):
     return power(x,p)
 
 
+def vector(items, lo, hi):
+    need(type(items) is list and lo <= len(items) <= hi)
+    return items
+
+
 def factors(g, q):
     if g["op"] == "mixed":
-        left,right = map(q,g["powers"])
+        left,right = map(q,vector(g["powers"],2,2))
         return [(g["left"],left),(g["right"],right)]
     p = q(g["p"])
     if g["op"] == "signed":
-        need(g["convention"] == "signed_power" or (g["convention"]=="integer" and p.denominator==1))
+        need((g["convention"] == "signed_power" and p>0) or (g["convention"]=="integer" and p.denominator==1))
     if g["op"] == "positive":
         need(p>=1)
     return [(g["function"],p)]
 
 
 def monomial(v,q):
-    need(set(v)=={"kind","coefficient","exponent"} and v["kind"]=="power")
+    need(type(v) is dict and set(v)=={"kind","coefficient","exponent"} and v["kind"]=="power")
     return q(v["coefficient"]),q(v["exponent"])
 
 
@@ -108,19 +113,30 @@ def atomic(g,a,b,ledger):
     terms = []
     fs = factors(g,q)
     for i, t in enumerate(atoms):
-        need(set(t)=={"label","weight","x"})
+        need(type(t) is dict and set(t)=={"label","weight","x"})
         label, x = t["label"], q(t["x"])
         need(a<=x<=b and type(label) is str and 0<len(label.encode())<=64 and label not in labels)
         labels.add(label)
         y = q(t["weight"])*q(g["weight"])
         for v,p in fs:
+            need(type(v) is dict)
             if v["kind"]=="observations":
-                need(set(v)=={"kind","values"} and len(v["values"])==len(atoms))
-                z = q(v["values"][i])
+                need(set(v)=={"kind","values"})
+                values = vector(v["values"],len(atoms),len(atoms))
+                c,e = q(values[i]),Q(0)
             else:
-                c, e = monomial(v,q)
-                z = c*power(x,e)
-            y *= adjust(z,p,g)
+                c,e = monomial(v,q)
+            if g["op"]=="positive":
+                need(x>0 and 1<=p<=64)
+                # (f_+^2 / x)^(p/2), with no separate irrational sqrt(x).
+                if c<=0:
+                    y = Q(0)
+                elif (2*e).denominator==1:
+                    y *= power(c*c*power(x,2*e-1),p/2)
+                else:
+                    y *= power(c,p)*power(x,e*p-p/2)
+            else:
+                y *= adjust(c*power(x,e),p,g)
         terms.append(y)
     return dict(moment=str(sum(terms)),measure="atomic_v1",remainder="0"),dict(terms=list(map(str,terms))),"exact"
 
@@ -152,13 +168,14 @@ def moment(g,ledger):
     coeff = q(g["weight"])
     rate, poly = Q(0), [Q(1)]
     for v,p in factors(g,q):
+        need(type(v) is dict)
         if v["kind"] in ("polynomial","exp_poly"):
             keys = {"kind","coefficients"}
             if v["kind"]=="exp_poly":
                 keys.add("rate")
                 rate += q(v["rate"])*p
-            need(set(v)==keys and 0<len(v["coefficients"])<=17 and p.denominator==1 and 0<=p<=16)
-            row = list(map(q,v["coefficients"]))
+            need(set(v)==keys and p.denominator==1 and 0<=p<=16)
+            row = list(map(q,vector(v["coefficients"],1,17)))
             if (g["op"] in ("absolute","positive") or g.get("convention")=="signed_power") and sign(row,a,b)<0:
                 row = [Q(0)] if g["op"]=="positive" else [-x for x in row]
                 if g.get("convention")=="signed_power":
@@ -200,8 +217,8 @@ def evaluate(g,ledger):
     q, op = ledger.q, g["op"]
     if op=="holder":
         need(g["measure"]=="unit_mass")
-        a,b = map(q,g["functions"])
-        c,d = map(q,g["bounds"])
+        a,b = map(q,vector(g["functions"],2,2))
+        c,d = map(q,vector(g["bounds"],2,2))
         p = q(g["p"])
         need(c>=abs(a) and d>=abs(b) and ((p==1 and g["dual"]=="supremum") or
              (p>1 and 1/p + 1/q(g["dual"]) == 1)))
@@ -231,7 +248,7 @@ def evaluate(g,ledger):
              g["quantifiers"]==["fixed_coefficient","all_late_windows"] and
              g["suppliers"]==["cofinal_upper","eventual_lower"])
         return dict(implication={"displacement_at_most":str(k/3)},obligations=g["suppliers"]),dict(fixed=g["coefficient"]),"conditional"
-    a,b = map(q,g["bounds"])
+    a,b = map(q,vector(g["bounds"],2,2))
     rel = g["relation"]
     need(op=="compare" and rel in ("lt","le") and g["quantifiers"]=="finite" and g["exponents"]==["0","0"])
     return dict(margin=str(b-a),verdict=a<b if rel=="lt" else a<=b),dict(relation=rel),"exact"

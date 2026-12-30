@@ -839,8 +839,7 @@
       "continuity": "polynomial"
     },
     "want": {
-      "existence": true,
-      "unique": false
+      "existence": true
     },
     "invalid": {
       "continuity": "jump"

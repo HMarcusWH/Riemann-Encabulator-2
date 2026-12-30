@@ -105,15 +105,23 @@ def direct(g,l):
                                           else ("exp_sum",["0","infinity"])))
         terms = seq(f["terms"],64)
         l.charge(128*len(terms))
-        contributions = []
+        groups = {}
         for t in terms:
             shape(t,"rate degree weight")
-            rate = s-l.q(t["rate"])
+            coeffs = groups.setdefault(l.q(t["rate"]), {})
             j = order(t["degree"],lo=0)
-            need(rate>0)
-            contributions.append(l.q(t["weight"])*factorial(j)/rate**(j+1))
-        w = dict(terms=list(map(str,contributions)),jacobian="dx=-x dt" if mellin else "dt")
-        return finish([sum(contributions)]*2,0,False,w,l)
+            coeffs[j] = coeffs.get(j,0) + l.q(t["weight"])
+        total, contributions = Q(0), []
+        for a, poly in sorted(groups.items()):
+            for j, weight in sorted(poly.items()):
+                if weight:
+                    need(s>a)
+                    coeff = weight*factorial(j)
+                    value = coeff/(s-a)**(j+1)
+                    total += value
+                    contributions.append(dict(rate=str(a),order=j+1,coefficient=str(coeff),value=str(value)))
+        w = dict(terms=contributions,jacobian="dx=-x dt" if mellin else "dt")
+        return finish([total]*2,0,False,w,l)
     a,b = l.pair(g["domain"])
     need(g["tails"]=="compact" and (fourier or (a>0 if mellin else a>=0)))
     mm = l.helper("moment")
@@ -171,8 +179,15 @@ def shift(g,l):
         need(tr["function"]["kind"]=="exp_sum" and g["domain"]==tr["domain"])
         arg = str(h+l.q(tr["argument"]))
         after,w,_ = direct(dict(tr,argument=arg),l)
-        rates = [str(l.q(t["rate"])-h) for t in tr["function"]["terms"]]
-        return (dict(multiplier="exp(-bv)",value=after["value"],poles=rates),
+        # Translation preserves pole orders. Reconstruct the surviving
+        # polynomial degree from the original function at each shifted rate.
+        weights = {}
+        for t in tr["function"]["terms"]:
+            key = l.q(t["rate"])-h, t["degree"]
+            weights[key] = weights.get(key,0) + l.q(t["weight"])
+        rates = sorted({a for (a,j),v in weights.items() if v})
+        orders = [1+max(j for (b,j),v in weights.items() if v and b==a) for a in rates]
+        return (dict(multiplier="exp(-bv)",value=after["value"],poles=list(map(str,rates)),pole_orders=orders),
                 dict(before=before,shifted=w,argument=arg),"exact")
     a,b = l.pair(tr["domain"])
     u,v = l.pair(g["domain"])

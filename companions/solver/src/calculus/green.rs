@@ -190,8 +190,15 @@ fn split(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
         delta.0 <= int(0) && delta.1 >= int(0),
         "direct prime-power cross-check",
     )?;
+    // Keep the tighter internal identity test above. The public residual
+    // must account for rounding all three operands independently.
+    let (local, short, long) = (enc(&local), enc(&s), enc(&l));
+    let residual = sub(
+        range::parse(&local)?,
+        add(range::parse(&short)?, range::parse(&long)?),
+    );
     answer(
-        json!({"local":enc(&local),"short":enc(&s),"long":enc(&l),"error":hi(&(&delta.1-&delta.0)).to_string()}),
+        json!({"local":local,"short":short,"long":long,"error":(residual.1-residual.0).to_string()}),
         json!({"terms":terms,"left":"strict","short_end":"inclusive","alpha":frac(1,4*j).to_string()}),
         "enclosed",
     )
@@ -336,6 +343,30 @@ pub(super) fn quotient(window: &V, energy: &V, method: &str, m: &mut Meter) -> R
     Ok((local + short, proof))
 }
 
+// A squarefree divisor of n corresponds to a subset of its distinct
+// prime divisors. Toggling one fixed prime pairs equal numbers of both
+// parities unless n=1. A prime of valuation e contributes log(p) for each
+// of p,...,p^e to (1 * Lambda)(n). Both counts are bounded by floor(log2 X).
+// Consequently mu*log = (mu*1)*Lambda = Lambda at every n <= X.
+// Commit to the actual prefix used by the short sum, never to sampled n.
+fn divisor_identity(y: usize, x: usize, lo: usize, cap: usize, m: &mut Meter) -> Res<V> {
+    need(
+        y <= lo && ln(&frac(y, cap))?.0 > frac(3, 2),
+        "Bernoulli split lacks coverage",
+    )?;
+    let max = x.ilog2();
+    m.charge(256 + 16 * cap + (max as usize + 1).pow(2))?;
+    let mut parity = vec![[1u64, 0]];
+    for j in 1..=max {
+        parity.push([1u64 << (j - 1); 2]);
+    }
+    let mu = mobius(cap);
+    Ok(json!({"identity":"mu*1=unit","through":x,"left":"strict",
+        "construction":"squarefree_subsets_v1","even_odd":parity,
+        "log_identity":"1*Lambda=log","prime_power_counts":(0..=max).collect::<Vec<_>>(),
+        "prefix_end":cap,"mu":digest(&json!(&mu[1..]))}))
+}
+
 // A composition can request the actual arithmetic field. Reconstruct the
 // parents even on a standalone call; no incoming full-energy scalar is trusted.
 fn cubic(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
@@ -346,7 +377,7 @@ fn cubic(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
         j == 1 && g["horizon"] == *window,
         "order-one common horizon",
     )?;
-    let (_, x) = energy::window(window)?;
+    let (y, x) = energy::window(window)?;
     if g["op"] == "split" {
         let t = ln(&int(x))?;
         let (a, b) = (int(x) / t.1.pow(2), int(x) / t.0.pow(2));
@@ -356,12 +387,20 @@ fn cubic(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
                 && a >= int(2)
                 && a.floor() == b.floor()
                 && cap == cutoff(&b, 1)
-                && g["cutoff"] == cap
-                && g["divisors"] == "all",
+                && g["cutoff"] == cap,
             "wrong divisor or horizon",
         )?;
+        let lo = a.floor().to_integer().to_usize().ok_or("capacity")?;
+        let claim =
+            json!({"local":"Lambda","short":"m<=M","long":"m>M","error":"0","M":cap,"floor_A":lo});
+        if g["divisors"] == "squarefree_subsets_v1" {
+            return answer(claim, divisor_identity(y, x, lo, cap, m)?, "exact");
+        }
+        need(
+            g["divisors"] == "all" && x <= 100000,
+            "divisor enumeration range",
+        )?;
         m.charge(x * 16)?;
-        need(x <= 100000, "divisor enumeration range")?;
         let mu = mobius(x);
         let mut check = vec![0i32; x + 1];
         for (d, v) in mu.iter().enumerate().skip(1) {
@@ -375,7 +414,7 @@ fn cubic(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
             "Mobius identity",
         )?;
         return answer(
-            json!({"local":"Lambda","short":"m<=M","long":"m>M","error":"0","M":cap,"floor_A":a.floor().to_integer().to_usize().unwrap()}),
+            claim,
             json!({"mu":digest(&json!(&mu[1..])),"through":x,"left":"strict","identity":"mu*1=unit"}),
             "exact",
         );

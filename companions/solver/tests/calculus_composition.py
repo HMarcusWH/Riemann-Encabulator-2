@@ -5,6 +5,7 @@ import csv
 import json
 from pathlib import Path
 import shutil
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,8 @@ sys.path.insert(0,str(ROOT/"verification"))
 from alpha13_acceptance import Journal
 
 v = api.v
+outputs = runpy.run_path(str(Path(__file__).with_name("calculus_outputs.py")))
+inspect_applications = outputs["applications"]
 
 
 def read(path):
@@ -144,7 +147,7 @@ def expect_error(error, func, *args, **kw):
     raise AssertionError("incorrectly accepted altered or over-budget evidence")
 
 
-def exercise(key, info, native, lean, root, repo, audit):
+def exercise(key, info, native, lean, root, repo, audit, validate=None):
     req = read(ROOT/"companions/solver/examples/composition"/(info["kind"]+".json"))
     original = deepcopy(req)
     plan = api.plan(req,native)
@@ -163,6 +166,12 @@ def exercise(key, info, native, lean, root, repo, audit):
     wrong = unmet(key,req,info)
     alt = api.solve(wrong,native,lean=lean)
     assert alt["status"] == "checked" and alt["objective_met"] is False
+    inspect_applications(proof)
+    inspect_applications(alt["proof"])
+    if validate:
+        counts = [validate(p) for p in (proof,alt["proof"])]
+        assert all(counts), (key,counts)
+        print("Installed schema checks",key,*counts,flush=True)
     assert v.check(wrong,alt["proof"],lean=lean)["objective_met"] is False
     expect_error(ValueError,v.check,req,alt["proof"],lean=lean)
     audit.done("B","replay_objective_false",wrong,alt["proof"],alt["work"]["replay"]+alt["work"]["structural_replay"],
@@ -239,8 +248,10 @@ def main():
     p.add_argument("--out",type=Path)
     p.add_argument("--observations",type=Path)
     p.add_argument("--only",nargs="+")
+    p.add_argument("--installed-schemas",action="store_true")
     args = p.parse_args()
     native = api.backend(args.binary.resolve())
+    validate = outputs["discovery"]() if args.installed_schemas else None
     examples = read(QA/"compositions.json")
     report = {}
     audit = Journal(args.observations,args.binary)
@@ -251,7 +262,7 @@ def main():
             if args.only and key not in args.only:
                 continue
             with audit.start(key):
-                report[key] = exercise(key,info,native,args.lean,root,repo,audit)
+                report[key] = exercise(key,info,native,args.lean,root,repo,audit,validate)
             print("PASS",key,info["kind"],report[key]["work"]["nodes"],flush=True)
     assert set(report)==set(args.only or examples)
     if not args.only:

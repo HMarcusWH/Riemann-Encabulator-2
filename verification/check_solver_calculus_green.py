@@ -118,7 +118,7 @@ def split(g,j,l,r):
     ds = sorted({i for k in range(1,isqrt(n)+1) if n%k==0 for i in (k,n//k)})
     need(g["cutoff"]==cap and type(g["cutoff"]) is int and g["divisors"]==ds and
          all(type(k) is int for k in g["divisors"]))
-    w = [(d,mobius(d),n//d) for d in ds]
+    w = [[d,mobius(d),n//d] for d in ds]
     short = long = r.pt(0)
     for d,mu,k in w:
         term = r.scale(l.log(Q(k),128),mu)
@@ -131,7 +131,9 @@ def split(g,j,l,r):
     local = l.log(Q(primes[0]),128) if len(primes)==1 else r.pt(0)
     a,b = r.sub(local,r.add(short,long))
     need(a<=0<=b)
-    c = dict(local=r.enc(local,l),short=r.enc(short,l),long=r.enc(long,l),error=str(r.hi(b-a)))
+    c = dict(local=r.enc(local,l),short=r.enc(short,l),long=r.enc(long,l))
+    projected = [r.parse(value,l) for value in c.values()]
+    c["error"] = str(sum(hi-lo for lo,hi in projected))
     return c,dict(terms=w,left="strict",short_end="inclusive",alpha=str(Q(1,4*j))),"enclosed"
 
 
@@ -238,6 +240,26 @@ def quotient(window,full,method,l):
     return local+short,w
 
 
+def divisor_identity(y,x,lo,cap,l):
+    """Check all possible prime counts and valuations, then factor the prefix."""
+    need(y<=lo and l.log(Q(y,cap),128)[0]>Q(3,2))
+    stop = x.bit_length()
+    need(2**(stop-1)<=x<2**stop)
+    l.charge(256+16*cap+stop*stop)
+    parity, valuations = [], []
+    for k in range(stop):
+        # Independently sum the binomial coefficients by subset size.
+        even, odd = (sum(comb(k,i) for i in range(j,k+1,2)) for j in (0,1))
+        need(even-odd==int(k==0) and even+odd==2**k)
+        parity.append([even,odd])
+        # Each prime power dividing n contributes log(p) once.
+        valuations.append(sum(1 for j in range(1,stop) if j<=k))
+    mu = [mobius(d) for d in range(1,cap+1)]
+    return dict(identity="mu*1=unit",through=x,left="strict",construction="squarefree_subsets_v1",
+                even_odd=parity, log_identity="1*Lambda=log",prime_power_counts=valuations,
+                prefix_end=cap,mu=l.digest(mu))
+
+
 def cubic(g,l,j,r):
     s = g["source"]
     shape(s,"kind window")
@@ -250,14 +272,16 @@ def cubic(g,l,j,r):
         a,b = x/high**2,x/low**2
         cap = cutoff(a,1)
         need(low>=4 and a>=2 and int(a)==int(b) and cap**4<=a**3<=b**3<(cap+1)**4)
-        need(type(g["cutoff"]) is int and g["cutoff"]==cap and g["divisors"]=="all")
+        need(type(g["cutoff"]) is int and g["cutoff"]==cap)
+        c = dict(local="Lambda",short="m<=M",long="m>M",error="0",M=cap,floor_A=int(a))
+        if g["divisors"]=="squarefree_subsets_v1":
+            return c,divisor_identity(n*n,x,int(a),cap,l),"exact"
+        need(g["divisors"]=="all" and x<=100000)
         l.charge(x*16)
-        need(x<=100000)
         # Factoring the individual integers is independent of the forward
         # Dirichlet inverse sieve. Inclusion-exclusion gives sum(mu)=0 on
         # every non-empty set of primes.
         mu = [mobius(i) for i in range(1,x+1)]
-        c = dict(local="Lambda",short="m<=M",long="m>M",error="0",M=cap,floor_A=int(a))
         return c,dict(mu=l.digest(mu),through=x,left="strict",identity="mu*1=unit"),"exact"
     project_mode = g["op"]=="project"
     args = g["residual" if project_mode else "split"]

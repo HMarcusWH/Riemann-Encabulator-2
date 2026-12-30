@@ -177,7 +177,7 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
 fn rank_one(g: &V, s: &V, m: &mut Meter) -> Res<Evaluation> {
     exact(s, &["kind", "level", "cutoff", "shift", "rho"])?;
     let r = count(&s["level"], 2, 400)?;
-    let k = count(&s["cutoff"], 3, 20000)?;
+    let k = count(&s["cutoff"], 3, 21000)?;
     let (a, b) = range::ln(&int(r * r))?;
     need(
         a.pow(4).ceil() == int(k) && b.pow(4).ceil() == int(k),

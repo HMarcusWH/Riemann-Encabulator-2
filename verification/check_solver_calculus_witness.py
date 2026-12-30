@@ -18,7 +18,7 @@ def nat(x,a=0,b=2_000_000):
 
 def finite(g,l):
     if g["op"]=="progression":
-        low,step,high = nat(g["origin"]),nat(g["stride"],1),2_000_000
+        low,step,high = nat(g["origin"]),nat(g["stride"],1),None
         suppliers = g["suppliers"]
         need(type(suppliers) is list and 1<=len(suppliers)<=64)
         for t in suppliers:
@@ -53,7 +53,8 @@ def finite(g,l):
     lower = max([low]+onsets)
     hit = lower+(low-lower)%step
     need(hit-step<lower<=hit)
-    c = dict(hit=hit if hit<=high else None,checks=onsets,found=hit<=high)
+    found = high is None or hit<=high
+    c = dict(hit=hit if found else None,checks=onsets,found=found)
     return c,dict(lower=lower,stride=step,origin=low),"exact"
 
 

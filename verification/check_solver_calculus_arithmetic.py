@@ -81,6 +81,10 @@ def summation(g,l,r):
     return c,w,"enclosed" if total[0]!=total[1] else "exact"
 
 
+def width(value):
+    return str(Q(value[1])-Q(value[0])) if type(value) is list else "0"
+
+
 def normalize(g,l,r):
     x,s = l.q(g["argument"]),l.q(g["scale"])
     need(x>0)
@@ -96,11 +100,12 @@ def normalize(g,l,r):
         symbol = dict(modulus=18480,prime=body["prime"],s="1",phi=phi,
                       formula="Re((sum_xi(logDeriv(entireL(quadTwist(xi,d)))-logDeriv(entireL(xi)))-1)/phi)")
         value = dict(offset=r.enc(finite,l),coefficient=str(-x),symbol=symbol)
-        c = dict(value=value,error=str(finite[1]-finite[0]),normalization="xR_d(x)",numeric=False,
+        c = dict(value=value,error=width(value["offset"]),normalization="xR_d(x)",numeric=False,
                  obligations=["independent_enclosure_of_logDerivMean"])
         return c,dict(source=body,stream=w),"conditional"
     v = r.scale(r.sub(r.parse(src,l),r.parse(g["centering"],l)),s)
-    c = dict(value=r.enc(v,l),error=str(v[1]-v[0]))
+    value = r.enc(v,l)
+    c = dict(value=value,error=width(value))
     return c,dict(sign="subtract",argument=str(x)),"exact" if v[0]==v[1] else "enclosed"
 
 

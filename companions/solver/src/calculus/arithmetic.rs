@@ -104,6 +104,12 @@ fn sum(g: &V, m: &mut Meter) -> Res<Evaluation> {
         },
     )
 }
+// A reported width belongs to the wire interval, including outward rounding.
+fn normalized(v: I) -> Res<(V, String)> {
+    let value = enc(&v);
+    let (a, b) = parse(&value)?;
+    Ok((value, (b - a).to_string()))
+}
 fn normalize(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let x = q(&g["argument"])?;
     let s = q(&g["scale"])?;
@@ -126,22 +132,26 @@ fn normalize(g: &V, m: &mut Meter) -> Res<Evaluation> {
             parse(&body["weighted_difference"])?,
             scale(ln(&x)?, frac(1, 3840)),
         );
-        let finite = scale(v, s.clone());
+        let (offset, error) = normalized(scale(v, s.clone()))?;
         let symbol = json!({"modulus":18480,"prime":body["prime"],"s":"1","phi":3840,
             "formula":"Re((sum_xi(logDeriv(entireL(quadTwist(xi,d)))-logDeriv(entireL(xi)))-1)/phi)"});
         return answer(
-            json!({"value":{"offset":enc(&finite),"coefficient":(-s).to_string(),"symbol":symbol},
-            "error":(&finite.1-&finite.0).to_string(),"normalization":"xR_d(x)","numeric":false,
+            json!({"value":{"offset":offset,"coefficient":(-s).to_string(),"symbol":symbol},
+            "error":error,"normalization":"xR_d(x)","numeric":false,
             "obligations":["independent_enclosure_of_logDerivMean"]}),
             json!({"source":body,"stream":w}),
             "conditional",
         );
     }
-    let y = scale(sub(parse(&g["sum"])?, parse(&g["centering"])?), s);
+    let (value, error) = normalized(scale(sub(parse(&g["sum"])?, parse(&g["centering"])?), s))?;
     answer(
-        json!({"value":enc(&y),"error":(&y.1-&y.0).to_string()}),
+        json!({"value":value,"error":error}),
         json!({"argument":g["argument"],"sign":"subtract"}),
-        if y.0 == y.1 { "exact" } else { "enclosed" },
+        if value.is_string() {
+            "exact"
+        } else {
+            "enclosed"
+        },
     )
 }
 pub(super) fn gamma() -> Res<I> {

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "verification"))
 import check_solver as reviewer
 from alpha13_acceptance import Journal, INSUFFICIENT, INDETERMINATE
+inspect_outputs = runpy.run_path(str(Path(__file__).with_name("calculus_outputs.py")))["inspect"]
 tamper = runpy.run_path(str(Path(__file__).with_name("calculus_mutations.py")))["tamper"]
 from calculus_catalogue import FORMAT, LIMITS, QA, read
 
@@ -141,6 +142,7 @@ def exercise(exe, v, item, *, audit=None, script=None):
         assert set(v["output_fields"].split(", ")) <= set(conclusion), v
         assert all(reviewer.raw(conclusion[k]) == reviewer.raw(x) for k,x in item["want"].items())
         assert invoke(exe, "solve", dict(req, mode="auto"))["evidence"] == ev
+        inspect_outputs(conclusion)
         reference(exe,v["id"],req,conclusion,ev)
         if audit:
             audit.done("A","replay_and_match",req,ev,cost,objective_met=result["objective_met"],

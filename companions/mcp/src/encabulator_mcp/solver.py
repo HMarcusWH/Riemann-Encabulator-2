@@ -129,6 +129,9 @@ def _verify(checker, args, reply, op, *, include_transport=False):
     need(checker.raw(conclusion) == checker.raw(reply["conclusion"]), "claimed answer differs from replay")
     met = all(k in conclusion and checker.raw(conclusion[k]) == checker.raw(v)
               for k,v in objective["conclusion"].items())
+    if conclusion.get("type") == "spectral.flow" and conclusion.get("op") == "bracket":
+        met = met and all(conclusion[k] is not None for k in ("existence", "unique")
+                          if k in objective["conclusion"])
     if conclusion.get("assessment") in ("conditional", "unresolved"):
         want = objective["conclusion"]
         met = met and want.get("assessment") == conclusion["assessment"]

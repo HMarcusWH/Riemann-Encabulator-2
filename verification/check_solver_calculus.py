@@ -60,9 +60,9 @@ def width(x, bits):
         for v in x.values() if type(x) is dict else x:
             width(v, bits)
     elif type(x) is int:
-        require(x.bit_length() <= bits, "integer exceeds bit budget")
+        require(-2**63 <= x < 2**128 and x.bit_length() <= bits, "integer exceeds bit budget")
     elif type(x) is str:
-        require(len(x) <= 2050, "token too long")
+        require(len(x.encode("utf-8")) <= 2050, "token too long")
         if x and all(c in "-/0123456789" for c in x):
             z = q(x)
             require(max(z.numerator.bit_length(), z.denominator.bit_length()) <= bits, "rational exceeds bit budget")
@@ -94,10 +94,11 @@ def header(g):
 
 
 def log_interval(x, p):
-    """Check the directed fixed-point sum and independently bracket ln with Decimal.
+    """Check the directed fixed-point sum against a separate enclosure.
 
-    Decimal.ln is correctly rounded to nearest. Subtract logarithms of the exact
-    integers with outward neighbors. This also covers cancellation near one.
+    Very near one, integral bounds on 1/t avoid cancellation entirely.
+    Elsewhere subtract correctly rounded integer logarithms with outward
+    neighbors. The absolute guard covers the largest admitted token.
     """
     require(x > 0, "positive argument required")
     if x == 1:
@@ -124,6 +125,11 @@ def log_interval(x, p):
     lo, hi = Q(value, t), Q(value+margin, t)
     if x < 1:
         lo, hi = -hi, -lo
+    # For x above or below one, (x-1)/x <= ln(x) <= x-1. Retain the
+    # sign even if Decimal cannot distinguish the two integer logarithms.
+    delta = x-1
+    if lo <= delta/x <= delta <= hi:
+        return lo,hi
     with localcontext() as ctx:
         ctx.prec = n//3 + 25
         a, b = Decimal(x.numerator).ln(), Decimal(x.denominator).ln()
@@ -149,7 +155,7 @@ def scale(g, ledger):
         require(-2**63 <= i <= j < 2**63, "integer out of range")
         if i != j:
             return dict(integer=None,reason="different_endpoint_integers"), dict(endpoints=[i,j]), "unresolved"
-        return dict(integer=i), dict(tie=value == str(i)), "exact"
+        return dict(integer=i), dict(tie=lo == hi == i), "exact"
     if op == "power":
         x, e = q(g["base"]), q(g["exponent"])
         d, j = e.denominator, e.numerator
@@ -215,7 +221,8 @@ def helper(suffix):
 
 
 
-def check(g, result, bits, *, max_work, limit_error):
+def _reconstruct(g, result, bits, *, max_work, limit_error):
+    """Derive the expected receipt separately from comparing the supplied wire."""
     row = header(g)
     ledger = Ledger(max_work, bits, limit_error)
     p = g.get("precision_bits", 0)
@@ -228,12 +235,19 @@ def check(g, result, bits, *, max_work, limit_error):
     provider = PROVIDERS.get(g["kind"]) or helper(MODULES[g["kind"]]).evaluate
     conclusion, witness, assessment = provider(g, ledger)
     conclusion.update(type=g["kind"], op=g["op"], assessment=assessment)
-    width(conclusion, bits)
     object_data = {k:v for k,v in g.items() if k != "precision_bits"}
     proof = dict(algorithm="encabulator/calculus-v1", input_sha256=digest(g),
                  object_sha256=digest(object_data), work=ledger.used,
                  rounding="outward-rational", witness=witness)
     expected = dict(route=row["route"], scope=row["scope"], proof=proof, conclusion=conclusion)
+    width(expected,bits)
     ledger.charge((len(raw(expected))+63)//64)
+    return expected, ledger.used
+
+
+def check(g, result, bits, *, max_work, limit_error):
+    # Bound supplied terms before any conversion to unbounded integers.
+    width(result,bits)
+    expected, used = _reconstruct(g, result, bits, max_work=max_work, limit_error=limit_error)
     require(raw(expected) == raw(result), "calculus result differs from independent replay")
-    return ledger.used
+    return used

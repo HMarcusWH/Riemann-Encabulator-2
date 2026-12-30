@@ -2,7 +2,9 @@
 
 Default is a five-variant smoke check. --full adds all variant and composition
 controls, both operator archives, continuous windows, the projected-cell sweep
-and the linked regressions. Use --out with a new directory to retain evidence.
+and the linked regressions, including level 307 in both layouts. The full
+run needs jsonschema and the matching installed MCP wheel. Use --out with
+a new directory to retain evidence.
 The large canonical direct-source benchmark is a separate numerical experiment.
 """
 import argparse
@@ -30,10 +32,12 @@ def steps(binary, lean, full):
         yield ("variants", HERE/"calculus.py", binary, "--only", "V01","V02","V03","V04","V05",
                "--out","@variants.json","--observations","@variants.jsonl")
         return
+    yield "domains", HERE/"calculus_domains.py", binary
+    yield "invariants", HERE/"calculus_invariants.py", binary
     yield ("variants", HERE/"calculus.py", binary, "--out", "@variants.json",
            "--observations", "@variants.jsonl")
     yield ("compositions", HERE/"calculus_composition.py", binary, "--lean", lean, "--out",
-           "@compositions.json", "--observations", "@compositions.jsonl")
+           "@compositions.json", "--observations", "@compositions.jsonl", "--installed-schemas")
     yield ("reconcile", VERIFY/"alpha13_acceptance.py", "--solver", binary, "--out",
            "@semantic.json", "@variants.jsonl", "@compositions.jsonl")
     for test, name in (("archives","archived-operators"), ("windows","windows"),
@@ -41,6 +45,9 @@ def steps(binary, lean, full):
         yield test, HERE/f"calculus_{test}.py", binary, "--out", f"@{name}.json"
     for test in ("analytic", "transfer", "green", "shared_window"):
         yield test, HERE/f"calculus_{test}.py", binary
+    yield ("bernoulli", HERE/"calculus_bernoulli.py", "--produce", binary, "--out",
+           "@bernoulli", "--installed-schemas")
+    yield "bernoulli-review", HERE/"calculus_bernoulli.py", "--review", "@bernoulli"
     yield "lag-tail", HERE/"test_lag_tail.py"
     yield "direct-sum", HERE/"test_nonseparation.py", binary, "--out", "@direct-sum.json"
     yield "lean", ROOT/"companions/boardman/tests/test_nonseparation_lean.py", lean
@@ -96,8 +103,9 @@ def run(binary, lean, full, directory):
                         {"V01","V02","V03","V04","V05"}}
         stage = "observations"
         record["semantic"] = audit.reconcile(files, expected, identity)
-        record["outputs"] = {f.name:dict(bytes=f.stat().st_size, sha256=audit.file_sha(f))
-                             for f in directory.iterdir() if f.is_file() and f != path}
+        record["outputs"] = {
+            f.relative_to(directory).as_posix():dict(bytes=f.stat().st_size, sha256=audit.file_sha(f))
+            for f in directory.rglob("*") if f.is_file() and f != path}
         record["complete"] = True
     except BaseException as exc:
         record["first_failure"] = dict(stage=stage, error=type(exc).__name__)

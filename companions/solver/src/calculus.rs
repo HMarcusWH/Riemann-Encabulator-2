@@ -104,10 +104,10 @@ fn check_width(v: &V, bits: usize) -> Res<()> {
         }
         V::Number(n) => {
             let x = n
-                .as_u64()
-                .or_else(|| n.as_i64().map(|z| z.unsigned_abs()))
+                .as_u128()
+                .or_else(|| n.as_i64().map(|z| u128::from(z.unsigned_abs())))
                 .ok_or("integer required")?;
-            need((64 - x.leading_zeros()) as usize <= bits, "capacity")?;
+            need((128 - x.leading_zeros()) as usize <= bits, "capacity")?;
         }
         V::String(s) => {
             need(s.len() <= 2050, "token too long")?;
@@ -185,13 +185,15 @@ fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
     };
     c["type"] = g["kind"].clone();
     c["op"] = g["op"].clone();
-    check_width(&c, m.max_bits)?;
     let mut object = g.clone();
     object.as_object_mut().unwrap().remove("precision_bits");
     let proof = json!({"algorithm":"encabulator/calculus-v1","input_sha256":digest(g),
         "object_sha256":digest(&object),"work":start-m.remaining(),
         "rounding":"outward-rational","witness":witness});
     let result = json!({"route":s["route"],"scope":s["scope"],"conclusion":c,"proof":proof});
+    // Bound the replay wire before publishing a checked receipt. A small
+    // conclusion may hide very large cancelling summands or a scaled root.
+    check_width(&result, m.max_bits).map_err(|_| "capacity")?;
     m.charge(size(&result).div_ceil(64))?;
     Ok(result)
 }
@@ -202,6 +204,15 @@ pub(crate) fn check(g: &V, result: &V, m: &mut Meter) -> Res<()> {
     need(evaluate(g, m)? == *result, "calculus evidence changed")
 }
 pub(crate) fn admits(c: &V, wanted: &V) -> bool {
+    // A null bracket decision carries no fact for a field objective.
+    if c["type"] == "spectral.flow"
+        && c["op"] == "bracket"
+        && ["existence", "unique"]
+            .iter()
+            .any(|k| wanted.get(*k).is_some() && c[*k].is_null())
+    {
+        return false;
+    }
     match c["assessment"].as_str() {
         Some("conditional" | "unresolved") => {
             wanted.get("assessment") == c.get("assessment")

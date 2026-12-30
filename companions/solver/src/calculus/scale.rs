@@ -148,6 +148,7 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
                     x.floor()
                 }
             };
+            let tie = a == b && a.is_integer();
             let (lo, hi) = (round(a), round(b));
             if lo != hi {
                 let left = lo.to_integer().to_i64().ok_or("capacity")?;
@@ -160,7 +161,7 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
             }
             answer(
                 json!({"integer":lo.to_integer().to_i64().ok_or("capacity")?}),
-                json!({"tie":expr.as_str()==Some(lo.to_string().as_str())}),
+                json!({"tie":tie}),
                 "exact",
             )
         }

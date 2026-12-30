@@ -5,6 +5,7 @@ Here a prime generator and an independently sorted list of higher powers are
 merged. The logarithm has a different reduction, the harmonic sum is exact,
 and the two directed primitives are evaluated in factored form.
 """
+from copy import deepcopy
 from fractions import Fraction as Q
 from functools import lru_cache
 from heapq import merge
@@ -129,8 +130,26 @@ def integrate(window, ledger):
     return integrate_on(y,x,ledger)
 
 
+# One independently computed integral can feed several same-window
+# receivers. No producer data or verification decisions enter this cache.
+# A hit still pays every event and subdivision on the caller's ledger.
+_last_integral = None
+
+
 def integrate_on(y,x,ledger):
-    require(1<=y<x<2**26 and ledger.bits>=768)
+    global _last_integral
+    require(type(y) is type(x) is int and 1<=y<x<2**26 and ledger.bits>=768)
+    prior = _last_integral
+    if prior is not None and prior[:2]==(y,x):
+        ledger.charge(prior[2])
+        return deepcopy(prior[3])
+    start = ledger.used
+    value = _integrate(y,x,ledger)
+    _last_integral = y,x,ledger.used-start,deepcopy(value)
+    return value
+
+
+def _integrate(y,x,ledger):
     ledger.charge(x+2048)
     c, b, count, first, cells = T+gamma(), 0, 0, 0, 0
     last, lu = y, ln(y)

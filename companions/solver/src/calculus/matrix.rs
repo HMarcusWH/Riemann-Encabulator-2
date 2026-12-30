@@ -192,9 +192,11 @@ pub(super) fn flow(g: &V, m: &mut Meter) -> Res<Evaluation> {
         )?;
         let i = inertia(value(&l, &a));
         let j = inertia(value(&r, &a));
-        let yes = i != j || i[2] > 0;
+        // Equal inertias can conceal an even-order zero or two crossings.
+        // Neither the number nor the uniqueness of roots follows from this test.
+        let yes = i != j || i[2] > 0 || j[2] > 0;
         return answer(
-            json!({"existence":yes,"conditions":if yes{json!([])}else{json!(["no_inertia_change"])},"unique":false}),
+            json!({"existence":yes.then_some(true),"conditions":if yes{json!([])}else{json!(["no_inertia_change"])},"unique":null}),
             json!({"left":i,"right":j}),
             if yes { "exact" } else { "unresolved" },
         );

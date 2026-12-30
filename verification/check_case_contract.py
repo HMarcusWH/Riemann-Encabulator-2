@@ -249,6 +249,8 @@ def objective(record, node, goal, request, canonical, recurrence_checker):
         except ValueError as exc:
             reasons.append(str(exc))
     for k, v in request["conclusion"].items():
-        if k not in actual or canonical(actual[k]) != canonical(v):
+        unknown = (actual.get("type") == "spectral.flow" and actual.get("op") == "bracket"
+                   and k in ("existence", "unique") and actual.get(k) is None)
+        if unknown or k not in actual or canonical(actual[k]) != canonical(v):
             reasons.append("unmet conclusion field " + k)
     return dict(status="unmet" if reasons else "met", reasons=reasons, **details)

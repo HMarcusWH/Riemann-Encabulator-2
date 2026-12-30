@@ -66,8 +66,8 @@ fn factors(g: &V) -> Res<Vec<(&V, Q)>> {
             if op == "signed" {
                 need(
                     g["convention"] == "integer" && p.is_integer()
-                        || g["convention"] == "signed_power",
-                    "signed convention required",
+                        || g["convention"] == "signed_power" && p.is_positive(),
+                    "integer power or strictly positive signed power required",
                 )?;
             }
             if op == "positive" {
@@ -116,18 +116,38 @@ fn atomic(g: &V, a: &Q, b: &Q, m: &mut Meter) -> Res<Evaluation> {
         )?;
         let x = q(&t["x"])?;
         need(a <= &x && &x <= b, "atom outside window")?;
+        let normalized = g["op"] == "positive";
+        need(
+            !normalized || x.is_positive(),
+            "positive normalization needs x>0",
+        )?;
         let mut term = &weight * q(&t["weight"])?;
         for (v, p) in &f {
-            let value = if v["kind"] == "observations" {
+            let (c, e) = if v["kind"] == "observations" {
                 exact(v, &["kind", "values"])?;
                 let xs = array(&v["values"])?;
                 need(xs.len() == atoms.len(), "one observation per label")?;
-                q(&xs[i])?
+                (q(&xs[i])?, int(0))
             } else {
-                let (c, e) = monomial(v)?;
-                c * ratpow(&x, &e)?
+                monomial(v)?
             };
-            term *= adjusted(value, &g["op"], &g["convention"], p)?;
+            term *= if normalized {
+                // A raw observation is c*x^0. Combine exponents before taking
+                // roots so that e.g. f(x)=sqrt(x) at x=2 stays exact.
+                need(p <= &int(64), "unsupported moment power")?;
+                let e = e - frac(1, 2);
+                if !c.is_positive() {
+                    Q::zero()
+                } else if (&e * int(2)).is_integer() {
+                    let square = c.pow(2) * ratpow(&x, &(e * int(2)))?;
+                    ratpow(&square, &(p / int(2)))?
+                } else {
+                    ratpow(&c, p)? * ratpow(&x, &(e * p))?
+                }
+            } else {
+                let value = c * ratpow(&x, &e)?;
+                adjusted(value, &g["op"], &g["convention"], p)?
+            };
         }
         terms.push(term.to_string());
         sum += term;

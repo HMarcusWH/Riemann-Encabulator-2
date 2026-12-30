@@ -35,6 +35,26 @@ def mat(xs):
     return [list(map(Q,v)) for v in xs]
 
 
+def isolation(tag, key, d, goal, index=0):
+    """Check the actual receiver against every pole, even in a linked prefix."""
+    # Do not use the radius builder or the supplied list of centers to
+    # decide which singularities exist. Positive weights rule out cancellation.
+    poles = [Q(x)*Q(-1,2) for x in d["nodes"]]
+    if tag=="B04" and key in ("part","filter"):
+        center, = goal["centers"]
+        series, = goal["series"]
+    else:
+        center, series = goal["center"], goal["series"]
+    need(center==[str(poles[index]),"0"])
+    radius = Q(series["radius"])
+    need(radius>0 and all(abs(center-poles[index])>2*radius
+                          for i,center in enumerate(poles) if i!=index))
+    if tag=="B04" and key=="part":
+        need(series["principal"]==[["1","0"],[d["masses"][0],"0"]])
+    if tag=="B05":
+        need(series["principal"]==[[d["masses"][index],"0"]])
+
+
 def verify(tag, key, d, c, t, replay, raw, book, roles):
     def same(value):
         need(raw(t) == raw(value), "invalid "+key+" translation")

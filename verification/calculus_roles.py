@@ -5,6 +5,7 @@ and never takes a method, a new input, or a dependency edge from a proof.
 """
 from fractions import Fraction as Q
 from copy import deepcopy
+import json
 from math import comb
 
 GOAL = "encabulator/solver-goal-v1"
@@ -91,6 +92,9 @@ def integer(i, a, b):
     return i
 
 
+GREEN_LEVELS = {"direct_cells":(4,16), "projected_cells":(5,28), "finite_bernoulli":(289,400)}
+
+
 def preflight(tag, d, spec, limits):
     premise(d[spec["boundary"]] is not None, spec["boundary"])
     if limits["max_bits"] < 4096:
@@ -107,7 +111,7 @@ def preflight(tag, d, spec, limits):
     if tag in ("C03", "C06"):
         e = number(d["epsilon"])
         need(e > 0 and max(e.numerator, e.denominator) < 256 and d["energy"] == "full"
-             and d["method"] in ("projected_cells", "direct_cells", "finite_bernoulli"),
+             and d["method"] in GREEN_LEVELS,
              "full energy on order-one cells required")
     if tag == "C01":
         need((d["formula"], d["measure"], d["sign"]) ==
@@ -117,8 +121,10 @@ def preflight(tag, d, spec, limits):
         premise(d["complement"] == "complete", "complete_physical_slices")
     if tag == "C03":
         need(d["order"] == 1 and d["background"] == "local-short", "background identity")
-        if d["level"]**3 > 100000:
-            raise OverflowError("explicit divisor identity needs the bounded cell range")
+        # Reject unsupported cells before a potentially large integration.
+        # The solver still establishes all analytic inequalities independently.
+        lo,hi = GREEN_LEVELS[d["method"]]
+        need(lo<=d["level"]<=hi, "level outside the selected Green method")
     if tag == "C06":
         z = d["selection"]
         need(set(z) == {"origin", "stride", "after_X", "cap"}, "bad progression")
@@ -218,7 +224,7 @@ def source(r, k, d):
 
 def spectral(tag, role, d, c, w):
     r, k = w["level"], c["scale"]["cutoff"]
-    need(3 <= k <= 20000, "physical dimension")
+    need(3 <= k <= 21000, "physical dimension")
     s = source(r, k, d)
     scale = dict(level=r, cutoff=k)
     if role == "source":
@@ -267,6 +273,8 @@ def window_input(tag, key, d, c):
     if tag == "C06":
         level = c["selection"]["hit"]
         premise(level is not None and level <= d["selection"]["cap"], "no_common_hit")
+        lo,hi = GREEN_LEVELS[d["method"]]
+        need(lo<=level<=hi, "common level outside the selected Green method")
     else:
         level = d["level"]
     w = one_window(level)
@@ -286,7 +294,8 @@ def window_input(tag, key, d, c):
             return dict(order=d["order"], argument="0", precision_bits=96)
         common = dict(source=dict(kind="literalG-v1", window=w), order=1, horizon=w)
         if key == "split":
-            return dict(common, cutoff=cut(*c["scale"]["A"]), divisors="all")
+            identity = "squarefree_subsets_v1" if d["method"]=="finite_bernoulli" else "all"
+            return dict(common, cutoff=cut(*c["scale"]["A"]), divisors=identity)
         spec = dict(method=d["method"], energy=d["energy"], full=c["full"]["full"])
         if key == "local":
             return dict(common, residual=spec, background="local_centered")
@@ -380,8 +389,16 @@ def nested(req, tag, role, row, d, claims, registry):
     if tag == "C06":
         cells = r**3
         width = claims["scale"]["dimension"]
-        review = {"energy":8192+12*cells, "spectral":20000+8*cells+128*width,
-                  "green":131072+(512 if d["method"] == "projected_cells" else 2048)*cells}[role]
+        if d["method"]=="finite_bernoulli":
+            # Two energy passes, one spectral pass and four Green passes.
+            # These are reservations, never a discount on the work actually
+            # metered by each solver and reviewer. Include the short prefix.
+            energy = 1_000_000 + 5*cells//2
+            review = {"energy":2*energy, "spectral":energy+128*width,
+                      "green":4*energy+128*r*r}[role]
+        else:
+            review = {"energy":8192+12*cells, "spectral":20000+8*cells+128*width,
+                      "green":131072+(512 if d["method"] == "projected_cells" else 2048)*cells}[role]
         build = review
     else:
         review, build = 25000, 250000
@@ -413,7 +430,10 @@ def private_units(tag, d, method):
             # The signed direct reviewer visits every multiple with a
             # 256+M charge per cell and can also integrate from floor(A).
             return 8192 + x*(320+d["level"]**2)
-        return 6400 + x*(96 if d["method"] == "projected_cells" else 128)
+        if d["method"] == "finite_bernoulli":
+            # M < r^2/8 since log(X)>16 and r^(1/4)<5.
+            return 6400 + 16*d["level"]**2
+        return 6400 + x*96
     if method in ("a13_recurrence_route", "a13_moment_observations"):
         return 8192
     if method in ("a13_signed_pick", "a13_physical_gram"):
@@ -478,7 +498,11 @@ def leaf_met(question, c):
     if status in ("conditional", "unresolved") and (want.get("assessment") != status or
             (status == "conditional" and want.get("obligations") != c.get("obligations"))):
         return False
-    return all(c.get(key) == value for key, value in want.items())
+    if c.get("type") == "spectral.flow" and c.get("op") == "bracket":
+        if any(k in want and c.get(k) is None for k in ("existence", "unique")):
+            return False
+    return all(key in c and json.dumps(c[key],sort_keys=True) == json.dumps(value,sort_keys=True)
+               for key, value in want.items())
 
 
 def atom_input(d, exponent, *, signed=False, center=0):
@@ -632,13 +656,20 @@ def exponential(terms, s, mellin=False):
                 tails="integrated")
 
 
-def germ(values):
-    return dict(principal=[[str(x),"0"] for x in values], radius="1/8")
+def isolating_radius(nodes, i):
+    # These three positive masses contribute at -x/2. Keep the closed
+    # discs strictly disjoint even for the nearest pair of rational nodes.
+    poles = [-Q(x)/2 for x in nodes]
+    return str(min(Q(1,8), min(abs(poles[i]-p) for j,p in enumerate(poles) if j!=i)/3))
 
 
-def local_filter(centers, parts):
+def germ(values, radius="1/8"):
+    return dict(principal=[[str(x),"0"] for x in values], radius=radius)
+
+
+def local_filter(centers, parts, radius="1/8"):
     return dict(trial="local", regularity="local_germ", multiplier="s^2-1/4",
-                centers=centers, series=[dict(principal=p, radius="1/8") for p in parts])
+                centers=centers, series=[dict(principal=p, radius=radius) for p in parts])
 
 
 def weighted_sample(d):
@@ -831,18 +862,19 @@ def bridge_input(tag, key, d, c):
         if key in ("laplace","mellin"):
             return exponential(series,d["argument"],key=="mellin")
         center = [d["rate"],"0"]
+        radius = isolating_radius(d["nodes"], 0)
         if key == "part":
-            return dict(series=[germ([1,d["masses"][0]])], centers=[center], orders=[2],
+            return dict(series=[germ([1,d["masses"][0]],radius)], centers=[center], orders=[2],
                         neighborhood="disjoint_discs")
         if key == "filter":
-            return local_filter([center],c["part"]["principal_parts"])
+            return local_filter([center],c["part"]["principal_parts"],radius)
         if key == "remaining":
-            return dict(series=dict(principal=c["filter"]["principal_parts"][0],radius="1/8"),
+            return dict(series=dict(principal=c["filter"]["principal_parts"][0],radius=radius),
                         center=center, order=1)
     if tag == "B05":
         if key == "poles":
-            return [dict(series=germ([w]),center=[str(-Q(x)/2),"0"],order=1)
-                    for x,w in zip(d["nodes"],d["masses"],strict=True)]
+            return [dict(series=germ([w],isolating_radius(d["nodes"],i)),center=[str(-Q(x)/2),"0"],order=1)
+                    for i,(x,w) in enumerate(zip(d["nodes"],d["masses"],strict=True))]
         k = d["cutoff"]
         if key == "source":
             return dict(source=dict(kind="pick",poles=c["pick"]["poles"],weights=c["pick"]["weights"]),
@@ -908,7 +940,8 @@ def shared_questions(req, role, row, claims, registry, contracts, book):
     # Account for the exact inequalities, parity trials, auxiliary projections
     # and shared child conclusions on top of all metered solver calls.
     cost = {"energy": 256, "spectral": 1024+64*claims["scale"]["dimension"],
-            "green": 2048+32*d["level"]**3}[role]
+            "green": (2048+16*d["level"]**2 if d.get("method")=="finite_bernoulli"
+                      else 2048+32*d["level"]**3)}[role]
     book.pay(cost, attempts=len(steps), nodes=len(steps))
     prior = dict(scale=claims["scale"], positive=claims.get("energy"), full=claims.get("energy"))
     goals = {name: calculation(profile["id"], name, profile["roles"][name], d, prior)

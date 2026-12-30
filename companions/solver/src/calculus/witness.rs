@@ -21,7 +21,7 @@ fn finite(g: &V, m: &mut Meter) -> Res<Evaluation> {
                 "unlinked cofinal progressions",
             )?;
         }
-        (start, 2_000_000, step, array(&g["thresholds"])?)
+        (start, None, step, array(&g["thresholds"])?)
     } else {
         let s = &g["selection"];
         exact(s, &["start", "end"])?;
@@ -31,10 +31,14 @@ fn finite(g: &V, m: &mut Meter) -> Res<Evaluation> {
             g["scale"] == "cubic" && g["parents"] == json!({"Y":"r^2","X":"r^3"}),
             "incompatible variables",
         )?;
-        (start, end, 1, array(&g["predicates"])?)
+        (start, Some(end as u128), 1, array(&g["predicates"])?)
     };
     need((1..=64).contains(&tests.len()), "predicate count")?;
     m.charge(tests.len() * 64)?;
+    // A strict u64 onset may equal 2^64. Only an explicit selection
+    // has an end. A cofinal arithmetic progression is solved in closed form.
+    let begin = begin as u128;
+    let stride = stride as u128;
     let mut lower = begin;
     let mut onsets = vec![];
     for t in tests {
@@ -52,14 +56,22 @@ fn finite(g: &V, m: &mut Meter) -> Res<Evaluation> {
             _ => return Err("threshold direction".into()),
         };
         let r = target.nth_root(degree);
-        let hit = r.to_usize().ok_or("capacity")? + usize::from(r.pow(degree) < target);
+        let hit = r.to_u128().ok_or("capacity")? + u128::from(r.pow(degree) < target);
         lower = lower.max(hit);
         onsets.push(hit);
     }
-    let hit = begin + (lower - begin).div_ceil(stride) * stride;
-    let found = hit <= end;
+    let hit = if end.is_some_and(|upper| lower > upper) {
+        None
+    } else {
+        let steps = (lower - begin).div_ceil(stride);
+        let next = steps
+            .checked_mul(stride)
+            .and_then(|d| begin.checked_add(d))
+            .ok_or("capacity")?;
+        Some(next).filter(|n| end.is_none_or(|upper| *n <= upper))
+    };
     answer(
-        json!({"hit":found.then_some(hit),"checks":onsets,"found":found}),
+        json!({"hit":hit,"checks":onsets,"found":hit.is_some()}),
         json!({"lower":lower,"stride":stride,"origin":begin}),
         "exact",
     )

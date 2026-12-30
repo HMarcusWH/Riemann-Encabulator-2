@@ -1,6 +1,7 @@
 //! Direct transforms in angular frequency, local Laurent products and filters.
 use super::*;
 use moment::{add_scaled, exp_integral, exponential, integral, ratpow};
+use std::collections::BTreeMap;
 type C = (Q, Q);
 const FOURIER: &str = "exp(+izu)";
 const MELLIN: &str = "x^(s-1)";
@@ -155,18 +156,26 @@ fn infinite(g: &V, m: &mut Meter, mellin: bool) -> Res<Evaluation> {
     let terms = array(&f["terms"])?;
     need((1..=64).contains(&terms.len()), "term count")?;
     m.charge(128 * terms.len())?;
-    let mut value = int(0);
-    let mut pieces = vec![];
+    // u^d exp(a u) contributes d!/(s-a)^(d+1). Test convergence
+    // only after cancelling the terms of the same degree at the same rate.
+    let mut parts = BTreeMap::new();
     for t in terms {
         exact(t, &["weight", "degree", "rate"])?;
         let d = count(&t["degree"], 0, 32)?;
-        let r = &s - q(&t["rate"])?;
-        need(r.is_positive(), "outside absolute convergence domain")?;
-        let mut v = q(&t["weight"])? / &r;
-        for i in 1..=d {
-            v = v * int(i) / &r;
+        let coefficient = (1..=d).fold(q(&t["weight"])?, |v, j| v * int(j));
+        *parts.entry((q(&t["rate"])?, d + 1)).or_insert_with(Q::zero) += coefficient;
+    }
+    let mut value = int(0);
+    let mut pieces = vec![];
+    for ((rate, order), coefficient) in parts {
+        if coefficient.is_zero() {
+            continue;
         }
-        pieces.push(v.to_string());
+        let r = &s - &rate;
+        need(r.is_positive(), "outside absolute convergence domain")?;
+        let v = &coefficient / r.pow(order as i32);
+        pieces.push(json!({"rate":rate.to_string(),"order":order,
+            "coefficient":coefficient.to_string(),"value":v.to_string()}));
         value += v;
     }
     finish(
@@ -200,12 +209,16 @@ fn shift(g: &V, m: &mut Meter) -> Res<Evaluation> {
         let mut new = tr.clone();
         new["argument"] = json!((q(&tr["argument"])? + &h).to_string());
         let (after, w) = evaluate_direct(&new, m)?;
-        let rates = array(&tr["function"]["terms"])?
-            .iter()
-            .map(|t| Ok((q(&t["rate"])? - &h).to_string()))
-            .collect::<Res<Vec<_>>>()?;
+        // The surviving terms are sorted by (rate, order). The last
+        // nonzero principal coefficient fixes the order at each location.
+        let mut orders = BTreeMap::new();
+        for t in array(&w["terms"])? {
+            orders.insert(q(&t["rate"])? - &h, &t["order"]);
+        }
+        let poles = orders.keys().map(Q::to_string).collect::<Vec<_>>();
+        let pole_orders = orders.values().collect::<Vec<_>>();
         return answer(
-            json!({"multiplier":"exp(-bv)","value":after["value"],"poles":rates}),
+            json!({"multiplier":"exp(-bv)","value":after["value"],"poles":poles,"pole_orders":pole_orders}),
             json!({"before":before,"shifted":w,"argument":new["argument"]}),
             "exact",
         );

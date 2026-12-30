@@ -249,7 +249,7 @@ def read(path):
     return decode(data)
 
 
-def backend(binary):
+def backend(binary, *, timeout=120):
     def call(provider, action, arg):
         if provider == "composition" and action in ("plan", "solve", "continue", "check"):
             command = "compose-"+action
@@ -271,7 +271,7 @@ def backend(binary):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)/"input.json"
             path.write_bytes(v.raw(arg))
-            proc = subprocess.run([binary, command, "--request", path], timeout=120, capture_output=True)
+            proc = subprocess.run([binary, command, "--request", path], timeout=timeout, capture_output=True)
             if proc.returncode:
                 if proc.stderr.strip() == b'{"error":"budget"}':
                     raise OverflowError("native composition budget exhausted")
