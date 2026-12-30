@@ -287,7 +287,61 @@ fn native_profiles() {
     }
 }
 
+// Only public APIs from the packaged dependencies are in scope.
+fn calculus_consumer() {
+    use riemann_encabulator_arbitrary_precision::{ramp, secant};
+    use riemann_encabulator_validated_real::EulerMaclaurinError;
+
+    let logs = ramp::Logs::default();
+    let pair = logs.integer(7).unwrap();
+    logs.review_integer(7, &pair).unwrap();
+    assert_eq!(logs.review_integer(8, &pair), Err(ramp::Error::Mismatch));
+    assert_eq!(logs.integer(0), Err(ramp::Error::Domain));
+    let events = [(2, 2), (3, 3), (4, 2), (5, 5), (7, 7), (8, 2)];
+    let mut energy = ramp::integrate(4, 8, events, 768, 10_000).unwrap();
+    ramp::review(4, 8, events, 768, energy.work, &energy).unwrap();
+    assert_eq!(energy.cells, 3);
+    energy.full.0 += 1;
+    assert_eq!(
+        ramp::review(4, 8, events, 768, 10_000, &energy),
+        Err(ramp::Error::Mismatch)
+    );
+
+    let a = Arithmetic::new(256).unwrap();
+    let integer = |n: &str| a.parse_integer(n).unwrap();
+    let d = ["1", "1", "1"].map(integer);
+    let psi = ["-1", "0", "1"].map(integer);
+    let v = ["1", "2", "3"].map(integer);
+    let mut action = secant::action(&d, &psi, &v, 64, 256, 10_000).unwrap();
+    assert_eq!(action.center[0], integer("6") << 64usize);
+    secant::review(&d, &psi, &v, 64, 256, action.work, &action).unwrap();
+    action.radius[0] += 1;
+    assert_eq!(
+        secant::review(&d, &psi, &v, 64, 256, 10_000, &action),
+        Err(secant::Error::Mismatch)
+    );
+    assert_eq!(
+        secant::action(&d[..2], &psi, &v, 64, 256, 10_000),
+        Err(secant::Error::Shape)
+    );
+
+    let mut sum = Q::ZERO;
+    for n in 1..=7_i128 {
+        sum = sum.checked_add(Q::new(1, n.pow(6)).unwrap()).unwrap();
+    }
+    let mut pin = EULER_MACLAURIN_PREFIX.to_vec();
+    pin.push(6);
+    for value in [1793, 256, sum.numerator(), sum.denominator()] {
+        pin.extend_from_slice(&value.to_be_bytes());
+    }
+    assert_eq!(
+        replay_euler_maclaurin(6, Q::new(1793, 256).unwrap(), &pin, &pin),
+        Err(EulerMaclaurinError::EndpointOutOfRange)
+    );
+}
+
 fn main() {
+    calculus_consumer();
     native_profiles();
     mathematical_consumer::replay();
     synthetic_integer_checks();

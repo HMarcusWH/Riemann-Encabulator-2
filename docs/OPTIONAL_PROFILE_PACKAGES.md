@@ -1,10 +1,10 @@
 # Use the optional Rust profiles
 
-**Rust 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Source candidate 2.0.0-alpha.13** · **Published 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-Choose one of six Rust profiles for Riemann Encabulator 2.0.0-alpha.12. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
+This checkout targets 2.0.0-alpha.13. Registry links and install commands below use the last published release. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 
-[Use the alpha.12 checkout](#use-one-profile-from-a-checkout) · [Install from crates.io](#install-one-profile-from-cratesio) · [Check the staged packages](#reproduce-the-package-check)
+[Use the alpha.13 checkout](#use-one-profile-from-a-checkout) · [Install from crates.io](#install-one-profile-from-cratesio) · [Check the staged packages](#reproduce-the-package-check)
 
 | Profile guide | Use it for | Example checked by the packaged consumer | Registry |
 | --- | --- | --- | --- |
@@ -33,13 +33,15 @@ The Rust import is `riemann_encabulator_finite_combinatorics`. Continue to the [
 
 ## Use one profile from a checkout
 
-Two profiles expose [native research APIs in alpha.12](API.md#native-research-apis-in-alpha8). Finite combinatorics generates signed Möbius cells without allocation. Arbitrary precision fits polynomial ratios under a work budget. The [staged consumer](../verification/profile_package_consumer.rs) exercises both and forecasts [107 archived sequences](PERFORMANCE.md#native-ratio-replay).
+Two profiles expose [native research APIs](API.md#native-research-apis-in-alpha8). Finite combinatorics generates signed Möbius cells without allocation. Arbitrary precision fits polynomial ratios under a work budget. The [staged consumer](../verification/profile_package_consumer.rs) exercises both and forecasts [107 archived sequences](PERFORMANCE.md#native-ratio-replay).
+
+In Alpha 13 the arbitrary-precision profile also integrates caller-supplied ramp events, encloses integer logarithms and applies a structured secant matrix without allocating a dense matrix. The validated-real profile distinguishes reduced Euler endpoints outside its return type. The [external consumer](../verification/profile_package_consumer.rs) exercises these interfaces and altered-evidence controls from the packaged crates.
 
 For local changes, use a [matching checkout](GETTING_STARTED.md#install-from-a-local-checkout) containing the core and profiles together. If your application and `Riemann-Encabulator-2` are sibling directories, use this dependency table in the application's `Cargo.toml`. If the table already exists, copy just the package entry. The finite-combinatorics crate re-exports its exact scalar type.
 
 ```toml
 [dependencies]
-riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.12" }
+riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics", version = "=2.0.0-alpha.13" }
 ```
 
 ## Run the example
@@ -58,7 +60,7 @@ fn main() {
 Run the application from its directory. Both assertions pass silently.
 
 - **Registry alpha.12** — run `cargo +1.100.1 run --locked` after adding the registry dependency.
-- **Checkout alpha.12** — run `cargo +1.100.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.100.1 run --offline --locked`. This example needs no external crates.
+- **Checkout alpha.13** — run `cargo +1.100.1 generate-lockfile --offline` once for a fresh manifest, then `cargo +1.100.1 run --offline --locked`. This example needs no external crates.
 
 To run the profile's own tests from the checkout root, use `cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked`. For another profile, substitute its manifest path. [Generate Rustdoc](API.md#generate-rustdoc)
 
