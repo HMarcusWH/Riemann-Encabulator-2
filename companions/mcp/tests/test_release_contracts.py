@@ -135,7 +135,12 @@ class ShtukaContracts(unittest.TestCase):
     def test_operation_scope_and_single_probe(self):
         with patch.object(shtuka, "producer_identity", return_value={"compatible": True}) as probe, \
                 patch.dict(os.environ, ENCABULATOR_NATIVE=os.path.abspath(sys.executable)):
-            row = service.capabilities("solver", ["shtuka"], subject="filtered_defect")["tools"]["shtuka"]
+            # An unrelated executable cannot negotiate the required native protocol.
+            unavailable = service.capabilities("solver", ["shtuka"], subject="filtered_defect")["tools"]["shtuka"]
+            self.assertFalse(unavailable["actions"]["solve"])
+            probe.assert_not_called()
+            with patch("encabulator_mcp.backends.native_identity", return_value={"native":"0.5.0"}):
+                row = service.capabilities("solver", ["shtuka"], subject="filtered_defect")["tools"]["shtuka"]
             probe.assert_called_once()
             self.assertTrue(row["actions"]["solve"])
             for action in ("compose", "review", "evaluate"):

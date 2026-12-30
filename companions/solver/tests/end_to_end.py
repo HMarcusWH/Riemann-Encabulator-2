@@ -120,7 +120,7 @@ def alternative(objective):
     raise AssertionError(objective)
 
 
-def run():
+def run(log=None):
     catalogue = read(BASE/"data/catalogue.json")
     want = read(BASE/"data/expected.json")
     assert command(CLI,"catalogue") == catalogue
@@ -129,6 +129,8 @@ def run():
     revision = sp.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     sys.path.insert(0, str(BASE / 'tests'))
     import solver_coverage
+    from interface_observations import Observations, digest
+    observations = Observations("handoff", 350)
     observed = {}
     times=[]
     with server(True) as full, server(False) as reviewer, tempfile.TemporaryDirectory() as tmp:
@@ -193,7 +195,13 @@ def run():
                     "--out",target,"--source-revision",revision)
             moved=tmp/(name+".moved")
             target.rename(moved)
-            command(PY,"-IB",CASE,"check","--case",moved,"--expect",expect,"--require-objectives")
+            moved_verdict = command(PY,"-IB",CASE,"check","--case",moved,"--expect",expect,"--require-objectives")
+            corrupted = deepcopy(inputs)
+            corrupted["nodes"][0]["evidence"] = solver_coverage.corrupt(entry, node["evidence"])
+            assert raw(corrupted) != raw(inputs)
+            rejected = reviewer.call("case_replay", corrupted)
+            assert rejected["replayed"] is False and rejected["unresolved"] == [node["id"]], name
+            assert rejected["nodes"][0]["status"] == "rejected" and not rejected["objectives"]["complete"], name
             bad=deepcopy(inputs)
             changed = alternative(node["objective"]["conclusion"])
             bad["nodes"][0]["objective"]["conclusion"]=changed
@@ -206,6 +214,18 @@ def run():
             assert raw(unmet["evidence"]) == raw(answer["evidence"]), name
             moved_checked = True
             observed[name] = solver_coverage.observe(entry, goal, answer, moved_checked)
+            fixture = name+" / "+entry["goal"]
+            for op, value in (("plan", plan), ("solve", answer), ("relocate_producer_free", moved_verdict)):
+                observations.record(fixture, op, "retained_semantic_expectation", request, value,
+                                    original_expectation_sha256=digest(expected), goal_sha256=answer["goal_sha256"],
+                                    producer_removed=(op == "relocate_producer_free"))
+            observations.record(fixture, "valid_objective_change", "objective_false", negative, unmet,
+                                original_request_sha256=digest(request), objective_met=False,
+                                evidence_sha256=digest(answer["evidence"]), independently_unmet=denied["unmet"])
+            observations.record(fixture, "proof_mutation", "reject_evidence", request, rejected,
+                                original_evidence_sha256=digest(answer["evidence"]),
+                                mutation_sha256=digest(corrupted["nodes"][0]["evidence"]),
+                                producer_removed=True, node_status="rejected")
             times.append(dict(route=name,cli_ms=round(native*1000,2),solve_ms=round(elapsed*1000,2),
                          replay_ms=round(replay_time*1000,2),answer_bytes=len(raw(answer)),replay_bytes=len(raw(inputs))))
             print("PASS",name, flush=True)
@@ -217,8 +237,13 @@ def run():
         request["limits"]["max_attempts"]=1
         assert full.call("goal_solve",request)["status"]=="open"
     solver_coverage.audit(CLI, catalogue["routes"], observed, producer_manifest, reviewer_manifest)
+    observations.finish(log)
     print(json.dumps(times,separators=(",",":")))
 
 
 if __name__=="__main__":
-    run()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("solver", type=Path)
+    parser.add_argument("--out", type=Path)
+    run(parser.parse_args().out)

@@ -76,13 +76,7 @@ def expected_checkers(family, goal):
     return files
 
 
-def observe(row, goal, answer, moved):
-    """Call only after actual CLI, installed native MCP and base MCP checks."""
-    assert check_solver.provider(goal) == row
-    assert moved, row["id"]
-    evidence = answer["evidence"]
-    verified, _ = check_solver.check(goal, evidence)
-    assert check_solver.raw(verified) == check_solver.raw(answer["conclusion"])
+def corrupt(row, evidence):
     altered = deepcopy(evidence)
     # Keep the original question and evidence envelope. Break the row binding
     # or remove an actual proof component before running the independent checker.
@@ -92,6 +86,17 @@ def observe(row, goal, answer, moved):
         proof = altered["result"]["proof"]
         assert isinstance(proof, dict) and proof, row["id"]
         del proof[min(proof)]
+    return altered
+
+
+def observe(row, goal, answer, moved):
+    """Call only after actual CLI, installed native MCP and base MCP checks."""
+    assert check_solver.provider(goal) == row
+    assert moved, row["id"]
+    evidence = answer["evidence"]
+    verified, _ = check_solver.check(goal, evidence)
+    assert check_solver.raw(verified) == check_solver.raw(answer["conclusion"])
+    altered = corrupt(row, evidence)
     try:
         check_solver.check(goal, altered)
     except ValueError:

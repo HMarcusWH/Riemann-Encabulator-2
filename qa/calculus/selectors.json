@@ -1,0 +1,2234 @@
+[
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "spectral-inertia",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "spectral-complement",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "spectral-schur-germ",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "spectral-sectors",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "spectral-auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "uniform-positive",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "delayed-jets",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "causal-neumann",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "uncertain-jets",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "signed-comb",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "reciprocal-ray",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "nested-compression",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "power-energy",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "literal-ramp-energy",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "literal-ramp-moment",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "weil-direction",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "canonical-weil-source",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "trace-rank",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "hidden-rank",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "analytical_examples",
+    "path": "/properties/kind/anyOf/0",
+    "value": "positive-real-filter",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "subtract",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "divide",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "compare",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "gcd",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "arbitrary_arithmetic",
+    "path": "/properties/operation",
+    "value": "div_rem",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "recurrence_route",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "operator_words",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "law_min_support",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "distinguish_models",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "graph_chain_translate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "prime_transfer",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "disjoint_translate_rank",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "integer_sum_window",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "graph_periods",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "signed_cubical_trace",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "laurent_product",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "joint_face_cancellation",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "descent_witness",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "support_enlargement",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "cubical_lift",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "reduction_obligations",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "gain_exclusion",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "simultaneous_lifts",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "flag_descent",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_propose",
+    "path": "/properties/adapter",
+    "value": "trace_recurrence",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "case_replay",
+    "path": "/$defs/Parent/properties/role",
+    "value": "schedule",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "case_replay",
+    "path": "/$defs/Parent/properties/role",
+    "value": "hint",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "case_replay",
+    "path": "/$defs/Parent/properties/role",
+    "value": "inference",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "subtract",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "divide",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "conjugate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "reciprocal",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_arithmetic",
+    "path": "/properties/operation",
+    "value": "norm_squared",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_laplace",
+    "path": "/properties/basis",
+    "value": "monomial",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "complex_laplace",
+    "path": "/properties/basis",
+    "value": "factorial",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "composition_solve",
+    "path": "/properties/action",
+    "value": "solve",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "composition_solve",
+    "path": "/properties/action",
+    "value": "check",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "composition_solve",
+    "path": "/properties/action",
+    "value": "resume",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "composition_solve",
+    "path": "/properties/action",
+    "value": "adaptive",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "composition_solve",
+    "path": "/oneOf/0/properties/action",
+    "value": "solve",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "composition_solve",
+    "path": "/oneOf/0/properties/action",
+    "value": "adaptive",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "convert_convention",
+    "path": "/properties/convention",
+    "value": "observable_word",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "convert_convention",
+    "path": "/properties/convention",
+    "value": "chronological_slots",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "convert_convention",
+    "path": "/properties/convention",
+    "value": "monic_taps",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "convert_convention",
+    "path": "/properties/convention",
+    "value": "recurrence_coefficients",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_jensen",
+    "path": "/properties/mode",
+    "value": "nonnegative",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_jensen",
+    "path": "/properties/mode",
+    "value": "positive_part",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_jensen",
+    "path": "/properties/mode",
+    "value": "negative_part",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_laplace",
+    "path": "/properties/convention",
+    "value": "power",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_laplace",
+    "path": "/properties/convention",
+    "value": "derivative",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_laurent",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_laurent",
+    "path": "/properties/operation",
+    "value": "subtract",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_laurent",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_laurent",
+    "path": "/properties/operation",
+    "value": "invert",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_polynomial",
+    "path": "/properties/operation",
+    "value": "evaluate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_polynomial",
+    "path": "/properties/operation",
+    "value": "differentiate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_polynomial",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_polynomial",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_polynomial",
+    "path": "/properties/operation",
+    "value": "interpolate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_witness_check",
+    "path": "/properties/kind",
+    "value": "solution",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_witness_check",
+    "path": "/properties/kind",
+    "value": "obstruction",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "core_witness_check",
+    "path": "/properties/kind",
+    "value": "negative",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "discover_quotient",
+    "path": "/properties/route",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "discover_quotient",
+    "path": "/properties/route",
+    "value": "direct",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "discover_quotient",
+    "path": "/properties/route",
+    "value": "quotient",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "discover_quotient",
+    "path": "/properties/pivot",
+    "value": "first",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "discover_quotient",
+    "path": "/properties/pivot",
+    "value": "ordered",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "discover_quotient",
+    "path": "/properties/pivot",
+    "value": "growth",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "subtract",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "divide",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "min",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "max",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "compare",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic",
+    "path": "/properties/operation",
+    "value": "power",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "add",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "subtract",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "multiply",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "divide",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "min",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "max",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "compare",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_arithmetic_batch",
+    "path": "/$defs/Calculation/properties/operation",
+    "value": "power",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "exact_interval",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_interval",
+    "path": "/properties/operation",
+    "value": "subtract",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_interval",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_interval",
+    "path": "/properties/operation",
+    "value": "divide",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_interval",
+    "path": "/properties/operation",
+    "value": "intersect",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "determinant",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "rank",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "inverse",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "gram",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "solve",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "observe",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_matrix",
+    "path": "/properties/operation",
+    "value": "inertia",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "evaluate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "derivative",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "subtract",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "divmod",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "exact_polynomial",
+    "path": "/properties/operation",
+    "value": "gcd",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "goal_plan",
+    "path": "/properties/mode",
+    "value": "direct",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "goal_plan",
+    "path": "/properties/mode",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "goal_solve",
+    "path": "/properties/mode",
+    "value": "direct",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "goal_solve",
+    "path": "/properties/mode",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "goal_solve",
+    "path": "/properties/batch/items/properties/mode",
+    "value": "direct",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "goal_solve",
+    "path": "/properties/batch/items/properties/mode",
+    "value": "auto",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "graph_stack",
+    "path": "/properties/width",
+    "value": 5,
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "graph_stack",
+    "path": "/properties/width",
+    "value": 7,
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "graph_stack",
+    "path": "/properties/width",
+    "value": 11,
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "historical_capability",
+    "path": "/properties/arm",
+    "value": "A",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "historical_capability",
+    "path": "/properties/arm",
+    "value": "B",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "historical_capability",
+    "path": "/properties/arm",
+    "value": "C",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "historical_capability",
+    "path": "/properties/arm",
+    "value": "D",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "law_min_support",
+    "path": "/properties/domain",
+    "value": "Q",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "law_min_support",
+    "path": "/properties/domain",
+    "value": "Z",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "law_min_support",
+    "path": "/properties/scope",
+    "value": "given_initial_state",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "law_min_support",
+    "path": "/properties/scope",
+    "value": "all_states",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_export",
+    "path": "/properties/adapter",
+    "value": "default",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_export",
+    "path": "/properties/adapter",
+    "value": "spectral-checker",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_export",
+    "path": "/properties/adapter",
+    "value": "signed-gram-checker",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "local",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "ring",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "spectral",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "rule14",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "orbit",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "composition",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "slot-sum",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "lean_replay",
+    "path": "/properties/group",
+    "value": "gain",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "linear_conflict",
+    "path": "/properties/repair",
+    "value": "none",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "linear_conflict",
+    "path": "/properties/repair",
+    "value": "rhs_one",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/CalculusLink/properties/journey",
+    "value": "J09",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/CalculusLink/properties/journey",
+    "value": "J10",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/CalculusLink/properties/journey",
+    "value": "J11",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/CalculusLink/properties/requested_link",
+    "value": "common_window_v1",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/CalculusLink/properties/requested_link",
+    "value": "strip_transfer_v1",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/CalculusLink/properties/requested_link",
+    "value": "pole_obstruction_v1",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/LegacyLink/properties/journey",
+    "value": "J05",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/LegacyLink/properties/journey",
+    "value": "J06",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/LegacyLink/properties/journey",
+    "value": "J07",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/LegacyLink/properties/requested_link",
+    "value": "tensor_to_split",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/LegacyLink/properties/requested_link",
+    "value": "contraction_to_couple",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "linked_review",
+    "path": "/$defs/LegacyLink/properties/requested_link",
+    "value": "lp_to_support",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "multivariate_polynomial",
+    "path": "/properties/operation/anyOf/0",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "multivariate_polynomial",
+    "path": "/properties/operation/anyOf/0",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "multivariate_residue",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "multivariate_residue",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_analytic_batch",
+    "path": "/$defs/Query/properties/operation",
+    "value": "trace-rank",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_analytic_batch",
+    "path": "/$defs/Query/properties/operation",
+    "value": "psd-budget",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_analytic_batch",
+    "path": "/$defs/Query/properties/operation",
+    "value": "signed-comb",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_analytic_batch",
+    "path": "/$defs/Query/properties/operation",
+    "value": "hidden-rank",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/Handoff/properties/applicability",
+    "value": "divides_minimal_law",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/Handoff/properties/applicability",
+    "value": "refittable_support",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/Miss/properties/outcome",
+    "value": "open",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/Miss/properties/outcome",
+    "value": "rejected",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/Miss/properties/outcome",
+    "value": "nonminimal",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/SourceLaw/properties/transform",
+    "value": "filter",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/$defs/SourceLaw/properties/transform",
+    "value": "support",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/properties/routing",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_plan_recurrence",
+    "path": "/properties/routing",
+    "value": "transfer_first",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/Handoff/properties/applicability",
+    "value": "divides_minimal_law",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/Handoff/properties/applicability",
+    "value": "refittable_support",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/Miss/properties/outcome",
+    "value": "open",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/Miss/properties/outcome",
+    "value": "rejected",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/Miss/properties/outcome",
+    "value": "nonminimal",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/SourceLaw/properties/transform",
+    "value": "filter",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/$defs/SourceLaw/properties/transform",
+    "value": "support",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/properties/routing",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_plan_recurrence_batch",
+    "path": "/properties/routing",
+    "value": "transfer_first",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "01",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "02",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "03",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "04",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "05",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "06",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "07",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "08",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "09",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "10",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_recurrence_study",
+    "path": "/properties/generation",
+    "value": "final",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_transfer",
+    "path": "/properties/method",
+    "value": "filter",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "native_transfer",
+    "path": "/properties/method",
+    "value": "support",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "affine-quadratic",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "signed-gram",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "positive-definite",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "spectral-core-shift",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "spectral-complement-budget",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "linear-program",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "linear-inconsistency",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "sum-of-squares",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "singular-schur",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "stopping-cover",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "plan_proof",
+    "path": "/properties/family",
+    "value": "strict-high-path",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "polynomial_factor",
+    "path": "/properties/mode",
+    "value": "irreducible",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "polynomial_factor",
+    "path": "/properties/mode",
+    "value": "squarefree",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_stability",
+    "path": "/properties/mode",
+    "value": "anchored",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_stability",
+    "path": "/properties/mode",
+    "value": "best",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_stability",
+    "path": "/properties/scope",
+    "value": "finite",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_stability",
+    "path": "/properties/scope",
+    "value": "all",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "kits",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "archive",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "overlap",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "graphs",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "spectral",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "finite",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "stability",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "shtuka",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "overlap-discovery",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "stability-direct",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "theorems",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "rule14",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "local-stability",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "scale",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "spectral-windows",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "calibration",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "ratios",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "accumulation",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "power-sums",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "cellular",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "screening",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "autonomous",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "boundary",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "ode",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "spectral-reductions",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "implicit",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "obstructions",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "filters",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-correlation",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-covariance",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-rounding",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-height",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-signed-sums",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-displacement",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-minors",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-restrictions",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-shared-labels",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-tensors",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-comparisons",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "qa-spectral",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "replay_study",
+    "path": "/properties/suite",
+    "value": "benchmarks",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/mode",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/mode",
+    "value": "direct",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/mode",
+    "value": "structured",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/mode",
+    "value": "compose",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/mode",
+    "value": "classical",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/mode",
+    "value": "fixed",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "qualified",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "cheap-first",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "refine",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "adaptive",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "comparison",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "quotient-auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "quotient-ordered",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "quotient-growth",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "quotient-span",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "refine-scored",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "search_strategy",
+    "path": "/properties/policy/anyOf/0",
+    "value": "research",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "catalogue",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "solve",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "check",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "plan",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "compose",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "review",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/action",
+    "value": "evaluate",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "catalogue",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "solve",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "check",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "plan",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "compose",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "review",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/properties/action",
+    "value": "evaluate",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/oneOf/1/properties/action",
+    "value": "solve",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/oneOf/1/properties/action",
+    "value": "plan",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/oneOf/1/properties/action",
+    "value": "compose",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/oneOf/2/properties/action",
+    "value": "check",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/properties/batch/items/oneOf/2/properties/action",
+    "value": "review",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/oneOf/0/oneOf/1/properties/action",
+    "value": "solve",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/oneOf/0/oneOf/1/properties/action",
+    "value": "plan",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/oneOf/0/oneOf/1/properties/action",
+    "value": "compose",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/oneOf/0/oneOf/2/properties/action",
+    "value": "check",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "shtuka",
+    "path": "/oneOf/0/oneOf/2/properties/action",
+    "value": "review",
+    "role": "nested_or_repeated"
+  },
+  {
+    "tool": "signed_comb",
+    "path": "/properties/spacing_inverse",
+    "value": 4,
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "signed_comb",
+    "path": "/properties/spacing_inverse",
+    "value": 8,
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "solve_strategy",
+    "path": "/properties/mode",
+    "value": "auto",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "solve_strategy",
+    "path": "/properties/mode",
+    "value": "direct",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "solve_strategy",
+    "path": "/properties/mode",
+    "value": "structured",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "solve_strategy",
+    "path": "/properties/mode",
+    "value": "compose",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "solve_strategy",
+    "path": "/properties/mode",
+    "value": "classical",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "solve_strategy",
+    "path": "/properties/mode",
+    "value": "fixed",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "stability_certificate",
+    "path": "/properties/mode",
+    "value": "anchored",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "stability_certificate",
+    "path": "/properties/mode",
+    "value": "best",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "stability_certificate",
+    "path": "/properties/scope",
+    "value": "finite",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "stability_certificate",
+    "path": "/properties/scope",
+    "value": "all",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "cases",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "orders",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "shtuka",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "judgments",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "outcomes",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "counterexamples",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "theorem-transfers",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "dependencies",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "theorem-graph",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "spectral-claims",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "predictions",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "mutations",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "followup",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "bm",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "controls",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "growth",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "decisions",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "transfers",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "earned",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "cellular",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "short",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "polynomial",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "universal",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "dense",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "learning",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "overlap",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "graphs",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "integration",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "study_records",
+    "path": "/properties/collection",
+    "value": "obstructions",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "sqrt",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "exp",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "ln",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "sin",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "cos",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "square",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_interval",
+    "path": "/properties/operation",
+    "value": "reciprocal",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_rectangle",
+    "path": "/properties/operation",
+    "value": "add",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_rectangle",
+    "path": "/properties/operation",
+    "value": "multiply",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_rectangle",
+    "path": "/properties/operation",
+    "value": "norm_squared",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_rectangle",
+    "path": "/properties/operation",
+    "value": "reciprocal",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_rectangle",
+    "path": "/properties/operation",
+    "value": "exp",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "validated_rectangle",
+    "path": "/properties/operation",
+    "value": "sqrt",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_native",
+    "path": "/properties/policy",
+    "value": "default",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_native",
+    "path": "/properties/policy",
+    "value": "filter",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_native",
+    "path": "/properties/policy",
+    "value": "bounds",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_native",
+    "path": "/properties/policy",
+    "value": "linear",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_native",
+    "path": "/properties/policy",
+    "value": "complement",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_native",
+    "path": "/properties/policy",
+    "value": "conditional",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_proof",
+    "path": "/properties/policy",
+    "value": "default",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_proof",
+    "path": "/properties/policy",
+    "value": "filter",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_proof",
+    "path": "/properties/policy",
+    "value": "bounds",
+    "role": "direct_or_optional"
+  },
+  {
+    "tool": "verify_proof",
+    "path": "/properties/policy",
+    "value": "linear",
+    "role": "direct_or_optional"
+  }
+]
