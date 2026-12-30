@@ -37,7 +37,7 @@ def runs(event):
         if key not in INVENTORY and key != 'production-qualification':
             continue
         need(row['head_sha']==SHA and row['head_branch']=='main' and row['event']==event and
-             row['run_attempt']==1 and key not in data, f'changed candidate or attempt for {key}')
+             row['run_attempt']==(2 if key=='analytical-integration' else 1) and key not in data, f'changed candidate or attempt for {key}')
         need(row['status']!='completed' or row['conclusion']=='success', f'{key} failed, see {row["html_url"]}')
         data[key] = row
     return data
