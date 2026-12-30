@@ -183,7 +183,9 @@ def scale(g, ledger):
 
 
 PROVIDERS = {"scale.certify": scale}
-MODULES = {"energy.moment": "moment", "growth.bound": "moment",
+MODULES = {"structured.operator": "operator",
+           "spectral.flow": "operator", "spectral.pair": "operator",
+           "energy.moment": "moment", "growth.bound": "moment",
            "energy.literal_window": "energy"}
 
 
@@ -205,6 +207,7 @@ def check(g, result, bits, *, max_work, limit_error):
     ledger.charge(16 + (len(raw(g))+63)//64 + p*4*((p+63)//64))
     width(g, bits)
     ledger.witness = result["proof"]["witness"]
+    ledger.claim, ledger.digest = result["conclusion"], digest
     ledger.q, ledger.pair, ledger.log, ledger.dyadic, ledger.helper = q, pair, log_interval, dyadic, helper
     provider = PROVIDERS.get(g["kind"]) or helper(MODULES[g["kind"]]).evaluate
     conclusion, witness, assessment = provider(g, ledger)

@@ -340,3 +340,4 @@ mod tests {
         );
     }
 }
+pub mod secant;

@@ -11,7 +11,10 @@ use serde_json::{json, Value as V};
 use std::sync::OnceLock;
 
 mod energy;
+mod matrix;
 mod moment;
+mod operator;
+mod pair;
 mod scale;
 
 pub fn contracts() -> &'static V {
@@ -146,6 +149,9 @@ fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
         "energy.literal_window" => energy::evaluate(g, m)?,
         "energy.moment" => moment::evaluate(g, m)?,
         "growth.bound" => moment::growth(g, m)?,
+        "spectral.flow" => matrix::flow(g, m)?,
+        "spectral.pair" => pair::evaluate(g, m)?,
+        "structured.operator" => operator::evaluate(g, m)?,
         _ => return Err("unknown calculus kind".into()),
     };
     c["type"] = g["kind"].clone();

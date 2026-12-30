@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 45,
-  "route_count": 58,
+  "goal_count": 48,
+  "route_count": 61,
   "routes": [
     {
       "phase": "P02",
@@ -756,6 +756,45 @@
       "negative_control": "change strict to weak at equality",
       "scope": "bound_implication",
       "adapter": "growth_bound",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "structured.operator",
+      "id": "calc_structured_operator",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed structured.operator input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite operator with explicit outstanding obligations",
+      "negative_control": "reverse Toeplitz sign",
+      "scope": "finite_operator",
+      "adapter": "structured_operator",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "spectral.flow",
+      "id": "calc_spectral_flow",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed spectral.flow input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite flow with explicit outstanding obligations",
+      "negative_control": "omit zero pivot",
+      "scope": "finite_flow",
+      "adapter": "spectral_flow",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "spectral.pair",
+      "id": "calc_spectral_pair",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed spectral.pair input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite pair with explicit outstanding obligations",
+      "negative_control": "use upper tolerance endpoint for lower bound",
+      "scope": "finite_pair",
+      "adapter": "spectral_pair",
       "family": "calculus"
     }
   ]

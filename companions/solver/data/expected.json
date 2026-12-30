@@ -63,6 +63,24 @@
     "aperture_ok": true,
     "cutoff": 17211
   },
+  "calc_spectral_flow": {
+    "counts": [
+      1,
+      1,
+      1
+    ]
+  },
+  "calc_spectral_pair": {
+    "common_margin": "1",
+    "both": true
+  },
+  "calc_structured_operator": {
+    "value": [
+      "6",
+      "6",
+      "6"
+    ]
+  },
   "compatible_pool": {
     "decided": true,
     "member": false,

@@ -1,0 +1,37 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "spectral.pair",
+  "op": "compare",
+  "source": {
+    "kind": "synthetic",
+    "level": 5,
+    "cutoff": 1,
+    "matrix": [
+      [
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1"
+      ]
+    ]
+  },
+  "scale": {
+    "level": 5,
+    "cutoff": 1
+  },
+  "even": "ambient_even",
+  "odd": "ambient_odd",
+  "tolerance": [
+    "0",
+    "0"
+  ]
+}

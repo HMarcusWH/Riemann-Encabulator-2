@@ -893,6 +893,613 @@
           }
         ]
       }
+    },
+    "structured.operator": {
+      "scope": "finite_operator",
+      "route": "calc_structured_operator",
+      "variants": {
+        "build": {
+          "id": "V17",
+          "inputs": [
+            "source",
+            "basis",
+            "shift",
+            "precision_bits"
+          ],
+          "outputs": [
+            "dimension",
+            "d",
+            "psi",
+            "residual"
+          ]
+        },
+        "apply": {
+          "id": "V18",
+          "inputs": [
+            "operator",
+            "vector",
+            "precision_bits"
+          ],
+          "outputs": [
+            "value",
+            "residual"
+          ]
+        },
+        "compress": {
+          "id": "V19",
+          "inputs": [
+            "matrix",
+            "basis",
+            "center"
+          ],
+          "outputs": [
+            "d",
+            "psi",
+            "residual"
+          ]
+        },
+        "certify": {
+          "id": "V20",
+          "inputs": [
+            "operator",
+            "subspace",
+            "costs",
+            "test"
+          ],
+          "outputs": [
+            "sign",
+            "margin"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "basis",
+              "shift",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "structured.operator"
+              },
+              "op": {
+                "const": "build"
+              },
+              "source": {
+                "type": "object"
+              },
+              "basis": {
+                "type": "array"
+              },
+              "shift": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "operator",
+              "vector",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "structured.operator"
+              },
+              "op": {
+                "const": "apply"
+              },
+              "operator": {
+                "type": "object"
+              },
+              "vector": {
+                "type": "array"
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "matrix",
+              "basis",
+              "center"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "structured.operator"
+              },
+              "op": {
+                "const": "compress"
+              },
+              "matrix": {
+                "type": "array"
+              },
+              "basis": {
+                "type": "array"
+              },
+              "center": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "operator",
+              "subspace",
+              "costs",
+              "test"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "structured.operator"
+              },
+              "op": {
+                "const": "certify"
+              },
+              "operator": {
+                "type": "object"
+              },
+              "subspace": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "costs": {
+                "type": "object"
+              },
+              "test": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "spectral.flow": {
+      "scope": "finite_flow",
+      "route": "calc_spectral_flow",
+      "variants": {
+        "inertia": {
+          "id": "V21",
+          "inputs": [
+            "path",
+            "subspace",
+            "parameter",
+            "metric"
+          ],
+          "outputs": [
+            "counts"
+          ]
+        },
+        "resolvent": {
+          "id": "V22",
+          "inputs": [
+            "path",
+            "parameter",
+            "subspace",
+            "z"
+          ],
+          "outputs": [
+            "inverse",
+            "residual"
+          ]
+        },
+        "jets": {
+          "id": "V23",
+          "inputs": [
+            "path",
+            "parameter",
+            "subspace",
+            "z",
+            "order"
+          ],
+          "outputs": [
+            "jets"
+          ]
+        },
+        "bracket": {
+          "id": "V24",
+          "inputs": [
+            "path",
+            "endpoints",
+            "subspace",
+            "continuity"
+          ],
+          "outputs": [
+            "existence",
+            "conditions"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "parameter",
+              "subspace",
+              "path",
+              "metric"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.flow"
+              },
+              "op": {
+                "const": "inertia"
+              },
+              "parameter": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "subspace": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "path": {
+                "type": "array"
+              },
+              "metric": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "parameter",
+              "subspace",
+              "path",
+              "z"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.flow"
+              },
+              "op": {
+                "const": "resolvent"
+              },
+              "parameter": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "subspace": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "path": {
+                "type": "array"
+              },
+              "z": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "parameter",
+              "subspace",
+              "path",
+              "z",
+              "order"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.flow"
+              },
+              "op": {
+                "const": "jets"
+              },
+              "parameter": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "subspace": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "path": {
+                "type": "array"
+              },
+              "z": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "order": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "path",
+              "endpoints",
+              "subspace",
+              "continuity"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.flow"
+              },
+              "op": {
+                "const": "bracket"
+              },
+              "path": {
+                "type": "array"
+              },
+              "endpoints": {
+                "type": "array"
+              },
+              "subspace": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "continuity": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "spectral.pair": {
+      "scope": "finite_pair",
+      "route": "calc_spectral_pair",
+      "variants": {
+        "project": {
+          "id": "V25",
+          "inputs": [
+            "source",
+            "basis",
+            "reflection",
+            "metric",
+            "slices"
+          ],
+          "outputs": [
+            "even",
+            "odd",
+            "residual"
+          ]
+        },
+        "transport": {
+          "id": "V26",
+          "inputs": [
+            "source",
+            "scale",
+            "maps",
+            "trials",
+            "error"
+          ],
+          "outputs": [
+            "even",
+            "odd",
+            "costs"
+          ]
+        },
+        "compare": {
+          "id": "V27",
+          "inputs": [
+            "source",
+            "scale",
+            "even",
+            "odd",
+            "tolerance"
+          ],
+          "outputs": [
+            "even_margin",
+            "odd_margin",
+            "common_margin"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "basis",
+              "reflection",
+              "metric",
+              "slices"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.pair"
+              },
+              "op": {
+                "const": "project"
+              },
+              "source": {
+                "type": "object"
+              },
+              "basis": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "reflection": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "metric": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "slices": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "scale",
+              "maps",
+              "trials",
+              "error"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.pair"
+              },
+              "op": {
+                "const": "transport"
+              },
+              "source": {
+                "type": "object"
+              },
+              "scale": {
+                "type": "object"
+              },
+              "maps": {
+                "type": "object"
+              },
+              "trials": {
+                "type": "object"
+              },
+              "error": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "scale",
+              "even",
+              "odd",
+              "tolerance"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "spectral.pair"
+              },
+              "op": {
+                "const": "compare"
+              },
+              "source": {
+                "type": "object"
+              },
+              "scale": {
+                "type": "object"
+              },
+              "even": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "odd": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "tolerance": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
     }
   },
   "proof": [
