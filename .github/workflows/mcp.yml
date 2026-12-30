@@ -39,7 +39,7 @@ jobs:
   installed:
     name: Installed MCP / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -117,7 +117,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --only-binary=:all: numpy==2.5.5 scipy==1.18.1 sympy==1.14.0 mpmath==1.3.0 uv
+          python -m pip install --only-binary=:all: numpy==2.5.5 scipy==1.18.1 sympy==1.14.0 mpmath==1.3.0 psutil==7.2.2 uv
           uvx --python 3.12 --from . encabulator-mcp --check
           uvx --python 3.12 --from "git+file://$GITHUB_WORKSPACE@$(git rev-parse HEAD)" encabulator-mcp --example rule90_intersection
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == HMarcusWH/Riemann-Encabulator-2 ]]; then
@@ -151,12 +151,16 @@ jobs:
           CARGO_BUILD_JOBS: '1'
         run: |
           set -euo pipefail
+          mkdir "$RUNNER_TEMP/mcp-receipts"
+          monitor=(python -IB "$GITHUB_WORKSPACE/verification/measurements/alpha13/monitor.py"
+            --track "$RUNNER_TEMP/full engine" --out "$RUNNER_TEMP/mcp-receipts/full-engine.json"
+            --pin "$GITHUB_WORKSPACE/companions/mcp/full_setup.py" --)
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == HMarcusWH/Riemann-Encabulator-2 ]]; then
-            (cd "$RUNNER_TEMP" && uv run --no-project --python 3.12 \
+            (cd "$RUNNER_TEMP" && "${monitor[@]}" uv run --no-project --python 3.12 \
               "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/companions/mcp/install.py" \
               --full --from-main --revision "$GITHUB_SHA" --dest "$RUNNER_TEMP/full engine")
           else
-            python -I companions/mcp/install.py --full --dest "$RUNNER_TEMP/full engine"
+            "${monitor[@]}" python -I companions/mcp/install.py --full --dest "$RUNNER_TEMP/full engine"
           fi
           python - <<'PY'
           import json, os
@@ -167,6 +171,10 @@ jobs:
           if not linear.is_file() or not os.access(linear, os.X_OK):
               raise SystemExit(f"missing installed linear CLI at {linear}")
           settings["ENCABULATOR_LINEAR"] = str(linear)
+          solver = linear.with_name("encabulator-solver")
+          if not solver.is_file() or not os.access(solver, os.X_OK):
+              raise SystemExit(f"missing installed solver CLI at {solver}")
+          settings["ENCABULATOR_SOLVER"] = str(solver)
           with open(os.environ["GITHUB_ENV"], "a") as out:
               for key, value in settings.items():
                   if key.startswith("ENCABULATOR_"):
@@ -187,7 +195,13 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/bundle"
-          python -I install.py --bundle . --dest "$RUNNER_TEMP/from bundle"
+          python -IB "$GITHUB_WORKSPACE/verification/measurements/alpha13/monitor.py" \
+            --track "$RUNNER_TEMP/from bundle" --out "$RUNNER_TEMP/mcp-receipts/from-bundle.json" \
+            --pin bundle.json -- python -I install.py --bundle . --dest "$RUNNER_TEMP/from bundle"
+          for name in encabulator-mcp-native encabulator-proof-verifier encabulator-linear encabulator-solver reference sparse accumulate; do
+            cmp "$RUNNER_TEMP/full engine/bin/$name" "$RUNNER_TEMP/from bundle/bin/$name"
+            sha256sum "bin/$name" >> "$RUNNER_TEMP/mcp-receipts/engines.sha256"
+          done
           "$RUNNER_TEMP/from bundle/venv/bin/encabulator-mcp" --example core_replay
           python -IB "$GITHUB_WORKSPACE/companions/mcp/tests/full_client.py" --dest "$RUNNER_TEMP/from bundle"
           # The reinstall from the bundle must match the original installation in everything but its kind
@@ -205,6 +219,7 @@ jobs:
           if "python" in diff:
               assert diff["python"]["a"].rsplit(".", 1)[0] == diff["python"]["b"].rsplit(".", 1)[0], result
           PY
+          cp "$RUNNER_TEMP/doctor.json" "$RUNNER_TEMP/mcp-receipts/"
       - name: Check the wheel with both pinned SciPy versions and the installed executables
         if: runner.os == 'Linux'
         shell: bash
@@ -296,11 +311,53 @@ jobs:
             && diff -r -x make.py -x README.md "$d/de" qa/integration/beilinson-soule/descent \
             && python -IB qa/integration/linear-grammar/make.py --out "$d/lg" \
             && diff -r -x make.py -x README.md "$d/lg" qa/integration/linear-grammar
+      - name: Check all profiles, selectors, installed examples and independent payload inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mcp-receipts"
+          flags=()
+          if [[ -n "${ENCABULATOR_NATIVE:-}" ]]; then flags+=(--native "$ENCABULATOR_NATIVE"); fi
+          python -IB companions/mcp/tests/interface_inventory.py --installed --wheel dist/*.whl --sdist dist/*.tar.gz \
+            "${flags[@]}" > "$RUNNER_TEMP/mcp-receipts/inventory.json"
       - name: Test SDK clients, protocol requests, rejection paths and original math
+        shell: bash
         env:
           ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}
           MCP_REQUIRE_ALL_TOOLS: ${{ runner.os == 'Linux' && '1' || '0' }}
-        run: python -IB -m unittest discover -s companions/mcp/tests -v
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mcp-receipts"
+          options=()
+          if [[ "$RUNNER_OS" == Linux ]]; then options+=(--require-complete); fi
+          for shard in clients studies; do
+            python -IB companions/mcp/tests/suite_report.py --shard "$shard" --out "$d/$shard.json"
+          done
+          python -IB companions/mcp/tests/suite_report.py --join "$d/clients.json" "$d/studies.json" \
+            --out "$d/test-report.json" "${options[@]}"
+      - name: Check each profile and replay all 18795 installed interactions on dispatch
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/linear-3.12/bin/python"
+          d="$RUNNER_TEMP/mcp-receipts"
+          for profile in full solver-composition solver linear laws analysis formal; do
+            (cd "$RUNNER_TEMP" && "$py" -IB -m encabulator_mcp --profile "$profile" --check-full) > "$d/$profile.json"
+          done
+          "$py" -IB verification/measurements/alpha13/interfaces.py --out "$RUNNER_TEMP/interaction-results"
+      - name: Preserve installed checks and initial failures
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: mcp-observations-${{ matrix.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/mcp-receipts/
+            ${{ runner.temp }}/interaction-results/run.json
+            ${{ runner.temp }}/interaction-results/*.log
+            ${{ runner.temp }}/interaction-results/results/
+            ${{ runner.temp }}/interaction-results/wire/*.jsonl
+          if-no-files-found: error
       - name: Check the polynomial tools with SymPy alone and the checker without either proposer
         if: runner.os == 'Linux'
         shell: bash

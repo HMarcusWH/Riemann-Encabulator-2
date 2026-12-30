@@ -43,7 +43,7 @@ jobs:
   shtuka:
     name: Finite flags and page schedules
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -55,6 +55,35 @@ jobs:
         run: |
           python -IBS research/kits/shtuka/run.py
           python -IBS research/kits/shtuka/run.py --re2 .
+      - name: Set up Node for scheduled profile calls
+        if: github.event_name == 'schedule'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26'
+      - name: Replay 280 profile memberships on the existing weekly research run
+        if: github.event_name == 'schedule'
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "2"
+          OPENBLAS_NUM_THREADS: "1"
+          LEAN_NUM_THREADS: "2"
+        run: |
+          set -euo pipefail
+          export RUSTUP_HOME="$RUNNER_TEMP/weekly-rust"
+          python -m pip install build
+          python -m build --outdir "$RUNNER_TEMP/dist"
+          wheel=("$RUNNER_TEMP"/dist/*.whl)
+          python -m pip install "${wheel[0]}[full,test]"
+          python -IB companions/mcp/install.py --full --dest "$RUNNER_TEMP/weekly engine"
+          python -IB verification/measurements/alpha13/interfaces.py --installation "$RUNNER_TEMP/weekly engine" \
+            --membership-only --out "$RUNNER_TEMP/weekly-profiles"
+      - name: Retain scheduled profile calls including any first failures
+        if: always() && github.event_name == 'schedule'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: weekly-profiles-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weekly-profiles/
+          if-no-files-found: error
 
   replay:
     name: Research / ${{ matrix.shard }} / ${{ matrix.host }}

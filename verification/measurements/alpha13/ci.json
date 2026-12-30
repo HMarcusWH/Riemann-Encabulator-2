@@ -28,11 +28,16 @@
   "mcp": {
     "Complete lift scan, interrupted scan and relative image windows": [],
     "Installed MCP / ubuntu-latest / Python 3.12": [
+      "mcp-observations-ubuntu-latest-{sha}-{run}-{attempt}",
       "encabulator-mcp-{sha}",
       "encabulator-full-linux-x86_64-{sha}"
     ],
-    "Installed MCP / windows-latest / Python 3.11": [],
-    "Installed MCP / macos-26 / Python 3.13": [],
+    "Installed MCP / windows-latest / Python 3.11": [
+      "mcp-observations-windows-latest-{sha}-{run}-{attempt}"
+    ],
+    "Installed MCP / macos-26 / Python 3.13": [
+      "mcp-observations-macos-26-{sha}-{run}-{attempt}"
+    ],
     "Validate mcp": [
       "checked-mcp-{sha}-{run}-{attempt}"
     ]
