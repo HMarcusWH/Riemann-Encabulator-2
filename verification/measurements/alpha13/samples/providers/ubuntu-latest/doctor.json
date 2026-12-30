@@ -1,0 +1,12 @@
+{
+  "differences": {
+    "kind": {
+      "a": "full-source",
+      "b": "bundle"
+    }
+  },
+  "drift": {},
+  "equivalent": false,
+  "note": "No installation was changed or activated.",
+  "read_only": true
+}

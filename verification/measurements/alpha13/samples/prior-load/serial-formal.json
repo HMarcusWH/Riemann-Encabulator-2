@@ -1,0 +1,58 @@
+{
+  "python": "3.12.16",
+  "server": {
+    "name": "riemann-encabulator",
+    "title": "Riemann Encabulator 2",
+    "version": "0.10.0"
+  },
+  "profile": {
+    "name": "formal",
+    "advertised": 18,
+    "implemented": 160,
+    "base": 9,
+    "available": 18,
+    "prompts": [
+      "audit_proof",
+      "first_calculation",
+      "resume_investigation"
+    ],
+    "note": "a tool outside the profile is implemented but not advertised or accepted"
+  },
+  "ready": true,
+  "tools": 18,
+  "passed": [
+    "admit_proof",
+    "build_goal",
+    "case_adapters",
+    "case_propose",
+    "case_replay",
+    "case_summary",
+    "check_recurrence",
+    "convert_convention",
+    "engine_status",
+    "lean_export",
+    "lean_receipts",
+    "lean_recurrence",
+    "lean_replay",
+    "plan_proof",
+    "show_goal",
+    "verify_native",
+    "verify_proof",
+    "verify_sparse_linear"
+  ],
+  "unavailable": {},
+  "backends": {
+    "base": true,
+    "native solver": true,
+    "native": true,
+    "reference": true,
+    "Node.js 22+": true,
+    "ENCABULATOR_VERIFIER": true,
+    "NumPy and SciPy": true,
+    "source": true,
+    "SymPy or python-flint": true,
+    "study tables": true,
+    "lean": true,
+    "research": true
+  }
+}

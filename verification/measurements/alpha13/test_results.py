@@ -26,6 +26,13 @@ class Results(unittest.TestCase):
             with self.assertRaises((ValueError, KeyError)):
                 checker(*args)
 
+    def test_reject_incomplete_frames_and_platform_mix(self):
+        self.altered(verify.controls, "controls/frames", lambda x: x["rows"].pop())
+        self.altered(verify.platforms, "providers/windows-latest/test-report",
+                     lambda x: x.update(attempt="2"))
+        self.altered(verify.platforms, "providers/macos-15/coverage-change",
+                     lambda x: x["skipped"].popitem())
+
     def test_incomplete_or_foreign_campaign(self):
         for key,value in (("commit","1"*40),("tree","2"*40),("full",False),("first_failure","V01A")):
             with self.subTest(key=key):
@@ -57,6 +64,13 @@ class Results(unittest.TestCase):
         self.altered(verify.actions,"structured/summary",lambda x:x["rows"]["34423"]["warm_action_ns"].pop(),self.ids)
         self.altered(verify.actions,"window/replay",lambda x:x.update(blocks=134),self.ids)
         self.altered(verify.actions,"window/complete_spectral_positivity",lambda x:x.update(objective_met=True),self.ids)
+
+    def test_handler_and_concurrency(self):
+        self.altered(verify.handlers,"handler/control-first",lambda x:x["rounds"][2]["a13"].update(calls=7))
+        self.altered(verify.handlers,"handler/optimized-first",lambda x:x["rounds"][0]["a12"].update(response_sha256="b"*64))
+        self.altered(verify.load_test,"queue/index",lambda x:x["report"]["rows"].pop())
+        self.altered(verify.load_test,"queue/00-arithmetic-separate-1-0",lambda x:x["attempts"].pop())
+        self.altered(verify.load_test,"queue/00-arithmetic-separate-1-0",lambda x:x["attempts"][0].update(timeout=True))
 
     def test_installation(self):
         self.altered(verify.installations,"compatibility/installed",lambda x:x["tools"].update(distinct=159),self.ids)

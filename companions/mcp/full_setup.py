@@ -81,6 +81,8 @@ def build(root, dest):
         def run(*cmd):
             try:
                 subprocess.run(cmd, check=True, env=env, cwd=root)
+            except KeyboardInterrupt:
+                raise SystemExit(f"Build interrupted during {' '.join(map(str, cmd))}") from None
             except subprocess.CalledProcessError as exc:
                 raise SystemExit(f"Build failed ({exc.returncode}) during {' '.join(map(str, cmd))}") from exc
 

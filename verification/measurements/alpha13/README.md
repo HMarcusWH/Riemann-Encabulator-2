@@ -1,5 +1,9 @@
 # Reproducing the Alpha 13 measurements
 
+[Measured outcomes](RESULTS.md) · [Source and sample digests](samples.json) · [Defect ledger](AUDIT.md) · [Installed profile listing](samples/installed/listing-guide.md)
+
+To check the committed data, run `python -IBS verification/measurements/alpha13/verify_results.py` from the repository root. It validates file identities, input equivalence, proof identities, outcomes and timing summaries. Run `python -IBS verification/measurements/alpha13/test_results.py` to exercise missing and corrupted observations. To rerun the mathematics, use the commands below.
+
 Use the [calculus walkthrough](../../../docs/ALPHA13.md) to choose a mathematical objective. Use the [release checklist](../../../docs/ALPHA13_RELEASE_CHECKLIST.md) to verify a distribution. These experiments answer narrower questions about mathematical bounds, independent review, resource use and delivery.
 
 | Experiment | Inputs and controls | What to compare |

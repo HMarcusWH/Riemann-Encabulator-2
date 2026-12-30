@@ -406,6 +406,7 @@
   "encabulator_mcp/_engine/verification/check_composition_archived.py",
   "encabulator_mcp/_engine/verification/check_composition_calculus.py",
   "encabulator_mcp/_engine/verification/check_composition_causal.py",
+  "encabulator_mcp/_engine/verification/check_composition_compiler.py",
   "encabulator_mcp/_engine/verification/check_composition_conditions.py",
   "encabulator_mcp/_engine/verification/check_composition_contracted.py",
   "encabulator_mcp/_engine/verification/check_composition_formal.py",

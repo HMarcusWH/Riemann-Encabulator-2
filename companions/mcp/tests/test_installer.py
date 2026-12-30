@@ -51,6 +51,37 @@ class InstallTests(unittest.TestCase):
         # silently become snapshot inputs.
         self.assertEqual((root / "check_build.py").read_bytes(), (checkout / "check_build.py").read_bytes())
 
+    def test_build_resource_and_interruption(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(setup.build_jobs(), "2")
+            for bad in ("", "0", "257", "-1", "3.5", "2 ", "١"):
+                os.environ["CARGO_BUILD_JOBS"] = bad
+                with self.assertRaisesRegex(SystemExit, "CARGO_BUILD_JOBS"):
+                    setup.build_jobs()
+
+        for error, label in ((KeyboardInterrupt(), "interrupted"),
+                             (subprocess.CalledProcessError(-9, "cargo"), "failed \\(-9\\)")):
+            with patch.dict(os.environ, CARGO_BUILD_JOBS="1"), \
+                    patch.object(setup.shutil, "which", return_value="cc"), \
+                    patch.object(setup, "rust_tools", return_value={}), \
+                    patch.object(setup.subprocess, "run", side_effect=error) as launch:
+                try:
+                    with self.assertRaisesRegex(SystemExit, label+".*companions/mcp/native/Cargo.toml"):
+                        setup.build(self.dest, self.dest / "bin")
+                except KeyboardInterrupt:
+                    self.fail("build interruption omitted the command")
+                command = launch.call_args.args[0]
+                self.assertEqual(command[command.index("--jobs")+1], "1")
+                self.assertEqual(list(self.dest.iterdir()), [])
+
+        with patch.object(installer, "_kind_and_revision", return_value=("base", None)), \
+                patch.object(installer.venv, "create", side_effect=KeyboardInterrupt):
+            try:
+                with self.assertRaisesRegex(SystemExit, "interrupted.*Python environment"):
+                    installer.prepare(self.dest, self.dest, False, None, None)
+            except KeyboardInterrupt:
+                self.fail("installation interruption omitted the step")
+
     def test_rust_probes_never_auto_install(self):
         def probe(command, **kwargs):
             self.assertEqual(kwargs["env"]["RUSTUP_AUTO_INSTALL"], "0")

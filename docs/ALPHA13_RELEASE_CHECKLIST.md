@@ -34,6 +34,20 @@ python3 -IB "$t/calculus_shared_window.py" "$ENCABULATOR_SOLVER"
 
 Read all six observations for each operation. Inspect the positive case, valid unmet objective, rejected proof, domain or missing-premise control, exact work boundary and moved replay without the producer. Keep the [sharp sum](ALPHA13.md#recover-the-sharp-sum), [level-307 objectives](ALPHA13.md#what-level-307-establishes) and [measured comparison](../verification/measurements/alpha13/README.md) separate. An open canonical positivity result is the expected outcome.
 
+## Verify historical coverage and the SDK
+
+The [strategy check](../verification/measurements/alpha13/legacy_coverage.py) reruns the frozen generator in an isolated directory and verifies that the current registry retains all of its subjects and rules. Use the [current SDK builder](../verification/measurements/alpha13/sdk.py) for the expanded solver. Keep the Alpha 11 evidence manifest unchanged.
+
+~~~sh
+python3 -IBS verification/measurements/alpha11/evidence.py
+python3 -IBS verification/measurements/alpha13/legacy_coverage.py --check
+python3 -IBS verification/measurements/alpha13/sdk.py --offline --out "$d/solver-sdk.zip" \
+  --python "$REVIEW_PYTHON" --lean "$ENCABULATOR_LEAN"
+python3 -IBS verification/measurements/alpha13/verify_results.py
+~~~
+
+Set `REVIEW_PYTHON` to the absolute interpreter path in a separate installation of the wheel. The SDK control builds an independent Rust consumer, checks a Lean premise and rejects a modified scale cutoff. See the [defect ledger and reruns](../verification/measurements/alpha13/AUDIT.md).
+
 ## Review the installed clients
 
 1. Compare the wheel built from the sdist against the [reviewed installed inventory](../qa/calculus/wheel_paths.json). Check the version and four registry hashes. Exercise both stale pairings, the working pair and the previous pair in their own installations.

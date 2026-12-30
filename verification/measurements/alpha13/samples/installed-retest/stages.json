@@ -1,0 +1,61 @@
+{
+  "versions": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "mcp": "2.4.0",
+    "pydantic": "2.14.4"
+  },
+  "service_cold": {
+    "runs": 5,
+    "ms": 1349.676
+  },
+  "interpreter_start": {
+    "runs": 9,
+    "ms": 141.675
+  },
+  "interpreter_with_scipy_optimize": {
+    "runs": 5,
+    "ms": 2733.877
+  },
+  "psd_budget": {
+    "direct_call_ms": 0.03806,
+    "worker_call_ms": 812.834,
+    "worker_runs": 12,
+    "batch_128_ms": 781.559,
+    "batch_128_per_item_ms": 6.106,
+    "native_batch_128_ms": 776.15,
+    "native_batch_128_per_item_ms": 6.064
+  },
+  "linear_program": [
+    {
+      "n": 64,
+      "in_process": {
+        "proposal": 4.4,
+        "exact_certification": 21.933,
+        "delivery_sizing": 0.167,
+        "independent_replay": 2.287,
+        "proof_admission": 45.52,
+        "total": 93.301,
+        "unattributed": 18.994
+      },
+      "proof": true,
+      "worker_total": 2686.891
+    },
+    {
+      "n": 178,
+      "in_process": {
+        "proposal": 5.291,
+        "exact_certification": 221.894,
+        "delivery_sizing": 0.503,
+        "independent_replay": 8.842,
+        "proof_admission": 427.958,
+        "total": 671.685,
+        "unattributed": 7.197
+      },
+      "proof": true,
+      "worker_total": 3401.367
+    }
+  ]
+}

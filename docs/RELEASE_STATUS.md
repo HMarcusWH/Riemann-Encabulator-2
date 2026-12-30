@@ -8,7 +8,7 @@ Alpha 13 pairs twelve Rust packages with MCP 0.11.0, private worker 0.5.0, solve
 
 ## Alpha.13 release evidence
 
-**Pending publication.** The [checklist](ALPHA13_RELEASE_CHECKLIST.md) distinguishes local results, pull request tests, protected-main staging and registry verification. The [benchmark records](../verification/measurements/alpha13/README.md) identify their own inputs and hosts. A source build cannot establish that the registry, approved candidate and downloads match.
+**Pending publication.** The [checklist](ALPHA13_RELEASE_CHECKLIST.md) distinguishes local results, pull request tests, protected-main staging and registry verification. The [benchmark records](../verification/measurements/alpha13/RESULTS.md) identify their own inputs and hosts. A source build cannot establish that the registry, approved candidate and downloads match.
 
 Use the versioned registry links below after publication. For a known published pairing, retain the Alpha 12 tag, wheel and binaries together.
 

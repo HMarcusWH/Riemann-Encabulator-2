@@ -1,0 +1,2458 @@
+{
+  "commit": "8794931e6e7a32cc062e136c8c0f55ab290df159",
+  "final_bytes": 399256,
+  "initial_bytes": 0,
+  "machine": "AMD64",
+  "pins": {
+    "check_composition_compiler.py": "f258e34097a07d2dc7c1cd3951cb16ca6d484e4eb4bcfa50201d4ef8c2a73d40",
+    "encabulator-solver.exe": "001b3c75a69f938b570788b34065b9b2d034ec584cf11578041e09a20e9f7fc0",
+    "lean.exe": "9f17e82cc15a9b041196ed12899cee65db0791847a3777fbe1953d1aebaf7c9c",
+    "test_composition.py": "005a8e8e729fe7b671c0f91d2366afbdd13ab2caa1d88c0fb5ba414fc82e33a8"
+  },
+  "processes": {
+    "10324@1798634987.9814768": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4890624
+    },
+    "10668@1798635230.8333197": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "10812@1798635108.761222": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "10864@1798635290.5380435": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3993600
+    },
+    "11168@1798635293.519251": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "11940@1798635226.1713653": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "11944@1798635282.5120275": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "12108@1798635231.2517524": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 28610560
+    },
+    "1216@1798635233.4759896": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31436800
+    },
+    "12340@1798635297.6075509": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "12580@1798635128.3961277": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "12676@1798634973.1626575": {
+      "name": "python.exe",
+      "peak_rss_bytes": 36753408
+    },
+    "12716@1798635279.746014": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "13132@1798635246.5011764": {
+      "name": "python.exe",
+      "peak_rss_bytes": 66732032
+    },
+    "15104@1798635291.0941832": {
+      "name": "python.exe",
+      "peak_rss_bytes": 64937984
+    },
+    "15232@1798635285.0901911": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "15280@1798635264.698518": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "15796@1798635231.374174": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 117833728
+    },
+    "16244@1798635283.861176": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4886528
+    },
+    "16256@1798635125.3066587": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "1636@1798635010.8112247": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 173170688
+    },
+    "1636@1798635124.861185": {
+      "name": "python.exe",
+      "peak_rss_bytes": 69750784
+    },
+    "16508@1798635308.691452": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25268224
+    },
+    "16656@1798635290.6998205": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "16840@1798634980.615003": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "17208@1798634983.7747948": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7393280
+    },
+    "17244@1798635088.8929026": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29388800
+    },
+    "17328@1798634981.7914035": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "17328@1798635005.680424": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 204234752
+    },
+    "17672@1798635286.0521142": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "18508@1798635273.0374775": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "19008@1798635308.4279673": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 46784512
+    },
+    "19048@1798635275.8380544": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27140096
+    },
+    "19316@1798635278.4304385": {
+      "name": "python.exe",
+      "peak_rss_bytes": 51933184
+    },
+    "19336@1798635274.9160068": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "19348@1798635261.198036": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25423872
+    },
+    "19596@1798635288.9804184": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "1968@1798635194.4683602": {
+      "name": "python.exe",
+      "peak_rss_bytes": 64221184
+    },
+    "1988@1798634988.6073003": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "19960@1798634979.7401264": {
+      "name": "encabulator-mcp-native.exe",
+      "peak_rss_bytes": 1974272
+    },
+    "19960@1798635122.953101": {
+      "name": "python.exe",
+      "peak_rss_bytes": 32161792
+    },
+    "20120@1798635289.358055": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25104384
+    },
+    "20156@1798635293.3219616": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 39329792
+    },
+    "20800@1798635123.5760887": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4898816
+    },
+    "21056@1798634977.537732": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "21348@1798635290.7238111": {
+      "name": "python.exe",
+      "peak_rss_bytes": 22568960
+    },
+    "21364@1798635127.822534": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 40783872
+    },
+    "21688@1798635022.040102": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "21832@1798634989.8100624": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "22172@1798635221.8989987": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "22568@1798635225.1587284": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24633344
+    },
+    "22628@1798635228.376484": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5177344
+    },
+    "22956@1798635309.515408": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 155541504
+    },
+    "23040@1798635122.8725367": {
+      "name": "git.exe",
+      "peak_rss_bytes": 7516160
+    },
+    "23040@1798635250.4580717": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 171884544
+    },
+    "23156@1798634989.067046": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3084288
+    },
+    "23304@1798635286.0840096": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26550272
+    },
+    "23320@1798635317.124171": {
+      "name": "python.exe",
+      "peak_rss_bytes": 17027072
+    },
+    "23420@1798635230.1444087": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 35295232
+    },
+    "23468@1798635241.8543608": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "23612@1798635195.03733": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 283910144
+    },
+    "23768@1798635304.495411": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "23780@1798635192.6698427": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 155336704
+    },
+    "23852@1798635230.4291947": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "23868@1798635235.717111": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "23888@1798635122.8954926": {
+      "name": "git.exe",
+      "peak_rss_bytes": 8417280
+    },
+    "24016@1798634990.9305968": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 35561472
+    },
+    "24164@1798635253.6670444": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "24388@1798635058.6076856": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 188440576
+    },
+    "24468@1798635123.6094291": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29061120
+    },
+    "24540@1798635086.7780216": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31338496
+    },
+    "24792@1798635261.5680046": {
+      "name": "python.exe",
+      "peak_rss_bytes": 30879744
+    },
+    "24836@1798635242.8213894": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 86433792
+    },
+    "25504@1798635125.3437939": {
+      "name": "python.exe",
+      "peak_rss_bytes": 83816448
+    },
+    "25596@1798634983.7264798": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5181440
+    },
+    "25832@1798635022.5081618": {
+      "name": "python.exe",
+      "peak_rss_bytes": 39325696
+    },
+    "25940@1798635089.337677": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2015232
+    },
+    "26020@1798635290.3053975": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26750976
+    },
+    "26044@1798635271.96638": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "26728@1798635236.2224736": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24784896
+    },
+    "26756@1798635309.0246575": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4841472
+    },
+    "26876@1798634973.0172892": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3026944
+    },
+    "26992@1798635202.39944": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 182546432
+    },
+    "27008@1798635092.704595": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 280125440
+    },
+    "27180@1798635124.4325511": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3469312
+    },
+    "27208@1798635194.843774": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 41279488
+    },
+    "27256@1798635121.2077415": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 153374720
+    },
+    "27376@1798635261.170638": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "27476@1798635284.5497155": {
+      "name": "python.exe",
+      "peak_rss_bytes": 14831616
+    },
+    "27940@1798635086.4016333": {
+      "name": "python.exe",
+      "peak_rss_bytes": 63397888
+    },
+    "28220@1798635287.7193687": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "28424@1798635317.5239391": {
+      "name": "python.exe",
+      "peak_rss_bytes": 62701568
+    },
+    "28440@1798635222.3694043": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6729728
+    },
+    "28460@1798635246.8191075": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 40849408
+    },
+    "28588@1798634999.464487": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 181407744
+    },
+    "28596@1798635288.8593273": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3907584
+    },
+    "28788@1798635244.911386": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 25223168
+    },
+    "28836@1798635163.107371": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "28900@1798635022.4764626": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "28940@1798635126.5034165": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 35594240
+    },
+    "2904@1798634973.6604328": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "29076@1798635274.9528182": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3907584
+    },
+    "29364@1798635268.3722048": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 43315200
+    },
+    "29364@1798635314.1969244": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "29388@1798634974.0865772": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "29392@1798635284.5136125": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "29400@1798635215.3508413": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 212869120
+    },
+    "29440@1798634977.5678349": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25935872
+    },
+    "29484@1798635286.419054": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3989504
+    },
+    "29648@1798635286.6368752": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2572288
+    },
+    "29756@1798635092.5096877": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 37670912
+    },
+    "29932@1798635083.4480836": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "30180@1798634975.9706335": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4907008
+    },
+    "30196@1798635213.0116553": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 196653056
+    },
+    "30212@1798634979.573433": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3985408
+    },
+    "30260@1798635060.3018904": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 169484288
+    },
+    "30364@1798634982.4600813": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "30500@1798635226.992326": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "30500@1798635290.2772536": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4845568
+    },
+    "3060@1798635091.0145895": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1806336
+    },
+    "30680@1798635274.7518947": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "30852@1798635081.0507011": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36261888
+    },
+    "30940@1798635283.4167016": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25636864
+    },
+    "31020@1798635016.568318": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 180019200
+    },
+    "31020@1798635297.931367": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "31224@1798635242.1713202": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 39874560
+    },
+    "31288@1798635272.59801": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2883584
+    },
+    "3132@1798635163.7361267": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 281903104
+    },
+    "31356@1798635153.3801186": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 213520384
+    },
+    "31448@1798635225.5614254": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "31588@1798635244.2314925": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "31916@1798635268.5292037": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 177176576
+    },
+    "31920@1798635338.806042": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "31944@1798635276.8705173": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6090752
+    },
+    "32004@1798634978.6565907": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4923392
+    },
+    "32072@1798634972.376436": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3018752
+    },
+    "32100@1798635282.9821172": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6348800
+    },
+    "32100@1798635306.8678896": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6447104
+    },
+    "32128@1798635222.6562898": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7360512
+    },
+    "32144@1798634974.977131": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1978368
+    },
+    "3216@1798635234.8808548": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24653824
+    },
+    "3216@1798635279.025382": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "32340@1798635032.9329476": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 227938304
+    },
+    "32340@1798635223.3351717": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "32344@1798635257.79404": {
+      "name": "python.exe",
+      "peak_rss_bytes": 73281536
+    },
+    "32364@1798635297.6400657": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27836416
+    },
+    "32552@1798635252.109098": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 159670272
+    },
+    "32592@1798635272.69115": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5181440
+    },
+    "32596@1798635186.6626637": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 212328448
+    },
+    "32600@1798635227.9483857": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29995008
+    },
+    "32716@1798634974.311968": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "3296@1798635080.6390378": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27942912
+    },
+    "33160@1798635232.933611": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "33540@1798635126.096281": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27115520
+    },
+    "33596@1798635254.4853835": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 37937152
+    },
+    "33624@1798635281.3917897": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25952256
+    },
+    "33656@1798635091.664368": {
+      "name": "python.exe",
+      "peak_rss_bytes": 68575232
+    },
+    "33696@1798635137.9559329": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 184954880
+    },
+    "33760@1798635353.319714": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "33784@1798635200.69302": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 178360320
+    },
+    "33832@1798635281.837744": {
+      "name": "python.exe",
+      "peak_rss_bytes": 85938176
+    },
+    "33860@1798635307.0740197": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 78614528
+    },
+    "33936@1798635313.7582664": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "34024@1798634988.009436": {
+      "name": "python.exe",
+      "peak_rss_bytes": 33570816
+    },
+    "34072@1798635227.4298968": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "34104@1798635132.3514676": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2596864
+    },
+    "34136@1798635091.2865782": {
+      "name": "python.exe",
+      "peak_rss_bytes": 22458368
+    },
+    "34144@1798635228.642075": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 150921216
+    },
+    "34144@1798635294.2392275": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36052992
+    },
+    "34164@1798635265.245237": {
+      "name": "python.exe",
+      "peak_rss_bytes": 30445568
+    },
+    "34168@1798635069.7941775": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 173268992
+    },
+    "34180@1798635235.7493536": {
+      "name": "python.exe",
+      "peak_rss_bytes": 63918080
+    },
+    "34252@1798635286.5298777": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3284992
+    },
+    "34696@1798634972.1553357": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5509120
+    },
+    "34696@1798635014.8943648": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 171208704
+    },
+    "34700@1798634981.8316767": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2887680
+    },
+    "34712@1798634972.7572336": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2031616
+    },
+    "34712@1798635130.3594143": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23916544
+    },
+    "34904@1798635304.9866312": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "34916@1798635309.0556867": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27787264
+    },
+    "34992@1798635275.3746293": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "34996@1798635236.671057": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23236608
+    },
+    "34996@1798635352.3613925": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6803456
+    },
+    "35032@1798635237.7192647": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3559424
+    },
+    "35036@1798635102.9228058": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 211509248
+    },
+    "35144@1798635305.5701797": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4861952
+    },
+    "35196@1798634988.6371453": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27795456
+    },
+    "35304@1798635286.7294393": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5173248
+    },
+    "35440@1798635302.3742957": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23592960
+    },
+    "35536@1798635295.824993": {
+      "name": "python.exe",
+      "peak_rss_bytes": 46178304
+    },
+    "35656@1798635256.1963952": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 150687744
+    },
+    "35696@1798635287.2529435": {
+      "name": "python.exe",
+      "peak_rss_bytes": 56418304
+    },
+    "35844@1798635338.8375254": {
+      "name": "python.exe",
+      "peak_rss_bytes": 74604544
+    },
+    "35852@1798635049.523975": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 203382784
+    },
+    "35976@1798635223.8157117": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29442048
+    },
+    "36072@1798635254.622819": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 172290048
+    },
+    "36096@1798635265.8449948": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 175681536
+    },
+    "36100@1798634972.953555": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 4763648
+    },
+    "36376@1798635279.2966764": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27168768
+    },
+    "36420@1798635086.3636167": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "36420@1798635223.7870784": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "36520@1798635041.9640064": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 173211648
+    },
+    "36524@1798635122.9324243": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4861952
+    },
+    "3656@1798635040.4343622": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 162148352
+    },
+    "36688@1798635172.5214057": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 179879936
+    },
+    "36716@1798635230.0336351": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1974272
+    },
+    "36816@1798635285.119974": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23515136
+    },
+    "36856@1798635246.47077": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "36928@1798635352.8608427": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "36932@1798635306.569973": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28008448
+    },
+    "36936@1798634982.0476463": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5185536
+    },
+    "37028@1798635265.2145507": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "37044@1798635274.6971495": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2007040
+    },
+    "37060@1798635314.2227015": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26742784
+    },
+    "37080@1798634986.9488823": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "37108@1798635244.052409": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 38330368
+    },
+    "37120@1798634972.0688": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1851392
+    },
+    "37144@1798634990.5076284": {
+      "name": "python.exe",
+      "peak_rss_bytes": 39739392
+    },
+    "37144@1798635251.9725566": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 39473152
+    },
+    "37168@1798635267.9123526": {
+      "name": "python.exe",
+      "peak_rss_bytes": 85442560
+    },
+    "37176@1798634982.9125392": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7393280
+    },
+    "37220@1798635228.4949667": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 30584832
+    },
+    "37220@1798635292.0605924": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 167301120
+    },
+    "37236@1798635221.9296336": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27590656
+    },
+    "37256@1798635277.7650175": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25862144
+    },
+    "37280@1798635130.3365717": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "37280@1798635300.6620858": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 34332672
+    },
+    "37308@1798635084.185758": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 44396544
+    },
+    "37324@1798635052.8272476": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "37328@1798635090.8499613": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "37400@1798635074.8726285": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 189857792
+    },
+    "37408@1798634975.069019": {
+      "name": "python.exe",
+      "peak_rss_bytes": 88981504
+    },
+    "37432@1798634985.1413696": {
+      "name": "python.exe",
+      "peak_rss_bytes": 88780800
+    },
+    "37436@1798635283.387744": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "37440@1798635037.0273716": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 218836992
+    },
+    "37560@1798635235.1712227": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "3764@1798634991.1424997": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 282374144
+    },
+    "37692@1798635302.73169": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 30593024
+    },
+    "37700@1798635236.1923895": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "37724@1798635271.039358": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23519232
+    },
+    "37760@1798635280.752594": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5611520
+    },
+    "37788@1798634976.484095": {
+      "name": "python.exe",
+      "peak_rss_bytes": 32317440
+    },
+    "37788@1798634997.4842904": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 178397184
+    },
+    "37788@1798635084.3435953": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 190861312
+    },
+    "37824@1798635313.7868128": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27041792
+    },
+    "37844@1798635311.4927704": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 117854208
+    },
+    "37860@1798635289.8011103": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29777920
+    },
+    "37960@1798635280.9261866": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2007040
+    },
+    "3808@1798635288.895649": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5177344
+    },
+    "38204@1798635313.3837183": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5173248
+    },
+    "38336@1798635220.3776188": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 169496576
+    },
+    "38468@1798634977.8944883": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5181440
+    },
+    "38500@1798635280.41602": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26988544
+    },
+    "38592@1798635237.9497392": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 147087360
+    },
+    "38612@1798635092.4354992": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3969024
+    },
+    "38676@1798634989.3632443": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25980928
+    },
+    "3868@1798634971.738258": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4984832
+    },
+    "38696@1798635022.071721": {
+      "name": "python.exe",
+      "peak_rss_bytes": 51642368
+    },
+    "38780@1798635083.2368095": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 44449792
+    },
+    "38780@1798635242.6893363": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 44679168
+    },
+    "38816@1798635291.5045097": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27987968
+    },
+    "38900@1798634979.6973336": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "39100@1798634983.1711924": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7323648
+    },
+    "39116@1798635274.3241532": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4845568
+    },
+    "39148@1798634982.243817": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1814528
+    },
+    "39160@1798635132.065066": {
+      "name": "python.exe",
+      "peak_rss_bytes": 39727104
+    },
+    "39200@1798635281.8087986": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4874240
+    },
+    "39268@1798635259.8394012": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 162963456
+    },
+    "39360@1798635222.219387": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 4030464
+    },
+    "39496@1798635320.451887": {
+      "name": "python.exe",
+      "peak_rss_bytes": 36851712
+    },
+    "39500@1798635352.8881726": {
+      "name": "python.exe",
+      "peak_rss_bytes": 11100160
+    },
+    "39564@1798634973.4742017": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6782976
+    },
+    "39700@1798635128.885236": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 147218432
+    },
+    "39944@1798635263.992906": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31416320
+    },
+    "39972@1798635314.7302215": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "40036@1798634975.9983103": {
+      "name": "python.exe",
+      "peak_rss_bytes": 50888704
+    },
+    "40084@1798635273.7278314": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4874240
+    },
+    "40088@1798635230.864355": {
+      "name": "python.exe",
+      "peak_rss_bytes": 30699520
+    },
+    "40268@1798635091.2601223": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "40300@1798634975.0410147": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "40312@1798635298.1357546": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 167297024
+    },
+    "40428@1798635061.994794": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 227500032
+    },
+    "40436@1798635248.5972776": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31326208
+    },
+    "40448@1798635289.0246596": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2883584
+    },
+    "40456@1798635076.9514349": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 208969728
+    },
+    "40504@1798635126.6526918": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 148512768
+    },
+    "40540@1798634978.2242172": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24043520
+    },
+    "40544@1798635162.6961153": {
+      "name": "python.exe",
+      "peak_rss_bytes": 67342336
+    },
+    "40648@1798635283.895285": {
+      "name": "python.exe",
+      "peak_rss_bytes": 38408192
+    },
+    "40684@1798635320.2773488": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 30023680
+    },
+    "40716@1798635124.263872": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5185536
+    },
+    "40732@1798635273.752004": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26341376
+    },
+    "40760@1798635126.3744717": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1892352
+    },
+    "40760@1798635271.4461956": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "40796@1798635234.845354": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4866048
+    },
+    "40800@1798635274.798947": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2719744
+    },
+    "40844@1798635282.9463751": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "40876@1798635052.854902": {
+      "name": "python.exe",
+      "peak_rss_bytes": 62201856
+    },
+    "40888@1798635160.6501691": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 30281728
+    },
+    "40936@1798635314.760642": {
+      "name": "python.exe",
+      "peak_rss_bytes": 72175616
+    },
+    "41012@1798635271.4776": {
+      "name": "python.exe",
+      "peak_rss_bytes": 42123264
+    },
+    "41028@1798634982.8701084": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 4677632
+    },
+    "41048@1798635279.2615523": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "41060@1798635246.9311483": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 149090304
+    },
+    "41100@1798635031.0614812": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 169938944
+    },
+    "41132@1798635317.854833": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 38391808
+    },
+    "41152@1798635265.6922324": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31367168
+    },
+    "41208@1798635090.5516465": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28561408
+    },
+    "41232@1798634987.4956014": {
+      "name": "python.exe",
+      "peak_rss_bytes": 77565952
+    },
+    "41232@1798635021.7703133": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36245504
+    },
+    "41336@1798635279.7755575": {
+      "name": "python.exe",
+      "peak_rss_bytes": 38420480
+    },
+    "41384@1798634988.9197984": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "41524@1798635242.3543231": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28172288
+    },
+    "41628@1798635126.0716228": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "4176@1798634973.6927621": {
+      "name": "python.exe",
+      "peak_rss_bytes": 61775872
+    },
+    "41772@1798635098.5011587": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 237277184
+    },
+    "41800@1798635224.5926602": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24985600
+    },
+    "41804@1798634976.3974648": {
+      "name": "git.exe",
+      "peak_rss_bytes": 7495680
+    },
+    "41804@1798635270.7504823": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5423104
+    },
+    "41924@1798635275.3992836": {
+      "name": "python.exe",
+      "peak_rss_bytes": 15216640
+    },
+    "41948@1798635126.4281492": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "42064@1798635226.1983323": {
+      "name": "python.exe",
+      "peak_rss_bytes": 30720000
+    },
+    "42144@1798635227.9212942": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "42224@1798635081.1912801": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 179470336
+    },
+    "42224@1798635222.3067584": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6815744
+    },
+    "42272@1798635277.237524": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "42308@1798635194.439996": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "42332@1798635277.735371": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "42420@1798635282.5457003": {
+      "name": "python.exe",
+      "peak_rss_bytes": 30539776
+    },
+    "42432@1798635222.263238": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5251072
+    },
+    "42500@1798634976.4608436": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "42500@1798635237.4439929": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4861952
+    },
+    "42616@1798635163.141339": {
+      "name": "python.exe",
+      "peak_rss_bytes": 37892096
+    },
+    "42692@1798634986.5919552": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4841472
+    },
+    "42736@1798635276.4081595": {
+      "name": "python.exe",
+      "peak_rss_bytes": 88707072
+    },
+    "42804@1798635239.9392166": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "42816@1798635225.5878143": {
+      "name": "python.exe",
+      "peak_rss_bytes": 21344256
+    },
+    "42832@1798635287.752182": {
+      "name": "python.exe",
+      "peak_rss_bytes": 27422720
+    },
+    "42836@1798634972.6544144": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1814528
+    },
+    "42836@1798635128.7293072": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36376576
+    },
+    "42884@1798634979.244602": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28000256
+    },
+    "42904@1798635317.0948303": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4878336
+    },
+    "43040@1798635218.0507731": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 181161984
+    },
+    "43140@1798634975.398779": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2277376
+    },
+    "43168@1798635280.3611393": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "43300@1798634985.1114173": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "43360@1798634983.3391442": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7352320
+    },
+    "43384@1798635239.969301": {
+      "name": "python.exe",
+      "peak_rss_bytes": 78127104
+    },
+    "43440@1798635317.4894176": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "43464@1798635240.3586328": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 41488384
+    },
+    "43468@1798635275.815005": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "43532@1798635310.9464345": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "43552@1798635248.1126592": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "43568@1798635320.424031": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "43608@1798635160.8196113": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 156147712
+    },
+    "43624@1798635311.36015": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 41836544
+    },
+    "43640@1798635244.589508": {
+      "name": "python.exe",
+      "peak_rss_bytes": 53489664
+    },
+    "43644@1798634972.8088963": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2678784
+    },
+    "43652@1798634978.6853185": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24784896
+    },
+    "43664@1798635305.603159": {
+      "name": "python.exe",
+      "peak_rss_bytes": 12980224
+    },
+    "43668@1798635254.080377": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "43700@1798635190.1062865": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 189820928
+    },
+    "43852@1798635286.586234": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3276800
+    },
+    "43876@1798635272.9112444": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3559424
+    },
+    "43876@1798635338.3578777": {
+      "name": "python.exe",
+      "peak_rss_bytes": 17002496
+    },
+    "43900@1798635288.7536683": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3559424
+    },
+    "43904@1798635316.8830907": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31301632
+    },
+    "43936@1798635272.0003333": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29499392
+    },
+    "43964@1798635148.370232": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 179294208
+    },
+    "43980@1798635174.422532": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 221687808
+    },
+    "44040@1798635162.6606767": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "44124@1798635276.3846097": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "44128@1798635312.932681": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "44152@1798634980.1977715": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26673152
+    },
+    "44160@1798635122.4729235": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "44176@1798635156.4792516": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 189235200
+    },
+    "44220@1798635236.48717": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "44220@1798635281.36174": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "44232@1798635245.0259292": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 152588288
+    },
+    "44256@1798635293.5455797": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24461312
+    },
+    "44276@1798634974.1259043": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3219456
+    },
+    "44292@1798635286.865216": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6987776
+    },
+    "44324@1798635227.0210183": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28000256
+    },
+    "44384@1798635122.5022273": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23166976
+    },
+    "44404@1798635132.0421622": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4849664
+    },
+    "44412@1798635053.374977": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 279347200
+    },
+    "44488@1798635229.9085631": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36405248
+    },
+    "44496@1798635296.3140633": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 166432768
+    },
+    "44500@1798635299.6195164": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 39460864
+    },
+    "44520@1798634979.8417225": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3813376
+    },
+    "44560@1798635225.127555": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "44564@1798635150.6423852": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 186884096
+    },
+    "44564@1798635248.1667893": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29208576
+    },
+    "44600@1798635274.6542978": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "44664@1798635270.4210663": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4845568
+    },
+    "44716@1798635242.6377392": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "44732@1798635253.695175": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25042944
+    },
+    "44812@1798635272.490569": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3420160
+    },
+    "44828@1798634989.8384793": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26038272
+    },
+    "44932@1798635123.9937289": {
+      "name": "python.exe",
+      "peak_rss_bytes": 31690752
+    },
+    "44996@1798635086.9340067": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 179888128
+    },
+    "45044@1798635319.9009516": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "45088@1798635210.8661685": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 190676992
+    },
+    "45108@1798635232.9660096": {
+      "name": "python.exe",
+      "peak_rss_bytes": 37261312
+    },
+    "45148@1798635047.4961293": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 178012160
+    },
+    "45164@1798635108.7942736": {
+      "name": "python.exe",
+      "peak_rss_bytes": 38137856
+    },
+    "45252@1798634977.0830383": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "45264@1798635353.3443892": {
+      "name": "python.exe",
+      "peak_rss_bytes": 77049856
+    },
+    "45332@1798635089.9259553": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "45476@1798635012.788443": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 180748288
+    },
+    "45568@1798635145.4552183": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 217473024
+    },
+    "45576@1798635338.32377": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4927488
+    },
+    "45604@1798634990.469505": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "45640@1798635278.775486": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5173248
+    },
+    "45652@1798635240.506012": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 117825536
+    },
+    "45652@1798635287.2162397": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "45656@1798635083.8004632": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "45660@1798635241.8806376": {
+      "name": "python.exe",
+      "peak_rss_bytes": 22507520
+    },
+    "45676@1798635235.3726144": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "45676@1798635302.88512": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 167665664
+    },
+    "45696@1798635163.5219567": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31612928
+    },
+    "45708@1798635222.4586031": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7372800
+    },
+    "45808@1798634972.8425803": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6602752
+    },
+    "45808@1798635299.87234": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "45832@1798635132.6110024": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 264962048
+    },
+    "45840@1798635291.4745421": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "45852@1798635130.6630275": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 28733440
+    },
+    "45852@1798635274.3484752": {
+      "name": "python.exe",
+      "peak_rss_bytes": 74346496
+    },
+    "45876@1798635306.0468283": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26435584
+    },
+    "45904@1798634982.157406": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6217728
+    },
+    "45980@1798634982.5155048": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2666496
+    },
+    "46016@1798635305.1359186": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1806336
+    },
+    "46096@1798635083.8283484": {
+      "name": "python.exe",
+      "peak_rss_bytes": 82038784
+    },
+    "46132@1798634972.9199293": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3026944
+    },
+    "46188@1798635230.4618683": {
+      "name": "python.exe",
+      "peak_rss_bytes": 24477696
+    },
+    "46476@1798635244.561716": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "46528@1798635264.4030027": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 35172352
+    },
+    "46580@1798635141.5178168": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 227201024
+    },
+    "46636@1798635278.3966367": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "46656@1798635183.7892857": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 186892288
+    },
+    "4668@1798635123.9695415": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "46704@1798635283.060217": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "46716@1798634974.3428757": {
+      "name": "python.exe",
+      "peak_rss_bytes": 79466496
+    },
+    "46720@1798635351.682743": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4845568
+    },
+    "46816@1798635080.9785633": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "46848@1798635090.5211337": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "46856@1798635170.5328543": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 178425856
+    },
+    "46868@1798635132.4172869": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 38400000
+    },
+    "46960@1798635286.688969": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3403776
+    },
+    "46968@1798635023.0183458": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 281583616
+    },
+    "46984@1798635107.1788309": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 155443200
+    },
+    "47032@1798635018.6123989": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 205258752
+    },
+    "47032@1798635352.1497076": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6926336
+    },
+    "47072@1798635273.326289": {
+      "name": "python.exe",
+      "peak_rss_bytes": 88735744
+    },
+    "47112@1798635295.79128": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "47152@1798635289.7698689": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "47160@1798634987.2033987": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2748416
+    },
+    "47172@1798635080.6082106": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4898816
+    },
+    "47176@1798634977.1177542": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28659712
+    },
+    "47304@1798635306.8360658": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "47344@1798635204.3064623": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 229203968
+    },
+    "47380@1798635302.2559924": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4833280
+    },
+    "47444@1798634972.5070908": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6701056
+    },
+    "47484@1798635310.9789722": {
+      "name": "python.exe",
+      "peak_rss_bytes": 22659072
+    },
+    "47508@1798635291.0634108": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "47516@1798634976.4210837": {
+      "name": "git.exe",
+      "peak_rss_bytes": 3473408
+    },
+    "47544@1798635280.866312": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2998272
+    },
+    "47544@1798635351.7166176": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28401664
+    },
+    "47552@1798635262.0308368": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31416320
+    },
+    "47560@1798635233.5912116": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 154357760
+    },
+    "47592@1798635043.7661784": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 180953088
+    },
+    "47676@1798635320.7667572": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "47680@1798635178.5321665": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 219639808
+    },
+    "47792@1798635288.8087664": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3776512
+    },
+    "47800@1798634981.9703193": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3731456
+    },
+    "47800@1798635089.9474936": {
+      "name": "python.exe",
+      "peak_rss_bytes": 72527872
+    },
+    "47908@1798635226.089711": {
+      "name": "git.exe",
+      "peak_rss_bytes": 7270400
+    },
+    "47920@1798635274.8427668": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 4861952
+    },
+    "47924@1798635293.8691256": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4841472
+    },
+    "47968@1798635272.5579612": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2023424
+    },
+    "48032@1798634982.725494": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3584000
+    },
+    "48068@1798634980.6459525": {
+      "name": "python.exe",
+      "peak_rss_bytes": 69885952
+    },
+    "48092@1798634971.7716556": {
+      "name": "python.exe",
+      "peak_rss_bytes": 115937280
+    },
+    "48096@1798635277.2651088": {
+      "name": "python.exe",
+      "peak_rss_bytes": 80343040
+    },
+    "4816@1798634978.1953232": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "48200@1798635237.8207393": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31334400
+    },
+    "48208@1798635300.3276615": {
+      "name": "python.exe",
+      "peak_rss_bytes": 57618432
+    },
+    "48232@1798635124.8274837": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "48244@1798635208.101617": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 214032384
+    },
+    "48256@1798635285.530225": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4931584
+    },
+    "48260@1798635235.4012828": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23089152
+    },
+    "48260@1798635305.0313675": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "48264@1798634987.4546356": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "48300@1798634973.0510805": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6180864
+    },
+    "48336@1798635045.8216271": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 169644032
+    },
+    "48364@1798635089.5908003": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "48364@1798635272.437246": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3371008
+    },
+    "48380@1798635071.482844": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 192344064
+    },
+    "48444@1798635299.911337": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23273472
+    },
+    "48468@1798635009.1134472": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 161067008
+    },
+    "48496@1798635181.6334271": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 179511296
+    },
+    "48508@1798635073.2876487": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 168771584
+    },
+    "48508@1798635306.531688": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "48512@1798635053.2336297": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 25333760
+    },
+    "48556@1798635109.71624": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 283041792
+    },
+    "48592@1798635305.1893263": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1843200
+    },
+    "48628@1798634989.306909": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4878336
+    },
+    "48628@1798635276.946246": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5181440
+    },
+    "48632@1798635278.952567": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5173248
+    },
+    "48656@1798635305.0832753": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2007040
+    },
+    "48740@1798635139.7969704": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 170037248
+    },
+    "48768@1798635289.3287256": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "48804@1798635239.2872064": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 17035264
+    },
+    "48824@1798635092.1661458": {
+      "name": "python.exe",
+      "peak_rss_bytes": 34807808
+    },
+    "48844@1798635088.8679736": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "48844@1798635312.9676948": {
+      "name": "python.exe",
+      "peak_rss_bytes": 57810944
+    },
+    "48924@1798635091.6307926": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "48952@1798635264.737914": {
+      "name": "python.exe",
+      "peak_rss_bytes": 35966976
+    },
+    "48972@1798635158.853072": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 156037120
+    },
+    "49012@1798635257.764446": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4890624
+    },
+    "49012@1798635282.8781176": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7221248
+    },
+    "49064@1798635236.6401324": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "49104@1798634975.600346": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23392256
+    },
+    "49204@1798635227.4597652": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28536832
+    },
+    "49228@1798635300.8096035": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 161292288
+    },
+    "49236@1798635083.4719455": {
+      "name": "python.exe",
+      "peak_rss_bytes": 61775872
+    },
+    "49304@1798634974.7391224": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5177344
+    },
+    "49308@1798635271.0078197": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "49368@1798635239.547394": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "49368@1798635283.1105552": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "49376@1798635286.4761453": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3559424
+    },
+    "49444@1798635319.9360404": {
+      "name": "python.exe",
+      "peak_rss_bytes": 39260160
+    },
+    "49456@1798635236.986752": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "49492@1798635001.5948007": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 225439744
+    },
+    "49504@1798635068.0938103": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 156184576
+    },
+    "49524@1798635244.259726": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23707648
+    },
+    "49524@1798635288.433558": {
+      "name": "python.exe",
+      "peak_rss_bytes": 26914816
+    },
+    "49548@1798634986.6239865": {
+      "name": "python.exe",
+      "peak_rss_bytes": 28192768
+    },
+    "49548@1798635130.8024008": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 152301568
+    },
+    "49560@1798635305.300866": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "49608@1798635261.541424": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "49624@1798635237.0134597": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25489408
+    },
+    "49636@1798634981.2928965": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4898816
+    },
+    "49684@1798635109.1989384": {
+      "name": "python.exe",
+      "peak_rss_bytes": 95412224
+    },
+    "49684@1798635315.260985": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 177057792
+    },
+    "49692@1798635308.662469": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4931584
+    },
+    "49708@1798635258.1784203": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 31600640
+    },
+    "49708@1798635306.9466205": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 38313984
+    },
+    "49740@1798635092.1441739": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "49828@1798635267.8840284": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4861952
+    },
+    "49832@1798635224.5625336": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4870144
+    },
+    "49856@1798635291.90738": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 41496576
+    },
+    "50056@1798634990.8058095": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3198976
+    },
+    "50060@1798635029.153573": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 178900992
+    },
+    "50060@1798635294.350309": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 167682048
+    },
+    "50072@1798634975.3489747": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "50088@1798635309.3850107": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 45793280
+    },
+    "50120@1798635280.700571": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5177344
+    },
+    "50180@1798635237.4720385": {
+      "name": "python.exe",
+      "peak_rss_bytes": 41422848
+    },
+    "50188@1798635128.4208043": {
+      "name": "python.exe",
+      "peak_rss_bytes": 86630400
+    },
+    "50240@1798635313.5052705": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3981312
+    },
+    "50372@1798634982.7960303": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5173248
+    },
+    "50384@1798635352.093233": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "50452@1798635109.5273423": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 41857024
+    },
+    "504@1798635118.799028": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 211386368
+    },
+    "50536@1798635285.5806894": {
+      "name": "python.exe",
+      "peak_rss_bytes": 23748608
+    },
+    "50548@1798635296.175092": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36777984
+    },
+    "50596@1798634979.207487": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "50608@1798635293.8978195": {
+      "name": "python.exe",
+      "peak_rss_bytes": 47906816
+    },
+    "50612@1798635280.9623218": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6840320
+    },
+    "50708@1798634984.5750065": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "50708@1798635128.0440683": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "50756@1798635272.6368876": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5173248
+    },
+    "50788@1798635089.62403": {
+      "name": "python.exe",
+      "peak_rss_bytes": 25346048
+    },
+    "50788@1798635248.745612": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 181587968
+    },
+    "50812@1798635262.1673324": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 176271360
+    },
+    "50820@1798635289.091094": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "50824@1798635278.8877754": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5181440
+    },
+    "50860@1798635107.0383444": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 35835904
+    },
+    "50892@1798635270.454941": {
+      "name": "python.exe",
+      "peak_rss_bytes": 86282240
+    },
+    "50916@1798635128.0766892": {
+      "name": "python.exe",
+      "peak_rss_bytes": 64376832
+    },
+    "50916@1798635273.2995925": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "50940@1798634980.167062": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "50940@1798635242.3233683": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "50940@1798635288.4054053": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "50976@1798634974.7051516": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3899392
+    },
+    "51060@1798634973.4361036": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3629056
+    },
+    "51072@1798635065.2052753": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 214118400
+    },
+    "51116@1798634973.136466": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4861952
+    },
+    "51132@1798635239.5823755": {
+      "name": "python.exe",
+      "peak_rss_bytes": 39284736
+    },
+    "51136@1798635300.2999864": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "5784@1798635313.4691126": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1810432
+    },
+    "6264@1798634981.324005": {
+      "name": "python.exe",
+      "peak_rss_bytes": 89071616
+    },
+    "6496@1798635114.813209": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 235909120
+    },
+    "6528@1798635223.369379": {
+      "name": "python.exe",
+      "peak_rss_bytes": 55115776
+    },
+    "7128@1798635109.169031": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "7560@1798635304.5292912": {
+      "name": "python.exe",
+      "peak_rss_bytes": 29040640
+    },
+    "7632@1798634975.5692403": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "832@1798635297.9862835": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 36057088
+    },
+    "8676@1798634972.702973": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 1814528
+    },
+    "8708@1798635306.0215237": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "8916@1798634984.603646": {
+      "name": "python.exe",
+      "peak_rss_bytes": 84070400
+    },
+    "9116@1798635022.838106": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 34996224
+    },
+    "9116@1798635105.604089": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 152006656
+    },
+    "9148@1798635222.803418": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7258112
+    },
+    "9148@1798635258.308005": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 166871040
+    },
+    "9552@1798635254.1108897": {
+      "name": "python.exe",
+      "peak_rss_bytes": 92930048
+    },
+    "9868@1798634989.0227783": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2740224
+    },
+    "9964@1798635318.0059404": {
+      "name": "lean.exe",
+      "peak_rss_bytes": 175452160
+    }
+  },
+  "python": "3.12.14",
+  "returncode": 0,
+  "sample_interval_ms": 50,
+  "sampled_peak_sum_rss_bytes": 362668032,
+  "sampled_peak_tracked_bytes": 11140082,
+  "samples": 6636,
+  "seconds": 382.6458950000815,
+  "system": "Windows"
+}

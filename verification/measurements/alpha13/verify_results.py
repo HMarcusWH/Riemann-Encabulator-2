@@ -48,8 +48,8 @@ def verify_files():
             data = data.replace(b"\n", b"\r\n")
             require(digest(data) == meta["crlf_sha256"], key)
         identities[key] = digest(data)
-    for group, name in (("semantic", "campaign"), ("installed", "index"), ("window", "index"),
-                        ("competition", "report")):
+    for group, name in (("semantic", "campaign"), ("installed", "index"), ("installed-retest","index"), ("window", "index"),
+                        ("competition", "report"), ("competition-retest","report")):
         row = read(f"{group}/{name}")
         require(row["complete"] is True and row["commit"] == index["groups"][group]["revision"], group)
     print("Verified", len(files), "indexed observations including original Windows byte identities")
@@ -83,7 +83,21 @@ def semantic(identities):
 
 
 def comparisons(identities):
-    data = read("competition/report")
+    first, second = [compare_rounds(identities, name) for name in ("competition", "competition-retest")]
+    require(first["inputs"] == second["inputs"] and first["questions"] == second["questions"]
+            and first["versions"] == second["versions"], "changed comparison inputs")
+    for side in ("peer","re2"):
+        a, b = [study["rounds"][0]["sides"][side]["cases"] for study in (first,second)]
+        for key in a:
+            for field in ("decision","proof_bytes","wire_status","work","objective_met","rejected","wire_rejected"):
+                require(a[key].get(field) == b[key].get(field), (side,key,field))
+            changed = a[key]["proof_sha256"] != b[key]["proof_sha256"]
+            require(changed == (side == "re2" and a[key]["decision"] != "open"), (side,key,"binding"))
+    mathematical_controls()
+
+
+def compare_rounds(identities, name):
+    data = read(name+"/report")
     ids = set(data["questions"])
     require(len(ids) == 17 and set(read("competition/questions")) == ids
             and identities["competition/questions.json"] == data["inputs"], "comparison IDs")
@@ -96,7 +110,7 @@ def comparisons(identities):
             first = data["rounds"][0]["sides"][side]["cases"]
             require(set(cases) == ids, side)
             for key, case in cases.items():
-                for field in ("decision","proof_sha256","proof_bytes","wire_status","work"):
+                for field in ("decision","proof_sha256","proof_bytes","wire_status","work","objective_met"):
                     require(case.get(field) == first[key].get(field), (key,field,"drift"))
     for side, records in data["summary"].items():
         for key in ids:
@@ -122,6 +136,10 @@ def comparisons(identities):
     for c in cases.values():
         if c["wire_status"] == "offline_required":
             require(c["work"]["replay"] > 100_000 and c["proof_bytes"] > 0, "offline boundary")
+    return data
+
+
+def mathematical_controls():
     reference = read("hosted/peer/peer")["cases"]["B11-default"]["review"]
     candidate = read("semantic/compositions")["B11"]["conclusion"]
     lo, hi = map(Q, candidate["worst_case"])
@@ -214,6 +232,11 @@ def actions(identities):
 
 def installations(identities):
     inv = read("compatibility/installed")
+    revised = read("revised-wheel/inventory")
+    require(inv["wheel"]["package_files"] == 532 and revised["wheel"]["package_files"] == 533
+            and revised["wheel"]["checkout_byte_match"] is True
+            and all(inv[key] == revised[key] for key in inv if key not in {"wheel","sdist_sha256","revision","tree"}),
+            "wheel or installed public contract drift")
     tools = inv["tools"]
     require(inv["package"] == "0.11.0" and tools["distinct"] == 160 and tools["memberships"] == 280
             and tools["generic_output_count"] == 0 and tools["enum_occurrences"] ==
@@ -227,17 +250,18 @@ def installations(identities):
             {f"W{i}" for i in range(71,89)}, "sessions")
     require(Counter(r["outcome"] for r in lines("compatibility/end-to-end")) ==
             dict(retained_semantic_expectation=210,objective_false=70,reject_evidence=70), "solver routes")
-    panels = read("installed/index")["panels"]
-    require(len(panels)==13 and all(p["verified"] and p["returncode"] == 0
-            and identities["installed/"+p["path"]] == p["output_sha256"] for p in panels.values()), "panels")
-    base, current = (read(name+"/integrated") for name in ("alpha12","installed"))
-    require(base["corpus_sha256"] == current["corpus_sha256"] and base["rounds"] == current["rounds"] == 5,
-            "integrated questions")
-    for name in base["workloads"]:
-        for route, rows in base["workloads"][name]["samples"].items():
-            for a,b in zip(rows,current["workloads"][name]["samples"][route],strict=True):
-                require(all(a[k] == b[k] for k in ("expanded_sha256","worker_calls","proposals","replays",
-                                                    "request_bytes","response_bytes")), (name,route))
+    for folder in ("installed", "installed-retest"):
+        panels = read(folder+"/index")["panels"]
+        require(len(panels)==13 and all(p["verified"] and p["returncode"] == 0
+                and identities[folder+"/"+p["path"]] == p["output_sha256"] for p in panels.values()), "panels")
+        base, current = (read(name+"/integrated") for name in ("alpha12",folder))
+        require(base["corpus_sha256"] == current["corpus_sha256"] and base["rounds"] == current["rounds"] == 5,
+                "integrated questions")
+        for name in base["workloads"]:
+            for route, rows in base["workloads"][name]["samples"].items():
+                for a,b in zip(rows,current["workloads"][name]["samples"][route],strict=True):
+                    require(all(a[k] == b[k] for k in ("expanded_sha256","worker_calls","proposals","replays",
+                                                        "request_bytes","response_bytes")), (name,route))
     proofs = set()
     for tag in ("development","holdout"):
         d = read("archives/"+tag)
@@ -271,9 +295,15 @@ def paired():
     fixtures = {f"{name}/{route}":rows[0] for name,group in base["workloads"].items()
                 for route,rows in group["samples"].items()}
     require(len(fixtures)==12,"reference panel")
-    for folder in ("linux-pairs","windows-pairs"):
+    revisions = {
+        "linux-pairs": ("1adb7b54eba5ecfc6654a0599a7119cf95f85b98", 52742642996),
+        "windows-pairs": ("1adb7b54eba5ecfc6654a0599a7119cf95f85b98", None),
+        "windows-retest": ("a70e07e34406b1f9ff907ced9b0d393de193e073", None),
+        "linux-retest": ("12d735b5cbae8dc9585149661025c2f629c24cb2", 52750801213),
+    }
+    for folder, (revision, run) in revisions.items():
         results = sorted((SAMPLES/folder).glob("pair-*.json"))
-        require(len(results)>=1,"no paired measurements")
+        require(len(results)==2,"missing repeat")
         engines = None
         reports = []
         for f in results:
@@ -281,9 +311,9 @@ def paired():
             require(sample["complete"] and not sample["smoke"] and len(sample["rounds"]) == 5
                     and sample["corpus_sha256"] == base["corpus_sha256"]
                     and sample["base"] == "312cd70ce7b1c7e50c802fd6eb198ad41b45606b"
-                    and sample["commit"] == "1adb7b54eba5ecfc6654a0599a7119cf95f85b98", f.name)
-            if folder=="linux-pairs":
-                require(int(sample["run"])==52742642996 and int(sample["attempt"])==1,"paired attempt")
+                    and sample["commit"] == revision, f.name)
+            if run is not None:
+                require(int(sample["run"])==run and int(sample["attempt"])==1,"paired attempt")
             if engines is not None:
                 require(sample["engines"]==engines,"paired provider drift")
             engines = sample["engines"]
@@ -376,6 +406,176 @@ def inherited():
     print("Checked the holdout, native panels and four rotations of 1,400 models")
 
 
+def load_test():
+    from math import ceil
+    index = read("queue/index")
+    report = index["report"]
+    require(report["complete"] is True and report["repeated_task_sets"] == 3, "incomplete load test")
+    layout = {("arithmetic", "separate"): (72, 72, "ok"),
+              ("blocks", "separate"): (216, 216, "checked"),
+              ("blocks", "batch"): (27, 216, "ok"),
+              ("blocks", "block_window"): (27, 216, "checked"),
+              ("formal", "compressed_tower"): (24, 24, "composed"),
+              ("recurrence", "direct"): (24, 24, "verified")}
+    expected = {(case, route, clients, slots) for case, route in layout
+                for clients in (1, 2, 4, 8) for slots in (0, 2)}
+    expected.update(("mutation", "compressed_tower", 8, slots) for slots in (0, 2))
+    layout["mutation", "compressed_tower"] = (8, 8, "CERTIFICATE_REJECTED")
+    covered, checked, inputs, counts = set(), {}, {}, Counter()
+    require(len(report["rows"]) == len(expected), "missing concurrency level")
+    for pos, entry in enumerate(report["rows"]):
+        require(entry.endswith(".json") and Path(entry).name == entry, "invalid queue reference")
+        row = read("queue/"+entry[:-5])
+        report["rows"][pos] = row
+        key = (row["case"], row["route"], row["clients"], row["queue"])
+        case = key[0]
+        require(key in expected and key not in covered and row["worker_slots"] == 2, key)
+        covered.add(key)
+        n, tasks, outcome = layout[key[:2]]
+        require(row["calls_finished"] == row["requests"] == n and row["tasks"] == tasks, key)
+        require(inputs.setdefault(key[:2], row["input_sha256"]) == row["input_sha256"], key)
+        if case != "mutation":
+            proof = row["expanded_sha256"], row["expanded_item_sha256"]
+            require(len(proof[1]) == tasks and checked.setdefault(case, proof) == proof, key)
+        attempts = {i: [] for i in range(n)}
+        statuses = Counter()
+        for item in row["attempts"]:
+            status = item["status"]
+            request = attempts[item["index"]]
+            require(item["attempt"] == len(request)+1 and not item["timeout"] and item["signal"] is None, key)
+            require((status == "BUSY" and item["worker_pid"] is None and item["exit_code"] is None)
+                    or (status == outcome and item["worker_pid"] and item["exit_code"] == 0), key)
+            require(not request or request[-1] == "BUSY", "work after a completed call")
+            request.append(status)
+            statuses[status] += 1
+        require(all(seq and seq[-1] == outcome for seq in attempts.values()), "lost request")
+        require(dict(statuses) == row["outcomes"], "outcome drift")
+        counts.update(statuses)
+        times = sorted(row["completed_including_retries_ms"])
+        require(len(times) == n and all(0 < t <= row["elapsed_ms"] for t in times), key)
+        require(row["p95_including_retries_ms"] == (times[ceil(.95*n)-1] if n >= 20 else None), "p95")
+        require(row["memory"]["tree_peak_bytes"] > 0 and row["memory"]["processes"], "no process samples")
+    require(covered == expected, "load coverage")
+    raw = (json.dumps(report, indent=2, allow_nan=False)+"\n").encode()
+    require(digest(raw) == index["sha256"], "raw load test identity")
+    print("Queue attempts including retries", dict(counts))
+
+
+def compiler_controls():
+    references = None
+    cover = set()
+    for i in (1, 2):
+        usage = read(f"compiler/resources-{i}")
+        require(usage["returncode"] == 0 and usage["commit"] == "8794931e6e7a32cc062e136c8c0f55ab290df159",
+                "compiler process")
+        observed = lines(f"compiler/compile-{i}")
+        require(len(observed) == 108 and all(r["compiler_sha256"] == usage["pins"]["lean.exe"]
+                and r["status"] == "checked" and r["exit_code"] == 0 and r["threads"] == 1
+                and r["elapsed_ns"] > 0 and r["sampled_workspace_peak_bytes"] > 0
+                and r["signal"] is None for r in observed), "compiler run")
+        ids = Counter((r["reviewer"],r["module"],r["source_sha256"],r["input_sha256"],
+                       r["compiler_sha256"],r["output_sha256"]) for r in observed)
+        summary = (SAMPLES/f"compiler/subjects-{i}.txt").read_bytes()
+        require(len([s for s in summary.splitlines() if s.startswith(b"PASS ") and len(s.split()[-1])==64]) == 42,
+                "composition inventory")
+        if references is not None:
+            require(references == (ids, summary), "different replay identities")
+        references = (ids, summary)
+    expected = dict(first="checked",cold="checked",concurrent="checked",constrained="workspace_limit",
+                    rejected="rejected",untrusted="unexpected_axioms")
+    for row in lines("compiler/controls"):
+        k = row["phase"], row["reviewer"]
+        require(k not in cover and expected[k[0]] == row["status"] and row["compiler_sha256"] == usage["pins"]["lean.exe"], k)
+        require((row["exit_code"] is None) == (k[0]=="constrained") and
+                (row["status"] != "checked" or row["exit_code"] == 0), "unlaunched or misclassified control")
+        cover.add(k)
+    require(cover == {(p,r) for p in expected for r in ("formal","schur")}, "missing compiler control")
+    print("Both compiler paths passed six controls and 108 + 108 cold-run compilations")
+
+
+def linux_install():
+    d = read("linux-install/test-report")
+    require(d["success"] and d["counts"] == {"complete":525} and d["total"] == len(d["records"]) == 525
+            and d["discovered"] == d["included"] and d["shard"] == "joined", "profile reports")
+    for name in ("full-engine","from-bundle"):
+        record = read("linux-install/"+name)
+        require(record["commit"] == d["commit"] and record["returncode"] == 0 and
+                record["initial_bytes"] >= 0 and record["samples"] > 0 and record["seconds"] > 0 and
+                record["sampled_peak_sum_rss_bytes"] > 0 and record["sampled_peak_tracked_bytes"] > 0, name)
+    check = read("linux-install/doctor")
+    require(check["equivalent"] is False and not check["drift"] and check["read_only"]
+            and check["differences"] == {"kind":{"a":"full-source","b":"bundle"}}, "bundle comparison")
+    print("Linux installation and reinstall differ only in installation kind")
+
+
+def controls():
+    prior = read("prior-load/lean")["rows"]
+    failures = [r for r in prior if r["http_first"] != r["http_final"]]
+    require(len(prior) == 6 and len(failures) == 1
+            and all(r["tool"] == "lean_recurrence" and r["stdio_first"] == r["http_final"] for r in prior)
+            and [failures[0][k] for k in ("profile","mode","input","http_first","http_final")]
+                == ["formal","legacy","example","TOOL_ERROR","OK"], "legacy first attempt")
+    for profile in ("formal","full"):
+        smoke = read("prior-load/serial-"+profile)
+        require(smoke["profile"]["name"] == profile and smoke["server"]["version"] == "0.10.0"
+                and "lean_recurrence" in smoke["passed"], "prior serial control")
+    batch = read("controls/frames")
+    outcomes = Counter((r["mode"], r["status"], r["outcome"]) for r in batch["rows"])
+    require(batch["invalid_streams_refused"] == 3 and outcomes == {
+        (0, 0, "established"): 1, (0, 1, "rejected"): 1,
+        (1, 0, "conditional"): 1, (1, 1, "rejected"): 1,
+        (2, 0, "established"): 23, (2, 1, "rejected"): 23,
+    }, "mixed frames")
+    routing = read("controls/routing")
+    require(routing["baseline_rows"] == 658 and routing["bindings_checked"]
+            and routing["candidate_checked"] and routing["candidate_execution"] == "unmeasured"
+            and set(routing["subjects"]) == {f"{k}{i:02}" for k,n in (("C",6),("B",12))
+                                             for i in range(1,n+1)}, "static routing")
+    old, new = (read("controls/verification-"+label) for label in ("old","current"))
+    require(len(old) == len(set(old)) == 791 and len(new) == len(set(new)) == 816
+            and set(old) < set(new), "verification test discovery")
+    upstream = read("controls/s5")
+    require(upstream["upstream"] == "f2df1d937f1da73bd216174cf21344da90aeea81"
+            and upstream["sources"] == "c38115fdc383afc8af2319b6d79e26235d93d5e260a1d3c03fb570d937cad44f"
+            and len(upstream["reconstructed"]) == 9
+            and all(x["sha256"] == x["reconstructed_lf"] != x["reconstructed_windows"]
+                    for x in upstream["reconstructed"].values()), "S5 reconstruction comparison")
+    print("50 mixed frames, 18 routing subjects, 791 + 25 verification IDs, nine S5 comparisons")
+
+
+def platforms():
+    baseline = json.loads((HERE / "alpha12-tests.json").read_bytes())
+    original = set(baseline["names"])
+    ids = set()
+    for host, counts, restored in (
+        ("ubuntu-latest", {"complete":525}, 0),
+        ("windows-latest", {"complete":349, "partial":1, "skipped":175}, 0),
+        ("macos-15", {"complete":495, "skipped":30}, 132),
+    ):
+        diff = read(f"providers/{host}/coverage-change")
+        report = read(f"providers/{host}/test-report")
+        for record in (diff, report):
+            require(record["commit"] == "b0967cb31cab29e46c426cbcd339a216653a367a"
+                    and record["attempt"] == "1" and record["counts"] == counts, host)
+        rows = report["records"]
+        names = set(rows)
+        checksum = digest(("\n".join(sorted(names))+"\n").encode())
+        require(report["success"] and report["shard"] == "joined" and diff["provider"] == host
+                and diff["baseline"] == baseline["commit"] and diff["prior_count"] == len(original) == 513
+                and report["total"] == diff["current_count"] == len(names) == 525
+                and checksum == diff["ids_sha256"] == report["discovered"] == report["included"]
+                and names - original == set(diff["added"]) and original < names
+                and (not ids or names == ids) and len(diff["restored"]) == restored
+                and (host != "macos-15" or report["machine"] == "arm64"), host+" identities")
+        require(Counter(row["status"] for row in rows.values()) == counts
+                and all(not row["failures"] for row in rows.values()), host+" failures")
+        for status in ("skipped", "partial"):
+            require(set(diff[status]) == {k for k,v in rows.items() if v["status"] == status},
+                    host+" "+status)
+        ids = names
+    print("525 joined test IDs on all three providers in run 52750772574, attempt 1")
+
+
 def main():
     identities = verify_files()
     semantic(identities)
@@ -386,6 +586,11 @@ def main():
     arithmetic()
     paired()
     handlers()
+    load_test()
+    compiler_controls()
+    linux_install()
+    controls()
+    platforms()
     interactions()
     inherited()
 

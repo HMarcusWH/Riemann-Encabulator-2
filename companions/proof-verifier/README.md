@@ -34,9 +34,9 @@ cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target
 The alpha.13 lockfile pins `serde_json` to `1.0.157`. Install the binary separately to compare policies without replacing another executable on your path.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.13" riemann-encabulator-2-proof-verifier --root ./target/alpha12
-./target/alpha12/bin/encabulator-proof-verifier policy
-./target/alpha12/bin/encabulator-proof-verifier optimum-policy
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.13" riemann-encabulator-2-proof-verifier --root ./target/alpha13
+./target/alpha13/bin/encabulator-proof-verifier policy
+./target/alpha13/bin/encabulator-proof-verifier optimum-policy
 ```
 
 The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.13 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.

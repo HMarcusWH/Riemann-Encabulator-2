@@ -4,7 +4,7 @@
 
 **[Rust 2.0.0-alpha.13 and MCP 0.11.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13)** · [Install Rust packages](docs/GETTING_STARTED.md#install-from-cratesio) · [Install MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/README.md) · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
 
-[What changed](#new-in-this-checkout) · [Measured results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/verification/measurements/alpha13/README.md) · [Release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
+[What changed](#new-in-this-checkout) · [Measured results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md) · [Release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
 
 **An open-source engine for cumulative, AI-assisted mathematical discovery.**
 
@@ -294,7 +294,7 @@ In [Track 1 of the exchange](https://github.com/HMarcusWH/encabulator-menet-roun
 
 ## Which benchmark answers your question?
 
-[Alpha 13 comparison experiments](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/README.md) reproduce three proposed workflows with SymPy, FLINT/Arb and Z3. The study distinguishes finite results, measured integration work and pending RE2 qualification.
+[Alpha 13 comparison experiments](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/README.md) use SymPy, FLINT/Arb, Z3 and the Python MCP SDK to reproduce three workflows. The [matched comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md#seventeen-matched-questions) covers 17 questions. The two implementations agree on 13, RE2 gives tighter tail bounds on two, and RE2 leaves two open. The external implementation records a missing premise and a search with no hit for those two inputs. The specialized Python implementation is faster on these tasks. The comparison separates proof construction, independent replay and delivery through MCP.
 
 [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Research benchmarks](docs/PERFORMANCE.md#research-benchmarks)
 

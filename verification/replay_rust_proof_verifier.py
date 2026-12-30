@@ -78,6 +78,12 @@ def replay(target, profile, source, delivery):
             Path(env["ENCABULATOR_VERIFIER_EVIDENCE"]) / delivery
         )
     subprocess.run(["node", str(CLI), str(binary)], cwd=ROOT, env=env, check=True)
+    frames = [sys.executable, "-IBS", ROOT / "verification/measurements/alpha13/frames.py", binary]
+    if "ENCABULATOR_VERIFIER_EVIDENCE" in env:
+        out = Path(env["ENCABULATOR_VERIFIER_EVIDENCE"])
+        out.mkdir(exist_ok=True, parents=True)
+        frames.extend(["--out", out / "mixed-frames.json"])
+    subprocess.run(frames, cwd=ROOT, check=True)
     subprocess.run(
         [sys.executable, "-B", ROOT / "verification/test_check_conditional_proof.py",
          "--native", str(binary)], cwd=ROOT, check=True,

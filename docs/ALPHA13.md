@@ -8,7 +8,7 @@ Start with the question you need to answer. Each example records a mathematical 
 | Can I use the same window for two inequalities? | [Level 307](#what-level-307-establishes) · [Common-window example](../companions/solver/examples/composition/common_window.json) | The full energy and the positive-part energy serve different inequalities. A finite matrix action leaves a positivity question open. |
 | Which operation takes my input? | [62 operations](SOLVER_CALCULUS.md#operation-index) · [70 solver methods](../companions/solver/data/catalogue.json) | Check the domain, evidence fields, error bounds and open obligations. |
 | Can I combine an earlier certificate with a new one? | [18 compositions](SOLVER_COMPOSITION.md#calculus-compositions) · [Moving earlier calculations](SOLVER_CALCULUS.md#move-an-earlier-calculation) | The reviewer reconstructs the inputs, shared object and order of quantifiers. |
-| How do I compare implementation costs? | [Raw measurements](../verification/measurements/alpha13/README.md) · [Comparison methodology](../research/alpha13-comparisons/DESIGN.md) | Match questions, precision, evidence scope and replay work before comparing elapsed times. |
+| How do I compare implementation costs? | [Measured results](../verification/measurements/alpha13/RESULTS.md) · [Raw samples](../verification/measurements/alpha13/samples.json) · [Comparison methodology](../research/alpha13-comparisons/DESIGN.md) | Match questions, precision, evidence scope and replay work before comparing elapsed times. |
 
 ## Select the source
 

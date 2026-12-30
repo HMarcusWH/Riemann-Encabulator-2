@@ -103,6 +103,34 @@ jobs:
           "$op" -IB "$m/structured.py" "$bin/secant_benchmark" --samples 20 --out "$d/structured"
           RUSTUP_TOOLCHAIN=1.100.1 "$op" -IBS "$m/allocations.py" --out "$d/heap.json"
           "$op" -IB "$m/window.py" --kernel "$bin/weil_kernel" --solver "$ENCABULATOR_SOLVER" --out "$d/window"
+      - name: Fetch the separate S5 source lock and archived reports
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HMarcusWH/zeta-23-lean
+          ref: f2df1d937f1da73bd216174cf21344da90aeea81
+          persist-credentials: false
+          path: .s5-source
+          sparse-checkout: |
+            Zeta23
+            research/S5Transfer
+            research/RHRC
+            research/round8-native-20261214
+      - name: Compare S5 archived declarations and regenerate finite evidence
+        working-directory: .s5-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f2df1d937f1da73bd216174cf21344da90aeea81
+          d="$RUNNER_TEMP/calculus/s5-source"
+          src=research/S5Transfer
+          mkdir "$d"
+          git rev-parse HEAD 'HEAD^{tree}' > "$d/revision.txt"
+          echo "c38115fdc383afc8af2319b6d79e26235d93d5e260a1d3c03fb570d937cad44f  $src/sources.json" | sha256sum -c -
+          python -IBS "$src/test_build.py"
+          python -IBS "$src/verify_receipt.py" | tee "$d/archived-lean.txt"
+          python -IBS "$src/build.py" replay | tee "$d/replay.txt"
+          python -IBS "$src/build.py" reconstruct | tee "$d/reconstruction.txt"
+          sha256sum "$src/sources.json" "$src"/replay/evidence/*.json > "$d/identities.txt"
       - name: Exercise installed workers and review without native construction
         shell: bash
         run: |
@@ -118,7 +146,7 @@ jobs:
             cd "$d"
             for record in orbits.json sessions.json offline/{variants,compositions}.jsonl \
               offline/semantic.json structured/summary.json heap.json window/index.json \
-              window/replay.json revision.txt binaries.txt; do
+              window/replay.json s5-source/reconstruction.txt revision.txt binaries.txt; do
               test -s "$record"
             done
             find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS

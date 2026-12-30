@@ -1,5 +1,13 @@
 # Solver measurements
 
+## Alpha 13 decisions and replay
+
+Start with the [17-question comparison](../verification/measurements/alpha13/RESULTS.md#seventeen-matched-questions) for the measured cost of composing a proof. B07 tests parameter and energy decisions. B11 tests an inverse with a certified infinite tail. C06 requires a single arithmetic window for all the witnesses. The implementations use different proof formats. The report lists each decision, offline disposition and construction and review time separately.
+
+On the [72-case holdout](../verification/measurements/alpha13/samples/installed/holdout.json), adaptive selection decided 45 cases against 36 on the direct route. It needed 12 extra attempts. The [causal suite](../verification/measurements/alpha13/RESULTS.md#causal-search) tests a different question. Here one-way projection and a finite nonseparation witness resolved the original 96 open automatic cases. Six targets were positive and 114 had obstructions. These checks cover the sampled direct sums. A proof of nonseparation on one target says nothing about a different target.
+
+For interface costs, use the [dispatch panel](../verification/measurements/alpha13/RESULTS.md#concurrent-clients). For fixed-precision arithmetic, use the [structured action](../verification/measurements/alpha13/RESULTS.md#synthetic-action). Reproduce both from the [measurement guide](../verification/measurements/alpha13/README.md).
+
 See the [alpha.12 rerun](../verification/measurements/alpha12/README.md) for the installed goal batches, matched holdout and native rank grid.
 
 ## Earlier solver baselines

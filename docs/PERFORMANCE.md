@@ -6,11 +6,18 @@ Read each timing with its **input, claim and clock**. A Rust timer inside a benc
 
 ## Current checkout
 
-**Alpha 13 and MCP 0.11.0** · [Measurements and reproduction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/verification/measurements/alpha13/README.md) · [Peer questions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/README.md) · [Original comparison records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/2026-12-30-peers/README.md)
+**Alpha 13 and MCP 0.11.0** · [Measured results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md) · [Reproduction](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/verification/measurements/alpha13/README.md) · [Peer questions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/README.md) · [Original comparison records](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/2026-12-30-peers/README.md)
 
 An implementation using SymPy, FLINT/Arb, Z3 and the Python MCP SDK independently reproduces the three selected mathematical tasks. Its 17 questions include two deliberate stops. The [candidate reviewer](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/alpha13-comparisons/candidate.py) checks matching original inputs, open outcomes, interval order and finite scope. B11 gives a tighter bound than the peer's prefix estimate on both matched inputs. In C06 the projected-cell calculation matches the peer sweep from levels 5 through 28. Strict canonical spectral positivity at level 307 remains open.
 
 The compact level-5 common-window request uses 16 nodes and 84,580 combined replay units, against 32 nodes and 280,778 units for its expanded counterpart. The [control](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/tests/calculus_shared_window.py) compares the actual conclusions, positive and negative outcomes, limits and altered inputs. These are proof costs. Wall-clock time includes additional work such as process startup and serialization.
+
+| When choosing a route | What the rerun established |
+| --- | --- |
+| [Compare a solver to external libraries](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md#seventeen-matched-questions) | On 17 matched questions the two implementations returned 13 equivalent outcomes, two narrower RE2 enclosures and two open results. Construction and fresh review both took longer for RE2 on the large split-window case. Four RE2 cases needed offline review. |
+| [Send separate finite requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md#finite-checker-startup) | Loading just the finite reviewer reduced the median for eight calls from 571 to 335 ms in the same Windows installation. The hosted Linux comparison with Alpha 12 went from 102 to 57 ms. These are warm-handler measurements. |
+| [Choose a client policy](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md#concurrent-clients) | Two waiting slots cut busy replies from 36 to 12 on 24 formal requests at eight clients. Elapsed time rose from 370 to 441 seconds. Queueing remains optional. |
+| [Review level 307](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/RESULTS.md#canonical-level-307) | Two reviewers reproduced one finite action in 34,423 coordinates. The ordered reader checked 135 blocks. Complete physical positivity is still open. |
 
 ### Earlier release measurements
 

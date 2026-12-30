@@ -1,0 +1,31 @@
+{
+  "added": {
+    "test_calculus_workflows.Completions.test_complete_by_prefix": "complete",
+    "test_calculus_workflows.LinkedReview.test_prefix_replay_and_strict_pairs": "complete",
+    "test_calculus_workflows.LinkedReview.test_registry_rejects_misdirection": "complete",
+    "test_calculus_workflows.LinkedReview.test_selector_uses_exact_installed_contract": "complete",
+    "test_linear_options.LinearOptions.test_cli": "complete",
+    "test_linear_options.LinearOptions.test_wire": "complete",
+    "test_protocol.ProtocolTests.test_optional_queue_cancellation_order_overflow_and_drain": "complete",
+    "test_readings.Readings.test_scoped_graph_from_isolated_worker": "complete",
+    "test_solver.Solver.test_negotiation_precedes_construction": "complete",
+    "test_transport_framing.Framing.test_legacy_rejects_all_modern_selectors": "complete",
+    "test_w68_identity.W68.test_profile_and_legacy_default": "complete",
+    "test_w68_identity.W68.test_selected_support": "complete"
+  },
+  "attempt": "1",
+  "baseline": "312cd70ce7b1c7e50c802fd6eb198ad41b45606b",
+  "commit": "b0967cb31cab29e46c426cbcd339a216653a367a",
+  "counts": {
+    "complete": 525
+  },
+  "current_count": 525,
+  "ids_sha256": "32a668093390a0b82db880ab41bc749f7fab9ed5738a75d5d6664c0114bc442b",
+  "partial": {},
+  "prior_count": 513,
+  "prior_job": 162984647324,
+  "prior_provider": "ubuntu-latest",
+  "provider": "ubuntu-latest",
+  "restored": [],
+  "skipped": {}
+}

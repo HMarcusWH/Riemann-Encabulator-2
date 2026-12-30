@@ -1,8 +1,8 @@
 # Alpha 13 and MCP 0.11.0 comparison suite
 
-[Measured results](../../verification/measurements/2026-12-30-peers/README.md) · [Benchmark design](DESIGN.md) · [Software catalogue](catalogue/software.csv) · [Mathematical tasks](catalogue/tasks.csv) · [Earlier matched calculations](anchors/README.md)
+[Matched Alpha 13 results](../../verification/measurements/alpha13/RESULTS.md#external-software) · [Original external measurements](../../verification/measurements/2026-12-30-peers/README.md) · [Benchmark design](DESIGN.md) · [Software catalogue](catalogue/software.csv) · [Mathematical tasks](catalogue/tasks.csv) · [Earlier matched calculations](anchors/README.md)
 
-**What would it take to reproduce the proposed workflows outside RE2?** We implemented three examples using SymPy, FLINT/Arb, Z3 and the Python MCP SDK. The combined competitor uses 836 Python lines for the mathematical constructions, reviewers, inline controls and Z3 interface. A minimal server adds 35. The complete new experiment, including focused tests and drivers, uses 1,780 lines. These are measurements of one solution on bounded input grammars. An implementation matching all RE2 profiles, proof formats and release guarantees would require further work.
+**What would it take to reproduce three workflows outside RE2?** We implemented three examples using SymPy, FLINT/Arb, Z3 and the Python MCP SDK. The combined competitor uses 836 Python lines for the mathematical constructions, reviewers, inline controls and Z3 interface. A minimal server adds 35. The complete new experiment, including focused tests and drivers, uses 1,780 lines. These are measurements of one solution on bounded input grammars. An implementation matching all RE2 profiles, proof formats and release guarantees would require further work.
 
 | Question | Existing libraries handled | Custom implementation handled |
 |---|---|---|
@@ -56,7 +56,7 @@ The baseline probe uses the source Python server with a prebuilt native backend.
 
 ## Check the candidate
 
-Install the proposed MCP 0.11.0 candidate separately with its normal backends. From the comparison virtual environment, the route client and installed server need to use the intended Python interpreter. The candidate mode starts `sys.executable -IB -m encabulator_mcp`, so use an environment that can run both. Run `python -B routes.py --out "$out/candidate-routes.json"` with a fresh output name. The probe checks the server version, seven profiles, resource and guide agreement, handoffs, the corrected W68 journey and the 18 proposed selectors against [independent expectations](catalogue/routes.json). A missing or misdirected entry fails this probe. It does not award mathematical credit for navigation.
+Install MCP 0.11.0 separately with its normal backends. From the comparison virtual environment, the route client and installed server need to use the intended Python interpreter. The candidate mode starts `sys.executable -IB -m encabulator_mcp`, so use an environment that can run both. Run `python -B routes.py --out "$out/candidate-routes.json"` with a fresh output name. The probe checks the server version, seven profiles, resource and guide agreement, handoffs, the corrected W68 journey and the 18 proposed selectors against [independent expectations](catalogue/routes.json). A missing or misdirected entry fails this probe. It does not award mathematical credit for navigation.
 
 For a matched performance comparison, use [the candidate protocol](DESIGN.md) to freeze equivalent questions, construct and review actual RE2 certificates, and report open cases and checks alongside time. A faster known-answer lookup or an envelope with missing costs is ineligible.
 
