@@ -54,6 +54,30 @@ class SolverReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             review_calculus(request, evidence, root=ROOT)
 
+    def test_unknown_bracket_objectives(self):
+        proof = read("companions/mcp/src/encabulator_mcp/reviews.json")["contact_crossing"]["arguments"]["proof"]
+        crossing = next(n["evidence"] for n in proof["candidate"]["nodes"] if n["id"] == "bracket")
+        tangent = read("qa/calculus/bracket-tangent.json")
+        question = dict(crossing["question"], mode="direct", limits=tangent["request"]["limits"])
+        for request, evidence, assessment, exists in (
+                (question, crossing["evidence"], "exact", True),
+                (tangent["request"], tangent["evidence"], "unresolved", None)):
+            baseline = review_calculus(request, evidence, root=ROOT)
+            self.assertTrue(baseline.objective_met)
+            self.assertIsNone(baseline.conclusion["unique"])
+            self.assertIs(baseline.conclusion["existence"], exists)
+            for field in ("existence", "unique"):
+                for value in (None, True, False, 1, 0):
+                    for qualified in (False, True):
+                        with self.subTest(assessment=assessment, field=field, want=value, qualified=qualified):
+                            want = {field: value}
+                            if qualified:
+                                want["assessment"] = assessment
+                            obj = dict(request["objective"], conclusion=want)
+                            result = review_calculus(dict(request, objective=obj), evidence, root=ROOT)
+                            self.assertIs(result.objective_met, field == "existence" and value is True and exists is True)
+                            self.assertEqual(result.proof_sha256, baseline.proof_sha256)
+
     def test_independent_composition(self):
         request = read("companions/solver/examples/composition/strip_transfer.json")
         review = read("companions/mcp/src/encabulator_mcp/reviews.json")["strip_transfer"]

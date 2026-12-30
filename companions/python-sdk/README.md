@@ -326,6 +326,8 @@ A receiving installation needs the same checker sources and reference data. Repl
 
 Version 2.0.0a3 adds `solver_capabilities`, `review_calculus` and `review_composition`. Choose a trusted installation with the RE2 data and independent Python reviewers. The input packet cannot supply an executable or a checker path. For a live worker, pass `executable=path_to_encabulator_solver` to `solver_capabilities` to compare the CLI version, route counts and four registry hashes. Offline review needs no solver executable.
 
+For a spectral bracket, inspect `objective_met` separately from proof validity. A null `unique` or `existence` means the test left that decision open. Asking for the null field cannot turn it into a satisfied decision. You can ask for `{"assessment": "unresolved"}` alone to verify that the bracket is inconclusive.
+
 ```python
 import json
 from pathlib import Path

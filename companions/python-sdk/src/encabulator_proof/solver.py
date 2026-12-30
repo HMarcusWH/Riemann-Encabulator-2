@@ -126,6 +126,12 @@ def review_calculus(request: dict, evidence: dict, *, root) -> SolverReview:
           "invalid calculus scope or objective")
     actual, units = checker.check(goal, evidence, limits["max_bits"], max_work=limits["replay_work"])
     met = all(key in actual and _wire(value) == _wire(actual[key]) for key, value in wanted.items())
+    if actual.get("type") == "spectral.flow" and actual.get("op") == "bracket":
+        # A null field records the limit of the bracket test. It proves
+        # neither Boolean and cannot itself satisfy a decision objective.
+        for key in ("existence", "unique"):
+            if key in wanted and actual.get(key) is None:
+                met = False
     if actual["assessment"] in ("conditional", "unresolved"):
         met = met and wanted.get("assessment") == actual["assessment"]
         if actual["assessment"] == "conditional":
