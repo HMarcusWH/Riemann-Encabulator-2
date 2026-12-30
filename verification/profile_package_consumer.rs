@@ -289,8 +289,23 @@ fn native_profiles() {
 
 // Only public APIs from the packaged dependencies are in scope.
 fn calculus_consumer() {
-    use riemann_encabulator_arbitrary_precision::{ramp, secant};
+    use riemann_encabulator_arbitrary_precision::{prime_modes, ramp, secant};
     use riemann_encabulator_validated_real::EulerMaclaurinError;
+
+    let unit = prime_modes::UNIT;
+    let rotor = prime_modes::Event {
+        cos: 0,
+        sin: unit,
+        diagonal: unit,
+        mode: unit,
+    };
+    let modes = prime_modes::sum(&[rotor], 2, 3).unwrap();
+    assert_eq!(modes.diagonal, [unit, 0, -unit]);
+    assert_eq!(modes.modes, [0, unit, 0]);
+    assert_eq!(
+        prime_modes::sum(&[rotor], 2, 2),
+        Err(prime_modes::Error::Budget)
+    );
 
     let logs = ramp::Logs::default();
     let pair = logs.integer(7).unwrap();
