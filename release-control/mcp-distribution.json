@@ -1,0 +1,38 @@
+{
+  "commit": "9f10857a158088fe0bf6ec92f1fdf58dbdb9749c",
+  "tree": "607fd89a741feb6d2c576e540e3da3b396fd8574",
+  "version": "0.10.0",
+  "mcp_run": 52642436998,
+  "solver_run": 52642437142,
+  "assets": {
+    "encabulator-mcp-0.10.0.zip": "54c998d3b8870b6421d814688791522f8b26a97c5d7cadc40ff00c507e78ee8d",
+    "encabulator-full-linux-x86_64-0.10.0.zip": "434fa5ab048c838246cc1f8c4235f23662360b335c62723af5361271a29546ab",
+    "solver-sdk.zip": "2cf39f200deca77bae1d3cdf5fa56f0428895c5e4fab2d9c9a28f5ff06759ef4",
+    "solver-sdk.zip.sha256": "c127cf2b691c6f9f45a3a0985af5d3beead28722c2d4003b5666bebc7a44ff46",
+    "riemann_encabulator_mcp-0.10.0-py3-none-any.whl": "c902e9c3654fdbc3e3c9d6e150bcc0c7fa019e6105e99b3fa7c59260c3036e3c",
+    "riemann_encabulator_mcp-0.10.0.tar.gz": "51264c8201489eb79f085af18d3e2b8daf7890276e657fd878bb1b4d295e4f58",
+    "SHA256SUMS": "47bffd7eca06d9f110e8a2d3b8cec7a2ee78f8ad94c44a919f500af0f4cf9706"
+  },
+  "source_archives": {
+    "encabulator-mcp-0.10.0.zip": [
+      18196263795,
+      52642436998,
+      "encabulator-mcp",
+      "54c998d3b8870b6421d814688791522f8b26a97c5d7cadc40ff00c507e78ee8d"
+    ],
+    "encabulator-full-linux-x86_64-0.10.0.zip": [
+      18197232032,
+      52642436998,
+      "encabulator-full-linux-x86_64",
+      "434fa5ab048c838246cc1f8c4235f23662360b335c62723af5361271a29546ab"
+    ],
+    "solver-sdk.zip": [
+      18198005748,
+      52642437142,
+      "encabulator-solver-sdk",
+      "228ba757c1c9ca3be6b5cf858639ccbebb25d42c54e1420977d7186c33055e6b"
+    ]
+  },
+  "sdk_entries": 344,
+  "local_sdk_sha256": "2cf39f200deca77bae1d3cdf5fa56f0428895c5e4fab2d9c9a28f5ff06759ef4"
+}

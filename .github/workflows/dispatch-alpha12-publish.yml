@@ -1,0 +1,48 @@
+name: Request owner-authorized alpha.12 publication
+on:
+  push:
+    branches: ['release-control/alpha12-qualify-9f10857a']
+    paths: ['.github/workflows/dispatch-alpha12-publish.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  publish:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm main and all three verified attempts, then request the protected publisher
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: '9f10857a158088fe0bf6ec92f1fdf58dbdb9749c'
+          STAGING: '52642437061'
+          QUALIFICATION: '52644061176'
+          INTEGRATION: '52643713141'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          check() {
+            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" --jq '[.head_sha, .head_branch, .run_attempt, .status, .conclusion, .path] | join(" ")')" = "$CANDIDATE main 1 completed success .github/workflows/$2"
+          }
+          check "$STAGING" profile-packages.yml
+          check "$QUALIFICATION" production-qualification.yml
+          check "$INTEGRATION" research-integration.yml
+          check 52642437142 solver.yml
+          check 52642437028 analytical-integration.yml
+          other() {
+            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" --jq '[.head_sha, .run_attempt, .conclusion, .path] | join(" ")')" = "$2 1 success .github/workflows/$3"
+          }
+          other 52644255707 e5c1ab022c62c966fbaeecb6c8d939fda0c652b9 alpha12-extra.yml
+          other 52646112623 488ca7fe200d514e2f1107a8f70398b173b2361f alpha12-reconcile.yml
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52642436998" --jq '[.head_sha,.head_branch,.path] | join(" ")')" = "$CANDIDATE main .github/workflows/mcp.yml"
+          for id in 162907313393 162907314015; do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id" --jq '[.head_sha,.run_id,.conclusion] | join(" ")')" = "$CANDIDATE 52642436998 success"
+          done
+          gh workflow run publish-crates.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate="$CANDIDATE" \
+            -f staging_run="$STAGING" -f staging_attempt=1 \
+            -f qualification_run="$QUALIFICATION" -f qualification_attempt=1 \
+            -f integration_run="$INTEGRATION" -f integration_attempt=1 \
+            -f release_approved=true
