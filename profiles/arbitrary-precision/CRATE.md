@@ -1,6 +1,6 @@
 # Arbitrary-precision rational arithmetic
 
-[crates.io · 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.12) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.12/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.13) · [API](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.13/riemann_encabulator_arbitrary_precision/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/profiles/arbitrary-precision/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/PERFORMANCE.md#rust-benchmarks)
 
 Choose a bit budget for heap-backed integers and reduced rationals. Use polynomial ratios to forecast sequences whose successive terms depend on the index. Use the `linear` module to certify the rank, kernel, solutions and relative kernel gaps of large sparse rational matrices, their Smith normal form and LLL-reduced bases. Available since alpha.8, `certify_block_quotient` reduces a system to weighted blocks and bounds the smallest support of a class. `certify_reduction_shared` finds which target columns follow from a set of relations. A separate check replays each certificate against the original matrix.
 
@@ -9,7 +9,7 @@ Choose a bit budget for heap-backed integers and reduced rationals. Use polynomi
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.12"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.13"
 ```
 
 ## Cross the 128-bit boundary
@@ -35,4 +35,4 @@ The first budget rejects 2¹²⁸. A wider budget admits the number and checks i
 
 Budget for intermediate results as well as the final value. A capacity error leaves the calculation unresolved.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.13) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points)

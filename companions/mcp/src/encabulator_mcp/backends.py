@@ -74,7 +74,9 @@ def native_identity():
     expected = dict(version=1, native="0.5.0",
                     modules=["core_ops", "laws", "linear", "profiles", "solver", "composition", "shtuka"],
                     solver=dict(version=2, solver="0.2.0", routes=table["route_count"], goals=table["goal_count"],
-                                catalogue_sha256=pin(table), calculus_sha256=pin(spec)))
+                                catalogue_sha256=pin(table), calculus_sha256=pin(spec),
+                                composition_sha256=pin(json.loads((data / "composition.json").read_bytes())),
+                                roles_sha256=pin(json.loads((data / "calculus_roles.json").read_bytes()))))
     observed = native("runtime", "capabilities", {}, timeout=3)
     if pin(observed) != pin(expected):
         raise ValueError("ENCABULATOR_NATIVE version, catalogue or calculus schema mismatch")

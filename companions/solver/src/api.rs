@@ -398,7 +398,9 @@ pub fn run(op: &str, args: &Value) -> Res<Value> {
             Ok(
                 json!({"version":2,"solver":env!("CARGO_PKG_VERSION"),"routes":catalogue()["route_count"],
                     "goals":catalogue()["goal_count"],"catalogue_sha256":digest(catalogue()),
-                    "calculus_sha256":digest(calculus::contracts())}),
+                    "calculus_sha256":digest(calculus::contracts()),
+                    "composition_sha256":digest(crate::composition::registry()),
+                    "roles_sha256":digest(crate::composition::role_table())}),
             )
         }
         "plan" => Solver::plan(&Request::parse(args.clone())?),

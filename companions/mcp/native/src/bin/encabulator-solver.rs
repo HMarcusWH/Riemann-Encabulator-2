@@ -12,7 +12,7 @@ const MAX: usize = 64 << 20;
 const HELP: &str = concat!(
     "encabulator-solver (integral-solve|integral-prefix) --request DOCUMENT.json | ",
     "encabulator-solver (compose-plan|compose-solve|compose-adaptive|compose-continue|compose-check) --request DOCUMENT.json | ",
-    "encabulator-solver catalogue | (plan|expect|solve) --request REQUEST.json [--out NEW] | ",
+    "encabulator-solver catalogue | capabilities | (plan|expect|solve) --request REQUEST.json [--out NEW] | ",
     "check --case DIR --expect ORIGINAL_REQUEST.json | ",
     "resume --case DIR --receipt OPEN.json --request REVISED_REQUEST.json --out NEW"
 );
@@ -134,6 +134,9 @@ fn resume(dir: &Path, receipt: &Path, revised: &Path, out: &Path) -> Result<Valu
 }
 
 fn execute(a: &[String]) -> Result<Value, String> {
+    if a == ["capabilities"] {
+        return enc_solver::run("capabilities", &json!({}));
+    }
     if a == ["catalogue"] {
         return Ok(catalogue().clone());
     }

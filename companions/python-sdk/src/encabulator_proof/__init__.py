@@ -12,6 +12,13 @@ from ._client import (
     VerifierProtocolError,
     VerifierTimeout,
 )
+from .solver import (
+    SolverCapabilities,
+    SolverReview,
+    review_calculus,
+    review_composition,
+    solver_capabilities,
+)
 from .manifest import pack_manifest, replay_manifest
 from ._wire import canonical_bytes, filter_bounds_goal, filter_goal, rational
 from .source_interval import (
@@ -25,6 +32,8 @@ __all__ = [
     "ConditionalVerificationReceipt",
     "ConditionalVerificationResult",
     "ProofVerifier",
+    "SolverCapabilities",
+    "SolverReview",
     "SourceIntegralLimits",
     "SourceIntegralResult",
     "VerificationReceipt",
@@ -41,5 +50,8 @@ __all__ = [
     "pack_manifest",
     "replay_manifest",
     "rational",
+    "review_calculus",
+    "review_composition",
+    "solver_capabilities",
     "verify_polynomial_source_integral",
 ]

@@ -2,12 +2,15 @@
 //! We validate the graph even when the native host delegates construction.
 use super::*;
 use std::sync::OnceLock;
-pub(super) fn schema(kind: &str) -> &'static V {
+pub(crate) fn role_table() -> &'static V {
     static DATA: OnceLock<V> = OnceLock::new();
-    &DATA.get_or_init(|| {
+    DATA.get_or_init(|| {
         serde_json::from_str(include_str!("../../data/calculus_roles.json"))
             .expect("calculus roles")
-    })[kind]
+    })
+}
+pub(super) fn schema(kind: &str) -> &'static V {
+    &role_table()[kind]
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Binding {

@@ -1,0 +1,44 @@
+{
+  "format": "encabulator/solver-evidence-v1",
+  "goal_sha256": "5210f195b4d603e656bb61fde15d43be7a4d2656850a19f518ce9a2cfa79b6e9",
+  "result": {
+    "conclusion": {
+      "A": [
+        "3883210475920595734092478772508021/39614081257132168796771975168",
+        "7766420951841191468184957545016043/79228162514264337593543950336"
+      ],
+      "X": 28934443,
+      "Y": 94249,
+      "aperture": [
+        "907455248080574257246494008381/79228162514264337593543950336",
+        "453727624040287128623247004191/39614081257132168796771975168"
+      ],
+      "aperture_ok": true,
+      "assessment": "enclosed",
+      "contained": true,
+      "cutoff": 17211,
+      "dimension": 34423,
+      "green_ok": true,
+      "op": "window",
+      "raw_cutoff": 17207,
+      "type": "scale.certify"
+    },
+    "proof": {
+      "algorithm": "encabulator/calculus-v1",
+      "input_sha256": "5210f195b4d603e656bb61fde15d43be7a4d2656850a19f518ce9a2cfa79b6e9",
+      "object_sha256": "6c77b02fe453e8da34c13d0dc6674369c185bd43c76866cd4387f9ecdcf2a50f",
+      "rounding": "outward-rational",
+      "witness": {
+        "guard": 48,
+        "log_level": [
+          "15964121551215137619038956653199255053407685/2787593149816327892691964784081045188247552",
+          "15964121551215137619038956653199255053408603/2787593149816327892691964784081045188247552"
+        ],
+        "terms": 50
+      },
+      "work": 786
+    },
+    "route": "calc_scale_certify",
+    "scope": "finite_scale"
+  }
+}

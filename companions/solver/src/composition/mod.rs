@@ -7,6 +7,7 @@ mod indexed;
 pub(crate) mod integral;
 mod lift;
 mod roles;
+pub(crate) use roles::role_table;
 mod search;
 mod types;
 use crate::{array, digest, exact, Res};
