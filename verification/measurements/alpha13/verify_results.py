@@ -342,6 +342,45 @@ def paired():
             print(folder, "repeated median increases above 15%", sorted(set.intersection(*reports)))
 
 
+def cli_expectations():
+    """Expected replies independent of cli.csv, including intentional rejections."""
+    with (ROOT / "qa/calculus/variants.csv").open(newline="",encoding="utf-8") as file:
+        routes = {row["route"] for row in csv.DictReader(file)}
+    kinds = {case["kind"] for case in json.loads(
+        (ROOT / "qa/calculus/compositions.json").read_bytes()).values()}
+    require((len(routes), len(kinds)) == (16,18), "wrong CLI inventory")
+    solver, bridge = "encabulator-solver", "encabulator-mcp-native"
+    expected = {}
+    for route in sorted(routes):
+        path = "$TEMP/" + route
+        for op, state in (("plan","planned"), ("expect","ok"), ("solve","checked"), ("check","ok")):
+            args = f"{op} --request {path}.json"
+            if op == "check":
+                args = f"check --case {path} --expect {path}.json"
+            if op == "solve":
+                args += " --out " + path
+            expected[solver, op, route, args] = ("0", state)
+        for op in ("solver/plan", "solver/solve", "solver/check"):
+            expected[bridge, op, route, ""] = ("0", "ok")
+        expected[bridge, "solver/check", route+" changed route", ""] = ("0", "unbound answer or objective")
+    for kind in sorted(kinds):
+        fixture = f"examples/composition/{kind}.json"
+        for action, state in (("plan", "planned"), ("solve", "open")):
+            # The native composition solver hands these to the Python provider.
+            op = "compose-" + action
+            expected[solver, op, fixture, op+" --request $TEMP/compose.json"] = ("0", state)
+            expected[bridge, "composition/"+action, fixture, ""] = ("0", "ok")
+    require(len(expected) == 200, "new CLI fixture count")
+    return expected
+
+
+def check_cli_additions(observed):
+    expected = cli_expectations()
+    require(observed.keys() == expected.keys(), "changed CLI fixture identity")
+    for key, verdict in expected.items():
+        require(observed[key] == verdict, ("unexpected CLI outcome", key, verdict, observed[key]))
+
+
 def public_surface():
     """Compare normalized identities with the supplied Alpha 12 audit, preserving repeated names."""
     def rows(name):
@@ -394,11 +433,7 @@ def public_surface():
                     "modulus test", "duplicate flag", "unused delta", "check --out",
                     "rank --modulus 7 inconsistent option", "lll --delta 3/4 inconsistent option"
                 }, "changed CLI verdicts")
-    extra = Counter(k[1] for k in current.keys() - previous_exits.keys())
-    require(extra == {**dict.fromkeys(("plan","expect","solve","check","solver/plan","solver/solve"),16),
-                      "solver/check":32, **dict.fromkeys(("compose-plan","composition/plan",
-                                                        "compose-solve","composition/solve"),18)},
-            "new CLI cases")
+    check_cli_additions({key(r): (r["exit"],r["status"]) for r in cli if key(r) not in previous_exits})
     modulus = saved("modulus")
     require(modulus["rank7"]["rank"] == 0 and modulus["rank11"]["rank"] == 1
             and "error" in modulus["wireCheckAs11"] and not modulus["checkOutFileCreated"],

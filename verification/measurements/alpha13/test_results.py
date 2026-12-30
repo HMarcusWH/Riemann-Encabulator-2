@@ -44,6 +44,20 @@ class Results(unittest.TestCase):
             with self.subTest(sample=name):
                 self.altered(verify.public_surface, "surface/" + name, mutation)
 
+    def test_every_added_cli_fixture_requires_its_exit_and_semantic_result(self):
+        expected = verify.cli_expectations()
+        verify.check_cli_additions(expected)
+        with patch.object(verify,"cli_expectations",return_value=expected):
+            for key, (code,status) in expected.items():
+                for verdict in (("9",status), (code,"FAIL"), (code,"ok" if status!="ok" else "open")):
+                    with self.subTest(key=key, verdict=verdict), self.assertRaisesRegex(ValueError,"CLI outcome"):
+                        verify.check_cli_additions({**expected,key:verdict})
+            changed = dict(expected)
+            key, verdict = changed.popitem()
+            changed[(*key[:2],"wrong fixture",key[3])] = verdict
+            with self.assertRaisesRegex(ValueError,"fixture identity"):
+                verify.check_cli_additions(changed)
+
     def test_linux_repeat_rejects_mixed_inputs(self):
         for mutate in (lambda x: x.update(attempt=2),
                        lambda x: x["paired"].reverse(),

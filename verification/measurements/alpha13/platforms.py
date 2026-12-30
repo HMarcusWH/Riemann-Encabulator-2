@@ -9,6 +9,7 @@ import re
 BASELINE = Path(__file__).with_name("alpha12-tests.json")
 PIN = "f0939d1124ba021ef514518d165a7359849ff1a6680ccdbe49b7367f1076ab1a"
 ADDED = frozenset("""
+test_algebra.StoredReplies.test_coprime_certification_covers_each_unordered_pair
 test_calculus_workflows.Completions.test_complete_by_prefix
 test_calculus_workflows.LinkedReview.test_prefix_replay_and_strict_pairs
 test_calculus_workflows.LinkedReview.test_registry_rejects_misdirection
@@ -16,6 +17,7 @@ test_calculus_workflows.LinkedReview.test_selector_uses_exact_installed_contract
 test_installer.InstallTests.test_build_resource_and_interruption
 test_linear_options.LinearOptions.test_cli
 test_linear_options.LinearOptions.test_wire
+test_outputs_and_profiles.OutputSchemas.test_both_factorization_modes_and_unchecked_claims
 test_protocol.ProtocolTests.test_optional_queue_cancellation_order_overflow_and_drain
 test_readings.Readings.test_scoped_graph_from_isolated_worker
 test_solver.Solver.test_negotiation_precedes_construction
