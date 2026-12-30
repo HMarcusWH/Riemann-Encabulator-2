@@ -150,7 +150,7 @@ pub(super) fn lower(a: &Mat, b: &Mat) -> Res<Q> {
     let ambient = a
         .iter()
         .enumerate()
-        .map(|(i, row)| &row[i] * int(2) - row.iter().map(Q::abs).sum::<Q>())
+        .map(|(i, row)| &row[i] + row[i].abs() - row.iter().map(Q::abs).sum::<Q>())
         .min()
         .ok_or("empty subspace")?;
     let mut form = congruence(a, b);
@@ -269,4 +269,15 @@ pub(super) fn flow(g: &V, m: &mut Meter) -> Res<Evaluation> {
         json!({"matrix":wire(&base),"normalization":"ordinary_derivatives"}),
         "exact",
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn gershgorin_excludes_signed_diagonal_from_radius() {
+        let a = vec![vec![int(-1), int(2)], vec![int(2), int(5)]];
+        assert_eq!(lower(&a, &eye(2)), Ok(int(-3)));
+        assert_eq!(lower(&a, &vec![vec![int(0), int(1)]]), Ok(int(5)));
+    }
 }
