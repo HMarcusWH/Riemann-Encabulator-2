@@ -1,5 +1,6 @@
 """Bounded in-memory front end to the same adapter checks as research_case.py."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import re
@@ -231,7 +232,7 @@ def case_adapters(adapter: str | None = None) -> dict:
                 from .backends import solver_available
                 solver_ready = solver_available()
             if not solver_ready:
-                entry["generator_missing"].append("native solver v1")
+                entry["generator_missing"].append("native solver v2")
         if entry.get("generator") == "shtuka" and not entry["generator_missing"]:
             from .shtuka import producer_available
             if not producer_available():
@@ -323,9 +324,23 @@ ENERGY_LIMITS = (("energy.prefix", "n", 5), ("energy.signed_window", "level", 8)
 RANK_ROW_LIMIT = 128
 
 
+_CALCULUS = json.loads((ROOT / "companions/solver/data/calculus.json").read_bytes())["operations"]
+
+
 def solver_preflight(goal):
     # Bound arbitrary-precision work before invoking any domain interpreter.
     # The offline checker admits the entire separately metered campaign.
+    if goal.get("kind") in _CALCULUS:
+        try:
+            row = _CALCULUS[goal["kind"]]["variants"][goal["op"]]
+            if set(goal) != {"kind", "format", "op", *row["inputs"]}:
+                raise ValueError
+            if goal.get("precision_bits", 0) > 512:
+                raise ToolFailure(Code.CAPACITY, "Maximum calculus precision is 512 bits")
+        except ToolFailure:
+            raise
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ToolFailure(Code.INVALID, "Unsupported calculus operation or input fields") from exc
     for kind, field, limit in ENERGY_LIMITS:
         if goal.get("kind") == kind:
             value = goal.get(field)

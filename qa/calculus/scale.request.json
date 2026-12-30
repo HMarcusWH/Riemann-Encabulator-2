@@ -1,0 +1,26 @@
+{
+  "goal": {
+    "format": "encabulator/solver-goal-v1",
+    "kind": "scale.certify",
+    "op": "window",
+    "level": 307,
+    "n": 8,
+    "precision_bits": 96
+  },
+  "objective": {
+    "scope": "finite_scale",
+    "conclusion": {
+      "contained": true,
+      "aperture_ok": true,
+      "cutoff": 17211
+    },
+    "allowed_assumptions": []
+  },
+  "mode": "direct",
+  "limits": {
+    "construct_work": 1000000,
+    "replay_work": 100000,
+    "max_bits": 65536,
+    "max_attempts": 1
+  }
+}

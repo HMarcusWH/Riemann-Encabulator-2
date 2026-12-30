@@ -1,5 +1,5 @@
 //! Requests and results keep the goal and success criterion separate.
-use crate::{elliptic, homological, relation, zeta, Meter};
+use crate::{calculus, elliptic, homological, relation, zeta, Meter};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::sync::OnceLock;
@@ -105,6 +105,9 @@ impl Request {
         &self.raw["objective"]
     }
     fn met(&self, c: &Value) -> bool {
+        if !calculus::admits(c, &self.objective()["conclusion"]) {
+            return false;
+        }
         self.objective()["conclusion"]
             .as_object()
             .unwrap()
@@ -163,6 +166,9 @@ impl Request {
         }
         if self.objective()["scope"] != provider["scope"] {
             return Err("objective outside provider scope".into());
+        }
+        if provider["family"] == "calculus" {
+            calculus::spec(g)?;
         }
         let route = provider["id"].as_str().unwrap();
         let steps = if sys.is_some() {
@@ -259,6 +265,7 @@ impl Plan {
                 absent => return Ok(absent),
             },
             Some("boardman") => crate::boardman::solve(g, m)?,
+            Some("calculus") => calculus::solve(g, m)?,
             Some("zeta") => zeta::solve(g, m)?,
             _ => return Err("unavailable solver".into()),
         };
@@ -296,6 +303,7 @@ impl Plan {
             Some("elliptic") => elliptic::check(g, r, m)?,
             Some("homological") => homological::check(&self.domain_goal(g), r, m)?,
             Some("boardman") => crate::boardman::check(g, r, m)?,
+            Some("calculus") => calculus::check(g, r, m)?,
             Some("zeta") => zeta::check(g, r, m)?,
             _ => return Err("unavailable solver".into()),
         }
@@ -388,7 +396,9 @@ pub fn run(op: &str, args: &Value) -> Res<Value> {
         "capabilities" => {
             exact(args, &[])?;
             Ok(
-                json!({"version":1,"routes":catalogue()["route_count"],"goals":catalogue()["goal_count"]}),
+                json!({"version":2,"solver":env!("CARGO_PKG_VERSION"),"routes":catalogue()["route_count"],
+                    "goals":catalogue()["goal_count"],"catalogue_sha256":digest(catalogue()),
+                    "calculus_sha256":digest(calculus::contracts())}),
             )
         }
         "plan" => Solver::plan(&Request::parse(args.clone())?),
@@ -413,7 +423,15 @@ pub(crate) fn composition_leaf(
     let scope = if goal["kind"] == "relation.member" {
         "finite_dictionary"
     } else {
-        enc_boardman::descriptor(goal["method"].as_str().ok_or("missing method")?)?.1
+        let row = array(&catalogue()["routes"])?
+            .iter()
+            .find(|r| {
+                r["goal"] == goal["kind"]
+                    && (r["id"] == goal["method"]
+                        || (r["family"] == "calculus" && goal.get("method").is_none()))
+            })
+            .ok_or("unsupported leaf")?;
+        row["scope"].as_str().ok_or("missing scope")?
     };
     let req = Request::parse(
         json!({"goal":goal,"mode":"direct","objective":{"scope":scope,"conclusion":{"decided":true},"allowed_assumptions":[]},
@@ -430,11 +448,15 @@ pub(crate) fn composition_leaf(
 pub(crate) fn checked_leaf(goal: &Value, meter: &mut Meter) -> Res<Value> {
     let provider = array(&catalogue()["routes"])?
         .iter()
-        .find(|r| r["id"] == goal["method"] && r["goal"] == goal["kind"])
+        .find(|r| {
+            r["goal"] == goal["kind"]
+                && (r["id"] == goal["method"]
+                    || (r["family"] == "calculus" && goal.get("method").is_none()))
+        })
         .ok_or("unsupported leaf")?;
     let req = Request::parse(json!({
         "goal":goal, "mode":"direct",
-        "objective":{"scope":provider["scope"],"conclusion":{"type":goal["method"]},"allowed_assumptions":[]},
+        "objective":{"scope":provider["scope"],"conclusion":{"type":if provider["family"]=="calculus"{&goal["kind"]}else{&goal["method"]}},"allowed_assumptions":[]},
         "limits":{"construct_work":meter.remaining().max(1),"replay_work":meter.remaining().max(1),
                   "max_bits":meter.max_bits,"max_attempts":1}
     }))?;

@@ -41,6 +41,11 @@
     "target_dimension": 1,
     "type": "bounded_filtration"
   },
+  "calc_scale_certify": {
+    "contained": true,
+    "aperture_ok": true,
+    "cutoff": 17211
+  },
   "compatible_pool": {
     "decided": true,
     "member": false,

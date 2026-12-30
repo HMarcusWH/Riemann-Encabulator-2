@@ -64,7 +64,7 @@ def provider(goal, route=None):
         candidates = [r for r in candidates if r["id"] == which]
     elif candidates and candidates[0]["family"] in ("homological","elliptic","boardman"):
         need("method" in goal, "method required")
-    elif candidates and candidates[0]["family"] == "zeta":
+    elif candidates and candidates[0]["family"] in ("zeta","calculus"):
         need("method" not in goal, "method not allowed")
     if "method" in goal:
         candidates = [r for r in candidates if r["id"] == method]
@@ -256,8 +256,12 @@ def check(goal, evidence, bits=65536, *, max_work=100_000):
         need(result["route"] == entry["id"] and result["scope"] == entry["scope"] and
              type(result["conclusion"]["type"]) is str, "route, scope or statement mismatch")
         family = entry["family"]
-        need(family in ("elliptic","homological","zeta","boardman"), "unsupported checker")
+        need(family in ("elliptic","homological","zeta","boardman","calculus"), "unsupported checker")
         module = load("check_solver_" + family)
+        if family == "calculus":
+            need(type(max_work) is int and max_work > 0, "positive replay budget required")
+            cost = module.check(goal, result, bits, max_work=max_work, limit_error=ReplayLimit)
+            return result["conclusion"], cost
         if family == "homological" and entry["id"] in ("flag_joint", "filtered_page_ranks"):
             need(type(max_work) is int and max_work > 0, "positive replay budget required")
             size = len(raw(goal)) + len(raw(evidence))

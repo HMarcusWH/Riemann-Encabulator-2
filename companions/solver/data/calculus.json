@@ -1,0 +1,277 @@
+{
+  "format": "encabulator/calculus-v1",
+  "operations": {
+    "scale.certify": {
+      "scope": "finite_scale",
+      "route": "calc_scale_certify",
+      "variants": {
+        "log": {
+          "id": "V01",
+          "inputs": [
+            "argument",
+            "precision_bits"
+          ],
+          "outputs": [
+            "enclosure"
+          ]
+        },
+        "power": {
+          "id": "V02",
+          "inputs": [
+            "base",
+            "exponent",
+            "precision_bits"
+          ],
+          "outputs": [
+            "enclosure"
+          ]
+        },
+        "floor": {
+          "id": "V03",
+          "inputs": [
+            "expression",
+            "precision_bits"
+          ],
+          "outputs": [
+            "integer"
+          ]
+        },
+        "ceil": {
+          "id": "V04",
+          "inputs": [
+            "expression",
+            "precision_bits"
+          ],
+          "outputs": [
+            "integer"
+          ]
+        },
+        "window": {
+          "id": "V05",
+          "inputs": [
+            "level",
+            "n",
+            "precision_bits"
+          ],
+          "outputs": [
+            "Y",
+            "X",
+            "A",
+            "aperture",
+            "raw_cutoff",
+            "cutoff",
+            "dimension",
+            "contained",
+            "aperture_ok",
+            "green_ok"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "argument",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "scale.certify"
+              },
+              "op": {
+                "const": "log"
+              },
+              "argument": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "base",
+              "exponent",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "scale.certify"
+              },
+              "op": {
+                "const": "power"
+              },
+              "base": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "exponent": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "expression",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "scale.certify"
+              },
+              "op": {
+                "const": "floor"
+              },
+              "expression": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "expression",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "scale.certify"
+              },
+              "op": {
+                "const": "ceil"
+              },
+              "expression": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "level",
+              "n",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "scale.certify"
+              },
+              "op": {
+                "const": "window"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "proof": [
+    "algorithm",
+    "object_sha256",
+    "input_sha256",
+    "work",
+    "rounding",
+    "witness"
+  ],
+  "costs": {
+    "block_bytes": 64,
+    "start": 16,
+    "maximum_token": 2050,
+    "maximum_precision": 512
+  }
+}

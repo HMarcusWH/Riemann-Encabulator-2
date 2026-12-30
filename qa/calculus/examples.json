@@ -1,0 +1,77 @@
+{
+  "V01": {
+    "input": {
+      "argument": "4",
+      "precision_bits": 96
+    },
+    "want": {
+      "op": "log",
+      "assessment": "enclosed"
+    },
+    "invalid": {
+      "argument": "0"
+    }
+  },
+  "V02": {
+    "input": {
+      "base": "16",
+      "exponent": "3/4",
+      "precision_bits": 96
+    },
+    "want": {
+      "enclosure": [
+        "8",
+        "8"
+      ]
+    },
+    "invalid": {
+      "base": "-16",
+      "exponent": "1/2"
+    }
+  },
+  "V03": {
+    "input": {
+      "expression": "-3/2",
+      "precision_bits": 96
+    },
+    "want": {
+      "integer": -2
+    },
+    "invalid": {
+      "expression": [
+        "19/10",
+        "21/10"
+      ]
+    }
+  },
+  "V04": {
+    "input": {
+      "expression": "4",
+      "precision_bits": 96
+    },
+    "want": {
+      "integer": 4
+    },
+    "invalid": {
+      "expression": [
+        "39/10",
+        "41/10"
+      ]
+    }
+  },
+  "V05": {
+    "input": {
+      "level": 307,
+      "n": 8,
+      "precision_bits": 96
+    },
+    "want": {
+      "contained": true,
+      "aperture_ok": true,
+      "cutoff": 17211
+    },
+    "invalid": {
+      "level": 1
+    }
+  }
+}

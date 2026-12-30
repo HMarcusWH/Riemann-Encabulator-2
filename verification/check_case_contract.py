@@ -235,6 +235,12 @@ def objective(record, node, goal, request, canonical, recurrence_checker):
     if request["conclusion"].get("unconditional") is True and record.get("dependency_provenance"):
         reasons.append("unresolved source obligations or external hypotheses")
     actual = dict(record["conclusion"])
+    if actual.get("assessment") in ("conditional", "unresolved"):
+        wanted = request["conclusion"]
+        if wanted.get("assessment") != actual["assessment"]:
+            reasons.append("the requested conclusion omits the qualification")
+        if actual["assessment"] == "conditional" and canonical(wanted.get("obligations")) != canonical(actual.get("obligations")):
+            reasons.append("the stated hypotheses must be requested explicitly")
     details = {}
     if "minimal" in request["conclusion"] and node["adapter"] == "recurrence_route":
         try:

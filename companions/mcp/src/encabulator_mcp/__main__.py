@@ -60,6 +60,9 @@ async def check(full=False, *, profile="full", available_profile=None):
     if set(names) - (PROBES.keys() | OPT_IN_PROBES.keys()):
         raise SystemExit("Selected profile includes an unprobed tool")
     report = runtime(profile)
+    if (os.environ.get("ENCABULATOR_NATIVE") and not report["backends"]["native"]
+            and any(key in {"native", "native solver"} for key in report["unavailable"].values())):
+        raise SystemExit("Check ENCABULATOR_NATIVE. Install the matching 0.5.0 native worker and solver catalogue.")
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
     # Exercise the same concurrency limit as the service. Keep the report

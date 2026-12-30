@@ -65,7 +65,7 @@ dependencies = [
 
 [[package]]
 name = "encabulator-mcp-native"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "num-bigint",
  "num-rational",
@@ -224,7 +224,7 @@ dependencies = [
 
 [[package]]
 name = "riemann-encabulator-2-solver"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "enc-boardman",
  "num-bigint",

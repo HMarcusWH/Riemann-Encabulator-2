@@ -43,7 +43,11 @@ def describe(kind):
     expected = json.loads((BASE / "data/expected.json").read_bytes())
     objectives = {e["id"]:dict(scope=e["scope"],conclusion=expected[e["id"]],allowed_assumptions=[])
                   for e in entries if e["id"] in samples}
-    return {"kind":kind, "adapter":entries[0]["adapter"], "providers":entries, "examples":samples,
+    extra = {}
+    if entries[0]["family"] == "calculus":
+        row = json.loads((BASE / "data/calculus.json").read_bytes())["operations"][kind]
+        extra.update(schema=row["schema"], variants=row["variants"])
+    return {**extra, "kind":kind, "adapter":entries[0]["adapter"], "providers":entries, "examples":samples,
             "example_objectives":objectives}
 
 
@@ -125,6 +129,11 @@ def _verify(checker, args, reply, op, *, include_transport=False):
     need(checker.raw(conclusion) == checker.raw(reply["conclusion"]), "claimed answer differs from replay")
     met = all(k in conclusion and checker.raw(conclusion[k]) == checker.raw(v)
               for k,v in objective["conclusion"].items())
+    if conclusion.get("assessment") in ("conditional", "unresolved"):
+        want = objective["conclusion"]
+        met = met and want.get("assessment") == conclusion["assessment"]
+        if conclusion["assessment"] == "conditional":
+            met = met and checker.raw(want.get("obligations")) == checker.raw(conclusion["obligations"])
     need(met is reply["objective_met"], "objective was not evaluated on checked facts")
     node = dict(id="root", adapter=entry["adapter"], adapter_version=1, goal=goal, evidence=evidence,
                 expected_goal_sha256=reply["goal_sha256"], parents=[], expected_parents=[],
@@ -181,6 +190,10 @@ def _execute(op, goal, objective, mode, limits, *, include_transport=False):
             raise ValueError("use the provider scope, a nonempty conclusion and no assumed premises")
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ToolFailure(Code.INVALID, str(exc)) from exc
+    if provider["family"] == "calculus":
+        from .backends import solver_available
+        if not solver_available():
+            raise ToolFailure(Code.UNAVAILABLE, "Install the worker matching this calculus catalogue")
     # Store only immutable producer output for byte-identical complete
     # requests in this worker call. Independent replay is never skipped.
     proposals = proposal_cache() if op == "solve" else None

@@ -1,0 +1,8 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "scale.certify",
+  "op": "window",
+  "level": 307,
+  "n": 8,
+  "precision_bits": 96
+}

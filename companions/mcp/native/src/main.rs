@@ -60,6 +60,13 @@ fn request() -> Result<Value, Failure> {
         })?;
     }
     match module.as_str() {
+        "runtime" if op == "capabilities" && args == serde_json::json!({}) => {
+            Ok(serde_json::json!({
+                "version":1,"native":env!("CARGO_PKG_VERSION"),
+                "solver":enc_solver::run("capabilities",&args)?,
+                "modules":["core_ops","laws","linear","profiles","solver","composition","shtuka"]
+            }))
+        }
         "solver" | "composition" | "shtuka" => {
             let call = if module == "shtuka" {
                 enc_solver::shtuka::run
@@ -71,6 +78,8 @@ fn request() -> Result<Value, Failure> {
             call(&op, &args).map_err(|message| Failure {
                 kind: Some(if message == "budget" {
                     "resource_limit"
+                } else if message == "capacity" {
+                    "capacity_arithmetic"
                 } else if op == "check" {
                     "certificate_rejected"
                 } else {

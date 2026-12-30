@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 41,
-  "route_count": 54,
+  "goal_count": 42,
+  "route_count": 55,
   "routes": [
     {
       "phase": "P02",
@@ -705,6 +705,19 @@
       "scope": "finite_page_ranks",
       "adapter": "spectral_page_ranks",
       "family": "homological"
+    },
+    {
+      "phase": "A13",
+      "goal": "scale.certify",
+      "id": "calc_scale_certify",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed scale.certify input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite scale with explicit outstanding obligations",
+      "negative_control": "K changed by one",
+      "scope": "finite_scale",
+      "adapter": "scale_certify",
+      "family": "calculus"
     }
   ]
 }

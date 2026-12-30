@@ -883,6 +883,9 @@ class SolverAdapter:
                          "verification/check_linear.py"]
         if family != "relation":
             self.checkers.append("verification/check_solver_" + family + ".py")
+        self.metered = family == "calculus" or kind in ("flag.joint", "spectral.page_ranks")
+        if family == "calculus":
+            self.checkers.append("companions/solver/data/calculus.json")
         # convergence.strong is shared by translated and indexed providers.
         if family == "boardman" or kind == "convergence.strong":
             for check in ("verification/check_solver_boardman.py", "verification/check_boardman_couples.py",
@@ -905,7 +908,7 @@ class SolverAdapter:
         need(goal.get("kind") == self.kind, "wrong solver adapter")
         checker = load_module("_solver_checker", ROOT / "verification/check_solver.py")
         try:
-            if max_work is not None and self.kind in ("flag.joint", "spectral.page_ranks"):
+            if max_work is not None and self.metered:
                 conclusion, cost = checker.check(goal, evidence, max_work=max_work)
             else:
                 conclusion, cost = checker.check(goal, evidence)
@@ -1511,7 +1514,7 @@ def _check_loaded(manifest, order, loaded, expected):
                        if p["id"] not in blocked and p.get("role", "inference") == "inference"}
             def check_with(premises):
                 limits = {}
-                if isinstance(adapter, SolverAdapter) and adapter.kind in ("flag.joint", "spectral.page_ranks"):
+                if isinstance(adapter, SolverAdapter) and adapter.metered:
                     limits["max_work"] = 100_000 if budget is None else budget - spent
                 return adapter.check(loaded[nid]["goal"], loaded[nid]["evidence"], premises,
                                      node["parameters"], loaded[nid]["policy"], **limits)

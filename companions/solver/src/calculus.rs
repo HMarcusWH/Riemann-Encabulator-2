@@ -1,0 +1,173 @@
+//! Finite calculus providers. The data table authorizes shapes, never answers.
+//! Both phases reserve work on the caller's ledger and bind the original input.
+use crate::{
+    api::{array, exact},
+    digest, Meter, Res,
+};
+use num_bigint::BigInt as Z;
+use num_rational::BigRational as Q;
+use num_traits::{One, Signed, ToPrimitive, Zero};
+use serde_json::{json, Value as V};
+use std::sync::OnceLock;
+
+mod scale;
+
+pub fn contracts() -> &'static V {
+    static DATA: OnceLock<V> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../data/calculus.json")).expect("calculus contracts")
+    })
+}
+
+fn need(ok: bool, message: &str) -> Res<()> {
+    if ok {
+        Ok(())
+    } else {
+        Err(message.into())
+    }
+}
+fn text(v: &V) -> Res<&str> {
+    v.as_str().ok_or_else(|| "expected text".into())
+}
+fn count(v: &V, lo: usize, hi: usize) -> Res<usize> {
+    v.as_u64()
+        .and_then(|n| usize::try_from(n).ok())
+        .filter(|n| (lo..=hi).contains(n))
+        .ok_or_else(|| format!("integer outside {lo}..{hi}"))
+}
+fn int(n: impl Into<Z>) -> Q {
+    Q::from_integer(n.into())
+}
+fn frac(n: impl Into<Z>, d: impl Into<Z>) -> Q {
+    Q::new(n.into(), d.into())
+}
+fn q(v: &V) -> Res<Q> {
+    let s = text(v)?;
+    need(
+        !s.is_empty() && s.len() <= 2050,
+        "bounded rational string required",
+    )?;
+    let x = s.parse::<Q>().map_err(|_| "invalid rational")?;
+    need(x.to_string() == s, "coefficient must be a reduced rational")?;
+    Ok(x)
+}
+fn interval(v: &V) -> Res<(Q, Q)> {
+    let pair = array(v)?;
+    need(pair.len() == 2, "two endpoints required")?;
+    let (a, b) = (q(&pair[0])?, q(&pair[1])?);
+    need(a <= b, "reversed endpoints")?;
+    Ok((a, b))
+}
+fn bounds(a: &Q, b: &Q) -> V {
+    json!([a.to_string(), b.to_string()])
+}
+fn dyadic(lo: &Q, hi: &Q, bits: usize) -> V {
+    let t = int(Z::one() << bits);
+    bounds(&((lo * &t).floor() / &t), &((hi * &t).ceil() / &t))
+}
+fn check_width(v: &V, bits: usize) -> Res<()> {
+    match v {
+        V::Array(a) => {
+            for x in a {
+                check_width(x, bits)?
+            }
+        }
+        V::Object(o) => {
+            for x in o.values() {
+                check_width(x, bits)?
+            }
+        }
+        V::Number(n) => {
+            let x = n
+                .as_u64()
+                .or_else(|| n.as_i64().map(|z| z.unsigned_abs()))
+                .ok_or("integer required")?;
+            need((64 - x.leading_zeros()) as usize <= bits, "capacity")?;
+        }
+        V::String(s) => {
+            need(s.len() <= 2050, "token too long")?;
+            if !s.is_empty()
+                && s.bytes()
+                    .all(|c| c.is_ascii_digit() || c == b'-' || c == b'/')
+            {
+                let x = q(v)?;
+                need(
+                    x.numer().bits().max(x.denom().bits()) <= bits as u64,
+                    "capacity",
+                )?;
+            }
+        }
+        _ => (),
+    }
+    Ok(())
+}
+pub(crate) fn spec(g: &V) -> Res<&'static V> {
+    let entry = &contracts()["operations"][text(&g["kind"])?];
+    let variant = &entry["variants"][text(&g["op"])?];
+    let mut fields = vec!["format", "kind", "op"];
+    for field in array(&variant["inputs"])? {
+        fields.push(text(field)?);
+    }
+    exact(g, &fields)?;
+    need(
+        g["format"] == "encabulator/solver-goal-v1",
+        "unknown goal format",
+    )?;
+    if let Some(p) = g.get("precision_bits") {
+        count(p, 1, 65536)?;
+    }
+    Ok(entry)
+}
+fn size(v: &V) -> usize {
+    serde_json::to_vec(v).expect("JSON").len()
+}
+fn price(g: &V, bits: usize) -> Res<usize> {
+    let p = g
+        .get("precision_bits")
+        .map_or(Ok(0), |n| count(n, 1, 65536))?;
+    need(p <= 512 && p <= bits, "capacity")?;
+    // Reserve series terms, a precision-dependent limb cost and the input scan.
+    Ok(16 + size(g).div_ceil(64) + p * 4 * p.div_ceil(64))
+}
+type Evaluation = (V, V);
+fn answer(mut conclusion: V, witness: V, assessment: &str) -> Res<Evaluation> {
+    conclusion["assessment"] = json!(assessment);
+    Ok((conclusion, witness))
+}
+fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
+    let s = spec(g)?;
+    let start = m.remaining();
+    m.charge(price(g, m.max_bits)?)?;
+    check_width(g, m.max_bits)?;
+    let (mut c, witness) = match text(&g["kind"])? {
+        "scale.certify" => scale::evaluate(g, m)?,
+        _ => return Err("unknown calculus kind".into()),
+    };
+    c["type"] = g["kind"].clone();
+    c["op"] = g["op"].clone();
+    check_width(&c, m.max_bits)?;
+    let mut object = g.clone();
+    object.as_object_mut().unwrap().remove("precision_bits");
+    let proof = json!({"algorithm":"encabulator/calculus-v1","input_sha256":digest(g),
+        "object_sha256":digest(&object),"work":start-m.remaining(),
+        "rounding":"outward-rational","witness":witness});
+    let result = json!({"route":s["route"],"scope":s["scope"],"conclusion":c,"proof":proof});
+    m.charge(size(&result).div_ceil(64))?;
+    Ok(result)
+}
+pub(crate) fn solve(g: &V, m: &mut Meter) -> Res<V> {
+    evaluate(g, m)
+}
+pub(crate) fn check(g: &V, result: &V, m: &mut Meter) -> Res<()> {
+    need(evaluate(g, m)? == *result, "calculus evidence changed")
+}
+pub(crate) fn admits(c: &V, wanted: &V) -> bool {
+    match c["assessment"].as_str() {
+        Some("conditional" | "unresolved") => {
+            wanted.get("assessment") == c.get("assessment")
+                && (c["assessment"] != "conditional"
+                    || wanted.get("obligations") == c.get("obligations"))
+        }
+        _ => true,
+    }
+}
