@@ -80,20 +80,7 @@ jobs:
           d="$RUNNER_TEMP/calculus"
           t=companions/solver/tests
           cli="$ENCABULATOR_SOLVER"
-          python -IB "$t/calculus.py" "$cli" --out "$d/variants.json" --observations "$d/variants.jsonl"
-          python -IB "$t/calculus_composition.py" "$cli" --lean "$ENCABULATOR_LEAN" --out "$d/compositions.json" --observations "$d/compositions.jsonl"
-          python -IBS verification/alpha13_acceptance.py --solver "$cli" --out "$d/semantic.json" \
-            "$d/variants.jsonl" "$d/compositions.jsonl"
-          python -IB "$t/calculus_archives.py" "$cli" --out "$d/archived-operators.json"
-          python -IB "$t/calculus_windows.py" "$cli" --out "$d/windows.json"
-          python -IB "$t/calculus_projection.py" "$cli" --levels 5 6 9 --out "$d/projected.json"
-          for test in analytic transfer green shared_window; do
-            python -IB "$t/calculus_$test.py" "$cli"
-          done
-          python -IB "$t/test_nonseparation.py" "$cli" --out "$d/direct-sum.json"
-          python -IB companions/boardman/tests/test_nonseparation_lean.py "$ENCABULATOR_LEAN"
-          python -IB "$t/sharp_sum.py" "$cli" --out "$d/sharp.json"
-          python -IBS verification/check_sharp_sum.py qa/calculus/sharp_sum_01.json "$d/sharp.json"
+          python -IB "$t/calculus_campaign.py" "$cli" --full --lean "$ENCABULATOR_LEAN" --out "$d/offline"
       - name: Exercise installed workers and review without native construction
         shell: bash
         run: |

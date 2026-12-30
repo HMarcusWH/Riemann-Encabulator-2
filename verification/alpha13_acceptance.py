@@ -131,13 +131,24 @@ def reconcile(reports, expected, context):
             require(row["actual"] == row["expectation"] == entry["expected"], ("outcome",key))
             require(row["engine"] == ("composition" if entry["stage"]=="7" else "solver")
                     and (row["profile"],row["transport"],row["protocol"]) == ("offline","files","cli"),key)
+            refused = key.endswith("D") and row["actual"] != "unresolved_or_singular"
+            if refused:
+                require(row["replay_work"] == 0, ("refused work", key))
+                if key.startswith("V"):
+                    require(row["details"]["exit_code"] == 2, ("domain refusal", key))
+                else:
+                    missing = row["details"]["missing"]
+                    require(type(missing) is list and missing and all(type(x) is str and x for x in missing),
+                            ("missing premise", key))
+            elif key.endswith("D"):
+                require(row["details"]["assessment"] == "unresolved", ("overclaim", key))
             for name in ("input_sha256", "objective_sha256","proof_sha256"):
-                if key.endswith("D") and row["actual"] != "unresolved_or_singular" and name == "proof_sha256":
+                if refused and name == "proof_sha256":
                     require(row[name] is None and row["proof_bytes"] == 0, key)
                 else:
                     require(re.fullmatch("[0-9a-f]{64}",row[name] or ""), (key,name))
             for name in ("replay_work","proof_bytes","elapsed_ns"):
-                require(type(row[name]) is int and row[name] >= int(name=="elapsed_ns" or not key.endswith("D")),key)
+                require(type(row[name]) is int and row[name] >= int(name=="elapsed_ns" or not refused),key)
             require(datetime.fromisoformat(row["started"]).tzinfo is not None, key)
             collected[key] = row
     require(set(collected) == set(expected), ("missing", sorted(set(expected)-set(collected))[:10]))
@@ -145,7 +156,12 @@ def reconcile(reports, expected, context):
         a,b,c,d,e,f = [collected[key+x] for x in "ABCDEF"]
         require(a["details"]["objective_met"] is True and b["details"]["objective_met"] is False, key)
         require(a["input_sha256"] != b["input_sha256"] and a["input_sha256"] != d["input_sha256"], key)
+        require(re.fullmatch("[0-9a-f]{64}", a["details"]["conclusion_sha256"]), key)
+        require(len({row["input_sha256"] for row in (a,b,d,e)}) == 4, ("reused input", key))
+        require(all(a["objective_sha256"] == row["objective_sha256"] for row in (c,d,e)),
+                ("changed control objective", key))
         require(a["proof_sha256"] != c["proof_sha256"] and a["input_sha256"] == c["input_sha256"], key)
+        require(a["replay_work"] == c["replay_work"] and a["proof_bytes"] == e["proof_bytes"], key)
         require(c["details"]["rejected"] is True and d["details"]["objective_met"] is False, key)
         require(e["details"]["limit"] == a["replay_work"]-1 and e["details"]["equality_passed"] is True,key)
         require(e["replay_work"] == a["replay_work"] and f["details"]["producer_removed"] is True, key)
@@ -153,6 +169,12 @@ def reconcile(reports, expected, context):
                                            "replay_work","proof_bytes")), key)
         if key.startswith("V"):
             require(b["objective_sha256"] != a["objective_sha256"] and b["proof_sha256"] == a["proof_sha256"],key)
+            require(e["proof_sha256"] == a["proof_sha256"], key)
+        else:
+            # The composition's subject contains its target. The outer objective
+            # stays fixed. Both target and budget changes require a new proof.
+            require(b["objective_sha256"] == a["objective_sha256"], key)
+            require(len({row["proof_sha256"] for row in (a,b,c,e)}) == 4, key)
     return dict(**context, cases=len(collected), counts=Counter(r["actual"] for r in collected.values()),
                 rows_sha256=digest(collected))
 

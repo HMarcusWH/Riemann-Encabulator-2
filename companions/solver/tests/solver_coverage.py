@@ -5,6 +5,7 @@ Keep the 17-item exact smoke problem and independently certify the full six-fami
 """
 
 import itertools
+from hashlib import sha256
 import json
 import subprocess
 import sys
@@ -235,7 +236,12 @@ def audit(binary, rows, observed, producer, reviewer):
     # Smoke requirements are fixed independently of what the campaign saw.
     wanted = BACKENDS | TRUST | OUTCOMES | {"family." + f for f in FAMILIES}
     assert len(wanted) == 18
-    inherited = {key:h for key,h in observed.items() if "family.calculus" not in h}
+    original = read(BASE / "data/catalogue.json")
+    original.update(route_count=54, goal_count=41, routes=original["routes"][:54])
+    # Canonical Alpha 12 catalogue from 312cd70, including all method metadata.
+    assert sha256(check_solver.raw(original)).hexdigest() == "a456015854afb76d22188754a087c764ee0181e6f0498513aff9ed827445bf9e"
+    inherited = {r["id"]:observed[r["id"]] for r in original["routes"]}
+    assert set(inherited) == {key for key,h in observed.items() if "family.calculus" not in h}
     verify_cover(binary, "minimum-legacy-smoke", wanted-{"family.calculus"}, inherited, set(), minimum=True)
     verify_cover(binary, "expanded-smoke", wanted, observed, set())
     # No fixture covers two families. Construct a six-fixture upper witness
@@ -246,10 +252,19 @@ def audit(binary, rows, observed, producer, reviewer):
     for name,h in sorted(observed.items()):
         family, = h & families
         grouped[family].setdefault(frozenset(h),name)
-    selected = next(group for group in itertools.product(*(t.values() for t in grouped.values()))
-                    if set.union(*(observed[k] for k in group)) == wanted)
+    candidate = ("exact_couple_verify", "fixture_cover", "gap_witness", "integral_transform",
+                 "joint_terminal_flags", "calc_scale_certify")
+    selected = candidate
+    if set.union(*(observed[k] for k in candidate)) != wanted:
+        selected = next(group for group in itertools.product(*(t.values() for t in grouped.values()))
+                        if set.union(*(observed[k] for k in group)) == wanted)
+    assert set.union(*(observed[k] for k in selected)) == wanted
     assert len(selected) == 6 and all("trust.portable_handoff" in observed[k] for k in selected)
     print("COVER independent minimum", selected, flush=True)
+    print("COVER observations", check_solver.raw({
+        "selected": selected, "requirements":sorted(wanted),
+        "hits":{k:sorted(h) for k,h in observed.items()}
+    }).decode(), flush=True)
     # A recorded backend invocation alone must not count as an independent
     # replay. Drop each class of observation without deleting the other.
     for label in ("backend.native_mcp", "trust.producer_free_replay"):
@@ -319,6 +334,8 @@ def audit_inventory(binary, rows, manifest):
              {k for k, r in by_id.items() if r["family"] == "calculus"})
     mutation("missing-projection", manifest, {"verification/check_solver_calculus_projection.py"},
              {"calc_witness_synchronize","calc_green_quotient"})
+    mutation("missing-calculus-producer", manifest, {"companions/solver/src/calculus.rs"},
+             {k for k, r in by_id.items() if r["family"] == "calculus"}, replay_only=True)
     # An unexpected cross-family verifier edge must increase the affected set.
     shared = deepcopy(manifest)
     shared["relation_member"].add(verifier)
