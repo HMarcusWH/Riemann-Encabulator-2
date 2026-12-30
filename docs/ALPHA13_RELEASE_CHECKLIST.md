@@ -56,7 +56,7 @@ Set `REVIEW_PYTHON` to the absolute interpreter path in a separate installation 
 The [development inventory](../verification/measurements/alpha13/SURFACE.md) compares named Alpha 12 and Alpha 13 calls and explains the changed refusals. Repeat the checks against the selected candidate before relying on its artifacts.
 
 1. Compare the wheel built from the sdist against the [reviewed installed inventory](../qa/calculus/wheel_paths.json). Check the version and four registry hashes. Exercise both stale pairings, the working pair and the previous pair in their own installations.
-2. Run the [MCP workflow](../.github/workflows/mcp.yml) on Linux, Windows and Apple Silicon. Compare the [528 named tests](../verification/measurements/alpha13/platforms.py) against the original 513, including both polynomial regressions. Keep each suite's named complete, partially skipped and wholly skipped tests. The Alpha 12 comparison is 513 complete on Linux, 351 complete plus 1 partial and 161 skipped on Apple Silicon, and 340 complete plus 1 partial and 172 skipped on Windows. Explain provider differences individually. A runner that never started provides no platform result.
+2. Run the [MCP workflow](../.github/workflows/mcp.yml) on Linux and Windows. Compare the [528 named tests](../verification/measurements/alpha13/platforms.py) against the original 513, including both polynomial regressions. Keep each suite's named complete, partially skipped and wholly skipped tests. The Alpha 12 comparison is 513 complete on Linux, 351 complete plus 1 partial and 161 skipped on Apple Silicon, and 340 complete plus 1 partial and 172 skipped on Windows. Explain provider differences individually. A runner that never started provides no platform result.
 3. On the full Linux installation test all seven profiles, the installer, its own bundle, the SDK and the [interface plan](../qa/calculus/interface-plan.csv). Check all 18,795 planned interactions, including 280 tool memberships across two transports and two protocol versions. Check both success and refusal. Keep the 160 distinct names, 107 workflow resources and aliases separate from invocation counts.
 4. Exercise W68, W71–W88 and J09–J11 with the original mathematical input in a new session. Check the [recovery path](SOLVER_COMPOSITION.md#how-to-review-a-partial-proof) for interrupted review. Test both direct and queued delivery under load, with exact proof comparison and an accounting of every retry.
 5. Check native and WASI proof verification, the installed Python SDK, Node public exports and dimension refusals. Inspect the [Lean receipts](LEAN_CHECKS.md) and compiler configuration for any formal claim.
@@ -71,6 +71,8 @@ The [production-3 selection](../verification/epochs/production-selection.json) r
 
 ## Reconcile continuous integration
 
+Linux and Windows are required for cross-platform checks. Run [Apple silicon compatibility](../.github/workflows/macos-compatibility.yml) separately with **Run workflow** on the desired ref. Record the tested SHA and the result separately. If no runner was available, report macOS as untested. A compatibility run cannot replace a required job or supply release artifacts.
+
 Use the [job and artifact inventory](../verification/measurements/alpha13/ci.json) and a GitHub CLI identity with read access to Actions. For a PR pass the tested synthetic merge SHA and the source head SHA separately. For a protected-main push use the actual merge commit. The manual MCP scan is a distinct event.
 
 ```sh
@@ -83,7 +85,7 @@ Reject missing jobs, unexplained skips, expired or substituted artifacts, mismat
 
 ## Publish the selected candidate
 
-1. Select the reviewed protected-main SHA. Reconcile all three hosts from one [staging attempt](../.github/workflows/profile-packages.yml). Compare the normalized package set, locks, consumers, archive digests and core size. Review the [hosted candidate](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
+1. Select the reviewed protected-main SHA. Reconcile Linux and Windows from one [staging attempt](../.github/workflows/profile-packages.yml). Compare the normalized package set, locks, consumers, archive digests and core size. Review the [hosted candidate](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
 2. Bind [production qualification](../verification/epochs/README.md#hosted-production-qualification-v1) to the reviewed trusted verifier, predecessor, candidate tree, external approval commit and authenticated digest. Check the exact staged core. Record the independent E6 decision.
 3. Dispatch [research integration](../.github/workflows/research-integration.yml) for that candidate, staging run and attempt. Review every shard and the delivery summary. A restaged package needs a matching new integration result.
 4. Record the owner's decision for the candidate and all three reviewed attempts. Leave `release_approved` false pending that decision. The [publisher](../.github/workflows/publish-crates.yml) checks and publishes the twelve archives in order. If a partial release occurs, stop and compare registry bytes before deciding how to recover.

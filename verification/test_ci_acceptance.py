@@ -63,6 +63,14 @@ class Reconcile(unittest.TestCase):
         with patch.dict(jobs, page("jobs", jobs["jobs"]+[duplicate])), self.assertRaises(ValueError):
             ci.reconcile(*args)
 
+    def test_required_inventory_excludes_apple_compatibility(self):
+        self.assertNotIn("macos", json.dumps(self.inventory).lower())
+        for stem in ("analytical-integration", "mcp", "production-preview", "profile-packages",
+                     "proof-verifier", "research-integration", "production-rehearsal"):
+            names = " ".join(self.inventory[stem]).lower()
+            self.assertIn("windows", names)
+            self.assertIn("linux" if stem == "production-rehearsal" else "ubuntu", names)
+
     def test_manual_scan_cannot_be_skipped(self):
         args = fixture("mcp", self.inventory["mcp"], "workflow_dispatch")
         ci.reconcile(*args)

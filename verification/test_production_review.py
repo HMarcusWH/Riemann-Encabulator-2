@@ -70,7 +70,7 @@ class ReviewControls(unittest.TestCase):
             review.replay_targets([row, row], [path], plan)
 
     def test_missing_host_and_wrong_stable_pin(self):
-        with self.assertRaisesRegex(ValueError, "exact Linux, macOS and Windows"):
+        with self.assertRaisesRegex(ValueError, "exact Linux and Windows"):
             review.reconcile(None, None, None, None, None, {"linux": None})
         commit, date = runner.RUST_RELEASES["1.100.1"]
         observed = f"rustc 1.100.1 ({commit[:9]} {date})\nbinary: rustc\ncommit-hash: {commit}\n" + (

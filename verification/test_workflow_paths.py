@@ -59,6 +59,17 @@ class WorkflowCoverage(unittest.TestCase):
                 self.assertIn(workflow, selected(event, "main", action, fixtures))
                 self.assertIn(workflow, selected(event, "main", action, {unrelated}))
 
+    def test_apple_compatibility_is_separate(self):
+        for name in VALIDATION | {"production-qualification", "synthetic-campaign", "publish-crates"}:
+            source = (WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8")
+            self.assertNotRegex(source, r"(?im)^[^#\n]*\bmacos(?:-[\w.]+|\s*$)", name)
+        apple = (WORKFLOWS / "macos-compatibility.yml").read_text(encoding="utf-8")
+        self.assertEqual(apple.split("\non:\n", 1)[1].split("\n\n", 1)[0], "  workflow_dispatch:")
+        self.assertIn("runs-on: macos-15", apple)
+        self.assertIn("aarch64-apple-darwin", apple)
+        for action in re.findall(r"^\s+(?:- )?uses: (\S+)", apple, re.M):
+            self.assertRegex(action, r"@[a-f0-9]{40}$")
+
     def test_expanded_event_inventory(self):
         path = ROOT / "verification/measurements/alpha13/trigger-probes.csv"
         with path.open(encoding="utf-8") as handle:

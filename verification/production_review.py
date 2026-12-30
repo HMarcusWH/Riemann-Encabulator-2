@@ -27,7 +27,7 @@ import reconcile_evidence as evidence
 
 MAX_REPORT = 32 * 1024 * 1024
 MAX_PACKAGE = 16 * 1024 * 1024
-HOSTS = {"linux", "macos", "windows"}
+HOSTS = {"linux", "windows"}
 TEST_PATH = r"tests/[a-z_][a-z_0-9]*\.rs"
 KINDS = {"signature": {"function", "method"}, "trait": {"trait"}}
 
@@ -321,7 +321,7 @@ def replay_inputs(candidate, selected):
 
 
 def reconcile(repo, commit, tree, verifier, approved, receipts):
-    require(set(receipts) == HOSTS, "exact Linux, macOS and Windows report inputs required")
+    require(set(receipts) == HOSTS, "exact Linux and Windows report inputs required")
     candidate = scope.Tree(repo, tree)
     plan, inventory, spec, recipes = replay_inputs(candidate, approved)
     packages = set()

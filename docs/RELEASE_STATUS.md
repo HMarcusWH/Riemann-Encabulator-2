@@ -212,7 +212,7 @@ The proof verifier and analytical checker also install `encabulator-proof-verifi
 | Question | Evidence to inspect |
 | --- | --- |
 | Which code produced this result? | Record the commit and tree from the [source walkthrough](END_TO_END.md). The [twelve-package checkpoint](#before-alpha2) and [earlier analytical integration](#analytical-integration-checkpoint) cover different revisions. |
-| Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [three-host staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
+| Which bytes did Cargo package? | Match the commit and SHA-256 of each archive in the [Linux and Windows staging report](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate). A local audit covers one host. |
 | What did the production review cover? | The [bounded-core selection](../verification/epochs/production-selection.json) names the inherited scope and its extensions. Check the [independently approved scope and protected qualification](../verification/epochs/README.md#hosted-production-qualification-v1) for the exact candidate. The companion tools have separate tests. |
 | Is the release on crates.io? | Check [all twelve registry pages](#rust-packages) and verify each download against the staged archive for this exact revision. Earlier checksums apply only to their own release. |
 
@@ -259,7 +259,7 @@ The [historical performance comparison](PERFORMANCE.md#alpha1-and-alpha2-on-the-
 
 The [alpha.7 publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/51111413996/attempts/1) completed these checks. Use the following procedure for any subsequent release.
 
-Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on three hosts, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
+Before any upload, review the [twelve-package publisher](../verification/publish_crates.py), stage the final protected `main` commit on Linux and Windows, qualify its bounded core independently, replay the [integration tests](../.github/workflows/research-integration.yml) against the reviewed staging attempt and obtain the owner's release decision. [Review the evidence](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions) for that exact commit, including after documentation changes.
 
 ## Moving from alpha.1 to alpha.2
 

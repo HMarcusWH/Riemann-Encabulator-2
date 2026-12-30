@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       split:
-        description: Run after the three-host sentinel agrees
+        description: Run after the two-host sentinel agrees
         type: choice
         options: [sentinel, development, heldout]
         default: sentinel
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-24.04, windows-2025, macos-15]
+        host: [ubuntu-24.04, windows-2025]
     steps:
       - name: Preserve source digests on Windows
         if: runner.os == 'Windows'
@@ -81,7 +81,7 @@ jobs:
         with:
           pattern: synthetic-sentinel-*-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/campaign
-      - name: Require all three complete and matching replays
+      - name: Require both complete and matching replays
         run: |
           python3 -B - <<'PY'
           import json, os
@@ -89,7 +89,7 @@ jobs:
 
           root = Path("target/campaign")
           suffix = "-".join(os.environ[k] for k in ("GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
-          hosts = ("ubuntu-24.04", "windows-2025", "macos-15")
+          hosts = ("ubuntu-24.04", "windows-2025")
           expected = {f"synthetic-sentinel-{host}-{suffix}" for host in hosts}
           if {p.name for p in root.iterdir()} != expected:
               raise SystemExit("Unexpected or missing sentinel archive")
@@ -106,7 +106,7 @@ jobs:
                       if current[key] != baseline[key]:
                           raise SystemExit(f"Sentinel {key} mismatch in {name}")
               baseline = current
-          print("The three sentinel replays agree")
+          print("The two sentinel replays agree")
           PY
 
   campaign:

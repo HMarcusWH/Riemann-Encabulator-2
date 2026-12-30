@@ -37,8 +37,6 @@ jobs:
             suffix: ''
           - host: windows-2025
             suffix: '.exe'
-          - host: macos-15
-            suffix: ''
     env:
       CARGO_TARGET_DIR: target/analytical-integration
       PYTHONUTF8: '1'

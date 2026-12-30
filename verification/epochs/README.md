@@ -43,12 +43,12 @@ and the staging branch. Pull requests exercise GitHub's merge commit.
 Push runs record the pushed commit. Each compiler preview binds the workflow
 path, ref, and commit to the Git checkout it measured.
 
-The core checks run against the successor tree on Linux, Windows, and macOS.
+The core checks run against the successor tree on Linux and Windows.
 The workflow tests the Rust companions in separate jobs. The arbitrary
 precision profile fetches its locked dependencies before its offline tests.
 The proof runtime runs independently with Node 22. A separate [staged
 package workflow](../../.github/workflows/profile-packages.yml) builds the
-twelve release crates and tests the packaged code on all three hosts.
+twelve release crates and tests the packaged code on both hosts.
 
 Preview results carry their technical evidence and candidate identities.
 Production qualification follows the protected workflow and external review
@@ -277,8 +277,8 @@ The review input contains the proposed `expected` object and trusted scope
 validator digests. The reviewer supplies the approval and communicates its
 authenticated SHA-256 through the independent review channel after review.
 
-After running `production_qualification.py` on each supported host, supply
-the three exact external reports and their independently obtained file
+After running `production_qualification.py` on Linux and Windows, supply
+both exact external reports and their independently obtained file
 digests. The reconciler replays the original-coordinate Rust case ownership,
 both Python modes, all staged recipes, the package member inventory and raw
 Rustdoc. The legacy Rustdoc verifier keeps its 4 MiB limit. The bounded
@@ -290,7 +290,6 @@ python3 -B -I "$review" reconcile-local --repo "$repo" --candidate-commit "$cand
   --base-commit "$base" --trusted-commit "$trusted_commit" --output "$review_result" \
   --approval-file "$external_approval" --approval-sha256 "$authenticated_approval_digest" \
   --receipt "linux=$linux_sha256=$linux_report" \
-  --receipt "macos=$macos_sha256=$macos_report" \
   --receipt "windows=$windows_sha256=$windows_report"
 ```
 
@@ -302,7 +301,7 @@ The [rehearsal workflow](../../.github/workflows/production-rehearsal.yml)
 runs on pull requests and on main. Each host reconstructs the committed
 proposal from the selected fragments and executes the same package, compiler
 and consumer checks as production qualification. Linux also replays the
-pinned inherited release checks. The final job reads all three raw host
+pinned inherited release checks. The final job reads both raw host
 reports, checks the candidate tree, proposal digest and run attempt, and
 compares the staged package bytes across hosts.
 
@@ -344,9 +343,9 @@ gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" \
 ```
 
 GitHub Actions also accepts these six fields through **Run workflow**.
-The three host jobs retain all six Rust host and profile lanes, both Python
+The two host jobs cover four Rust host and profile lanes, both Python
 modes on Linux, the compiler and portability lanes, and the staged consumer
-checks. The final job downloads and replays the three exact host archives
+checks. The final job downloads and replays both exact host archives
 from the current attempt and emits its own archive.
 
 After the run completes, record its numeric run ID and attempt. Replay
@@ -363,7 +362,7 @@ python3 -B -I "$trusted_dir/verification/production_hosted.py" verify \
   --run-attempt "$attempt" --repository-id 1481027583 --output "$hosted_review_result"
 ```
 
-The verifier requires all four successful jobs and their four exact archives
+The verifier requires all three successful jobs and their three exact archives
 from one attempt. It checks the provider archive digests and raw report
 evidence, then compares the final archive against the independently
 reconstructed report. The resulting evidence retains release status `BLOCKED`

@@ -18,8 +18,9 @@ FILTER_RECEIPTS = QA / 'filter/alpha13-receipts.json'
 D = ROOT / 'companions/discovery'
 V = ROOT / 'verification'
 PY = [sys.executable, '-B']
-HOSTS = ('ubuntu-latest', 'macos-15', 'windows-latest')
-MACHINES = dict(zip(HOSTS, ('x86_64', 'arm64', 'AMD64'), strict=True))
+HOSTS = ('ubuntu-latest', 'windows-latest')
+# Manual compatibility runs may record an Apple lane outside release evidence.
+MACHINES = {'ubuntu-latest': 'x86_64', 'windows-latest': 'AMD64', 'macos-15': 'arm64'}
 SHARDS = ('quick', 'finite', 'spectral', 'delivery')
 LANES = [(s, h) for s in SHARDS for h in (HOSTS if s == 'quick' else HOSTS[:1])]
 SPECTRAL = dict(widthPass=164, widthFail=76, compact=1113, raw=10,

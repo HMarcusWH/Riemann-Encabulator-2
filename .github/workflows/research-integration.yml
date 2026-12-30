@@ -95,7 +95,6 @@ jobs:
         include:
           - {shard: quick, host: ubuntu-latest}
           - {shard: quick, host: windows-latest}
-          - {shard: quick, host: macos-15}
           - {shard: finite, host: ubuntu-latest}
           - {shard: delivery, host: ubuntu-latest}
           - {shard: spectral, host: ubuntu-latest}
@@ -112,13 +111,6 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '26'
-      - name: Require native Apple silicon
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$RUNNER_ARCH" = ARM64
-          test "$(uname -m)" = arm64
       - name: Install an isolated Rust toolchain for research replay
         if: matrix.shard == 'finite' || matrix.shard == 'delivery'
         shell: bash
