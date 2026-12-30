@@ -1,0 +1,75 @@
+Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor.{u_1, u_2} {n : Type u_1}
+  {m : Type u_2} [Fintype n] [Fintype m] [DecidableEq n] (A : Matrix n n ℝ) (R : Matrix n m ℝ) {τ : ℝ} (hτ : 0 < τ)
+  (hfro : Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.froSq (A - τ • 1 - R * R.transpose) < τ ^ 2)
+  {x : n → ℝ} (hx : x ≠ 0) : 0 < Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad A x
+'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad.{u_1} {n : Type u_1} [Fintype n]
+  (A : Matrix n n ℝ) (x : n → ℝ) : ℝ
+'Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover (limit : ℝ) :
+  Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations → ℕ → Prop
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath (limit : ℝ) :
+  Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations → ℕ → Prop
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value :
+  Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations → ℕ → ℝ
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover
+  (t : Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations) (limit : ℝ) (k : ℕ) :
+  t.value k ≤ limit ↔ Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover limit t k
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath
+  (t : Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations) (limit : ℝ) (k : ℕ) :
+  limit < t.value k ↔ Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath limit t k
+'Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross.{u_1} {ι : Type u_1} (s : Finset ι) (w l h : ι → ℝ) : ℝ
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.determinant_nonneg.{u_1} {ι : Type u_1} (s : Finset ι)
+  (w l h : ι → ℝ) (hw : ∀ i ∈ s, 0 ≤ w i) :
+  0 ≤
+    Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w l *
+        Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w h -
+      Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross s w l h ^ 2
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.determinant_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy.{u_1} {ι : Type u_1} (s : Finset ι) (w l : ι → ℝ) : ℝ
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.ordered_minors.{u_1} {ι : Type u_1} (s : Finset ι)
+  (w l h : ι → ℝ) :
+  2 *
+      (Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w l *
+          Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w h -
+        Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross s w l h ^ 2) =
+    ∑ i ∈ s, ∑ j ∈ s, w i * w j * (l i * h j - l j * h i) ^ 2
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.ordered_minors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.signed_energy.{u_1} {ι : Type u_1} (s : Finset ι) (w l h : ι → ℝ)
+  (c : ℝ) :
+  (Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w fun i => l i + c * h i) =
+    Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w l +
+        c ^ 2 * Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy s w h +
+      2 * c * Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross s w l h
+'Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.signed_energy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

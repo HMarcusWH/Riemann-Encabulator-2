@@ -5,6 +5,13 @@ pinned Lean declarations and committed source-audit receipts. The inherited theo
 map and the successor scope fragments retain contract relations, anchor roles, and
 bridge obligations. The registry follows the actual source IDs across these files.
 
+Alpha 13 records 207 bindings. Of the 108 that cite Lean declarations, 74 cite an audited declaration.
+All 23 with primary Lean references have an exact source match for **every** primary reference.
+The [new audit](../verification/source_audits/alpha13/README.md) compiles twelve declarations at their historical
+revision. Across 18 receipts, 63 of 93 source rows have an audit, 59 at the exact pin.
+The generated registry reports `primary_sources` and `primary_missing_exact` per contract. Empty lists for both
+mean that the contract has no primary Lean anchor. Upstream source coverage is separate from proof of the implementation.
+
 At commit [`cce95268`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/cce9526816dc9e84fabfca98d345925a9939372e),
 108 of 202 contract bindings cited a Lean declaration, including 23 with a
 primary Lean anchor. Fifty-four bindings cited an audited declaration. The

@@ -168,7 +168,12 @@ def build_registry(root):
             require(identity in sources, f"unknown source {identity} in {contract_id}")
             if identity in lean_sources:
                 anchors.append(anchor)
+        primary = sorted({a["source_id"] for a in anchors if a["role"] == "primary"})
+        missing = [key for key in primary
+                   if not any(row["match"] == "exact-pin" for row in lean_sources[key]["source_audits"])]
         contracts[contract_id] = {
+            "primary_sources": primary,
+            "primary_missing_exact": missing,
             "binding_path": relative,
             "relation": binding["relation"],
             "lean_anchors": anchors,
@@ -191,6 +196,10 @@ def summarize(registry):
         "lean_anchored_contracts": sum(bool(r["lean_anchors"]) for r in contracts.values()),
         "primary_lean_contracts": sum(any(a["role"] == "primary" for a in r["lean_anchors"])
                                       for r in contracts.values()),
+        "contracts_with_all_primary_exact": sum(bool(r["primary_sources"]) and not r["primary_missing_exact"]
+                                                for r in contracts.values()),
+        "contracts_with_any_primary_exact": sum(len(r["primary_sources"]) > len(r["primary_missing_exact"])
+                                                for r in contracts.values()),
         "lean_source_rows": len(sources),
         "source_rows_with_audit": sum(bool(r["source_audits"]) for r in sources.values()),
         "source_rows_with_exact_pin_audit": sum(any(a["match"] == "exact-pin" for a in r["source_audits"])

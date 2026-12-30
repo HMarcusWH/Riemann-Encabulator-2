@@ -61,6 +61,17 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ steps.inventory.outputs.paths }}
+      - name: Acquire historical objects for the primary declarations
+        if: steps.scope.outputs.portable == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HMarcusWH/zeta-23-lean
+          ref: d649f57310bb05a306d3d488ba019e4ab45b0b20
+          path: .kernel-sources/primary
+          persist-credentials: false
+          sparse-checkout: |
+            Zeta23/OPICARound4/ArithmeticFrontier
+            Zeta23/OPICARound6/PrimeFactorPaths
       - name: Acquire pinned Mathlib and its lockfile
         if: steps.scope.outputs.mathlib == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -102,6 +113,10 @@ jobs:
           work="$RUNNER_TEMP/encab-kernel"
           python3 -B verification/replay_discovery_lean.py imports --groups "$GROUPS_TO_CHECK" > "$work/mathlib-roots.txt"
           if [[ "$PORTABLE" == true ]]; then
+            printf '%s\n' Mathlib.Data.Matrix.Mul Mathlib.Data.Real.Basic Mathlib.Algebra.Order.Chebyshev \
+              Mathlib.Tactic.Positivity Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Tactic.Abel \
+              Mathlib.Tactic.Ring Mathlib.Algebra.BigOperators.Ring.Finset \
+              Mathlib.Algebra.Order.BigOperators.Group.Finset >> "$work/mathlib-roots.txt"
             python3 -B -I verification/hosted_lean_replay.py cache-modules "$work" \
               --zeta .kernel-sources/zeta >> "$work/mathlib-roots.txt"
           fi
@@ -119,6 +134,14 @@ jobs:
               if actual != package["rev"]:
                   raise ValueError(f"{directory} resolved to {actual}, expected {package['rev']}")
           PY
+      - name: Compile twelve primary declarations with both trust settings
+        if: steps.scope.outputs.portable == 'true'
+        shell: bash
+        run: |
+          python3 -B verification/test_lean_registry.py
+          cd .kernel-sources/mathlib
+          lake env python3 -IB "$GITHUB_WORKSPACE/verification/source_audits/alpha13/replay.py" \
+            --zeta ../primary --mathlib . 2>&1 | tee "$RUNNER_TEMP/encab-kernel/primary.log"
       - name: Replay every generated goal and verify exact receipt identities
         if: steps.scope.outputs.portable == 'true'
         shell: bash
@@ -151,6 +174,7 @@ jobs:
             ${{ runner.temp }}/encab-kernel/evidence
             ${{ runner.temp }}/encab-kernel/mathlib-roots.txt
             ${{ runner.temp }}/encab-kernel/driver.log
+            ${{ runner.temp }}/encab-kernel/primary.log
             ${{ runner.temp }}/encab-kernel/native-gram/
             ${{ runner.temp }}/encab-kernel/discovery/
           if-no-files-found: warn
