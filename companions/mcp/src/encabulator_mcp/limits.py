@@ -65,8 +65,8 @@ def _frame(tool, arguments, modern, request_id, metadata):
             info = meta[PREFIX + "clientInfo"]
             if type(info) is not dict or any(type(info.get(k)) is not str for k in ("name", "version")):
                 raise ValueError("Invalid modern clientInfo")
-    elif VERSION in meta:
-        raise ValueError("Legacy calls cannot set per-request protocolVersion")
+    elif any(key in meta for key in (VERSION, CAPABILITIES_KEY, PREFIX + "clientInfo")):
+        raise ValueError("Legacy calls cannot set per-request protocol metadata")
     if meta or metadata is not None:
         params["_meta"] = meta
     return encode({"jsonrpc": "2.0", "id": request_id, "method": "tools/call", "params": params})

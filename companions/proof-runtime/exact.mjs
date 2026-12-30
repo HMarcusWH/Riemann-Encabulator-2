@@ -131,20 +131,52 @@ export const writeVector = vector => vector.map(writeRational);
 export const writeMatrix = matrix => matrix.map(writeVector);
 export const sameVector = (left, right) => left.length === right.length && left.every((entry, i) => equal(entry, right[i]));
 export const sameMatrix = (left, right) => left.length === right.length && left.every((row, i) => sameVector(row, right[i]));
-export const vectorAdd = (left, right) => left.map((entry, i) => add(entry, right[i]));
-export const dot = (left, right) => left.reduce((sum, entry, i) => {
+
+// Raw operations need dense shapes independently of wire-policy dimension limits.
+function denseLength(value, label) {
+  requireThat(Array.isArray(value), `${label} must be an array`);
+  return array(value, value.length, label).length;
+}
+
+function checkPair(left, right) {
+  array(right, denseLength(left, 'left vector'), 'right vector');
+}
+
+function checkRows(matrix, width) {
+  const rows = denseLength(matrix, 'matrix');
+  for (const row of matrix) array(row, width ?? rows, 'matrix row');
+}
+
+export const vectorAdd = (left, right) => {
+  checkPair(left, right);
+  return left.map((entry, i) => add(entry, right[i]));
+};
+
+const dotUnchecked = (left, right) => left.reduce((sum, entry, i) => {
   const term = multiply(entry, right[i]);
   // Both partial sum and term are already checked and reduced. Adding 0/1
   // cannot increase either intermediate width or require another GCD.
   if (zero(sum)) return term;
   return zero(term) ? sum : add(sum, term);
 }, ZERO);
-export const matrixVector = (matrix, vector) => matrix.map(row => dot(row, vector));
+
+export const dot = (left, right) => {
+  checkPair(left, right);
+  return dotUnchecked(left, right);
+};
+
+const productUnchecked = (matrix, vector) => matrix.map(row => dotUnchecked(row, vector));
+export const matrixVector = (matrix, vector) => {
+  checkRows(matrix, denseLength(vector, 'vector'));
+  return productUnchecked(matrix, vector);
+};
 export const quadratic = (matrix, vector) => dot(vector, matrixVector(matrix, vector));
 
 export function restriction(matrix, columns) {
-  const transformed = columns.map(direction => matrixVector(matrix, direction));
-  return columns.map(direction => transformed.map(value => dot(direction, value)));
+  checkRows(matrix);
+  checkRows(columns, matrix.length);
+  const transformed = columns.map(direction => productUnchecked(matrix, direction));
+  return columns.map(direction => transformed.map(value => dotUnchecked(direction, value)));
 }
 
 export function readSymmetricMatrix(value, label) {
@@ -168,6 +200,7 @@ export function writeProblem({ H, c, A, b }) {
 }
 
 export function signedGram(left, right, coefficient) {
+  checkPair(left, right);
   return left.map((entry, i) => left.map((other, j) =>
     multiply(coefficient, subtract(multiply(entry, other), multiply(right[i], right[j])))));
 }

@@ -68,6 +68,26 @@ class Readings(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         readings.present(tool, args, dict(result, status="unchecked"))
 
+    def test_scoped_graph_from_isolated_worker(self):
+        import asyncio
+        from encabulator_mcp.worker import execute
+
+        tool = "check_analysis_graph"
+        args = dict(registry.example(tool), scope=True)
+        result = asyncio.run(execute(tool, args))
+        for view in ("concise", "full", "reference"):
+            self.assertEqual(self.read(tool, args, result, view=view)["evidence"], "independently_replayed")
+        rule = next(iter(result["scope"]["rules"]))
+        for path in (("scope", "environment_sha256"), ("scope", "rules", rule, "checker_sha256"),
+                     ("scope", "evidence_sha256"), ("claim_sha256",)):
+            altered = deepcopy(result)
+            target = altered
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = "0" * 64
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                readings.present(tool, args, altered)
+
     def test_read_guides_and_operand_matrix(self):
         for profile in registry.PROFILES:
             for name in registry.advertised(profile):

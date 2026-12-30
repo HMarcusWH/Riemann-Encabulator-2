@@ -49,12 +49,18 @@ fn request() -> Result<Value, Failure> {
     if !args.is_object() {
         return Err("Expected named arguments".into());
     }
+    // Validate the original bytes before relying on the normalized argument map.
+    if matches!(
+        module.as_str(),
+        "solver" | "composition" | "shtuka" | "linear"
+    ) {
+        enc_solver::wire::validate_bytes(&bytes).map_err(|message| Failure {
+            message,
+            kind: Some("invalid_input"),
+        })?;
+    }
     match module.as_str() {
         "solver" | "composition" | "shtuka" => {
-            enc_solver::wire::validate_bytes(&bytes).map_err(|message| Failure {
-                message,
-                kind: Some("invalid_input"),
-            })?;
             let call = if module == "shtuka" {
                 enc_solver::shtuka::run
             } else if module == "composition" {

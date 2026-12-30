@@ -130,7 +130,8 @@ async def execute(name, arguments, *, profile="full"):
     env = {k: os.environ[k] for k in allowed if k in os.environ}
     # Pure reviewers operate on supplied evidence and the installed checkers.
     # Keep even operator-configured producer binaries out of their environments.
-    reviewer = name in {"linked_review", "case_replay", "verify_proof", "verify_sparse_linear"} or (
+    reviewer = name in {"linked_review", "case_replay", "verify_proof", "verify_sparse_linear",
+                        "check_analysis_graph"} or (
         name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check")
     if name == "shtuka":
         items = arguments.get("batch", [arguments]) if isinstance(arguments, dict) else []

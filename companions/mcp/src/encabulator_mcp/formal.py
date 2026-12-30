@@ -119,7 +119,7 @@ def _compile(files, declarations):
 
 def _group(group, index):
     if type(index) is not int or not 0 <= index < 24 or (group != "orbit" and index):
-        raise ValueError("Only orbit accepts a nonzero index, from 0 through 23")
+        raise ToolFailure(Code.INVALID, "Only orbit accepts a nonzero index, from 0 through 23")
     if group == "orbit":
         source, = _inputs("orbit", "research/theorems/formal/Orbits.lean")
         head, *blocks = source.split("theorem orbit_")

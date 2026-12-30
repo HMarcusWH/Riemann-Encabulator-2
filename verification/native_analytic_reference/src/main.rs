@@ -26,6 +26,13 @@ fn print_intervals(id: &str, values: &[Interval]) {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--build-rustc") {
+        print!(
+            "{}",
+            include_str!(concat!(env!("OUT_DIR"), "/build-rustc.txt"))
+        );
+        return;
+    }
     for line in io::stdin().lock().lines() {
         let line = line.unwrap();
         let fields: Vec<_> = line.split('\t').collect();

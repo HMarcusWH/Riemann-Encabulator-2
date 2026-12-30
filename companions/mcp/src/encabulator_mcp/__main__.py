@@ -92,6 +92,15 @@ async def check(full=False, *, profile="full", available_profile=None):
                 group.create_task(probe(name))
     except* ValueError as errors:
         raise SystemExit("\n".join(map(str, errors.exceptions))) from None
+    # The four portable examples may pass with a different executable
+    # configured as the bridge. Probe only an advertised, available call.
+    if (not full and available_profile is None and "linear_exactness" in names
+            and "linear_exactness" in report["available_tools"]):
+        try:
+            await probe("linear_exactness")
+        except ValueError as exc:
+            raise SystemExit(f"Check ENCABULATOR_NATIVE. {exc}") from None
+        report["backend_probes"] = ["linear_exactness"]
     if "shtuka" in passed and full:
         from .shtuka import describe, producer_available
         if not producer_available():
@@ -128,7 +137,7 @@ def main():
     parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
                         help="advertise the stable full set (default) or an explicit profile")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--check", action="store_true", help="run four portable examples in the selected profile")
+    action.add_argument("--check", action="store_true", help="run four portable examples and probe the native linear bridge when available")
     action.add_argument("--example", metavar="TOOL", help="execute a built-in tool example and exit")
     action.add_argument("--check-available", action="store_true",
                         help="run every available example in the selected profile, reporting any missing backends")

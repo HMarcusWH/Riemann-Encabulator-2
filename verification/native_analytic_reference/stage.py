@@ -21,6 +21,7 @@ def stage(destination):
     destination.mkdir(parents=True, exist_ok=False)
     (destination / "Cargo.toml").write_text(manifest, encoding="utf-8", newline="\n")
     shutil.copyfile(HERE / "Cargo.lock", destination / "Cargo.lock")
+    shutil.copyfile(HERE / "build.rs", destination / "build.rs")
     (destination / "src").mkdir()
     shutil.copyfile(HERE / "src/main.rs", destination / "src/main.rs")
 

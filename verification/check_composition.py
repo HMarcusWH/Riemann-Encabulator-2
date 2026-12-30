@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA = ROOT / "companions/solver/data"
 REGISTRY = json.loads((DATA / "composition.json").read_bytes())
+ALPHA12_REGISTRY = "865ce5e2fa6b83e1f53baeefab0f233f3494113f3f3f8f958d088c25d2bac9f8"
 CAPS = dict(max_nodes=256, max_depth=64, max_attempts=256, construct_work=10**9,
             replay_work=10**9, max_bits=131072, max_request_bytes=64<<20, max_result_bytes=64<<20)
 LABEL = re.compile("[a-z][a-z0-9_-]{0,63}")
@@ -465,7 +466,8 @@ def _verify(req, proof, lean, derive):
         pins = load("check_composition_archived")
         identity = digest(proof)
         archived = ((s["kind"] in IC and identity in pins.PR65)
-                    or (same_registry and identity in pins.ALPHA11))
+                    or (identity in pins.ALPHA11 and proof["registry_sha256"] == ALPHA12_REGISTRY
+                        and digest(json.loads((DATA / "composition-alpha12.json").read_bytes())) == ALPHA12_REGISTRY))
     need(proof["format"]=="encabulator/composition-proof-v1" and proof["request_sha256"]==digest(req)
          and proof["subject_sha256"]==digest(s) and (current or archived)
          and proof["plan_sha256"]==digest(choice),

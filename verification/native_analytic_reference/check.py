@@ -219,26 +219,32 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     check(version("python-flint") == "0.8.0", "use the pinned test wheel")
+    probe = args.probe.resolve(strict=True)
+    checksum = hashlib.sha256(probe.read_bytes()).hexdigest()
+    compiler = subprocess.check_output([str(probe), "--build-rustc"], text=True, timeout=10).strip()
+    releases = [line for line in compiler.splitlines() if line.startswith("release: ")]
+    check(releases == ["release: 1.100.1"], "unexpected probe compiler, rebuild with Rust 1.100.1")
     ctx.prec = 256
     containment_controls()
     test_cases = cases()
-    raw = subprocess.run([str(args.probe.resolve())],
+    raw = subprocess.run([str(probe)],
                          input="".join(c.line() + "\n" for c in test_cases),
                          capture_output=True, encoding="utf-8", timeout=90)
     check(raw.returncode == 0, f"native probe exited {raw.returncode}: {raw.stderr}")
+    check(hashlib.sha256(probe.read_bytes()).hexdigest() == checksum, "probe changed during replay")
     rows = [verify(case, line) for case, line in zip(test_cases, raw.stdout.splitlines(), strict=True)]
     source_files = [ROOT / "profiles/validated-real/src" / name
                     for name in ("literal_ramp.rs", "euler_maclaurin.rs")]
     source_files.extend(HERE / name for name in
-                        ("check.py", "stage.py", "src/main.rs", "Cargo.toml.in", "Cargo.lock", "requirements.txt"))
+                        ("check.py", "stage.py", "build.rs", "src/main.rs", "Cargo.toml.in", "Cargo.lock", "requirements.txt"))
     count = sum(len(row.get("enclosures", {})) for row in rows)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     report = {
         "format": 1, "commit": commit, "source_math_commit": SOURCE, "precision_bits": ctx.prec,
         "python": sys.version, "platform": platform.platform(),
         "python_flint": version("python-flint"), "flint": str(flint.__FLINT_VERSION__),
-        "rustc": subprocess.check_output(["rustc", "+1.85.1", "-Vv"], text=True).strip(),
-        "probe_sha256": hashlib.sha256(args.probe.read_bytes()).hexdigest(),
+        "rustc": compiler,
+        "probe_sha256": checksum,
         "source_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in source_files},
         "accepted": sum(not c.error for c in test_cases), "rejected": sum(bool(c.error) for c in test_cases),

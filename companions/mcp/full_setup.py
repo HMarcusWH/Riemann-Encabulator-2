@@ -63,7 +63,15 @@ def rust_tools(work):
     return env
 
 
+def build_jobs():
+    jobs = os.environ.get("CARGO_BUILD_JOBS", "2")
+    if not (jobs.isascii() and jobs.isdecimal() and len(jobs) <= 3 and 1 <= int(jobs) <= 256):
+        raise SystemExit("CARGO_BUILD_JOBS must be an integer from 1 to 256")
+    return jobs
+
+
 def build(root, dest):
+    jobs = build_jobs()
     if not shutil.which("cc"):
         raise SystemExit("Install a C linker (cc) or use a tested Linux binary bundle.")
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
@@ -71,11 +79,14 @@ def build(root, dest):
         env = rust_tools(work)
 
         def run(*cmd):
-            subprocess.run(cmd, check=True, env=env, cwd=root)
+            try:
+                subprocess.run(cmd, check=True, env=env, cwd=root)
+            except subprocess.CalledProcessError as exc:
+                raise SystemExit(f"Build failed ({exc.returncode}) during {' '.join(map(str, cmd))}") from exc
 
         for module in ("companions/mcp/native", "companions/proof-verifier",
                        "research/accumulation/engine"):
-            run("cargo", "build", "--release", "--jobs", "2", "--locked",
+            run("cargo", "build", "--release", "--jobs", jobs, "--locked",
                 "--manifest-path", module + "/Cargo.toml")
         for exe in ("encabulator-mcp-native", "encabulator-proof-verifier", "accumulate", *COMMANDS):
             shutil.copy2(work / "target/release" / exe, dest / exe)

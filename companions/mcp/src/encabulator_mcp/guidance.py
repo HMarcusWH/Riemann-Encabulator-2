@@ -250,10 +250,22 @@ def lookup(profile, guide):
             detail.update(integral_schur=book[key],
                           interpretation="Read verification.conclusion. Cancellation and original image membership "
                                          "are separate. Transport preserves obstructions without proving vanishing.")
+    elif guide == "linked:J07" and "linked_review" in names:
+        from .solver_composition import ROOT
+        path = ROOT / "companions/solver/examples/linked/J07.json"
+        if not path.is_file():
+            raise ToolFailure(Code.UNAVAILABLE, "Missing installed J07 support example.")
+        args = json.loads(path.read_bytes())
+        q = args["question"]
+        if (q.get("format"), q.get("journey"), q.get("requested_link")) != (
+                "encabulator/linked-question-v2", "J07", "lp_to_support"):
+            raise ToolFailure(Code.REJECTED, "Misdirected J07 support example.")
+        name = "linked_review"
+        detail.update(scope="Feasible signed support. Minimality needs separate exclusion evidence.")
     elif guide in names:
         name, args = guide, deepcopy(example(guide))
     else:
-        if guide.startswith(("composition:", "review:", "condition:")) or guide in {"composition_plan", "composition_solve"}:
+        if guide.startswith(("composition:", "review:", "condition:", "linked:")) or guide in {"composition_plan", "composition_solve"}:
             remedy = "Reconnect with --profile solver-composition."
         elif guide.startswith(("solver:", "shtuka:")) or guide in advertised("full"):
             remedy = "Reconnect with --profile full."

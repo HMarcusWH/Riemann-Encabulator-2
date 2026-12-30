@@ -2948,6 +2948,7 @@
       ]
     },
     "W68": {
+      "selector": "linked:J07",
       "title": "Decode a signed LP into a support witness",
       "family": "09 / Source proofs and linked operations",
       "status": "ready",

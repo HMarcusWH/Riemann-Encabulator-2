@@ -13,17 +13,19 @@ Each native lower endpoint must be at most the reference lower endpoint, and the
 
 ## Reproduce
 
-Use the repository root, an x86-64 glibc Linux host, CPython 3.12.10 and rustup with Rust 1.85.1. The Linux wheel digest is pinned in `requirements.txt`. [Published wheel and checksums](https://pypi.org/project/python-flint/0.8.0/#files)
+Use the repository root, an x86-64 glibc Linux host, CPython 3.12.10 and rustup with Rust 1.100.1. The Linux wheel digest is pinned in `requirements.txt`. [Published wheel and checksums](https://pypi.org/project/python-flint/0.8.0/#files)
 
 ```sh
 profile=verification/native_analytic_reference
 work=$(mktemp -d)
 python3.12 -m venv "$work/venv"
 "$work/venv/bin/python" -m pip install --only-binary=:all: --no-deps --require-hashes -r "$profile/requirements.txt"
-rustup toolchain install 1.85.1 --profile minimal
+rustup toolchain install 1.100.1 --profile minimal
 "$work/venv/bin/python" -B "$profile/stage.py" "$work/probe"
-cargo +1.85.1 build --release --locked --offline --target-dir "$work/target" --manifest-path "$work/probe/Cargo.toml"
+cargo +1.100.1 build --release --locked --offline --target-dir "$work/target" --manifest-path "$work/probe/Cargo.toml"
 "$work/venv/bin/python" -B "$profile/check.py" --probe "$work/target/release/native-analytic-reference-probe" --out "$work/reference.json"
 ```
+
+The probe embeds the compiler identity supplied by Cargo at build time. The comparison checks the release and confirms the binary hash is stable through replay. Older receipts that queried a separate Rust 1.85.1 installation do not establish which compiler produced the binary.
 
 The receipt includes the checkout, source and binary digests, compiler, Python and FLINT versions, precision, fixture pins, native endpoints, directed reference endpoints and typed rejections. CI archives it for each successful run. This comparison covers the six finite literal channels and the real bounded Euler–Maclaurin specialization on the listed cases. Qualification of analytic sources and spectral tail evidence have separate requirements.

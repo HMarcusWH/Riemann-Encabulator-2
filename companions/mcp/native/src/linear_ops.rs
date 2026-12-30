@@ -240,6 +240,11 @@ fn run_inner(op: &str, args: &Value) -> Result<Value, Problem> {
     };
     let budget = work(args)?;
     if op == "check" {
+        for key in ["modulus", "delta", "out", "route"] {
+            if args.get(key).is_some_and(|v| !v.is_null()) {
+                return Err(Problem::invalid(format!("check does not take {key}")));
+            }
+        }
         let certificate = args
             .get("certificate")
             .ok_or_else(|| Problem::invalid("missing certificate"))?;
