@@ -33,3 +33,9 @@ The product spans `[-4, 8]`. The interval containing zero has no bounded recipro
 An enclosure records what the input bounds establish. Refine the bounds before asking for a decision they cannot settle.
 
 [Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points)
+
+## Reading finite power-sum endpoints
+
+`replay_euler_maclaurin` accepts integer exponents 2 through 6 and reduced cutoffs from 1 through 16 with denominator at most 256. At an integer the partial sum includes that integer. The verifier combines the tail before adding it to the partial sum and cancels common factors before forming endpoint products. At exponent 6 and cutoff 2835/256 the exact result now fits.
+
+Callers matching `EulerMaclaurinError` should handle the new `EndpointOutOfRange` variant. It means a reduced zeta endpoint exceeds the signed 128-bit representation. `Arithmetic` covers an arithmetic error in another step. Neither error supplies an enclosure. The fixed-width type, evidence bytes and source pins are unchanged.

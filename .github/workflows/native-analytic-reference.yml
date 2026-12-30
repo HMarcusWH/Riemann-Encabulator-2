@@ -50,8 +50,19 @@ jobs:
           python -B verification/native_analytic_reference/check.py \
             --probe "$RUNNER_TEMP/arb-probe/release/native-analytic-reference-probe" \
             --out "$RUNNER_TEMP/native-analytic-reference.json"
+          python -B verification/native_analytic_reference/grid.py \
+            --probe "$RUNNER_TEMP/arb-probe/release/native-analytic-reference-probe" \
+            --out "$RUNNER_TEMP/native-analytic-grid.json"
+          git archive --format=tar.gz -o "$RUNNER_TEMP/native-analytic-source.tar.gz" HEAD \
+            Cargo.toml Cargo.lock src profiles/validated-real verification/native_analytic_reference
+          (cd "$RUNNER_TEMP" && sha256sum native-analytic-source.tar.gz \
+              native-analytic-reference.json native-analytic-grid.json > native-analytic.sha256)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: native-analytic-reference-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native-analytic-reference.json
+          path: |
+            ${{ runner.temp }}/native-analytic-reference.json
+            ${{ runner.temp }}/native-analytic-grid.json
+            ${{ runner.temp }}/native-analytic-source.tar.gz
+            ${{ runner.temp }}/native-analytic.sha256
           if-no-files-found: error

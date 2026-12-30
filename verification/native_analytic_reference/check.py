@@ -236,7 +236,11 @@ def main():
     source_files = [ROOT / "profiles/validated-real/src" / name
                     for name in ("literal_ramp.rs", "euler_maclaurin.rs")]
     source_files.extend(HERE / name for name in
-                        ("check.py", "stage.py", "build.rs", "src/main.rs", "Cargo.toml.in", "Cargo.lock", "requirements.txt"))
+                        ("check.py", "grid.py", "cutoffs.py", "stage.py", "build.rs", "src/main.rs", "Cargo.toml.in", "Cargo.lock", "requirements.txt"))
+    source_files.extend(ROOT / name for name in
+                        ("Cargo.toml", "profiles/validated-real/Cargo.toml",
+                         "profiles/validated-real/src/lib.rs", "src/wide.rs",
+                         "src/arithmetic/rational128.rs"))
     count = sum(len(row.get("enclosures", {})) for row in rows)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     report = {

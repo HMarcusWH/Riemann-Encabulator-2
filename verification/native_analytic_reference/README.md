@@ -29,3 +29,27 @@ cargo +1.100.1 build --release --locked --offline --target-dir "$work/target" --
 The probe embeds the compiler identity supplied by Cargo at build time. The comparison checks the release and confirms the binary hash is stable through replay. Older receipts that queried a separate Rust 1.85.1 installation do not establish which compiler produced the binary.
 
 The receipt includes the checkout, source and binary digests, compiler, Python and FLINT versions, precision, fixture pins, native endpoints, directed reference endpoints and typed rejections. CI archives it for each successful run. This comparison covers the six finite literal channels and the real bounded Euler–Maclaurin specialization on the listed cases. Qualification of analytic sources and spectral tail evidence have separate requirements.
+
+## Bounded arithmetic audit
+
+The original 102 positive calls yield 612 interval checks. Both before and after the endpoint change the 14 negative calls must return the designated errors. A Rust 1.85.1 build is a compatibility check only. To exercise the provenance guard, build a second probe with Cargo 1.85.1 into a fresh target and pass that path to `check.py` from the 1.100.1 environment. It must reject the old build before processing any cases.
+
+```sh
+probe="$work/target/release/native-analytic-reference-probe"
+"$work/venv/bin/python" -B "$profile/grid.py" --probe "$probe" --out "$work/grid.json"
+"$work/venv/bin/python" -B "$profile/cutoffs.py" --probe "$probe" --out "$work/cutoffs.json"
+```
+
+The CI grid checks every exponent 2–6 at each multiple of 1/256 from 1 to 16. Exact fractions give the twelve endpoints, then Arb verifies containment. It also checks 2,205 compact exponential examples. The grid for the previous arithmetic (`--baseline` on a probe using the old arithmetic with the compiler stamp) has 15,371 successful Euler calls. At exponent 6 and cutoff 2835/256 the old computation overflowed before cancellation. The current computation returns all six intervals and preserves the exact earlier outputs. For the other 3,833 refusals an independent reduced numerator or denominator exceeds the public type. The current code returns `EndpointOutOfRange` in those cases. The offline cutoff audit enumerates all reduced denominators through 256 and checks endpoint equality or the precise range refusal. No floating-point fallback or unbounded public result is involved.
+
+CI uploads the reference, the grid, a source archive and their checksums together. The standard receipt records its own source hashes. A current run cannot establish the compiler used for historical receipts.
+
+| Exponent | Exact endpoints returned | Reduced endpoint outside the type |
+| --- | ---: | ---: |
+| 2 | 299,221 | 0 |
+| 3 | 299,221 | 0 |
+| 4 | 255,693 | 43,528 |
+| 5 | 195,251 | 103,970 |
+| 6 | 145,634 | 153,587 |
+
+These counts come from a Windows x86-64 consumer built with Rust 1.100.1. All 1,496,105 comparisons with exact fractions agreed. The full-domain sweep tests representability. Arb comparisons use the separate bounded grid.
