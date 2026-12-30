@@ -5,8 +5,25 @@ use riemann_encabulator_arbitrary_precision::secant::action;
 use std::time::Instant;
 
 fn main() {
-    let rows = std::env::args().any(|a| a == "--rows");
-    for size in [257, 1025, 4097, 34423] {
+    let mut args = std::env::args().skip(1);
+    let mut rows = false;
+    let mut repeats = 1u32;
+    let mut selected = None;
+    const SIZES: [i64; 4] = [257, 1025, 4097, 34423];
+    while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--rows" => rows = true,
+            "--repeat" => repeats = args.next().expect("count").parse().expect("count"),
+            "--size" => selected = Some(args.next().expect("size").parse::<i64>().expect("size")),
+            _ => panic!("unknown option"),
+        }
+    }
+    assert!((1..=31).contains(&repeats));
+    assert!(selected.is_none_or(|n| SIZES.contains(&n)));
+    for size in SIZES {
+        if selected.is_some_and(|n| n != size) {
+            continue;
+        }
         let start = Instant::now();
         let k: i64 = size / 2;
         let xs = -k..=k;
@@ -19,41 +36,64 @@ fn main() {
         let power = |order| xs.clone().zip(&v).map(|(i, x)| i.pow(order) * x).sum::<Z>();
         let (s0, s1, s2) = (power(0), power(1), power(2));
         let setup = start.elapsed();
-        let run = Instant::now();
-        let r = action(&d, &p, &v, 128, 65536, 1_000_000_000).unwrap();
-        let elapsed = run.elapsed();
-        let review = Instant::now();
-        let unit = Z::one() << 128usize;
-        let mut bad = 0;
-        let mut worst = Z::zero();
-        for (j, i) in xs.clone().enumerate() {
-            let exact = (i * i + 3) * &s0 + i * &s1 + &s2 + &v[j];
-            if size == 257 {
-                let dense = xs
-                    .clone()
-                    .zip(&v)
-                    .map(|(l, x)| (i * i + i * l + l * l + 3 + i64::from(i == l)) * x)
-                    .sum::<Z>();
-                assert_eq!(dense, exact);
+        let mut reference = None;
+        for iteration in 0..repeats {
+            let run = Instant::now();
+            let r = action(&d, &p, &v, 128, 65536, 1_000_000_000).unwrap();
+            let elapsed = run.elapsed();
+            let review = Instant::now();
+            let unit = Z::one() << 128usize;
+            let mut bad = 0;
+            let mut worst = Z::zero();
+            for (j, i) in xs.clone().enumerate() {
+                let exact = (i * i + 3) * &s0 + i * &s1 + &s2 + &v[j];
+                if size == 257 {
+                    let dense = xs
+                        .clone()
+                        .zip(&v)
+                        .map(|(l, x)| (i * i + i * l + l * l + 3 + i64::from(i == l)) * x)
+                        .sum::<Z>();
+                    assert_eq!(dense, exact);
+                }
+                assert!(
+                    (&r.center[j] - &unit * &exact).abs() <= r.radius[j] && &r.radius[j] * 2 < unit
+                );
+                if (&unit * &d[j] * &v[j] * 2i32 - &r.center[j] - &unit * &exact).abs()
+                    > r.radius[j]
+                {
+                    bad += 1;
+                }
+                worst = worst.max(r.radius[j].clone());
+                if rows && iteration == 0 {
+                    println!("{i} {exact} {} {}", r.center[j], r.radius[j]);
+                }
             }
-            assert!(
-                (&r.center[j] - &unit * &exact).abs() <= r.radius[j] && &r.radius[j] * 2 < unit
+            assert_eq!(bad, size);
+            let checked = review.elapsed();
+            if let Some(first) = &reference {
+                assert_eq!(first, &r);
+            }
+            println!(
+                "CHECKED {size} {} {} {} {} {bad} {worst}",
+                setup.as_nanos(),
+                elapsed.as_nanos(),
+                checked.as_nanos(),
+                r.work
             );
-            if (&unit * &d[j] * &v[j] * 2i32 - &r.center[j] - &unit * &exact).abs() > r.radius[j] {
-                bad += 1;
-            }
-            worst = worst.max(r.radius[j].clone());
-            if rows {
-                println!("{i} {exact} {} {}", r.center[j], r.radius[j]);
+            if iteration == 0 {
+                let max_bits = r.center.iter().chain(&r.radius).map(Z::bits).max().unwrap();
+                let input_bits = d.iter().chain(&v).chain(&p).map(Z::bits).max().unwrap();
+                let vector_bytes = (d.capacity()
+                    + v.capacity()
+                    + p.capacity()
+                    + r.center.capacity()
+                    + r.radius.capacity())
+                    * std::mem::size_of::<Z>();
+                if repeats > 1 {
+                    println!("LAYOUT {size} {input_bits} {max_bits} {vector_bytes}");
+                }
+                reference = Some(r);
             }
         }
-        assert_eq!(bad, size);
-        println!(
-            "CHECKED {size} {} {} {} {} {bad} {worst}",
-            setup.as_nanos(),
-            elapsed.as_nanos(),
-            review.elapsed().as_nanos(),
-            r.work
-        );
     }
 }
