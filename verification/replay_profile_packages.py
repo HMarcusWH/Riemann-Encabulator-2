@@ -225,7 +225,8 @@ def check_consumer_pins(version, root=ROOT):
     mcp_components = (*PROFILES, "analytic-core", *COMPANIONS.values())
     for path, names in [
         ("companions/discovery/native/Cargo.lock", [FAMILY, FAMILY + "-finite-combinatorics"]),
-        ("companions/solver/Cargo.lock", [FAMILY, FAMILY + "-arbitrary-precision"]),
+        ("companions/solver/Cargo.lock", [FAMILY, FAMILY + "-arbitrary-precision",
+                                         FAMILY + "-exact-complex", FAMILY + "-validated-real"]),
         ("companions/mcp/native/Cargo.lock", [FAMILY] + [FAMILY + "-" + slug for slug in mcp_components]),
         ("verification/native_analytic_reference/Cargo.lock", [FAMILY, FAMILY + "-validated-real"]),
     ]:
