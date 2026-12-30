@@ -1,0 +1,65 @@
+{
+  "revision": "d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b",
+  "tag": "v2.0.0-alpha.13",
+  "publisher": 52857948288,
+  "crates": {
+    "riemann-encabulator-2": "12199eda5518209565d8f47e7e25f8be857ae308309f0de25d620fa64eea5523",
+    "riemann-encabulator-2-accumulation": "dfdc688806358efcfee3cf2165577fae2a87f1591d5776bb66ad660dc74a0d60",
+    "riemann-encabulator-2-analytic-core": "ac4bb17a2e7ca6de3f0bbf883edecc931e425dedc05f21cba3fcca543411a1d3",
+    "riemann-encabulator-2-arbitrary-precision": "fe3ab698a5edc19d6de26195fc0ea86854de8f25c6caf9f65c0b1424ee5c0257",
+    "riemann-encabulator-2-discovery": "99d92f8a65881fd63879c12b3266f923028e7f4d278e95e831287f7f9caa460f",
+    "riemann-encabulator-2-exact-complex": "6b221a04a2a13cab98768278f5d074cbd4b037d4d190a3e040026d4f24ec9abc",
+    "riemann-encabulator-2-finite-combinatorics": "312bba7f4d853bfc5d6bfaa1bed272367c30720a714f2b38388c0d82b041d233",
+    "riemann-encabulator-2-integer-lattice": "8ddae724eb30acc88a02852521504750890bfe6893438ba34eb87bbf0992fbcf",
+    "riemann-encabulator-2-multivariate": "7b434111844c9abfc5944f65742f7f9b3cfa4be648249a9c9b15dd785f3f4f0d",
+    "riemann-encabulator-2-proof-verifier": "5b9ecb529700c1b65a3800cfca198fa3507452c800faf1adfdca2052e756d806",
+    "riemann-encabulator-2-theorems": "6ac6fc0724d881f2b5de3951ac705c270798ee2ce55016e0ef4251f02a8f580f",
+    "riemann-encabulator-2-validated-real": "903d6aed458e693066915a19e6f5c996eefd2272310184ae3f1534bda0cd2d91"
+  },
+  "downloads": [
+    {
+      "name": "encabulator-full-linux-x86_64-0.11.0.zip",
+      "digest": "sha256:b61a791b15ba3c6e81fe51fea61ca7862bcd03dec28c3fcd16a5a392056b9d75",
+      "size": 29365405,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/encabulator-full-linux-x86_64-0.11.0.zip"
+    },
+    {
+      "name": "encabulator-mcp-0.11.0.zip",
+      "digest": "sha256:8129a25ad8b859b28c4886156970b482a41da4e05e2c3edec165335609512494",
+      "size": 3709457,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/encabulator-mcp-0.11.0.zip"
+    },
+    {
+      "name": "riemann_encabulator_mcp-0.11.0-py3-none-any.whl",
+      "digest": "sha256:4e1394d15ef5c6891e2406f315d7e585c94f1bd9016225201f27aaeeaacac63e",
+      "size": 2024426,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/riemann_encabulator_mcp-0.11.0-py3-none-any.whl"
+    },
+    {
+      "name": "riemann_encabulator_mcp-0.11.0.tar.gz",
+      "digest": "sha256:e0718b62d340d4fa58b4276575854a18f634d5b302dfe07fa825ad0f21a3d031",
+      "size": 1775679,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/riemann_encabulator_mcp-0.11.0.tar.gz"
+    },
+    {
+      "name": "SHA256SUMS",
+      "digest": "sha256:4bfa9ef4eb06fc21dc938d8397be3b525d3b3dfb8eff4dd8d569862f74ba6dbc",
+      "size": 587,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/SHA256SUMS"
+    },
+    {
+      "name": "solver-sdk.zip",
+      "digest": "sha256:56f7e519f7437fd5ce4e76eee28fad79c34ce5bda25d1f4d00e397395fa8c8a4",
+      "size": 1029099,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/solver-sdk.zip"
+    },
+    {
+      "name": "solver-sdk.zip.sha256",
+      "digest": "sha256:a6029ecc643619acb365c247c815421d1125821836cc9e671e84cc6096dd2d42",
+      "size": 81,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.13/solver-sdk.zip.sha256"
+    }
+  ],
+  "independent_e6": "PENDING",
+  "public_install_verification": 52858657268
+}
