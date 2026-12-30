@@ -1,6 +1,6 @@
 # Validated real intervals
 
-[crates.io · 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.13) · [API](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.13/riemann_encabulator_validated_real/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/profiles/validated-real/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.13) · [API](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.13/riemann_encabulator_validated_real/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/profiles/validated-real/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
 
 Enclose real calculations in exact rational intervals. Bound elementary functions and verify selected systems and integrals.
 
@@ -32,7 +32,7 @@ The product spans `[-4, 8]`. The interval containing zero has no bounded recipro
 
 An enclosure records what the input bounds establish. Refine the bounds before asking for a decision they cannot settle.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.13) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.13) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points)
 
 ## Reading finite power-sum endpoints
 

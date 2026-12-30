@@ -2,7 +2,7 @@
 
 **Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.13/riemann_encabulator_integer_lattice/).
 
@@ -588,7 +588,7 @@ separate contract.
 
 ## Verification
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked
@@ -620,7 +620,7 @@ subtraction inverts every addition.
 
 For host timings of these operations, including the cost above the 64-bit
 boundary, see the [factor-free modular
-benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#factor-free-modular-algebra).
+benchmark](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#factor-free-modular-algebra).
 
 ```bash
 cargo +1.100.1 run --offline --locked --manifest-path profiles/integer-lattice/Cargo.toml --example lattice_benchmark -- --smoke
