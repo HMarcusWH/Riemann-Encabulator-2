@@ -1,6 +1,6 @@
 # Build the core and replay an exact proof
 
-**Source candidate · Rust 2.0.0-alpha.12 and MCP 0.10.0.** Build from one commit. Use registry pins and tag commands after publication. Follow the [candidate checks](ALPHA12_RELEASE_CHECKLIST.md). The [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) pairs Rust alpha.11 with MCP 0.9.0.
+**[Rust 2.0.0-alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12)** · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads) · [Release checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha12-release-evidence)
 
 Start from an empty directory for the walkthrough. The first example checks a fraction. The next one changes the goal under an otherwise identical proof so you can see exactly what the verifier accepts. Keep the same shell open for steps 2 and 3.
 
@@ -111,14 +111,14 @@ Expect `1/2 + 1/3 = 5/6`. The [example](../examples/rational_arithmetic.rs) also
 
 ### Select the twelve-package revision
 
-For the [alpha.12 guide revision](ALPHA12.md), select this exact revision in the clone above. If you already have the reviewed candidate checked out, skip both selection blocks.
+For the [alpha.12 release](ALPHA12.md), select this exact revision in the clone above. If you already have this commit checked out, skip both selection blocks.
 
 ~~~sh
-git fetch origin b8695f0f80224e29d7a28995f56e26c64f0dea01
-git checkout --detach b8695f0f80224e29d7a28995f56e26c64f0dea01
+git fetch origin 9f10857a158088fe0bf6ec92f1fdf58dbdb9749c
+git checkout --detach 9f10857a158088fe0bf6ec92f1fdf58dbdb9749c
 ~~~
 
-After publication, use the matching release tag in place of the candidate revision.
+You can also select the same commit by tag.
 
 ```sh
 git fetch origin tag v2.0.0-alpha.12

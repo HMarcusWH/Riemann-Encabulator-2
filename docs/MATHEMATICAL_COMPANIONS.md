@@ -1,6 +1,6 @@
 # Learn a recurrence and reuse it on another problem
 
-**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
+**Rust 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
 Suppose you know that one component of a signal doubles at each step. Can you use that knowledge to explain the sequence **2, 5, 13, 35, 97, 275**?
 

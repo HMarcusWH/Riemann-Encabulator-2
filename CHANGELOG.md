@@ -1,15 +1,17 @@
 # Changelog
 
-[Prepare alpha.12 and MCP 0.10.0 from source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12.md) · [Candidate benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/verification/measurements/alpha12/README.md) · [Previous published downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
+[Alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/verification/measurements/alpha12/README.md) · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
 
-The previous [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) pairs twelve Rust packages with MCP 0.8.0. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
+The [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) pairs twelve Rust packages with MCP 0.8.0. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 
-## Candidate for 2.0.0-alpha.12 and MCP 0.10.0
+## 2.0.0-alpha.12 and MCP 0.10.0 · 30 December 2026
+
+[Tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.12) · [Release commit `9f10857a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c) · [Release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha12-release-evidence)
 
 - The [finite shtuka workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRATED-48.md) brings 50 operations to the default, solver and solver-composition profiles. It connects condition discovery, Boardman checks and Schur compression with independent replay.
 - Operation guides distinguish finite evaluation from composed review. Errors keep the requested proof scope, expose applicable offline commands and never trigger an automatic retry.
 - All seven MCP profiles share bounded completions. Partial modern metadata fails before dispatch, including on an initialized legacy connection.
-- The [twelve Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/verification/release-packages-alpha12.json) use exact matching pins. Follow the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/ALPHA12_RELEASE_CHECKLIST.md) before publishing.
+- The [twelve Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/verification/release-packages-alpha12.json) use exact matching pins. Follow the [release checklist](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/ALPHA12_RELEASE_CHECKLIST.md) before publishing.
 
 ## 2.0.0-alpha.11 and MCP 0.9.0 · 29 December 2026
 

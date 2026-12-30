@@ -1,6 +1,6 @@
 # Use the optional Rust profiles
 
-**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
+**Rust 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
 Choose one of six Rust profiles for Riemann Encabulator 2.0.0-alpha.12. Each has a separate [Cargo package name and Rust import](API.md#rust-packages-and-entry-points). The first five profiles use `no_std` and fixed-capacity arithmetic. Arbitrary precision uses heap allocation and explicit limits.
 

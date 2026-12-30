@@ -1,6 +1,6 @@
-# Release candidate for Rust 2.0.0-alpha.12 and MCP 0.10.0
+# Release checklist for Rust 2.0.0-alpha.12 and MCP 0.10.0
 
-Build the [twelve packages](../verification/release-packages-alpha12.json), the private native worker and the MCP distribution from one commit. Keep the candidate separate from the [published alpha.11 downloads](RELEASE_STATUS.md#alpha11-release-evidence). The source contains the [integrated finite calculations](INTEGRATED-48.md). The published MCP 0.9.0 binary predates them.
+[Published downloads](RELEASE_STATUS.md#published-downloads) · [Release evidence](RELEASE_STATUS.md#alpha12-release-evidence). Reproduce the [twelve packages](../verification/release-packages-alpha12.json), the private native worker and the MCP distribution from the same commit. The [integrated finite calculations](INTEGRATED-48.md) require MCP 0.10.0.
 
 ## Test the installed client path
 

@@ -4,13 +4,13 @@ The bounded Rust core supplies exact arithmetic and mathematical
 primitives. The optional profiles and proof tools use explicit resource limits
 for their own inputs, arithmetic and aggregate work. Start with the
 [bounded-core selection](../verification/epochs/production-selection.json) for the
-proposed production package and the [release status](RELEASE_STATUS.md) for
-admission. The [end-to-end guide](END_TO_END.md) includes the build, replay and
+released core package and the [release status](RELEASE_STATUS.md) for
+verification results. The [end-to-end guide](END_TO_END.md) includes the build, replay and
 packaging commands for consumers and the handoff to independent reviewers.
 
 ## Current release boundary
 
-The [alpha.12 candidate](ALPHA12.md) includes twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
+The [alpha.12 release](ALPHA12.md) includes twelve Rust packages. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
 
 For current source, [review a case](RESEARCH_METHODS.md#does-the-evidence-answer-the-question), [transfer a law](../companions/mcp/PLANNER.md), or [recover interrupted work](../companions/discovery/CASES.md#recover-incomplete-work). The [audit](../verification/end-to-end-audit.md) tests these workflows across the source tree and installed tools. The [release record](RELEASE_STATUS.md) identifies which code users receive through Cargo.
 

@@ -1,23 +1,23 @@
-# Alpha.12 from source
+# Install and check alpha.12
 
-Rust **2.0.0-alpha.12** and **MCP 0.10.0** are release candidates. Use the same revision for the source, wheel, native executables and proof verifier. The [published alpha.11 downloads](RELEASE_STATUS.md#published-downloads) support earlier workflows. They lack the `shtuka` tool.
+**[Rust 2.0.0-alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12)** · [Rust packages](GETTING_STARTED.md#install-from-cratesio) · [Linux bundle](../companions/mcp/README.md#use-the-tested-linux-bundle) · [Python wheel](../companions/mcp/README.md#install-the-wheel) · [Checksums](RELEASE_STATUS.md#published-downloads)
 
 ## Select the source
 
-In a new directory, fetch the [guide revision](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/b8695f0f80224e29d7a28995f56e26c64f0dea01) of the [candidate PR](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/77). To try a later candidate, replace both hashes with the same reviewed commit. Record the commit and tree below.
+The [release commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c) is the merge of [PR #77](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/77). The tag `v2.0.0-alpha.12` identifies the same revision. Check the commit and tree against [the release evidence](RELEASE_STATUS.md#alpha12-release-evidence).
 
 ~~~sh
 git clone --branch main https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
-git fetch origin b8695f0f80224e29d7a28995f56e26c64f0dea01
-git checkout --detach b8695f0f80224e29d7a28995f56e26c64f0dea01
+git fetch origin 9f10857a158088fe0bf6ec92f1fdf58dbdb9749c
+git checkout --detach 9f10857a158088fe0bf6ec92f1fdf58dbdb9749c
 git rev-parse HEAD 'HEAD^{tree}'
 python3 -B verification/replay_profile_packages.py --check-manifest
 ~~~
 
 Expect twelve matching manifests and lockfiles. The [package map](API.md#rust-packages-and-entry-points) covers the core, six profiles and five companions. The [native solver](../companions/solver/README.md) is a private consumer. Installing the core alone gives you the bounded operations.
 
-## Try Rust before publication
+## Try Rust from source
 
 Install [Rust and a host linker](GETTING_STARTED.md#prerequisites). From the repository root, run the dependency-free example and the two commands. The companion builds may download locked dependencies.
 
@@ -27,7 +27,7 @@ cargo +1.100.1 run --locked --manifest-path companions/analytic-core/Cargo.toml 
 cargo +1.100.1 run --locked --manifest-path companions/proof-verifier/Cargo.toml -- optimum-policy
 ~~~
 
-Look for `5/6`, `999900` and the two optimum policy rules. For a separate application use [local path dependencies](GETTING_STARTED.md#install-from-a-local-checkout). After publication switch direct dependencies together to `=2.0.0-alpha.12`, resolve the lockfile and [compare the verifier identity](RELEASE_STATUS.md#upgrading-a-rust-application).
+Look for `5/6`, `999900` and the two optimum policy rules. For a separate application use [local path dependencies](GETTING_STARTED.md#install-from-a-local-checkout). For crates.io, pin direct dependencies together to `=2.0.0-alpha.12`, resolve the lockfile and [compare the verifier identity](RELEASE_STATUS.md#upgrading-a-rust-application).
 
 ## Check a compressed tower
 
@@ -60,3 +60,17 @@ The [finite catalogue](../research/kits/shtuka/KIT.md#run-through-mcp) covers 50
 | A batch is partial | Read each item and preserve its original index. Retry only the indicated items and inspect unresolved rows separately. |
 
 [Recovery reference](../companions/mcp/README.md#exact-alternatives-after-a-tool-error) · [Measurements and reproduction](../verification/measurements/alpha12/README.md) · [Release checklist](ALPHA12_RELEASE_CHECKLIST.md) · [Publication status](RELEASE_STATUS.md)
+
+## External Rust client
+
+Download [solver-sdk.zip](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/solver-sdk.zip) and its [checksum](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/solver-sdk.zip.sha256). The SDK includes the Rust solver, a sample application and the F2 request. Install the [Python wheel](../companions/mcp/README.md#install-the-wheel) in a separate directory for the reviewer. Set `reviewer` to the absolute path of that environment's Python and `lean` to the absolute path of Lean 4.37.1. From the download directory run the following commands on Linux.
+
+~~~sh
+sha256sum -c solver-sdk.zip.sha256
+unzip solver-sdk.zip -d solver-sdk
+cd solver-sdk/application
+cargo +1.100.1 fetch --locked
+cargo +1.100.1 run --release --locked --offline -- "$reviewer" "$lean"
+~~~
+
+The application verifies F2 in Lean and replays the same receipt. [Public verification](RELEASE_STATUS.md#alpha12-release-evidence)
