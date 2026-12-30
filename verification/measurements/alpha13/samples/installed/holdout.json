@@ -1,0 +1,59 @@
+{
+  "corpus_sha256": "b32b94c03aa780e010044f15a3b9b5556240a6f87a78da63d57e53a6991969e3",
+  "count": 72,
+  "protocol_sha256": "2cd4f270efa908effa55ae586fd9af8286847853a0aad9630312b0904947d8e7",
+  "regressions": [],
+  "routes": {
+    "direct": 33,
+    "open": 9,
+    "private_pivots": 12
+  },
+  "scores": {
+    "both_decided": 36,
+    "both_refused": 27,
+    "construct_delta": 1115,
+    "construct_more": 12,
+    "construct_same": 24,
+    "proof_bytes_delta": -1697,
+    "proof_bytes_less": 3,
+    "proof_bytes_same": 33,
+    "regressions": 0,
+    "total_replay_delta": 213,
+    "total_replay_more": 3,
+    "total_replay_same": 33,
+    "wins": 9
+  },
+  "totals": {
+    "adaptive": {
+      "attempts": 84,
+      "construct": 143473,
+      "decided": 45,
+      "independent_replay": 5396,
+      "native_replay": 4674,
+      "proof_bytes": 59938,
+      "refused": 27,
+      "total_replay": 10070
+    },
+    "solve": {
+      "attempts": 72,
+      "construct": 141569,
+      "decided": 36,
+      "independent_replay": 4538,
+      "native_replay": 3726,
+      "proof_bytes": 50630,
+      "refused": 36,
+      "total_replay": 8264
+    }
+  },
+  "wins": [
+    "private/5/sparse",
+    "contradiction/5/sparse",
+    "wide_direct/5/sparse",
+    "private/8/sparse",
+    "contradiction/8/sparse",
+    "wide_direct/8/sparse",
+    "private/13/sparse",
+    "contradiction/13/sparse",
+    "wide_direct/13/sparse"
+  ]
+}

@@ -4,6 +4,7 @@ from fractions import Fraction as Q
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import shutil
@@ -13,11 +14,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 QA = ROOT / 'qa/integration'
-FILTER_RECEIPTS = QA / 'filter/alpha12-receipts.json'
+FILTER_RECEIPTS = QA / 'filter/alpha13-receipts.json'
 D = ROOT / 'companions/discovery'
 V = ROOT / 'verification'
 PY = [sys.executable, '-B']
-HOSTS = ('ubuntu-latest', 'macos-15-intel', 'windows-latest')
+HOSTS = ('ubuntu-latest', 'macos-15', 'windows-latest')
+MACHINES = dict(zip(HOSTS, ('x86_64', 'arm64', 'AMD64'), strict=True))
 SHARDS = ('quick', 'finite', 'spectral', 'delivery')
 LANES = [(s, h) for s in SHARDS for h in (HOSTS if s == 'quick' else HOSTS[:1])]
 SPECTRAL = dict(widthPass=164, widthFail=76, compact=1113, raw=10,
@@ -318,7 +320,7 @@ def check_delivery(d, archive=None):
 
 
 def lane(shard, host, detail, candidate, tree, run, attempt, head):
-    return dict(shard=shard, host=host, candidate=candidate, tree=tree, run=run, attempt=attempt, head=head,
+    return dict(shard=shard, host=host, machine=MACHINES.get(host, 'local'), candidate=candidate, tree=tree, run=run, attempt=attempt, head=head,
                 manifest=digest(QA / 'manifest.json'), status='success', detail=detail,
                 cases=[dict(id=i, status='passed') for i in required(shard)])
 
@@ -343,7 +345,7 @@ def packages(staging, candidate):
     require(summary['format'] == 'encabulator-profile-package-reconciliation-v1' and
             summary['status'] == 'technical-preview' and summary['commit'] == candidate and
             summary['hosts'] == sorted(HOSTS), 'invalid staging summary')
-    spec = read(V / 'release-packages-alpha12.json')
+    spec = read(V / 'release-packages-alpha13.json')
     names = {p['name'] for p in spec['packages']}
     entries = {p['name']: p for p in summary['archives']}
     require(len(entries) == len(summary['archives']) == 12 and names == entries.keys(), 'archive coverage')
@@ -417,6 +419,9 @@ def main():
             validate_candidate(data, candidate, tree, staging, run, attempt)
         print('Reconciled', len(paths), 'lanes for', candidate, data['status'])
     else:
+        if args.host != 'local':
+            require(args.host in MACHINES and platform.machine() == MACHINES[args.host],
+                    'unexpected research host architecture')
         results = []
         for shard in SHARDS if args.full else [args.shard or 'quick']:
             with tempfile.TemporaryDirectory() as name:

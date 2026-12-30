@@ -1,0 +1,27 @@
+[
+  [
+    "incremental=false, rank_grid=64.3995ms, rank_calls=256, checked_peak_bits=1, work=868340",
+    "incremental=true, rank_grid=35.5707ms, rank_calls=0, checked_peak_bits=6, work=30684",
+    "test homological::flag_ranks::tests::measure_rank_grid ... ok"
+  ],
+  [
+    "incremental=false, rank_grid=68.0366ms, rank_calls=256, checked_peak_bits=1, work=868340",
+    "incremental=true, rank_grid=29.9935ms, rank_calls=0, checked_peak_bits=6, work=30684",
+    "test homological::flag_ranks::tests::measure_rank_grid ... ok"
+  ],
+  [
+    "incremental=false, rank_grid=78.0811ms, rank_calls=256, checked_peak_bits=1, work=868340",
+    "incremental=true, rank_grid=50.6095ms, rank_calls=0, checked_peak_bits=6, work=30684",
+    "test homological::flag_ranks::tests::measure_rank_grid ... ok"
+  ],
+  [
+    "incremental=false, rank_grid=74.7226ms, rank_calls=256, checked_peak_bits=1, work=868340",
+    "incremental=true, rank_grid=39.086ms, rank_calls=0, checked_peak_bits=6, work=30684",
+    "test homological::flag_ranks::tests::measure_rank_grid ... ok"
+  ],
+  [
+    "incremental=false, rank_grid=73.9512ms, rank_calls=256, checked_peak_bits=1, work=868340",
+    "incremental=true, rank_grid=39.6722ms, rank_calls=0, checked_peak_bits=6, work=30684",
+    "test homological::flag_ranks::tests::measure_rank_grid ... ok"
+  ]
+]

@@ -91,7 +91,7 @@ fn rank_cannot_be_forged_after_construction() {
 
 #[test]
 fn wire_and_dispatch_reject_ambiguous_values() {
-    assert_eq!(catalogue()["route_count"], 54);
+    assert_eq!(catalogue()["route_count"], 70);
     for v in [
         r#"{"a":1,"\u0061":0}"#,
         "[1.0]",

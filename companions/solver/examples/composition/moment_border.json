@@ -1,0 +1,70 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "moment_border",
+      "version": 1,
+      "data": {
+        "nodes": [
+          "1",
+          "2",
+          "4"
+        ],
+        "masses": [
+          "1",
+          "2",
+          "1"
+        ],
+        "probe": [
+          "2",
+          "-3",
+          "2"
+        ],
+        "change": "1",
+        "kernel": "product_square",
+        "allowance": "1/1000"
+      },
+      "target": {
+        "field": "compatible",
+        "relation": "eq",
+        "value": false
+      }
+    }
+  },
+  "objective": {
+    "predicate": "moment_border_decision",
+    "scope": "finite_atomic_quadratic",
+    "quantifiers": [
+      "one_measure",
+      "all_basis_pairs",
+      "one_border"
+    ],
+    "required_rule": "moment_border_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_canonical_response",
+      "a13_moment_gram",
+      "a13_product_kernel",
+      "calc_energy_moment",
+      "calc_spectral_flow",
+      "calc_structured_operator",
+      "moment_border_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

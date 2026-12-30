@@ -1,0 +1,28 @@
+import Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness
+import Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram
+import Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra
+
+#check Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor
+#print axioms Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor
+#check Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad
+#print axioms Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad
+#check Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover
+#check Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath
+#check Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value
+#check Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover
+#check Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath
+#check Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross
+#check Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.determinant_nonneg
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.determinant_nonneg
+#check Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy
+#check Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.ordered_minors
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.ordered_minors
+#check Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.signed_energy
+#print axioms Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.signed_energy

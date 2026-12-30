@@ -1,0 +1,58 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "green_budget",
+      "version": 1,
+      "data": {
+        "level": 5,
+        "order": 1,
+        "energy": "full",
+        "method": "projected_cells",
+        "epsilon": "1/4",
+        "background": "local-short"
+      },
+      "target": {
+        "field": "upper",
+        "relation": "le",
+        "value": "3/2"
+      }
+    }
+  },
+  "objective": {
+    "predicate": "long_quotient_upper",
+    "scope": "finite_green_budget",
+    "quantifiers": [
+      "given_order",
+      "one_window",
+      "whole_horizon"
+    ],
+    "required_rule": "green_budget_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_short_proof",
+      "calc_energy_literal_window",
+      "calc_green_quotient",
+      "calc_scale_certify",
+      "calc_tail_bound",
+      "calc_witness_synchronize",
+      "green_budget_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

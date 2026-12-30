@@ -1,0 +1,365 @@
+{
+  "fresh": {
+    "distinct_laws": 400,
+    "laws_seen_before": 0
+  },
+  "panels": {
+    "fresh_a": {
+      "after_sha256": "bee055e9b0035f37bddc729595caeabc18c546960ba5e41b4cc258dd7b42d957",
+      "arms": {
+        "BM": {
+          "construct_ns": 187216687,
+          "fallbacks": 0,
+          "models": 200,
+          "recovered": 0,
+          "search_ns": 188118664,
+          "total_ns": 487037183,
+          "update_ns": 0,
+          "verified": 200,
+          "verify_ns": 111701832
+        },
+        "screen_only": {
+          "construct_ns": 102688330,
+          "fallbacks": 0,
+          "models": 200,
+          "recovered": 0,
+          "search_ns": 1055253307,
+          "total_ns": 1215449345,
+          "update_ns": 0,
+          "verified": 140,
+          "verify_ns": 57507708
+        },
+        "screen_then_full": {
+          "construct_ns": 186759975,
+          "fallbacks": 60,
+          "models": 200,
+          "recovered": 60,
+          "search_ns": 1170826344,
+          "total_ns": 1469261985,
+          "update_ns": 0,
+          "verified": 200,
+          "verify_ns": 111675666
+        },
+        "wide": {
+          "construct_ns": 187272606,
+          "fallbacks": 0,
+          "models": 200,
+          "recovered": 0,
+          "search_ns": 181939406,
+          "total_ns": 480995876,
+          "update_ns": 0,
+          "verified": 200,
+          "verify_ns": 111783864
+        }
+      },
+      "families": {
+        "even_exchange": {
+          "BM": {
+            "construct_ns": 82426041,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 59058265,
+            "total_ns": 190777263,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 49292957
+          },
+          "screen_only": {
+            "construct_ns": 58424559,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 255380428,
+            "total_ns": 346426713,
+            "update_ns": 0,
+            "verified": 80,
+            "verify_ns": 32621726
+          },
+          "screen_then_full": {
+            "construct_ns": 83705518,
+            "fallbacks": 20,
+            "models": 100,
+            "recovered": 20,
+            "search_ns": 269205826,
+            "total_ns": 401979096,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 49067752
+          },
+          "wide": {
+            "construct_ns": 82613307,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 29015391,
+            "total_ns": 160601561,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 48972863
+          }
+        },
+        "signed_moments": {
+          "BM": {
+            "construct_ns": 104790646,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 129060399,
+            "total_ns": 296259920,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 62408875
+          },
+          "screen_only": {
+            "construct_ns": 44263771,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 799872879,
+            "total_ns": 869022632,
+            "update_ns": 0,
+            "verified": 60,
+            "verify_ns": 24885982
+          },
+          "screen_then_full": {
+            "construct_ns": 103054457,
+            "fallbacks": 40,
+            "models": 100,
+            "recovered": 40,
+            "search_ns": 901620518,
+            "total_ns": 1067282889,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 62607914
+          },
+          "wide": {
+            "construct_ns": 104659299,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 152924015,
+            "total_ns": 320394315,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 62811001
+          }
+        }
+      },
+      "models": 200,
+      "models_sha256": "a052c39a2970ce3a33a5c1cbafcd854e0cf0a6dd1d1d62a5eb10053e17207a38",
+      "predictions_sha256": "56ed5dfca8d6bf3cca990d9943b2fcd5b323cbc5eedaab9862b92bbcf8f11b36",
+      "prior_sha256": "bee055e9b0035f37bddc729595caeabc18c546960ba5e41b4cc258dd7b42d957",
+      "proofs_sha256": "d00a67dc5e99e95dfd04675bf751e8bf0176add2343dab24509c075b28543de5",
+      "rejected_mutations": 400
+    },
+    "fresh_b": {
+      "after_sha256": "bee055e9b0035f37bddc729595caeabc18c546960ba5e41b4cc258dd7b42d957",
+      "arms": {
+        "BM": {
+          "construct_ns": 187431639,
+          "fallbacks": 0,
+          "models": 200,
+          "recovered": 0,
+          "search_ns": 192651661,
+          "total_ns": 491533802,
+          "update_ns": 0,
+          "verified": 200,
+          "verify_ns": 111450502
+        },
+        "screen_only": {
+          "construct_ns": 84616390,
+          "fallbacks": 0,
+          "models": 200,
+          "recovered": 0,
+          "search_ns": 1033747783,
+          "total_ns": 1165548932,
+          "update_ns": 0,
+          "verified": 122,
+          "verify_ns": 47184759
+        },
+        "screen_then_full": {
+          "construct_ns": 190400682,
+          "fallbacks": 78,
+          "models": 200,
+          "recovered": 78,
+          "search_ns": 1157478146,
+          "total_ns": 1460488688,
+          "update_ns": 0,
+          "verified": 200,
+          "verify_ns": 112609860
+        },
+        "wide": {
+          "construct_ns": 190628721,
+          "fallbacks": 0,
+          "models": 200,
+          "recovered": 0,
+          "search_ns": 189594598,
+          "total_ns": 492847248,
+          "update_ns": 0,
+          "verified": 200,
+          "verify_ns": 112623929
+        }
+      },
+      "families": {
+        "oscillators": {
+          "BM": {
+            "construct_ns": 94791384,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 148619492,
+            "total_ns": 301968731,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 58557855
+          },
+          "screen_only": {
+            "construct_ns": 44344969,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 743206126,
+            "total_ns": 812971090,
+            "update_ns": 0,
+            "verified": 62,
+            "verify_ns": 25419995
+          },
+          "screen_then_full": {
+            "construct_ns": 96971691,
+            "fallbacks": 38,
+            "models": 100,
+            "recovered": 38,
+            "search_ns": 846276724,
+            "total_ns": 1002286081,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 59037666
+          },
+          "wide": {
+            "construct_ns": 96878248,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 161535629,
+            "total_ns": 317410242,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 58996365
+          }
+        },
+        "shifted_cycle": {
+          "BM": {
+            "construct_ns": 92640255,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 44032169,
+            "total_ns": 189565071,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 52892647
+          },
+          "screen_only": {
+            "construct_ns": 40271421,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 290541657,
+            "total_ns": 352577842,
+            "update_ns": 0,
+            "verified": 60,
+            "verify_ns": 21764764
+          },
+          "screen_then_full": {
+            "construct_ns": 93428991,
+            "fallbacks": 40,
+            "models": 100,
+            "recovered": 40,
+            "search_ns": 311201422,
+            "total_ns": 458202607,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 53572194
+          },
+          "wide": {
+            "construct_ns": 93750473,
+            "fallbacks": 0,
+            "models": 100,
+            "recovered": 0,
+            "search_ns": 28058969,
+            "total_ns": 175437006,
+            "update_ns": 0,
+            "verified": 100,
+            "verify_ns": 53627564
+          }
+        }
+      },
+      "models": 200,
+      "models_sha256": "9b75f0570ce73fd19c611e1bacef503cf6c48e6598f2a6ea65969f3121d974f8",
+      "predictions_sha256": "8297d4f37dcf29c299caf3089ba168972b51669d6820dad69af048d0513afd58",
+      "prior_sha256": "bee055e9b0035f37bddc729595caeabc18c546960ba5e41b4cc258dd7b42d957",
+      "proofs_sha256": "0aee97ef12008c1d2d7ca205ef52ee5eb39a91c9778ab60090af9d837c6286c8",
+      "rejected_mutations": 400
+    },
+    "primary": {
+      "after_sha256": "bee055e9b0035f37bddc729595caeabc18c546960ba5e41b4cc258dd7b42d957",
+      "arms": {
+        "BM": {
+          "construct_ns": 642014898,
+          "fallbacks": 0,
+          "models": 1000,
+          "recovered": 0,
+          "search_ns": 729192136,
+          "total_ns": 1767180664,
+          "update_ns": 0,
+          "verified": 1000,
+          "verify_ns": 395973630
+        },
+        "screen_only": {
+          "construct_ns": 526434580,
+          "fallbacks": 0,
+          "models": 1000,
+          "recovered": 0,
+          "search_ns": 1409571022,
+          "total_ns": 2260570935,
+          "update_ns": 0,
+          "verified": 909,
+          "verify_ns": 324565333
+        },
+        "screen_then_full": {
+          "construct_ns": 644617355,
+          "fallbacks": 91,
+          "models": 1000,
+          "recovered": 91,
+          "search_ns": 1567288706,
+          "total_ns": 2720277985,
+          "update_ns": 112687972,
+          "verified": 1000,
+          "verify_ns": 395683952
+        },
+        "wide": {
+          "construct_ns": 643292212,
+          "fallbacks": 0,
+          "models": 1000,
+          "recovered": 0,
+          "search_ns": 615642837,
+          "total_ns": 1654577537,
+          "update_ns": 0,
+          "verified": 1000,
+          "verify_ns": 395642488
+        }
+      },
+      "models": 1000,
+      "models_sha256": "cec707f2f3f2bd02b2444c5606856a94fb6720b3509ed0e9f31da46c0ef9f179",
+      "predictions_sha256": "03a800a42933ab0b3413e4c506f7a928f586186ce75fd44c6153959959dd4d8e",
+      "prior_sha256": "9e31b903c07b7726b1ce121131d28cd66275bdf8841f70f3e8c92a9816cb1f11",
+      "proofs_sha256": "df6b87fac79aeb4d76bf177bd6eb7be4583c2c5a5eb32e54c59e9f1cdfa26b02",
+      "rejected_mutations": 2000
+    }
+  },
+  "python": "3.12.16",
+  "rotation": 3,
+  "seed": 20261227,
+  "worker_sha256": "8e7d9415634f1e79202b4efdcb487a9d8e81db767bc9a26a11b4051c7ddfff3d"
+}

@@ -1,55 +1,11 @@
 name: WebAssembly proof verification
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
-    paths:
-      - 'companions/proof-verifier/**'
-      - 'companions/proof-runtime/**'
-      - 'docs/END_TO_END.md'
-      - 'verification/replay_rust_proof_verifier.py'
-      - 'verification/check_proof_v1.py'
-      - 'verification/check_proof_v1_batch.py'
-      - 'verification/test_check_proof_v1.py'
-      - 'verification/test_check_conditional_proof.py'
-      - 'verification/test_workflow_paths.py'
-      - 'rust-toolchain.toml'
-      - 'verification/check_rust_proof_verifier.mjs'
-      - 'verification/check_conditional_wasi.mjs'
-      - 'verification/check_sparse_linear.py'
-      - 'verification/test_sparse_linear.py'
-      - 'companions/python-sdk/src/**'
-      - 'qa/integration/beilinson-soule/obstruction-d5/**'
-      - 'verification/replay_zeta23.py'
-      - 'verification/check_zeta23_wasi.mjs'
-      - 'docs/ZETA23_CASE_STUDY.md'
-      - 'verification/check_conditional_proof.py'
-      - 'verification/replay_documentation_examples.py'
-      - '.github/workflows/proof-wasi.yml'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - 'companions/proof-verifier/**'
-      - 'companions/proof-runtime/**'
-      - 'docs/END_TO_END.md'
-      - 'verification/replay_rust_proof_verifier.py'
-      - 'verification/check_proof_v1.py'
-      - 'verification/check_proof_v1_batch.py'
-      - 'verification/test_check_proof_v1.py'
-      - 'verification/test_check_conditional_proof.py'
-      - 'verification/test_workflow_paths.py'
-      - 'rust-toolchain.toml'
-      - 'verification/check_rust_proof_verifier.mjs'
-      - 'verification/check_conditional_wasi.mjs'
-      - 'verification/check_sparse_linear.py'
-      - 'verification/test_sparse_linear.py'
-      - 'companions/python-sdk/src/**'
-      - 'qa/integration/beilinson-soule/obstruction-d5/**'
-      - 'verification/replay_zeta23.py'
-      - 'verification/check_zeta23_wasi.mjs'
-      - 'docs/ZETA23_CASE_STUDY.md'
-      - 'verification/check_conditional_proof.py'
-      - 'verification/replay_documentation_examples.py'
-      - '.github/workflows/proof-wasi.yml'
 concurrency:
   group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -103,4 +59,29 @@ jobs:
         with:
           name: encabulator-proof-verifier-wasi-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/wasi-proof-artifacts
+          if-no-files-found: error
+
+  accepted:
+    name: Validate proof-wasi
+    needs: [wasi]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("wasi".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-proof-wasi-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

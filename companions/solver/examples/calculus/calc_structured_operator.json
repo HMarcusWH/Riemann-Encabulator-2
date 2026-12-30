@@ -1,0 +1,23 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "structured.operator",
+  "op": "apply",
+  "operator": {
+    "d": [
+      "1",
+      "1",
+      "1"
+    ],
+    "psi": [
+      "-1",
+      "0",
+      "1"
+    ]
+  },
+  "vector": [
+    "1",
+    "2",
+    "3"
+  ],
+  "precision_bits": 64
+}

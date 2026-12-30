@@ -1,0 +1,59 @@
+{
+  "interval_width": "1/777",
+  "lower": {
+    "dual_polynomial": "x**5/3528 - x**4/588 + 29*x**3/3528 + 5*x**2/882 + 13*x/98 + 440/441",
+    "kernel_integral": "122/21",
+    "kernel_minus_dual": "-(x - 4)**2*(x - 2)**2*(x - 1)**2/(3528*(x - 8))",
+    "next_moment": "4225",
+    "nodes": [
+      "1",
+      "2",
+      "4"
+    ],
+    "orthogonal_polynomial": "x**3 - 7*x**2 + 14*x - 8",
+    "weights": [
+      "1",
+      "2",
+      "1"
+    ],
+    "wrong_sign_set_on_support": "empty"
+  },
+  "problem": {
+    "moments": [
+      4,
+      9,
+      25,
+      81,
+      289,
+      1089
+    ],
+    "nonnegative_measure": true,
+    "series_denominator_base": 8,
+    "support": [
+      0,
+      5
+    ]
+  },
+  "python": "3.12.14",
+  "sympy": "1.14.0",
+  "upper": {
+    "dual_polynomial": "16*x**5/36963 - 40*x**4/12321 + 505*x**3/36963 - 17*x**2/12321 + 4951*x/36963 + 1",
+    "kernel_integral": "215/37",
+    "kernel_minus_dual": "-x*(x - 5)*(4*x**2 - 21*x + 23)**2/(36963*(x - 8))",
+    "next_moment": "4243",
+    "nodes": [
+      "0",
+      "21/8 - sqrt(73)/8",
+      "sqrt(73)/8 + 21/8",
+      "5"
+    ],
+    "orthogonal_polynomial": "x**2 - 21*x/4 + 23/4",
+    "weights": [
+      "9/115",
+      "401*sqrt(73)/5037 + 133/69",
+      "133/69 - 401*sqrt(73)/5037",
+      "1/15"
+    ],
+    "wrong_sign_set_on_support": "empty"
+  }
+}

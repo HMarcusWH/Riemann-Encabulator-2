@@ -140,7 +140,12 @@ def run(request, native, lean, prior=None):
         v.need(prior is None, "fixed tuple has no resumable partial bindings")
         choice, = available
         try:
-            candidate = pilot(request, subject, choice, native, result["work"])
+            if kind in v.CALCULUS:
+                provider = module(HERE / "composition_calculus.py")
+                candidate = provider.build(request, subject, choice, native, lean, result["work"],
+                                           v, module, solve, InvalidEvidence, MissingPremise)
+            else:
+                candidate = pilot(request, subject, choice, native, result["work"])
         except MissingPremise as exc:
             result["missing"] = [str(exc)]
             result["trace"].append(dict(event="blocked", stage="construct",
@@ -244,18 +249,29 @@ def read(path):
     return decode(data)
 
 
-def backend(binary):
+def backend(binary, *, timeout=120):
     def call(provider, action, arg):
         if provider == "composition" and action in ("plan", "solve", "continue", "check"):
             command = "compose-"+action
         elif (provider, action) == ("solver", "solve"):
             command = "solve"
+        elif ((provider, action) == ("shtuka", "solve") and
+              arg.get("operation") == "moment_observations"):
+            # The worker is an installed sibling of the operator-selected
+            # solver. No component of the path comes from a question.
+            exe = Path(binary).resolve()
+            worker = exe.with_name("encabulator-mcp-native" + (".exe" if exe.suffix == ".exe" else ""))
+            proc = subprocess.run([worker], input=v.raw([provider, action, arg]), timeout=120, capture_output=True)
+            data = decode(proc.stdout)
+            if proc.returncode or set(data) != {"ok"}:
+                raise ValueError("moment observation worker rejected the question")
+            return data["ok"]
         else:
             raise ValueError("unregistered provider")
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)/"input.json"
             path.write_bytes(v.raw(arg))
-            proc = subprocess.run([binary, command, "--request", path], timeout=120, capture_output=True)
+            proc = subprocess.run([binary, command, "--request", path], timeout=timeout, capture_output=True)
             if proc.returncode:
                 if proc.stderr.strip() == b'{"error":"budget"}':
                     raise OverflowError("native composition budget exhausted")

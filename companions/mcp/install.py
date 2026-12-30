@@ -1,5 +1,6 @@
 """Install this checkout in a fresh environment and prepare local MCP client snippets."""
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 import importlib.util
 import json
@@ -213,33 +214,47 @@ def _kind_and_revision(source, full, bundle, revision):
     return ("full-source" if full else "source"), (head if re.fullmatch("[a-f0-9]{40}", head) else None)
 
 
+@contextmanager
+def install_step(label):
+    try:
+        yield
+    except KeyboardInterrupt:
+        raise SystemExit(f"Installation interrupted during {label}. Retry in a fresh directory.") from None
+
+
 def prepare(source, dest, full, bundle, revision):
     kind, ident = _kind_and_revision(source, full, bundle, revision)
     if full:
         root = dest / "source"
-        snapshot(source, root, bundle, revision)
+        with install_step("source snapshot"):
+            snapshot(source, root, bundle, revision)
         source = root
     env = dest / "venv"
     print(f"Creating a private environment in {env}", flush=True)
-    venv.create(env, with_pip=True)
+    with install_step("Python environment creation"):
+        venv.create(env, with_pip=True)
     python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     pip = [str(python), "-I", "-m", "pip", "--disable-pip-version-check"]
     spec = str(source) + ("[full]" if full else "")
     pip_env = {k: v for k, v in os.environ.items() if k not in ("PIP_ROOT", "PIP_TARGET", "PIP_PREFIX")}
-    subprocess.run([*pip, "install", "--no-user", "--only-binary=:all:", spec],
-                   env=pip_env, check=True)
+    with install_step("Python dependency installation"):
+        subprocess.run([*pip, "install", "--no-user", "--only-binary=:all:", spec],
+                       env=pip_env, check=True)
     if full:
         loader = importlib.util.spec_from_file_location("full_setup", root / "companions/mcp/full_setup.py")
         module = importlib.util.module_from_spec(loader)
         loader.loader.exec_module(module)
-        write_json(env / "encabulator.json", module.provision(root, dest, pip, bundle))
-    subprocess.run([*pip, "check"], check=True)
+        with install_step("native runtime provisioning"):
+            write_json(env / "encabulator.json", module.provision(root, dest, pip, bundle))
+    with install_step("Python dependency check"):
+        subprocess.run([*pip, "check"], check=True)
 
     # Keep the environment's Python path, even if it is a symlink to the system Python.
     entry = {"command": str(python), "args": ["-IB", "-m", "encabulator_mcp"]}
     cli = [entry["command"], *entry["args"]]
     print("Checking every tool" if full else "Checking the base server", flush=True)
-    report = json.loads(subprocess.check_output([*cli, "--check-full" if full else "--check"], cwd=dest))
+    with install_step("MCP self-test"):
+        report = json.loads(subprocess.check_output([*cli, "--check-full" if full else "--check"], cwd=dest))
     if full and (report.get("ready") is not True or report.get("unavailable") != {}
                  or not report.get("passed") or len(set(report["passed"])) != report.get("tools")):
         raise SystemExit("Full self-test did not confirm every backend and tool.")

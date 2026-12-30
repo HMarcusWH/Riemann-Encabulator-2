@@ -5,7 +5,8 @@ a degree bound and enough exact integer evaluations, including singular points.
 No observed prefix stands in for the tail.
 """
 from itertools import combinations
-from math import gcd, prod
+from math import gcd, prod, lcm
+from fractions import Fraction
 import json
 
 
@@ -310,6 +311,53 @@ def verified_selection(pick,x,y):
     return pick
 
 
+def deep_class(proof, d, x, y, bands):
+    """Check UD e0 = u(1-az)e0 coefficientwise, then L UD(1/a) = 0.
+
+    U is block lower unitriangular. Both U and its inverse preserve every
+    polynomial tail. Repeated substitution gives [e0] = [(az)^n e0] for
+    every n. A nonzero functional on this class rules out separatedness.
+    Neither division by the pivot in Z[z] nor an inverse in the completion
+    is assumed. The verifier never searches for a shear or a functional.
+    """
+    fields(proof, "rule shear class shift_factor pivot_unit evaluation functional")
+    need(proof["rule"] == "nonseparation_v1" and len(d) == 2, "linear pivot required")
+    a, u = integer(proof["shift_factor"]), integer(proof["pivot_unit"])
+    need(a != 0 and abs(u) == 1 and d == [u, -a*u], "changed class relation")
+    same(proof["class"], ["1"]+["0"]*y, "changed class")
+    h = matrix_series(proof["shear"], y, 1, len(bands)-1)
+    need(all(abs(v[0]).bit_length() <= 512 for m in h for v in m), "shear bit budget")
+    # Match the entire first column, including the final convolution tail.
+    for i in range(y):
+        coeff = [m[i+1][0] for m in bands]+[0]*len(h)
+        for k, row in enumerate(h):
+            for j, b in enumerate(bands):
+                coeff[k+j] += row[i][0]*b[0][0]
+        need(not any(coeff), "shear fails polynomial identity")
+    z = Fraction(1,a)
+    same(proof["evaluation"], str(z), "different evaluation")
+    row = proof["functional"]
+    need(type(row) is list and len(row) == y+1, "wrong readout width")
+    values, common = [], 1
+    for v in row:
+        need(type(v) is str and len(v) <= 622, "readout size")
+        numerator, sep, denominator = v.partition("/")
+        den = integer(denominator,1024) if sep else 1
+        need(den > 0, "positive denominator")
+        value = Fraction(integer(numerator,1024), den)
+        need(str(value) == v, "noncanonical readout")
+        common = lcm(common,den)
+        need(common.bit_length() <= 1024, "readout denominator budget")
+        values.append(value)
+    need(values[0] == 1, "functional misses the class")
+    H, D = evaluate(h,z), evaluate(bands,z)
+    for j in range(1+x):
+        image = D[0][j]
+        for i in range(y):
+            image += values[i+1]*(D[1+i][j]+H[i][0]*D[0][j])
+        need(image == 0, "functional does not kill every boundary")
+
+
 def causal(s, witness, *, chosen=False):
     p, x, y, bands = read_causal(s)
     finite = s["assembly"] == "direct_sum"
@@ -332,11 +380,18 @@ def causal(s, witness, *, chosen=False):
         rows, cols = pivot_order(i, y), pivot_order(j, x)
         bands = [[[b[i][j] for j in cols] for i in rows] for b in bands]
         x, y = x-p, y-p
-    core = {k: v for k, v in witness.items() if k not in ("shears", "projection")}
+    core = {k: v for k, v in witness.items() if k not in ("shears", "projection", "nonseparation")}
     d, n = verify_polynomials(core, p, x, y, bands)
     obstruction = ("pivot_at_zero" if abs(d[0]) != 1 else
                    "infinite_inverse" if finite and len(d) > 1 else None)
-    if chosen and extra:
+    if "nonseparation" in witness:
+        need(chosen and p == 1 and finite and s["objective"] == "strong"
+             and obstruction == "infinite_inverse" and "shears" not in witness
+             and "projection" not in witness, "invalid nonseparation scope")
+        deep_class(witness["nonseparation"], d, x, y, bands)
+        return dict(status="obstructed", compression=False, convergence=None,
+                    obstruction="nonseparated_target", pivot_obstruction=obstruction, **extra)
+    if chosen and extra and "projection" not in witness:
         need(obstruction is None, "inadmissible pivot")
     if "projection" in witness:
         need(obstruction == "infinite_inverse" and s["objective"] == "strong"

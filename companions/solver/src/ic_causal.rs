@@ -15,6 +15,7 @@ use num_bigint::BigInt as Z;
 use num_traits::{One, Signed, Zero};
 use serde_json::{json, Value};
 
+mod nonseparation;
 mod pivot;
 mod projection;
 mod shear;
@@ -560,6 +561,92 @@ pub fn validate(subject: &Value) -> Result<()> {
 /// selected pivot does not rule out a different contraction of the complex.
 pub fn solve(subject: &Value) -> Result<Value> {
     Input::parse(subject, false)?.solve()
+}
+
+/// A one-way quotient needs a polynomial row correction, not an inverse.
+/// These are proposals only. The caller meters each attempted reduction.
+/// Truncation and the ordinary automatic compression policy stay unchanged.
+pub(crate) fn quotient_pivots(
+    subject: &Value,
+    deep: bool,
+    meter: &mut crate::Meter,
+) -> Result<Vec<Value>> {
+    let input = Input::parse(subject, true)?;
+    let mut picks = vec![];
+    if deep
+        && input.p == 1
+        && input.finite_support
+        && input.require_strong
+        && input.d.rows[0][0].0.len() == 2
+    {
+        // The prescribed pivot is the only permitted coordinate.
+        picks.push(Value::Null);
+    }
+    if input.finite_support && input.require_strong && input.p == 0 {
+        // Scalar projections and the linear shear both require every entry
+        // in this column to be divisible by the chosen pivot. Charge a
+        // prefix division and multiply-back for each candidate and row.
+        let y = input.d.rows.len();
+        let b = array(&subject["bands"])?.len();
+        meter.charge(2 * input.d.width * y * y * b * b)?;
+        for (i, row) in input.d.rows.iter().enumerate() {
+            for (j, f) in row.iter().enumerate() {
+                if f.0.len() > 1
+                    && (!deep || f.0.len() == 2)
+                    && f.coefficient(0).abs().is_one()
+                    && input
+                        .d
+                        .rows
+                        .iter()
+                        .all(|other| projection::divide(&other[j], f).is_some())
+                {
+                    picks.push(json!([i, j]));
+                }
+            }
+        }
+    }
+    Ok(picks)
+}
+
+pub(crate) fn deep_class_at(subject: &Value, pick: &Value) -> Result<Option<Value>> {
+    let mut input = Input::parse(subject, true)?;
+    let automatic = input.p == 0;
+    if automatic {
+        require(pick.is_array(), "expected scalar pivot")?;
+        input.choose(pick)?;
+    } else {
+        require(input.p == 1 && pick.is_null(), "unexpected class pivot")?;
+    }
+    let problem = input.problem();
+    let r = problem.reduce();
+    let Some(proof) = nonseparation::detect(&problem, &r) else {
+        return Ok(None);
+    };
+    let mut w = r.witness();
+    w["nonseparation"] = proof;
+    let mut claim = json!({"status":"obstructed","compression":false,"convergence":null,
+                           "obstruction":"nonseparated_target","pivot_obstruction":"infinite_inverse"});
+    if automatic {
+        w["selected"] = pick.clone();
+        claim["selected"] = pick.clone();
+    }
+    Ok(Some(json!({"witness":w,"conclusion":claim})))
+}
+
+pub(crate) fn quotient_at(subject: &Value, pick: &Value) -> Result<Option<Value>> {
+    let mut input = Input::parse(subject, true)?;
+    require(
+        input.p == 0 && input.finite_support && input.require_strong,
+        "unexpected projected pivot",
+    )?;
+    input.choose(pick)?;
+    let mut answer = solve_problem(input.problem())?;
+    if answer["witness"].get("projection").is_none() {
+        return Ok(None);
+    }
+    answer["witness"]["selected"] = pick.clone();
+    answer["conclusion"]["selected"] = pick.clone();
+    Ok(Some(answer))
 }
 
 /// A contracted proof claims the stated pivot works. It makes no claim

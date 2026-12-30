@@ -304,6 +304,24 @@ def recurrence(out, a, r):
     verified(out, r, r["scope"], answer=("recurrence_identity", r["status"] == "verified"))
 
 
+def _check_graph(graph, arguments, result):
+    if arguments.get("scope"):
+        api = graph._graphs()
+        local = api.leaf.digest(api.checker_dependencies.runtime_environment())
+        if result["scope"]["environment_sha256"] != local:
+            # The worker has an isolated module search path. The digest only
+            # selects a checker. Never import paths from a receipt or strip
+            # provenance from the full comparison below.
+            import asyncio
+            from concurrent.futures import ThreadPoolExecutor
+            from .worker import execute
+
+            # present() is synchronous, including for callers with a running loop.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, execute("check_analysis_graph", arguments)).result()
+    return graph.check_analysis_graph(**arguments)
+
+
 def analysis(out, a, r):
     from . import analytic, composition as graph
     tool = out["tool"]
@@ -327,7 +345,7 @@ def analysis(out, a, r):
             checked = graph.check_analysis_graph(expected, r["evidence"])
             same(r, dict(checked, graph=expected, evidence=r["evidence"]))
         else:
-            same(r, graph.check_analysis_graph(**a))
+            same(r, _check_graph(graph, a, r))
         reference(out, a.get("evidence", r.get("evidence")), "arguments" if "evidence" in a else "result")
         verified(out, r["conclusion"], r["rule"], answer=fact(r["conclusion"]),
                  assumptions=r["unresolved"], obligations=r["unresolved"])

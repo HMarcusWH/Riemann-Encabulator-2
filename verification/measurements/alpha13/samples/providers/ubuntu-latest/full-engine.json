@@ -1,0 +1,1075 @@
+{
+  "commit": "b0967cb31cab29e46c426cbcd339a216653a367a",
+  "final_bytes": 3475222599,
+  "initial_bytes": 0,
+  "machine": "x86_64",
+  "pins": {
+    "full_setup.py": "dd8c4bbb31ef0169dee7113d9044554e9ce64c92ab1356ceb35d325b113fb302"
+  },
+  "processes": {
+    "4425@1798634103.23": {
+      "name": "python",
+      "peak_rss_bytes": 38236160
+    },
+    "4427@1798634103.71": {
+      "name": "python",
+      "peak_rss_bytes": 18718720
+    },
+    "4428@1798634103.75": {
+      "name": "python",
+      "peak_rss_bytes": 61669376
+    },
+    "4451@1798634105.62": {
+      "name": "python",
+      "peak_rss_bytes": 144408576
+    },
+    "4474@1798634105.89": {
+      "name": "python",
+      "peak_rss_bytes": 62349312
+    },
+    "4491@1798634106.13": {
+      "name": "rustc",
+      "peak_rss_bytes": 0
+    },
+    "4497@1798634106.72": {
+      "name": "python",
+      "peak_rss_bytes": 34299904
+    },
+    "4498@1798634106.89": {
+      "name": "python",
+      "peak_rss_bytes": 34246656
+    },
+    "4501@1798634109.44": {
+      "name": "python",
+      "peak_rss_bytes": 35659776
+    },
+    "4518@1798634122.27": {
+      "name": "cargo",
+      "peak_rss_bytes": 25804800
+    },
+    "4533@1798634122.32": {
+      "name": "rustc",
+      "peak_rss_bytes": 237449216
+    },
+    "4593@1798634122.72": {
+      "name": "build_script_bu",
+      "peak_rss_bytes": 2412544
+    },
+    "4596@1798634122.73": {
+      "name": "rustc",
+      "peak_rss_bytes": 84434944
+    },
+    "4606@1798634122.77": {
+      "name": "build_script_bu",
+      "peak_rss_bytes": 2478080
+    },
+    "4626@1798634122.81": {
+      "name": "rustc",
+      "peak_rss_bytes": 218308608
+    },
+    "4640@1798634122.87": {
+      "name": "rustc",
+      "peak_rss_bytes": 236797952
+    },
+    "4656@1798634123.27": {
+      "name": "rustc",
+      "peak_rss_bytes": 249499648
+    },
+    "4667@1798634123.53": {
+      "name": "rustc",
+      "peak_rss_bytes": 193757184
+    },
+    "4680@1798634123.83": {
+      "name": "rustc",
+      "peak_rss_bytes": 285069312
+    },
+    "4689@1798634124.25": {
+      "name": "rustc",
+      "peak_rss_bytes": 126140416
+    },
+    "4695@1798634124.3": {
+      "name": "cc",
+      "peak_rss_bytes": 2908160
+    },
+    "4707@1798634124.33": {
+      "name": "rustc",
+      "peak_rss_bytes": 236179456
+    },
+    "4716@1798634124.58": {
+      "name": "rustc",
+      "peak_rss_bytes": 208596992
+    },
+    "4723@1798634124.68": {
+      "name": "rustc",
+      "peak_rss_bytes": 401940480
+    },
+    "4764@1798634135.02": {
+      "name": "rustc",
+      "peak_rss_bytes": 194502656
+    },
+    "4782@1798634135.09": {
+      "name": "rustc",
+      "peak_rss_bytes": 326979584
+    },
+    "4804@1798634136.2": {
+      "name": "rustc",
+      "peak_rss_bytes": 321847296
+    },
+    "4827@1798634138.32": {
+      "name": "rustc",
+      "peak_rss_bytes": 356487168
+    },
+    "4836@1798634139.54": {
+      "name": "rustc",
+      "peak_rss_bytes": 161677312
+    },
+    "4845@1798634139.58": {
+      "name": "rustc",
+      "peak_rss_bytes": 116428800
+    },
+    "4854@1798634139.61": {
+      "name": "rustc",
+      "peak_rss_bytes": 126267392
+    },
+    "4868@1798634139.68": {
+      "name": "rustc",
+      "peak_rss_bytes": 122736640
+    },
+    "4888@1798634139.75": {
+      "name": "rustc",
+      "peak_rss_bytes": 198615040
+    },
+    "4897@1798634139.82": {
+      "name": "rustc",
+      "peak_rss_bytes": 345190400
+    },
+    "4926@1798634141.2": {
+      "name": "rustc",
+      "peak_rss_bytes": 211001344
+    },
+    "4944@1798634141.4": {
+      "name": "rustc",
+      "peak_rss_bytes": 265695232
+    },
+    "4956@1798634142.04": {
+      "name": "rustc",
+      "peak_rss_bytes": 96337920
+    },
+    "4965@1798634142.05": {
+      "name": "rustc",
+      "peak_rss_bytes": 172765184
+    },
+    "4974@1798634142.15": {
+      "name": "rustc",
+      "peak_rss_bytes": 299732992
+    },
+    "4999@1798634143.93": {
+      "name": "rustc",
+      "peak_rss_bytes": 259837952
+    },
+    "5010@1798634144.85": {
+      "name": "rustc",
+      "peak_rss_bytes": 238133248
+    },
+    "5019@1798634145.17": {
+      "name": "rustc",
+      "peak_rss_bytes": 268734464
+    },
+    "5028@1798634145.86": {
+      "name": "rustc",
+      "peak_rss_bytes": 344150016
+    },
+    "5078@1798634155.2": {
+      "name": "rustc",
+      "peak_rss_bytes": 326725632
+    },
+    "5119@1798634160.22": {
+      "name": "rustc",
+      "peak_rss_bytes": 215515136
+    },
+    "5136@1798634161.0": {
+      "name": "rustc",
+      "peak_rss_bytes": 215773184
+    },
+    "5155@1798634162.04": {
+      "name": "rustc",
+      "peak_rss_bytes": 230043648
+    },
+    "5170@1798634162.13": {
+      "name": "rustc",
+      "peak_rss_bytes": 217325568
+    },
+    "5187@1798634163.29": {
+      "name": "rustc",
+      "peak_rss_bytes": 206131200
+    },
+    "5198@1798634163.59": {
+      "name": "rustc",
+      "peak_rss_bytes": 764440576
+    },
+    "5250@1798634217.58": {
+      "name": "rustc",
+      "peak_rss_bytes": 196980736
+    },
+    "5259@1798634217.75": {
+      "name": "rustc",
+      "peak_rss_bytes": 238260224
+    },
+    "5268@1798634217.91": {
+      "name": "rustc",
+      "peak_rss_bytes": 213110784
+    },
+    "5277@1798634218.04": {
+      "name": "rustc",
+      "peak_rss_bytes": 238186496
+    },
+    "5286@1798634218.27": {
+      "name": "rustc",
+      "peak_rss_bytes": 241225728
+    },
+    "5298@1798634218.65": {
+      "name": "rustc",
+      "peak_rss_bytes": 436740096
+    },
+    "5345@1798634230.0": {
+      "name": "rustc",
+      "peak_rss_bytes": 265281536
+    },
+    "5371@1798634231.03": {
+      "name": "rustc",
+      "peak_rss_bytes": 311541760
+    },
+    "5406@1798634234.47": {
+      "name": "cargo",
+      "peak_rss_bytes": 23261184
+    },
+    "5414@1798634234.5": {
+      "name": "rustc",
+      "peak_rss_bytes": 229572608
+    },
+    "5436@1798634234.63": {
+      "name": "rustc",
+      "peak_rss_bytes": 236974080
+    },
+    "5446@1798634234.78": {
+      "name": "rustc",
+      "peak_rss_bytes": 117977088
+    },
+    "5464@1798634234.83": {
+      "name": "rustc",
+      "peak_rss_bytes": 222216192
+    },
+    "5473@1798634235.17": {
+      "name": "rustc",
+      "peak_rss_bytes": 191954944
+    },
+    "5516@1798634235.58": {
+      "name": "rustc",
+      "peak_rss_bytes": 268767232
+    },
+    "5525@1798634235.98": {
+      "name": "rustc",
+      "peak_rss_bytes": 199725056
+    },
+    "5544@1798634236.05": {
+      "name": "rustc",
+      "peak_rss_bytes": 238149632
+    },
+    "5553@1798634236.31": {
+      "name": "rustc",
+      "peak_rss_bytes": 356450304
+    },
+    "5563@1798634237.54": {
+      "name": "rustc",
+      "peak_rss_bytes": 189980672
+    },
+    "5572@1798634237.57": {
+      "name": "rustc",
+      "peak_rss_bytes": 0
+    },
+    "5581@1798634237.61": {
+      "name": "rustc",
+      "peak_rss_bytes": 126144512
+    },
+    "5587@1798634237.66": {
+      "name": "cc",
+      "peak_rss_bytes": 2908160
+    },
+    "5624@1798634237.82": {
+      "name": "rustc",
+      "peak_rss_bytes": 320872448
+    },
+    "5648@1798634239.94": {
+      "name": "rustc",
+      "peak_rss_bytes": 101363712
+    },
+    "5666@1798634240.13": {
+      "name": "rustc",
+      "peak_rss_bytes": 263544832
+    },
+    "5686@1798634240.77": {
+      "name": "rustc",
+      "peak_rss_bytes": 141578240
+    },
+    "5695@1798634240.87": {
+      "name": "rustc",
+      "peak_rss_bytes": 295792640
+    },
+    "5716@1798634242.39": {
+      "name": "rustc",
+      "peak_rss_bytes": 255283200
+    },
+    "5727@1798634243.31": {
+      "name": "rustc",
+      "peak_rss_bytes": 267620352
+    },
+    "5736@1798634244.0": {
+      "name": "rustc",
+      "peak_rss_bytes": 252272640
+    },
+    "5745@1798634244.34": {
+      "name": "rustc",
+      "peak_rss_bytes": 326299648
+    },
+    "5784@1798634250.17": {
+      "name": "rustc",
+      "peak_rss_bytes": 249552896
+    },
+    "5801@1798634250.56": {
+      "name": "cargo",
+      "peak_rss_bytes": 25800704
+    },
+    "5812@1798634250.81": {
+      "name": "rustc",
+      "peak_rss_bytes": 235159552
+    },
+    "5837@1798634250.99": {
+      "name": "build_script_bu",
+      "peak_rss_bytes": 2482176
+    },
+    "5840@1798634251.0": {
+      "name": "rustc",
+      "peak_rss_bytes": 117358592
+    },
+    "5853@1798634251.03": {
+      "name": "rustc",
+      "peak_rss_bytes": 258326528
+    },
+    "5862@1798634251.44": {
+      "name": "rustc",
+      "peak_rss_bytes": 240553984
+    },
+    "5871@1798634251.69": {
+      "name": "rustc",
+      "peak_rss_bytes": 213032960
+    },
+    "5889@1798634251.77": {
+      "name": "rustc",
+      "peak_rss_bytes": 321556480
+    },
+    "5912@1798634253.89": {
+      "name": "rustc",
+      "peak_rss_bytes": 170283008
+    },
+    "5928@1798634253.93": {
+      "name": "rustc",
+      "peak_rss_bytes": 268746752
+    },
+    "5937@1798634254.62": {
+      "name": "rustc",
+      "peak_rss_bytes": 350412800
+    },
+    "5956@1798634255.95": {
+      "name": "rustc",
+      "peak_rss_bytes": 264757248
+    },
+    "5967@1798634256.59": {
+      "name": "rustc",
+      "peak_rss_bytes": 186839040
+    },
+    "5976@1798634256.74": {
+      "name": "rustc",
+      "peak_rss_bytes": 292438016
+    },
+    "5997@1798634258.2": {
+      "name": "rustc",
+      "peak_rss_bytes": 143507456
+    },
+    "6008@1798634258.5": {
+      "name": "rustc",
+      "peak_rss_bytes": 274882560
+    },
+    "6035@1798634260.18": {
+      "name": "rustc",
+      "peak_rss_bytes": 218263552
+    },
+    "6046@1798634260.28": {
+      "name": "rustc",
+      "peak_rss_bytes": 122376192
+    },
+    "6063@1798634260.36": {
+      "name": "rustc",
+      "peak_rss_bytes": 394539008
+    },
+    "6088@1798634262.33": {
+      "name": "rustc",
+      "peak_rss_bytes": 472240128
+    },
+    "6113@1798634264.55": {
+      "name": "cc",
+      "peak_rss_bytes": 2912256
+    },
+    "6114@1798634264.55": {
+      "name": "collect2",
+      "peak_rss_bytes": 2158592
+    },
+    "6115@1798634264.56": {
+      "name": "rust-lld",
+      "peak_rss_bytes": 103567360
+    },
+    "6121@1798634264.71": {
+      "name": "python",
+      "peak_rss_bytes": 48435200
+    },
+    "6128@1798634277.36": {
+      "name": "lean",
+      "peak_rss_bytes": 67641344
+    },
+    "6130@1798634277.41": {
+      "name": "python",
+      "peak_rss_bytes": 39350272
+    },
+    "6131@1798634277.63": {
+      "name": "python",
+      "peak_rss_bytes": 48762880
+    },
+    "6135@1798634277.96": {
+      "name": "lean",
+      "peak_rss_bytes": 62795776
+    },
+    "6139@1798634278.01": {
+      "name": "lean",
+      "peak_rss_bytes": 63467520
+    },
+    "6141@1798634278.13": {
+      "name": "encabulator-mcp",
+      "peak_rss_bytes": 0
+    },
+    "6146@1798634278.14": {
+      "name": "python",
+      "peak_rss_bytes": 34283520
+    },
+    "6148@1798634278.15": {
+      "name": "python",
+      "peak_rss_bytes": 31289344
+    },
+    "6150@1798634278.28": {
+      "name": "node-MainThread",
+      "peak_rss_bytes": 46678016
+    },
+    "6156@1798634278.29": {
+      "name": "python",
+      "peak_rss_bytes": 33607680
+    },
+    "6158@1798634278.37": {
+      "name": "python",
+      "peak_rss_bytes": 31547392
+    },
+    "6159@1798634278.44": {
+      "name": "python",
+      "peak_rss_bytes": 34459648
+    },
+    "6160@1798634278.51": {
+      "name": "python",
+      "peak_rss_bytes": 34308096
+    },
+    "6163@1798634278.59": {
+      "name": "python",
+      "peak_rss_bytes": 34271232
+    },
+    "6166@1798634278.64": {
+      "name": "python",
+      "peak_rss_bytes": 46415872
+    },
+    "6168@1798634278.71": {
+      "name": "node-MainThread",
+      "peak_rss_bytes": 49139712
+    },
+    "6183@1798634279.17": {
+      "name": "python",
+      "peak_rss_bytes": 34951168
+    },
+    "6184@1798634279.27": {
+      "name": "python",
+      "peak_rss_bytes": 33947648
+    },
+    "6186@1798634279.35": {
+      "name": "python",
+      "peak_rss_bytes": 31322112
+    },
+    "6187@1798634279.41": {
+      "name": "python",
+      "peak_rss_bytes": 25985024
+    },
+    "6188@1798634279.49": {
+      "name": "python",
+      "peak_rss_bytes": 34365440
+    },
+    "6191@1798634279.55": {
+      "name": "python",
+      "peak_rss_bytes": 34349056
+    },
+    "6194@1798634279.62": {
+      "name": "python",
+      "peak_rss_bytes": 31191040
+    },
+    "6197@1798634279.68": {
+      "name": "python",
+      "peak_rss_bytes": 26042368
+    },
+    "6200@1798634279.76": {
+      "name": "python",
+      "peak_rss_bytes": 34340864
+    },
+    "6203@1798634279.82": {
+      "name": "python",
+      "peak_rss_bytes": 34123776
+    },
+    "6206@1798634279.89": {
+      "name": "python",
+      "peak_rss_bytes": 31277056
+    },
+    "6209@1798634279.96": {
+      "name": "python",
+      "peak_rss_bytes": 30924800
+    },
+    "6210@1798634280.04": {
+      "name": "python",
+      "peak_rss_bytes": 33603584
+    },
+    "6211@1798634280.09": {
+      "name": "python",
+      "peak_rss_bytes": 34566144
+    },
+    "6214@1798634280.18": {
+      "name": "python",
+      "peak_rss_bytes": 40554496
+    },
+    "6217@1798634280.22": {
+      "name": "python",
+      "peak_rss_bytes": 31543296
+    },
+    "6220@1798634280.35": {
+      "name": "python",
+      "peak_rss_bytes": 25411584
+    },
+    "6221@1798634280.36": {
+      "name": "python",
+      "peak_rss_bytes": 34545664
+    },
+    "6226@1798634280.49": {
+      "name": "python",
+      "peak_rss_bytes": 33398784
+    },
+    "6227@1798634280.5": {
+      "name": "python",
+      "peak_rss_bytes": 31342592
+    },
+    "6232@1798634280.62": {
+      "name": "python",
+      "peak_rss_bytes": 25919488
+    },
+    "6233@1798634280.64": {
+      "name": "python",
+      "peak_rss_bytes": 34033664
+    },
+    "6236@1798634280.76": {
+      "name": "python",
+      "peak_rss_bytes": 33456128
+    },
+    "6239@1798634280.78": {
+      "name": "python",
+      "peak_rss_bytes": 25952256
+    },
+    "6242@1798634280.9": {
+      "name": "python",
+      "peak_rss_bytes": 25366528
+    },
+    "6245@1798634280.93": {
+      "name": "python",
+      "peak_rss_bytes": 33136640
+    },
+    "6249@1798634281.04": {
+      "name": "python",
+      "peak_rss_bytes": 33009664
+    },
+    "6252@1798634281.06": {
+      "name": "python",
+      "peak_rss_bytes": 25546752
+    },
+    "6255@1798634281.17": {
+      "name": "python",
+      "peak_rss_bytes": 25841664
+    },
+    "6258@1798634281.2": {
+      "name": "python",
+      "peak_rss_bytes": 33165312
+    },
+    "6273@1798634281.59": {
+      "name": "python",
+      "peak_rss_bytes": 40521728
+    },
+    "6276@1798634281.73": {
+      "name": "python",
+      "peak_rss_bytes": 31559680
+    },
+    "6277@1798634281.77": {
+      "name": "reference",
+      "peak_rss_bytes": 8323072
+    },
+    "6341@1798634281.88": {
+      "name": "python",
+      "peak_rss_bytes": 34541568
+    },
+    "6392@1798634282.0": {
+      "name": "python",
+      "peak_rss_bytes": 33304576
+    },
+    "6394@1798634282.03": {
+      "name": "python",
+      "peak_rss_bytes": 26083328
+    },
+    "6398@1798634282.14": {
+      "name": "python",
+      "peak_rss_bytes": 24920064
+    },
+    "6400@1798634282.16": {
+      "name": "python",
+      "peak_rss_bytes": 33812480
+    },
+    "6403@1798634282.28": {
+      "name": "python",
+      "peak_rss_bytes": 32993280
+    },
+    "6406@1798634282.3": {
+      "name": "python",
+      "peak_rss_bytes": 30658560
+    },
+    "6409@1798634282.42": {
+      "name": "python",
+      "peak_rss_bytes": 25403392
+    },
+    "6410@1798634282.44": {
+      "name": "python",
+      "peak_rss_bytes": 33525760
+    },
+    "6411@1798634282.55": {
+      "name": "python",
+      "peak_rss_bytes": 34529280
+    },
+    "6412@1798634282.58": {
+      "name": "python",
+      "peak_rss_bytes": 25841664
+    },
+    "6421@1798634282.71": {
+      "name": "python",
+      "peak_rss_bytes": 34017280
+    },
+    "6422@1798634282.73": {
+      "name": "python",
+      "peak_rss_bytes": 42176512
+    },
+    "6423@1798634282.85": {
+      "name": "python",
+      "peak_rss_bytes": 34570240
+    },
+    "6433@1798634283.0": {
+      "name": "python",
+      "peak_rss_bytes": 31649792
+    },
+    "6438@1798634283.11": {
+      "name": "python",
+      "peak_rss_bytes": 31789056
+    },
+    "6439@1798634283.14": {
+      "name": "python",
+      "peak_rss_bytes": 35168256
+    },
+    "6440@1798634283.25": {
+      "name": "python",
+      "peak_rss_bytes": 35016704
+    },
+    "6441@1798634283.28": {
+      "name": "python",
+      "peak_rss_bytes": 31551488
+    },
+    "6442@1798634283.39": {
+      "name": "python",
+      "peak_rss_bytes": 31760384
+    },
+    "6445@1798634283.42": {
+      "name": "python",
+      "peak_rss_bytes": 34430976
+    },
+    "6448@1798634283.52": {
+      "name": "python",
+      "peak_rss_bytes": 34701312
+    },
+    "6451@1798634283.55": {
+      "name": "python",
+      "peak_rss_bytes": 31633408
+    },
+    "6452@1798634283.66": {
+      "name": "python",
+      "peak_rss_bytes": 31727616
+    },
+    "6453@1798634283.69": {
+      "name": "python",
+      "peak_rss_bytes": 35004416
+    },
+    "6454@1798634283.8": {
+      "name": "python",
+      "peak_rss_bytes": 12406784
+    },
+    "6465@1798634284.1": {
+      "name": "python",
+      "peak_rss_bytes": 35143680
+    },
+    "6467@1798634284.24": {
+      "name": "python",
+      "peak_rss_bytes": 72413184
+    },
+    "6470@1798634284.32": {
+      "name": "python",
+      "peak_rss_bytes": 34275328
+    },
+    "6473@1798634284.46": {
+      "name": "python",
+      "peak_rss_bytes": 26050560
+    },
+    "6477@1798634284.6": {
+      "name": "python",
+      "peak_rss_bytes": 33554432
+    },
+    "6478@1798634284.62": {
+      "name": "python",
+      "peak_rss_bytes": 31727616
+    },
+    "6483@1798634284.74": {
+      "name": "python",
+      "peak_rss_bytes": 34996224
+    },
+    "6484@1798634284.76": {
+      "name": "python",
+      "peak_rss_bytes": 34136064
+    },
+    "6486@1798634284.87": {
+      "name": "node-MainThread",
+      "peak_rss_bytes": 32190464
+    },
+    "6492@1798634284.89": {
+      "name": "python",
+      "peak_rss_bytes": 35151872
+    },
+    "6495@1798634284.96": {
+      "name": "python",
+      "peak_rss_bytes": 34344960
+    },
+    "6496@1798634285.01": {
+      "name": "lean",
+      "peak_rss_bytes": 109367296
+    },
+    "6498@1798634285.05": {
+      "name": "lean",
+      "peak_rss_bytes": 442937344
+    },
+    "6500@1798634285.08": {
+      "name": "lean",
+      "peak_rss_bytes": 80445440
+    },
+    "6504@1798634285.12": {
+      "name": "lean",
+      "peak_rss_bytes": 448888832
+    },
+    "6510@1798634285.29": {
+      "name": "python",
+      "peak_rss_bytes": 34410496
+    },
+    "6511@1798634285.36": {
+      "name": "python",
+      "peak_rss_bytes": 34529280
+    },
+    "6514@1798634285.43": {
+      "name": "python",
+      "peak_rss_bytes": 32980992
+    },
+    "6517@1798634285.51": {
+      "name": "python",
+      "peak_rss_bytes": 26050560
+    },
+    "6520@1798634285.57": {
+      "name": "python",
+      "peak_rss_bytes": 34467840
+    },
+    "6521@1798634285.65": {
+      "name": "python",
+      "peak_rss_bytes": 32919552
+    },
+    "6524@1798634285.71": {
+      "name": "python",
+      "peak_rss_bytes": 32993280
+    },
+    "6525@1798634285.79": {
+      "name": "python",
+      "peak_rss_bytes": 34439168
+    },
+    "6528@1798634285.85": {
+      "name": "python",
+      "peak_rss_bytes": 34381824
+    },
+    "6531@1798634285.94": {
+      "name": "python",
+      "peak_rss_bytes": 31416320
+    },
+    "6534@1798634285.99": {
+      "name": "python",
+      "peak_rss_bytes": 32808960
+    },
+    "6535@1798634286.08": {
+      "name": "python",
+      "peak_rss_bytes": 34086912
+    },
+    "6536@1798634286.13": {
+      "name": "python",
+      "peak_rss_bytes": 34443264
+    },
+    "6539@1798634286.22": {
+      "name": "python",
+      "peak_rss_bytes": 26030080
+    },
+    "6542@1798634286.26": {
+      "name": "python",
+      "peak_rss_bytes": 31875072
+    },
+    "6561@1798634286.88": {
+      "name": "python",
+      "peak_rss_bytes": 31268864
+    },
+    "6564@1798634286.9": {
+      "name": "python",
+      "peak_rss_bytes": 33988608
+    },
+    "6567@1798634287.01": {
+      "name": "python",
+      "peak_rss_bytes": 34242560
+    },
+    "6570@1798634287.04": {
+      "name": "python",
+      "peak_rss_bytes": 30732288
+    },
+    "6573@1798634287.14": {
+      "name": "python",
+      "peak_rss_bytes": 31830016
+    },
+    "6576@1798634287.18": {
+      "name": "python",
+      "peak_rss_bytes": 33959936
+    },
+    "6579@1798634287.27": {
+      "name": "python",
+      "peak_rss_bytes": 34680832
+    },
+    "6586@1798634287.32": {
+      "name": "python",
+      "peak_rss_bytes": 25538560
+    },
+    "6603@1798634287.43": {
+      "name": "python",
+      "peak_rss_bytes": 25632768
+    },
+    "6606@1798634287.46": {
+      "name": "python",
+      "peak_rss_bytes": 33783808
+    },
+    "6609@1798634287.57": {
+      "name": "python",
+      "peak_rss_bytes": 34213888
+    },
+    "6610@1798634287.62": {
+      "name": "python",
+      "peak_rss_bytes": 34398208
+    },
+    "6612@1798634287.69": {
+      "name": "node-MainThread",
+      "peak_rss_bytes": 52310016
+    },
+    "6619@1798634287.77": {
+      "name": "python",
+      "peak_rss_bytes": 37896192
+    },
+    "6620@1798634287.77": {
+      "name": "python",
+      "peak_rss_bytes": 39821312
+    },
+    "6622@1798634287.93": {
+      "name": "python",
+      "peak_rss_bytes": 35184640
+    },
+    "6623@1798634287.93": {
+      "name": "python",
+      "peak_rss_bytes": 34566144
+    },
+    "6624@1798634288.07": {
+      "name": "python",
+      "peak_rss_bytes": 32423936
+    },
+    "6625@1798634288.07": {
+      "name": "python",
+      "peak_rss_bytes": 31784960
+    },
+    "6626@1798634288.2": {
+      "name": "python",
+      "peak_rss_bytes": 25337856
+    },
+    "6627@1798634288.2": {
+      "name": "python",
+      "peak_rss_bytes": 36823040
+    },
+    "6628@1798634288.33": {
+      "name": "python",
+      "peak_rss_bytes": 52305920
+    },
+    "6629@1798634288.35": {
+      "name": "python",
+      "peak_rss_bytes": 31625216
+    },
+    "6630@1798634288.49": {
+      "name": "python",
+      "peak_rss_bytes": 34623488
+    },
+    "6631@1798634288.51": {
+      "name": "python",
+      "peak_rss_bytes": 31727616
+    },
+    "6632@1798634288.61": {
+      "name": "python",
+      "peak_rss_bytes": 24473600
+    },
+    "6633@1798634288.65": {
+      "name": "python",
+      "peak_rss_bytes": 34525184
+    },
+    "6634@1798634288.78": {
+      "name": "python",
+      "peak_rss_bytes": 31731712
+    },
+    "6638@1798634289.34": {
+      "name": "python",
+      "peak_rss_bytes": 34209792
+    },
+    "6641@1798634289.49": {
+      "name": "python",
+      "peak_rss_bytes": 34594816
+    },
+    "6642@1798634289.49": {
+      "name": "node-MainThread",
+      "peak_rss_bytes": 32296960
+    },
+    "6649@1798634289.58": {
+      "name": "python",
+      "peak_rss_bytes": 31440896
+    },
+    "6650@1798634289.63": {
+      "name": "python",
+      "peak_rss_bytes": 31559680
+    },
+    "6651@1798634289.71": {
+      "name": "python",
+      "peak_rss_bytes": 35192832
+    },
+    "6652@1798634289.76": {
+      "name": "python",
+      "peak_rss_bytes": 34643968
+    },
+    "6653@1798634289.85": {
+      "name": "python",
+      "peak_rss_bytes": 30928896
+    },
+    "6654@1798634289.9": {
+      "name": "python",
+      "peak_rss_bytes": 33222656
+    },
+    "6655@1798634289.99": {
+      "name": "python",
+      "peak_rss_bytes": 34103296
+    },
+    "6656@1798634290.03": {
+      "name": "python",
+      "peak_rss_bytes": 25505792
+    },
+    "6657@1798634290.13": {
+      "name": "python",
+      "peak_rss_bytes": 26009600
+    },
+    "6658@1798634290.16": {
+      "name": "python",
+      "peak_rss_bytes": 33787904
+    },
+    "6659@1798634290.27": {
+      "name": "python",
+      "peak_rss_bytes": 33861632
+    },
+    "6660@1798634290.3": {
+      "name": "python",
+      "peak_rss_bytes": 26095616
+    },
+    "6663@1798634290.41": {
+      "name": "python",
+      "peak_rss_bytes": 25964544
+    },
+    "6666@1798634290.43": {
+      "name": "python",
+      "peak_rss_bytes": 34430976
+    },
+    "6669@1798634290.54": {
+      "name": "python",
+      "peak_rss_bytes": 33972224
+    },
+    "6672@1798634290.57": {
+      "name": "python",
+      "peak_rss_bytes": 31621120
+    },
+    "6677@1798634290.68": {
+      "name": "python",
+      "peak_rss_bytes": 25915392
+    },
+    "6678@1798634290.7": {
+      "name": "python",
+      "peak_rss_bytes": 35364864
+    },
+    "6679@1798634290.82": {
+      "name": "python",
+      "peak_rss_bytes": 33832960
+    },
+    "6682@1798634290.85": {
+      "name": "python",
+      "peak_rss_bytes": 36102144
+    },
+    "6685@1798634291.0": {
+      "name": "python",
+      "peak_rss_bytes": 35237888
+    },
+    "6688@1798634291.16": {
+      "name": "python",
+      "peak_rss_bytes": 35319808
+    }
+  },
+  "python": "3.12.16",
+  "returncode": 0,
+  "sample_interval_ms": 50,
+  "sampled_peak_sum_rss_bytes": 1010216960,
+  "sampled_peak_tracked_bytes": 4364406544,
+  "samples": 3138,
+  "seconds": 188.23814325499995,
+  "system": "Linux"
+}

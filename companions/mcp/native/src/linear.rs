@@ -1052,6 +1052,12 @@ pub fn compute(
     route: Option<&str>,
     budget: u64,
 ) -> Result<Outcome> {
+    if modulus.is_some() && !matches!(kind, "rank" | "kernel") {
+        return Err(Problem::invalid("only rank and kernel take a modulus"));
+    }
+    if delta.is_some() && kind != "lll" {
+        return Err(Problem::invalid("only lll takes a delta"));
+    }
     if route.is_some() && kind != "reduce" {
         return Err(Problem::invalid("only reduce takes a route"));
     }

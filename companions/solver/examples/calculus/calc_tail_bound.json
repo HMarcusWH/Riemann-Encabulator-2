@@ -1,0 +1,8 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "tail.bound",
+  "op": "geometric",
+  "first": "1",
+  "ratio": "1/2",
+  "threshold": 0
+}

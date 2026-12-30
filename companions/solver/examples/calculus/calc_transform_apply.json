@@ -1,0 +1,23 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "transform.apply",
+  "op": "fourier",
+  "function": {
+    "kind": "atoms",
+    "atoms": [
+      {
+        "x": "1",
+        "mass": "1"
+      }
+    ]
+  },
+  "argument": {
+    "pi": "1/2"
+  },
+  "convention": "exp(+izu)",
+  "domain": [
+    "1",
+    "1"
+  ],
+  "tails": "compact"
+}

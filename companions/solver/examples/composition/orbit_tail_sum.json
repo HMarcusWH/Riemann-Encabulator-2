@@ -1,0 +1,74 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "orbit_tail_sum",
+      "version": 1,
+      "data": {
+        "model": {
+          "matrix": [
+            [
+              "2",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "initial": [
+            "1",
+            "1"
+          ],
+          "output": [
+            "1",
+            "1"
+          ]
+        },
+        "weight": "1/4",
+        "start": 4,
+        "law": "all_indices"
+      },
+      "target": {
+        "field": "total",
+        "relation": "eq",
+        "value": "10/3"
+      }
+    }
+  },
+  "objective": {
+    "predicate": "weighted_series_enclosure",
+    "scope": "specified_model_and_state",
+    "quantifiers": [
+      "given_model",
+      "given_initial_state",
+      "all_late_indices"
+    ],
+    "required_rule": "orbit_tail_sum_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_finite_accumulate",
+      "a13_model_identity",
+      "a13_recurrence_route",
+      "calc_scale_certify",
+      "calc_tail_bound",
+      "orbit_tail_sum_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

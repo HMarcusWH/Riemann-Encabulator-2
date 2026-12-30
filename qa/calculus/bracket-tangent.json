@@ -1,0 +1,83 @@
+{
+  "request": {
+    "goal": {
+      "format": "encabulator/solver-goal-v1",
+      "kind": "spectral.flow",
+      "op": "bracket",
+      "path": [
+        [
+          [
+            "0"
+          ]
+        ],
+        [
+          [
+            "0"
+          ]
+        ],
+        [
+          [
+            "1"
+          ]
+        ]
+      ],
+      "endpoints": [
+        "-1",
+        "1"
+      ],
+      "subspace": "full",
+      "continuity": "polynomial"
+    },
+    "objective": {
+      "scope": "finite_flow",
+      "allowed_assumptions": [],
+      "conclusion": {
+        "assessment": "unresolved"
+      }
+    },
+    "mode": "direct",
+    "limits": {
+      "construct_work": 1000000,
+      "replay_work": 100000,
+      "max_bits": 65536,
+      "max_attempts": 1
+    }
+  },
+  "evidence": {
+    "format": "encabulator/solver-evidence-v1",
+    "goal_sha256": "197714942df51960d3fe3daa3766618fb4af001b1be3fbcf5e4e083b0189d7cd",
+    "result": {
+      "conclusion": {
+        "assessment": "unresolved",
+        "conditions": [
+          "no_inertia_change"
+        ],
+        "existence": null,
+        "op": "bracket",
+        "type": "spectral.flow",
+        "unique": null
+      },
+      "proof": {
+        "algorithm": "encabulator/calculus-v1",
+        "input_sha256": "197714942df51960d3fe3daa3766618fb4af001b1be3fbcf5e4e083b0189d7cd",
+        "object_sha256": "197714942df51960d3fe3daa3766618fb4af001b1be3fbcf5e4e083b0189d7cd",
+        "rounding": "outward-rational",
+        "witness": {
+          "left": [
+            1,
+            0,
+            0
+          ],
+          "right": [
+            1,
+            0,
+            0
+          ]
+        },
+        "work": 23
+      },
+      "route": "calc_spectral_flow",
+      "scope": "finite_flow"
+    }
+  }
+}

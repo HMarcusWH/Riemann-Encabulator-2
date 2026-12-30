@@ -50,27 +50,63 @@ class OutputSchemas(unittest.TestCase):
     def invalid(self, name, value):
         self.assertFalse(self.validators[name].is_valid(value), f"{name} accepted {json.dumps(value)[:200]}")
 
+    def test_both_factorization_modes_and_unchecked_claims(self):
+        name = "polynomial_factor"
+        path = Path(__file__).resolve().parents[3] / "qa/integration/polynomial/replies.json"
+        replies = json.loads(path.read_bytes())["replies"]
+        for op, key in (("factor", "irreducible"), ("squarefree", "squarefree")):
+            saved = next(x for x in replies if x["operation"] == op)
+            full = dict(saved, verified=True, proposer="python-flint", checked=["product"])
+            self.valid(name, full)
+            self.invalid(name, dict(full, operation="squarefree" if op == "factor" else "factor"))
+            missing = copy.deepcopy(full)
+            del missing["factors"][0]["certificate"]
+            self.invalid(name, missing)
+            missing["factors"][0][key] = "unchecked"
+            missing["complete"] = False
+            self.valid(name, missing)
+            if op == "squarefree":
+                del missing["coprimeCertificates"]
+                self.invalid(name, missing)
+                missing["coprime"] = "unchecked"
+                self.valid(name, missing)
+                self.invalid(name, dict(full, coprime="unchecked"))
+            else:
+                self.invalid(name, dict(full, coprime="certified"))
+            if available()[backend_for(name)]:
+                live = run(name, {"polynomial": "(x-1)^2*(x+3)^3", "mode": key})
+                self.assertEqual(live["operation"], op)
+                self.valid(name, live)
+
     def test_every_schema_is_well_formed(self):
         for name, spec in self.specifications.items():
             Draft202012Validator.check_schema(spec["outputSchema"])
             self.assertEqual(spec["outputSchema"]["type"], "object", name)
-        self.assertEqual(set(outputs.SCHEMAS), {
-            "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
-            "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
-            "convert_convention", "native_plan_recurrence", "native_plan_recurrence_batch",
-            "exact_arithmetic_batch", "linear_program_batch", "goal_plan", "goal_solve",
-            "composition_plan", "composition_solve", "linked_review", "shtuka"})
+        self.assertEqual(set(outputs.SCHEMAS), set(self.specifications))
+        self.assertEqual(len(outputs.SCHEMAS), 160)
 
     def test_examples_and_actual_success(self):
-        readiness = _availability("solver-composition")
-        for name in outputs.SCHEMAS:
-            if backend_for(name) != "base" and not readiness[backend_for(name)]:
-                with self.assertRaises(ToolFailure) as missing:
-                    run(name, example(name))
-                self.assertEqual(missing.exception.code, Code.UNAVAILABLE)
-                self.valid(name, missing.exception.result(name, example(name))["structuredContent"])
-            else:
-                self.valid(name, run(name, example(name)))
+        readiness = _availability("full") | _availability("solver-composition")
+        for name in sorted(outputs.SCHEMAS):
+            with self.subTest(tool=name):
+                arguments = example(name)
+                try:
+                    value = run(name, arguments)
+                except ToolFailure as failure:
+                    # Optional suite readiness is conservative. A particular
+                    # archive may run even if a different study needs Linux.
+                    self.assertFalse(readiness[backend_for(name)], (name, failure))
+                    self.assertEqual(failure.code, Code.UNAVAILABLE)
+                    self.valid(name, failure.result(name, arguments)["structuredContent"])
+                    continue
+                self.valid(name, value)
+                self.invalid(name, {})
+                for field in ("status", "scope", "verified", "checked", "evidence", "kernel_checked",
+                              "proofSha256", "certificate_sha256"):
+                    if field in value:
+                        self.invalid(name, dict(value, **{field: 3.125}))
+                self.assertTrue(any(not self.validators[name].is_valid(dict(value, **{field: 3.125}))
+                                    for field in value), f"No typed success fields for {name}")
         self.valid("linear_program", run("linear_program", dict(example("linear_program"), detail=True)))
         infeasible = {"objective": ["1"], "rhs": ["-1"], "constraints": {"rows": 1, "columns": 1, "entries": [[0, 0, "1"]]}}
         self.valid("linear_program", run("linear_program", infeasible))
@@ -154,11 +190,14 @@ class OutputSchemas(unittest.TestCase):
         self.valid("linear_support", out)
 
     def test_failures_and_a_missing_backend(self):
-        for code in (Code.UNAVAILABLE, Code.LIMIT, Code.REJECTED, Code.INVALID):
-            data = ToolFailure(code, "x").result("linear_program", {})["structuredContent"]
-            data = json.loads(json.dumps(data))
+        for code in Code:
             for name in outputs.SCHEMAS:
+                data = ToolFailure(code, "x").result(name, example(name))["structuredContent"]
+                data = json.loads(json.dumps(data))
                 self.valid(name, data)
+                self.invalid(name, dict(data, tool="wrong_tool"))
+                self.invalid(name, dict(data, mathematical_status="established"))
+                self.invalid(name, dict(data, recovery={}))
         data = json.loads(json.dumps(ToolFailure(Code.UNAVAILABLE, "x").result("linear_program", {})["structuredContent"]))
         data["code"] = "SOMETHING_ELSE"
         self.invalid("linear_program", data)

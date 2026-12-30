@@ -36,8 +36,6 @@ HOSTS = {"linux": "linux", "win32": "windows", "darwin": "macos"}
 RUST_RELEASES = {"1.100.1": ("20ddd01716a87c0fcf06ae4752d85a4abc15bcdf", "2026-11-25"),
                  "1.85.1": ("4eb161250e340c8f48f66e2b929ef4a5bed7c181", "2025-03-15"),
                  "1.85.0": ("4d91de4e48198da2e33413efdcd9cd2cc0c46688", "2025-02-17")}
-# The core sources are frozen by the release scope. Lints added after Rust 1.85 stay allowed there.
-CORE_CLIPPY_ALLOW = ("-A", "clippy::manual_div_ceil", "-A", "clippy::needless_range_loop")
 RUST_TARGETS = {"linux": "unknown-linux-gnu", "windows": "pc-windows-msvc", "macos": "apple-darwin"}
 PROFILES = ("debug", "release")
 PROBE_TESTS = {"exported_signatures", "exported_traits", "exported_fields_and_variants", "non_static_borrows"}
@@ -149,7 +147,7 @@ def staged_command_plan():
 def portability_command_plan(nightly):
     return [cargo("test", ["--all-targets"], toolchain="1.85.0"),
             cargo("check", ["--lib", "--target", "thumbv7em-none-eabi"]),
-            cargo("clippy", ["--all-targets", "--", "-D", "warnings", *CORE_CLIPPY_ALLOW]),
+            cargo("clippy", ["--all-targets", "--", "-D", "warnings"]),
             ["cargo", "+1.100.1", "fmt", "--all", "--", "--check"], cargo("tree"),
             cargo("rustdoc", ["--lib", "--", "-Z", "unstable-options", "--output-format", "json"], toolchain=nightly)]
 
@@ -165,7 +163,8 @@ def validate_rustc(version_output, host, release="1.100.1"):
         fields[key] = value
     require(all(fields.get(key) == value for key, value in (("commit-hash", commit), ("commit-date", date),
                 ("release", release), ("binary", "rustc"))), "wrong pinned stable rustc identity")
-    require(fields.get("host") in {arch + "-" + RUST_TARGETS[host] for arch in ("x86_64", "aarch64")},
+    arch = "aarch64" if host == "macos" else "x86_64"
+    require(fields.get("host") == arch + "-" + RUST_TARGETS[host],
             "wrong stable rustc host")
 
 

@@ -1,10 +1,10 @@
 # Encabulator Rust proof verifier
 
-**Rust 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12/encabulator_proof_verifier/).
+After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.13/encabulator_proof_verifier/).
 
 Check a portable proof against a goal you kept independently. The Rust library and offline command replay each step of the `riemann-encabulator/proof-v1` certificate with exact rational arithmetic. The caller chooses which rules and resource limits to accept.
 
@@ -31,19 +31,19 @@ cargo +1.100.1 install --locked --path companions/proof-verifier --root ./target
 
 ### Reproduce the published verifier
 
-The alpha.12 lockfile pins `serde_json` to `1.0.157`. Install the binary separately to compare policies without replacing another executable on your path.
+The alpha.13 lockfile pins `serde_json` to `1.0.157`. Install the binary separately to compare policies without replacing another executable on your path.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.12" riemann-encabulator-2-proof-verifier --root ./target/alpha12
-./target/alpha12/bin/encabulator-proof-verifier policy
-./target/alpha12/bin/encabulator-proof-verifier optimum-policy
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.13" riemann-encabulator-2-proof-verifier --root ./target/alpha13
+./target/alpha13/bin/encabulator-proof-verifier policy
+./target/alpha13/bin/encabulator-proof-verifier optimum-policy
 ```
 
-The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.12 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
+The alpha.8 binary lists 28 default rules. Alpha.9 added `negativeGramCoordinate`. Alpha.13 retains 29 default rules and 33 registry entries. Rebuild consumers and review the new source and registry pins before accepting this rule. An existing allowlist continues to exclude it. On the [collinear Gram example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/proof.json), the source verifier checked all three portable proofs in 37 work units each.
 
 The `optimum-policy` command selects only the filter problem and exact optimum rules. Use `bounds-policy` for a certified interval. Use `linear-policy` for closed linear certificates with up to 1,024 variables ([policy version 2](RULES.md#linear-policy-version-2)).
 
-For a sibling application, add `riemann-encabulator-2-proof-verifier = { path = "../Riemann-Encabulator-2/companions/proof-verifier" }` under `[dependencies]`. For a registry build, use `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.12"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
+For a sibling application, add `riemann-encabulator-2-proof-verifier = { path = "../Riemann-Encabulator-2/companions/proof-verifier" }` under `[dependencies]`. For a registry build, use `riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.13"` under `[dependencies]`. The import is `encabulator_proof_verifier`. Check the [verifier identity](#identify-the-executable-used-for-replay) before updating any caller-owned `verifierSourceSha256` or registry pin.
 
 ## Build from source and replay the example
 
@@ -126,7 +126,7 @@ replay.
 
 The [refined filter panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha9/samples/filter-consumers.json) matched across native Rust, WASI and the installed SDK on all 63 cases. Use the optimum policy for 39 packets and the bounds policy for 24, including one with equal endpoints. A [separate denominator audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c7d36bf11862ddb80198947442faa2aa29d44df5/companions/discovery/strategy/RESEARCH-METHODS.md#can-the-23-intervals-close-in-the-portable-format) shows why raising the work budget alone cannot close the 23 strict intervals. Any rational minimum there would require at least 257 denominator digits. Filter values and endpoints are subject to the 256-digit input cap.
 
-The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof or `1` for a conditional proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
+The native `batch` command processes up to 100 framed verify requests. Each request starts with byte `0` for a closed proof, `1` for a conditional proof or `2` for a sparse proof, followed by proof, goal or sequent, and policy frames in that order. Each frame has a four-byte big-endian size followed by up to 1 MiB of bytes. The response starts with the per-item exit code and a frame containing the same canonical JSON as one-shot replay. The Python SDK provides a context manager for the worker.
 
 The decoder charges each JSON value before storing it. The root has depth zero,
 each array or object counts as one value, and object keys count toward the byte

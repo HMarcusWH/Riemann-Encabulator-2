@@ -183,6 +183,168 @@
         "specified_comparison",
         "all_submitted_relations"
       ]
+    },
+    "window_energy": {
+      "predicate": "same_window_energy",
+      "scope": "literal_window",
+      "quantifiers": [
+        "one_window",
+        "all_cells"
+      ]
+    },
+    "paired_source": {
+      "predicate": "paired_lower_margin",
+      "scope": "named_finite_slices",
+      "quantifiers": [
+        "given_source",
+        "both_slices",
+        "all_vectors"
+      ]
+    },
+    "green_budget": {
+      "predicate": "long_quotient_upper",
+      "scope": "finite_green_budget",
+      "quantifiers": [
+        "given_order",
+        "one_window",
+        "whole_horizon"
+      ]
+    },
+    "strip_transfer": {
+      "predicate": "conditional_ramp_bound",
+      "scope": "named_strip",
+      "quantifiers": [
+        "fixed_strip",
+        "all_admissible_primes",
+        "each_rate",
+        "one_prime",
+        "all_late_arguments"
+      ]
+    },
+    "pole_obstruction": {
+      "predicate": "conditional_incompatibility",
+      "scope": "named_transform",
+      "quantifiers": [
+        "given_function",
+        "all_tolerances",
+        "arbitrarily_late_windows"
+      ]
+    },
+    "common_window": {
+      "predicate": "joint_finite_witness",
+      "scope": "one_named_window",
+      "quantifiers": [
+        "fixed_parameters",
+        "exists_hit",
+        "both_receivers"
+      ]
+    },
+    "moment_border": {
+      "predicate": "moment_border_decision",
+      "scope": "finite_atomic_quadratic",
+      "quantifiers": [
+        "one_measure",
+        "all_basis_pairs",
+        "one_border"
+      ]
+    },
+    "contact_crossing": {
+      "predicate": "contact_and_inertia",
+      "scope": "analytic_local_path",
+      "quantifiers": [
+        "one_path",
+        "one_base",
+        "one_bracket"
+      ]
+    },
+    "moment_extremum": {
+      "predicate": "extremal_and_measured",
+      "scope": "finite_observation",
+      "quantifiers": [
+        "one_support",
+        "admissible_weights",
+        "one_holdout"
+      ]
+    },
+    "confluent_transform": {
+      "predicate": "pole_multiplicity",
+      "scope": "specified_half_plane",
+      "quantifiers": [
+        "one_function",
+        "one_convention",
+        "all_principal_terms"
+      ]
+    },
+    "pick_parity": {
+      "predicate": "compressed_pair_margin",
+      "scope": "finite_reflected_source",
+      "quantifiers": [
+        "one_divisor",
+        "both_parities",
+        "all_vectors_in_image"
+      ]
+    },
+    "moment_annihilator": {
+      "predicate": "shared_law_and_rank",
+      "scope": "finite_tensor_and_named_measure",
+      "quantifiers": [
+        "one_measure",
+        "one_dictionary",
+        "all_panels"
+      ]
+    },
+    "parameter_energy": {
+      "predicate": "specialized_conjunction",
+      "scope": "fixed_integer_assignment",
+      "quantifiers": [
+        "one_family",
+        "one_assignment",
+        "both_conditions"
+      ]
+    },
+    "uniform_inertia": {
+      "predicate": "uniform_positive_margin",
+      "scope": "fixed_metric_closed_interval",
+      "quantifiers": [
+        "one_path",
+        "all_cells",
+        "all_parameters"
+      ]
+    },
+    "orbit_tail_sum": {
+      "predicate": "weighted_series_enclosure",
+      "scope": "specified_model_and_state",
+      "quantifiers": [
+        "given_model",
+        "given_initial_state",
+        "all_late_indices"
+      ]
+    },
+    "centered_observations": {
+      "predicate": "weighted_flag_transport",
+      "scope": "finite_ordered_nodes",
+      "quantifiers": [
+        "one_observation_map",
+        "every_requested_order"
+      ]
+    },
+    "lag_tail": {
+      "predicate": "weighted_inverse_tail",
+      "scope": "specified_filtered_stream",
+      "quantifiers": [
+        "fixed_operator",
+        "all_enveloped_inputs",
+        "all_late_indices"
+      ]
+    },
+    "integral_moment_lift": {
+      "predicate": "common_integral_moment_tensor",
+      "scope": "presented_integer_panels",
+      "quantifiers": [
+        "one_window",
+        "exists_one_tensor",
+        "all_oriented_panels"
+      ]
     }
   },
   "rules": [
@@ -1669,6 +1831,1543 @@
       },
       "checker": "check_ic_coordinates",
       "cost_model": "shared_work"
+    },
+    {
+      "kind": "window_energy",
+      "rule": "window_energy_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "same_window_energy",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "calc_energy_literal_window",
+        "calc_energy_moment",
+        "calc_growth_bound",
+        "calc_scale_certify",
+        "window_energy_v1"
+      ],
+      "slots": [
+        [
+          "scale",
+          "calc_scale_certify",
+          []
+        ],
+        [
+          "raw",
+          "calc_energy_literal_window",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "moment",
+          "calc_energy_moment",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "agreement",
+          "calc_growth_bound",
+          [
+            "raw",
+            "moment"
+          ]
+        ],
+        [
+          "root",
+          "window_energy_v1",
+          [
+            "agreement"
+          ]
+        ]
+      ],
+      "projections": {
+        "scale": "checked_scale",
+        "raw": "checked_raw",
+        "moment": "checked_moment",
+        "agreement": "checked_agreement"
+      }
+    },
+    {
+      "kind": "paired_source",
+      "rule": "paired_source_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "paired_lower_margin",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "calc_energy_literal_window",
+        "calc_scale_certify",
+        "calc_spectral_flow",
+        "calc_spectral_pair",
+        "calc_structured_operator",
+        "paired_source_v1"
+      ],
+      "slots": [
+        [
+          "scale",
+          "calc_scale_certify",
+          []
+        ],
+        [
+          "source",
+          "calc_structured_operator",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "action",
+          "calc_structured_operator",
+          [
+            "source"
+          ]
+        ],
+        [
+          "projection",
+          "calc_spectral_pair",
+          [
+            "source"
+          ]
+        ],
+        [
+          "lift",
+          "calc_spectral_pair",
+          [
+            "projection",
+            "action"
+          ]
+        ],
+        [
+          "inertia",
+          "calc_spectral_flow",
+          [
+            "lift"
+          ]
+        ],
+        [
+          "positive",
+          "calc_energy_literal_window",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "pair",
+          "calc_spectral_pair",
+          [
+            "inertia",
+            "positive"
+          ]
+        ],
+        [
+          "root",
+          "paired_source_v1",
+          [
+            "pair"
+          ]
+        ]
+      ],
+      "projections": {
+        "scale": "checked_scale",
+        "source": "checked_source",
+        "action": "checked_action",
+        "projection": "checked_projection",
+        "lift": "checked_lift",
+        "inertia": "checked_inertia",
+        "positive": "checked_positive",
+        "pair": "checked_pair"
+      }
+    },
+    {
+      "kind": "green_budget",
+      "rule": "green_budget_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "long_quotient_upper",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_short_proof",
+        "calc_energy_literal_window",
+        "calc_green_quotient",
+        "calc_scale_certify",
+        "calc_tail_bound",
+        "calc_witness_synchronize",
+        "green_budget_v1"
+      ],
+      "slots": [
+        [
+          "scale",
+          "calc_scale_certify",
+          []
+        ],
+        [
+          "full",
+          "calc_energy_literal_window",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "kernel",
+          "calc_green_quotient",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "split",
+          "calc_green_quotient",
+          [
+            "kernel"
+          ]
+        ],
+        [
+          "local",
+          "calc_green_quotient",
+          [
+            "split",
+            "full"
+          ]
+        ],
+        [
+          "short",
+          "a13_short_proof",
+          [
+            "split"
+          ]
+        ],
+        [
+          "cost",
+          "calc_tail_bound",
+          [
+            "short"
+          ]
+        ],
+        [
+          "long",
+          "calc_green_quotient",
+          [
+            "local",
+            "short",
+            "cost"
+          ]
+        ],
+        [
+          "limit",
+          "calc_witness_synchronize",
+          [
+            "long",
+            "scale"
+          ]
+        ],
+        [
+          "root",
+          "green_budget_v1",
+          [
+            "limit"
+          ]
+        ]
+      ],
+      "projections": {
+        "scale": "checked_scale",
+        "full": "checked_full",
+        "kernel": "checked_kernel",
+        "split": "checked_split",
+        "local": "checked_local",
+        "short": "checked_short",
+        "cost": "checked_cost",
+        "long": "checked_long",
+        "limit": "checked_limit"
+      }
+    },
+    {
+      "kind": "strip_transfer",
+      "rule": "strip_transfer_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "conditional_ramp_bound",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_strip_premise",
+        "calc_arithmetic_weighted_transfer",
+        "calc_contour_perron",
+        "calc_growth_bound",
+        "calc_tail_bound",
+        "strip_transfer_v1"
+      ],
+      "slots": [
+        [
+          "sum",
+          "calc_arithmetic_weighted_transfer",
+          []
+        ],
+        [
+          "centered",
+          "calc_arithmetic_weighted_transfer",
+          [
+            "sum"
+          ]
+        ],
+        [
+          "principal",
+          "calc_arithmetic_weighted_transfer",
+          [
+            "centered"
+          ]
+        ],
+        [
+          "rate",
+          "calc_arithmetic_weighted_transfer",
+          [
+            "centered"
+          ]
+        ],
+        [
+          "bridge",
+          "a13_strip_premise",
+          [
+            "principal",
+            "rate"
+          ]
+        ],
+        [
+          "line",
+          "calc_contour_perron",
+          [
+            "bridge"
+          ]
+        ],
+        [
+          "shift",
+          "calc_contour_perron",
+          [
+            "line"
+          ]
+        ],
+        [
+          "tails",
+          "calc_tail_bound",
+          [
+            "shift"
+          ]
+        ],
+        [
+          "strip",
+          "calc_contour_perron",
+          [
+            "bridge",
+            "tails"
+          ]
+        ],
+        [
+          "energy",
+          "calc_growth_bound",
+          [
+            "strip"
+          ]
+        ],
+        [
+          "root",
+          "strip_transfer_v1",
+          [
+            "energy"
+          ]
+        ]
+      ],
+      "projections": {
+        "sum": "checked_sum",
+        "centered": "checked_centered",
+        "principal": "checked_principal",
+        "rate": "checked_rate",
+        "bridge": "checked_bridge",
+        "line": "checked_line",
+        "shift": "checked_shift",
+        "tails": "checked_tails",
+        "strip": "checked_strip",
+        "energy": "checked_energy"
+      }
+    },
+    {
+      "kind": "pole_obstruction",
+      "rule": "pole_obstruction_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "conditional_incompatibility",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_landau_premises",
+        "calc_analytic_obstruction",
+        "calc_analytic_poles",
+        "calc_energy_moment",
+        "calc_transform_apply",
+        "pole_obstruction_v1"
+      ],
+      "slots": [
+        [
+          "transform",
+          "calc_transform_apply",
+          []
+        ],
+        [
+          "shifted",
+          "calc_transform_apply",
+          [
+            "transform"
+          ]
+        ],
+        [
+          "series",
+          "calc_analytic_poles",
+          [
+            "shifted"
+          ]
+        ],
+        [
+          "filtered",
+          "calc_analytic_poles",
+          [
+            "series"
+          ]
+        ],
+        [
+          "pole",
+          "calc_analytic_obstruction",
+          [
+            "filtered"
+          ]
+        ],
+        [
+          "moment",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "window",
+          "a13_landau_premises",
+          [
+            "moment",
+            "shifted"
+          ]
+        ],
+        [
+          "conflict",
+          "calc_analytic_obstruction",
+          [
+            "window",
+            "pole"
+          ]
+        ],
+        [
+          "root",
+          "pole_obstruction_v1",
+          [
+            "conflict"
+          ]
+        ]
+      ],
+      "projections": {
+        "transform": "checked_transform",
+        "shifted": "checked_shifted",
+        "series": "checked_series",
+        "filtered": "checked_filtered",
+        "pole": "checked_pole",
+        "moment": "checked_moment",
+        "window": "checked_window",
+        "conflict": "checked_conflict"
+      }
+    },
+    {
+      "kind": "common_window",
+      "rule": "common_window_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "joint_finite_witness",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "calc_scale_certify",
+        "calc_witness_synchronize",
+        "common_window_v1",
+        "green_budget_v1",
+        "paired_source_v1",
+        "window_energy_v1"
+      ],
+      "slots": [
+        [
+          "selection",
+          "calc_witness_synchronize",
+          []
+        ],
+        [
+          "scale",
+          "calc_scale_certify",
+          [
+            "selection"
+          ]
+        ],
+        [
+          "energy",
+          "window_energy_v1",
+          [
+            "scale"
+          ]
+        ],
+        [
+          "spectral",
+          "paired_source_v1",
+          [
+            "scale",
+            "energy"
+          ]
+        ],
+        [
+          "green",
+          "green_budget_v1",
+          [
+            "scale",
+            "energy"
+          ]
+        ],
+        [
+          "c1",
+          "calc_witness_synchronize",
+          [
+            "spectral",
+            "energy"
+          ]
+        ],
+        [
+          "joined",
+          "calc_witness_synchronize",
+          [
+            "c1",
+            "green",
+            "selection"
+          ]
+        ],
+        [
+          "root",
+          "common_window_v1",
+          [
+            "joined"
+          ]
+        ]
+      ],
+      "projections": {
+        "selection": "checked_selection",
+        "scale": "checked_scale",
+        "energy": "checked_energy",
+        "spectral": "checked_spectral",
+        "green": "checked_green",
+        "c1": "checked_c1",
+        "joined": "checked_joined"
+      }
+    },
+    {
+      "kind": "moment_border",
+      "rule": "moment_border_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "moment_border_decision",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_canonical_response",
+        "a13_moment_gram",
+        "a13_product_kernel",
+        "calc_energy_moment",
+        "calc_spectral_flow",
+        "calc_structured_operator",
+        "moment_border_v1"
+      ],
+      "slots": [
+        [
+          "mixed",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "block",
+          "a13_moment_gram",
+          [
+            "mixed"
+          ]
+        ],
+        [
+          "masks",
+          "a13_product_kernel",
+          [
+            "block"
+          ]
+        ],
+        [
+          "rank",
+          "calc_spectral_flow",
+          [
+            "block"
+          ]
+        ],
+        [
+          "range",
+          "a13_canonical_response",
+          [
+            "rank"
+          ]
+        ],
+        [
+          "decision",
+          "calc_structured_operator",
+          [
+            "range",
+            "masks"
+          ]
+        ],
+        [
+          "root",
+          "moment_border_v1",
+          [
+            "decision"
+          ]
+        ]
+      ],
+      "projections": {
+        "mixed": "checked_mixed",
+        "block": "checked_block",
+        "masks": "checked_masks",
+        "rank": "checked_rank",
+        "range": "checked_range",
+        "decision": "checked_decision"
+      }
+    },
+    {
+      "kind": "contact_crossing",
+      "rule": "contact_crossing_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "contact_and_inertia",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_schur_series",
+        "a13_stationary_response",
+        "calc_spectral_flow",
+        "contact_crossing_v1"
+      ],
+      "slots": [
+        [
+          "inverse",
+          "calc_spectral_flow",
+          []
+        ],
+        [
+          "jets",
+          "calc_spectral_flow",
+          [
+            "inverse"
+          ]
+        ],
+        [
+          "series",
+          "a13_schur_series",
+          [
+            "jets"
+          ]
+        ],
+        [
+          "stationary",
+          "a13_stationary_response",
+          [
+            "series"
+          ]
+        ],
+        [
+          "inertia",
+          "calc_spectral_flow",
+          [
+            "stationary"
+          ]
+        ],
+        [
+          "bracket",
+          "calc_spectral_flow",
+          [
+            "inertia"
+          ]
+        ],
+        [
+          "root",
+          "contact_crossing_v1",
+          [
+            "bracket"
+          ]
+        ]
+      ],
+      "projections": {
+        "inverse": "checked_inverse",
+        "jets": "checked_jets",
+        "series": "checked_series",
+        "stationary": "checked_stationary",
+        "inertia": "checked_inertia",
+        "bracket": "checked_bracket"
+      }
+    },
+    {
+      "kind": "moment_extremum",
+      "rule": "moment_extremum_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "extremal_and_measured",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_lp_duality",
+        "a13_minimum_norm",
+        "calc_energy_moment",
+        "calc_growth_bound",
+        "moment_extremum_v1"
+      ],
+      "slots": [
+        [
+          "moments",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "bound",
+          "a13_lp_duality",
+          [
+            "moments"
+          ]
+        ],
+        [
+          "recovered",
+          "a13_minimum_norm",
+          [
+            "moments"
+          ]
+        ],
+        [
+          "unknown",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "check",
+          "calc_growth_bound",
+          [
+            "bound",
+            "recovered",
+            "unknown"
+          ]
+        ],
+        [
+          "root",
+          "moment_extremum_v1",
+          [
+            "check"
+          ]
+        ]
+      ],
+      "projections": {
+        "moments": "checked_moments",
+        "bound": "checked_bound",
+        "recovered": "checked_recovered",
+        "unknown": "checked_unknown",
+        "check": "checked_check"
+      }
+    },
+    {
+      "kind": "confluent_transform",
+      "rule": "confluent_transform_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "pole_multiplicity",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_change_of_variable",
+        "a13_laplace_gram",
+        "calc_analytic_poles",
+        "calc_transform_apply",
+        "confluent_transform_v1"
+      ],
+      "slots": [
+        [
+          "laplace",
+          "calc_transform_apply",
+          []
+        ],
+        [
+          "mellin",
+          "calc_transform_apply",
+          []
+        ],
+        [
+          "gram",
+          "a13_laplace_gram",
+          [
+            "laplace"
+          ]
+        ],
+        [
+          "identity",
+          "a13_change_of_variable",
+          [
+            "gram",
+            "mellin"
+          ]
+        ],
+        [
+          "part",
+          "calc_analytic_poles",
+          [
+            "identity"
+          ]
+        ],
+        [
+          "filter",
+          "calc_analytic_poles",
+          [
+            "part"
+          ]
+        ],
+        [
+          "remaining",
+          "calc_analytic_poles",
+          [
+            "filter"
+          ]
+        ],
+        [
+          "root",
+          "confluent_transform_v1",
+          [
+            "remaining"
+          ]
+        ]
+      ],
+      "projections": {
+        "laplace": "checked_laplace",
+        "mellin": "checked_mellin",
+        "gram": "checked_gram",
+        "identity": "checked_identity",
+        "part": "checked_part",
+        "filter": "checked_filter",
+        "remaining": "checked_remaining"
+      }
+    },
+    {
+      "kind": "pick_parity",
+      "rule": "pick_parity_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "compressed_pair_margin",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_physical_gram",
+        "a13_signed_pick",
+        "calc_analytic_poles",
+        "calc_spectral_pair",
+        "calc_structured_operator",
+        "pick_parity_v1"
+      ],
+      "slots": [
+        [
+          "poles",
+          "calc_analytic_poles",
+          []
+        ],
+        [
+          "pick",
+          "a13_signed_pick",
+          [
+            "poles"
+          ]
+        ],
+        [
+          "source",
+          "calc_structured_operator",
+          [
+            "pick"
+          ]
+        ],
+        [
+          "action",
+          "calc_structured_operator",
+          [
+            "source"
+          ]
+        ],
+        [
+          "proj",
+          "calc_spectral_pair",
+          [
+            "action"
+          ]
+        ],
+        [
+          "basis",
+          "a13_physical_gram",
+          [
+            "proj"
+          ]
+        ],
+        [
+          "bound",
+          "calc_structured_operator",
+          [
+            "basis"
+          ]
+        ],
+        [
+          "pair",
+          "calc_spectral_pair",
+          [
+            "bound"
+          ]
+        ],
+        [
+          "root",
+          "pick_parity_v1",
+          [
+            "pair"
+          ]
+        ]
+      ],
+      "projections": {
+        "poles": "checked_poles",
+        "pick": "checked_pick",
+        "source": "checked_source",
+        "action": "checked_action",
+        "proj": "checked_proj",
+        "basis": "checked_basis",
+        "bound": "checked_bound",
+        "pair": "checked_pair"
+      }
+    },
+    {
+      "kind": "moment_annihilator",
+      "rule": "moment_annihilator_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "shared_law_and_rank",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_annihilator",
+        "a13_cp_bounds",
+        "a13_joint_rows",
+        "a13_moment_gram",
+        "a13_relation_batch",
+        "calc_energy_moment",
+        "calc_spectral_flow",
+        "moment_annihilator_v1"
+      ],
+      "slots": [
+        [
+          "moments",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "hankel",
+          "a13_moment_gram",
+          [
+            "moments"
+          ]
+        ],
+        [
+          "pencil",
+          "calc_spectral_flow",
+          [
+            "hankel"
+          ]
+        ],
+        [
+          "batch",
+          "a13_relation_batch",
+          [
+            "hankel"
+          ]
+        ],
+        [
+          "joint",
+          "a13_joint_rows",
+          [
+            "batch"
+          ]
+        ],
+        [
+          "tensor",
+          "a13_cp_bounds",
+          [
+            "hankel"
+          ]
+        ],
+        [
+          "law",
+          "a13_annihilator",
+          [
+            "joint",
+            "pencil"
+          ]
+        ],
+        [
+          "root",
+          "moment_annihilator_v1",
+          [
+            "tensor",
+            "law"
+          ]
+        ]
+      ],
+      "projections": {
+        "moments": "checked_moments",
+        "hankel": "checked_hankel",
+        "pencil": "checked_pencil",
+        "batch": "checked_batch",
+        "joint": "checked_joint",
+        "tensor": "checked_tensor",
+        "law": "checked_law"
+      }
+    },
+    {
+      "kind": "parameter_energy",
+      "rule": "parameter_energy_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "specialized_conjunction",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_condition_join",
+        "a13_specialize",
+        "calc_energy_moment",
+        "calc_growth_bound",
+        "derive_conditions_v1",
+        "parameter_energy_v1"
+      ],
+      "slots": [
+        [
+          "family",
+          "derive_conditions_v1",
+          []
+        ],
+        [
+          "assignment",
+          "a13_specialize",
+          [
+            "family"
+          ]
+        ],
+        [
+          "moment",
+          "calc_energy_moment",
+          [
+            "assignment"
+          ]
+        ],
+        [
+          "energy",
+          "calc_growth_bound",
+          [
+            "moment"
+          ]
+        ],
+        [
+          "joined",
+          "a13_condition_join",
+          [
+            "assignment",
+            "energy"
+          ]
+        ],
+        [
+          "root",
+          "parameter_energy_v1",
+          [
+            "joined"
+          ]
+        ]
+      ],
+      "projections": {
+        "family": "checked_family",
+        "assignment": "checked_assignment",
+        "moment": "checked_moment",
+        "energy": "checked_energy",
+        "joined": "checked_joined"
+      }
+    },
+    {
+      "kind": "uniform_inertia",
+      "rule": "uniform_inertia_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "uniform_positive_margin",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_interval_cover",
+        "a13_norm_majorant",
+        "calc_growth_bound",
+        "calc_spectral_flow",
+        "calc_structured_operator",
+        "uniform_inertia_v1"
+      ],
+      "slots": [
+        [
+          "action",
+          "calc_structured_operator",
+          []
+        ],
+        [
+          "samples",
+          "calc_spectral_flow",
+          [
+            "action"
+          ]
+        ],
+        [
+          "jets",
+          "calc_spectral_flow",
+          [
+            "action"
+          ]
+        ],
+        [
+          "modulus",
+          "a13_norm_majorant",
+          [
+            "jets"
+          ]
+        ],
+        [
+          "coverage",
+          "a13_interval_cover",
+          [
+            "samples",
+            "modulus"
+          ]
+        ],
+        [
+          "bound",
+          "calc_growth_bound",
+          [
+            "coverage"
+          ]
+        ],
+        [
+          "root",
+          "uniform_inertia_v1",
+          [
+            "bound"
+          ]
+        ]
+      ],
+      "projections": {
+        "action": "checked_action",
+        "samples": "checked_samples",
+        "jets": "checked_jets",
+        "modulus": "checked_modulus",
+        "coverage": "checked_coverage",
+        "bound": "checked_bound"
+      }
+    },
+    {
+      "kind": "orbit_tail_sum",
+      "rule": "orbit_tail_sum_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "weighted_series_enclosure",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_finite_accumulate",
+        "a13_model_identity",
+        "a13_recurrence_route",
+        "calc_scale_certify",
+        "calc_tail_bound",
+        "orbit_tail_sum_v1"
+      ],
+      "slots": [
+        [
+          "orbit",
+          "a13_recurrence_route",
+          []
+        ],
+        [
+          "law",
+          "a13_model_identity",
+          [
+            "orbit"
+          ]
+        ],
+        [
+          "weight",
+          "calc_scale_certify",
+          []
+        ],
+        [
+          "head",
+          "a13_finite_accumulate",
+          [
+            "law",
+            "weight"
+          ]
+        ],
+        [
+          "tails",
+          "calc_tail_bound",
+          [
+            "law",
+            "weight"
+          ]
+        ],
+        [
+          "total",
+          "calc_tail_bound",
+          [
+            "tails",
+            "head"
+          ]
+        ],
+        [
+          "root",
+          "orbit_tail_sum_v1",
+          [
+            "total"
+          ]
+        ]
+      ],
+      "projections": {
+        "orbit": "checked_orbit",
+        "law": "checked_law",
+        "weight": "checked_weight",
+        "head": "checked_head",
+        "tails": "checked_tails",
+        "total": "checked_total"
+      }
+    },
+    {
+      "kind": "centered_observations",
+      "rule": "centered_observations_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "weighted_flag_transport",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_binomial_basis",
+        "a13_flag_equivalence",
+        "a13_moment_observations",
+        "calc_energy_moment",
+        "centered_observations_v1"
+      ],
+      "slots": [
+        [
+          "raw",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "observation",
+          "a13_moment_observations",
+          []
+        ],
+        [
+          "centered",
+          "calc_energy_moment",
+          [
+            "observation"
+          ]
+        ],
+        [
+          "change",
+          "a13_binomial_basis",
+          [
+            "raw",
+            "centered"
+          ]
+        ],
+        [
+          "flags",
+          "a13_flag_equivalence",
+          [
+            "observation",
+            "change"
+          ]
+        ],
+        [
+          "root",
+          "centered_observations_v1",
+          [
+            "flags"
+          ]
+        ]
+      ],
+      "projections": {
+        "raw": "checked_raw",
+        "observation": "checked_observation",
+        "centered": "checked_centered",
+        "change": "checked_change",
+        "flags": "checked_flags"
+      }
+    },
+    {
+      "kind": "lag_tail",
+      "rule": "lag_tail_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "weighted_inverse_tail",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_lag_domination",
+        "calc_growth_bound",
+        "calc_scale_certify",
+        "calc_tail_bound",
+        "lag_tail_v1",
+        "variable_lag_v1"
+      ],
+      "slots": [
+        [
+          "inverse",
+          "variable_lag_v1",
+          []
+        ],
+        [
+          "weight",
+          "calc_scale_certify",
+          []
+        ],
+        [
+          "majorant",
+          "a13_lag_domination",
+          [
+            "inverse",
+            "weight"
+          ]
+        ],
+        [
+          "bound",
+          "calc_growth_bound",
+          [
+            "majorant"
+          ]
+        ],
+        [
+          "tail",
+          "calc_tail_bound",
+          [
+            "bound"
+          ]
+        ],
+        [
+          "sum",
+          "calc_tail_bound",
+          [
+            "tail"
+          ]
+        ],
+        [
+          "root",
+          "lag_tail_v1",
+          [
+            "sum"
+          ]
+        ]
+      ],
+      "projections": {
+        "inverse": "checked_inverse",
+        "weight": "checked_weight",
+        "majorant": "checked_majorant",
+        "bound": "checked_bound",
+        "tail": "checked_tail",
+        "sum": "checked_sum"
+      }
+    },
+    {
+      "kind": "integral_moment_lift",
+      "rule": "integral_moment_lift_v1",
+      "strategy": "tuple",
+      "engine": "python",
+      "predicate": "common_integral_moment_tensor",
+      "binding": "calculus_roles_v1",
+      "checker": "check_composition_calculus",
+      "cost_model": "shared_work",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "requires": [
+        "a13_integer_image",
+        "a13_oriented_panels",
+        "calc_energy_moment",
+        "calc_witness_synchronize",
+        "integral_moment_lift_v1",
+        "joint_tensor_lift_v1"
+      ],
+      "slots": [
+        [
+          "mixed",
+          "calc_energy_moment",
+          []
+        ],
+        [
+          "exact",
+          "a13_integer_image",
+          [
+            "mixed"
+          ]
+        ],
+        [
+          "panels",
+          "a13_oriented_panels",
+          [
+            "exact"
+          ]
+        ],
+        [
+          "joint",
+          "joint_tensor_lift_v1",
+          [
+            "panels"
+          ]
+        ],
+        [
+          "witness",
+          "calc_witness_synchronize",
+          [
+            "joint",
+            "exact"
+          ]
+        ],
+        [
+          "root",
+          "integral_moment_lift_v1",
+          [
+            "witness"
+          ]
+        ]
+      ],
+      "projections": {
+        "mixed": "checked_mixed",
+        "exact": "checked_exact",
+        "panels": "checked_panels",
+        "joint": "checked_joint",
+        "witness": "checked_witness"
+      }
     }
   ],
   "source": {

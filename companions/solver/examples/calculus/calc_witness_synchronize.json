@@ -1,0 +1,21 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "witness.synchronize",
+  "op": "finite",
+  "selection": {
+    "start": 2,
+    "end": 20
+  },
+  "scale": "cubic",
+  "parents": {
+    "Y": "r^2",
+    "X": "r^3"
+  },
+  "predicates": [
+    {
+      "variable": "X",
+      "relation": ">",
+      "threshold": 125
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "energy.moment",
+  "op": "mixed",
+  "left": {
+    "kind": "power",
+    "coefficient": "1",
+    "exponent": "1"
+  },
+  "right": {
+    "kind": "power",
+    "coefficient": "2",
+    "exponent": "0"
+  },
+  "window": [
+    "1",
+    "2"
+  ],
+  "powers": [
+    "1",
+    "1"
+  ],
+  "weight": "1",
+  "measure": "dx"
+}

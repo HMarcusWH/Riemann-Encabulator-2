@@ -42,7 +42,7 @@ jobs:
             runner: windows-latest
             python: python
           - host: macos
-            runner: macos-15-intel
+            runner: macos-15
             python: python3
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -94,6 +94,15 @@ jobs:
           path: approval
       - name: Install pinned stable Rust
         run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Require native Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = arm64
+          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
+          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Install Linux portability and inspection toolchains
         if: matrix.host == 'linux'
         run: |

@@ -61,7 +61,7 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                         self.assertIn("both returned digests", item["follow_up"])
         guide = guidance.start("solver-composition")
         methods = guide["solver"]["methods_by_goal"]
-        self.assertEqual((len(methods), sum(map(len, methods.values()))), (41, 54))
+        self.assertEqual((len(methods), sum(map(len, methods.values()))), (57, 70))
         with patch("encabulator_mcp.service.capabilities", return_value=capabilities("solver-composition")):
             for goal, providers in methods.items():
                 for method in providers:
@@ -69,7 +69,7 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(item["arguments"]["goal"]["kind"], goal)
                     self.assertEqual(item["provider"]["id"], method)
                     model("goal_plan").model_validate(item["arguments"], strict=True)
-            self.assertEqual(len(guide["composition"]["kinds"]), 24)
+            self.assertEqual(len(guide["composition"]["kinds"]), 42)
             for kind in guide["composition"]["kinds"]:
                 item = guidance.lookup("solver-composition", "composition:" + kind)
                 model("composition_plan").model_validate(item["arguments"], strict=True)
@@ -92,6 +92,10 @@ class Guidance(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("--lean", item["offline_check"])
                     self.assertEqual(item["rules"], ["boardman_8_2_v1"])
                     self.assertEqual({r["strategy"] for r in item["strategies"]}, {"crossing", "direct"})
+                elif kind in ("lag_tail", "integral_moment_lift"):
+                    self.assertTrue(item["formal_child"])
+                    self.assertEqual(item["request_actions"], {"solve":False,"check":False})
+                    self.assertIn("--lean", item["offline_check"])
                 elif not item["formal"]:
                     self.assertEqual(item["request_actions"], item["actions"])
 

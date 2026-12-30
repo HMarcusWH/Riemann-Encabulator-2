@@ -1,0 +1,27 @@
+{
+  "baseline_rows": 658,
+  "routing_plan": "internally consistent",
+  "candidate_checked": true,
+  "candidate_execution": "unmeasured",
+  "subjects": {
+    "C01": "window_energy",
+    "C02": "paired_source",
+    "C03": "green_budget",
+    "C04": "strip_transfer",
+    "C05": "pole_obstruction",
+    "C06": "common_window",
+    "B01": "moment_border",
+    "B02": "contact_crossing",
+    "B03": "moment_extremum",
+    "B04": "confluent_transform",
+    "B05": "pick_parity",
+    "B06": "moment_annihilator",
+    "B07": "parameter_energy",
+    "B08": "uniform_inertia",
+    "B09": "orbit_tail_sum",
+    "B10": "centered_observations",
+    "B11": "lag_tail",
+    "B12": "integral_moment_lift"
+  },
+  "bindings_checked": true
+}

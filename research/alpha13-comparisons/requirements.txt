@@ -1,0 +1,8 @@
+# Comparison virtual environment only. Leave RE2 dependencies unchanged.
+sympy==1.14.0
+python-flint==0.9.0
+z3-solver==4.13.3.0
+mcp==1.29.0
+# Additional kernel comparisons under anchors/
+numpy==2.3.5
+scipy==1.17.0

@@ -1,0 +1,1807 @@
+{
+  "format": "encabulator/composition-registry-v1",
+  "version": 1,
+  "contracts": {
+    "rational_panels": {
+      "predicate": "common_solution",
+      "scope": "finite_dictionary",
+      "quantifiers": [
+        "exists_vector",
+        "for_all_rows"
+      ]
+    },
+    "indexed_couple": {
+      "predicate": "strong_convergence",
+      "scope": "presented_convergence",
+      "quantifiers": [
+        "all_integer_degrees"
+      ]
+    },
+    "filtered_family": {
+      "predicate": "strong_convergence",
+      "scope": "graded_filtered_family",
+      "quantifiers": [
+        "all_integer_degrees"
+      ]
+    },
+    "filtered_pages": {
+      "predicate": "page_target",
+      "scope": "finite_complex",
+      "quantifiers": [
+        "specified_input"
+      ]
+    },
+    "model_orbit": {
+      "predicate": "zero_tail",
+      "scope": "given_initial_state",
+      "quantifiers": [
+        "specified_input"
+      ]
+    },
+    "weil_export": {
+      "predicate": "finite_positivity",
+      "scope": "rational_matrix",
+      "quantifiers": [
+        "specified_input"
+      ]
+    },
+    "dual_sequence": {
+      "predicate": "additive_relation",
+      "scope": "finite_presentation",
+      "quantifiers": [
+        "specified_input"
+      ]
+    },
+    "dual_action": {
+      "predicate": "page_product",
+      "scope": "bounded_action",
+      "quantifiers": [
+        "specified_input"
+      ]
+    },
+    "integral_schur": {
+      "predicate": "strict_filtered_compression",
+      "scope": "integral_filtered_complex",
+      "quantifiers": [
+        "all_integer_indices",
+        "all_filtration_levels"
+      ]
+    },
+    "presented_map": {
+      "predicate": "presented_map_objective",
+      "scope": "presented_abelian_groups",
+      "quantifiers": [
+        "all_relations"
+      ]
+    },
+    "causal_complex": {
+      "predicate": "causal_complex_objective",
+      "scope": "causal_integral_cochains",
+      "quantifiers": [
+        "all_nonnegative_prefixes"
+      ]
+    },
+    "integral_tower": {
+      "predicate": "integral_tower_objective",
+      "scope": "periodic_cyclic_tower",
+      "quantifiers": [
+        "all_nonnegative_levels"
+      ]
+    },
+    "parametric": {
+      "predicate": "discover_conditions",
+      "scope": "specified_integral_family",
+      "quantifiers": [
+        "for_all_parameters",
+        "for_all_levels"
+      ]
+    },
+    "contracted_convergence": {
+      "predicate": "strong_convergence",
+      "scope": "original_filtered_complex",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ]
+    },
+    "joint_tensor_lift": {
+      "predicate": "common_tensor_exists",
+      "scope": "graded_cyclic_presentations",
+      "quantifiers": [
+        "one_tensor",
+        "all_panels"
+      ]
+    },
+    "tower_section": {
+      "predicate": "coefficientwise_right_section",
+      "scope": "polynomial_cyclic_tower",
+      "quantifiers": [
+        "all_levels",
+        "all_generators"
+      ]
+    },
+    "k0_comparison": {
+      "predicate": "class_equality",
+      "scope": "split_rational_presentation",
+      "quantifiers": [
+        "given_comparison"
+      ]
+    },
+    "variable_lag": {
+      "predicate": "two_sided_inverse",
+      "scope": "prefix_filtered_streams",
+      "quantifiers": [
+        "all_inputs",
+        "all_levels"
+      ]
+    },
+    "countable_sweep": {
+      "predicate": "filtered_elimination",
+      "scope": "two_term_product",
+      "quantifiers": [
+        "all_cutoffs",
+        "all_inputs",
+        "all_levels"
+      ]
+    },
+    "product_difference": {
+      "predicate": "surjective_difference",
+      "scope": "integral_rank_one_tower",
+      "quantifiers": [
+        "all_right_sides",
+        "all_levels"
+      ]
+    },
+    "finite_field_prediction": {
+      "predicate": "predicted_order",
+      "scope": "conditional_quillen_formula",
+      "quantifiers": [
+        "specified_field",
+        "positive_degree"
+      ]
+    },
+    "strict_augmentation": {
+      "predicate": "all_arity_action",
+      "scope": "strict_rank_one_positive_arity",
+      "quantifiers": [
+        "every_positive_arity",
+        "all_normalized_degrees"
+      ]
+    },
+    "graded_adapter": {
+      "predicate": "strong_convergence",
+      "scope": "qualified_integral_exact_couple",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ]
+    },
+    "k_calculation": {
+      "predicate": "verify_coordinates",
+      "scope": "submitted_coordinate_calculation",
+      "quantifiers": [
+        "specified_comparison",
+        "all_submitted_relations"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "kind": "rational_panels",
+      "rule": "same_coefficients_v1",
+      "strategy": "joint",
+      "requires": [
+        "same_coefficients_v1",
+        "q_sparse"
+      ],
+      "slots": [
+        [
+          "panels",
+          "q_sparse",
+          []
+        ],
+        [
+          "root",
+          "q_sparse",
+          [
+            "panels"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "common_solution",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "panels": "solution"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "rational_panels",
+      "rule": "q_sparse",
+      "strategy": "direct",
+      "requires": [
+        "q_sparse"
+      ],
+      "slots": [
+        [
+          "root",
+          "q_sparse",
+          []
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "common_solution",
+      "capabilities": [
+        "construct",
+        "replay"
+      ],
+      "binding": "identical_subject",
+      "projections": {},
+      "checker": "check_solver",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "indexed_couple",
+      "rule": "boardman_6_1_v1",
+      "strategy": "exiting",
+      "requires": [
+        "boardman_6_1_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exiting",
+        "target": "conditional"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "theorem": "6.1"
+    },
+    {
+      "kind": "indexed_couple",
+      "rule": "boardman_7_1_v1",
+      "strategy": "entering",
+      "requires": [
+        "boardman_7_1_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "entering",
+        "target": "conditional",
+        "cycles": "RE_zero"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "theorem": "7.1"
+    },
+    {
+      "kind": "indexed_couple",
+      "rule": "boardman_whole_limit_v1",
+      "strategy": "whole_limit",
+      "requires": [
+        "boardman_whole_limit_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exact",
+        "target": "conditional",
+        "cycles": "RE_zero"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "theorem": "whole_limit"
+    },
+    {
+      "kind": "indexed_couple",
+      "rule": "boardman_8_2_v1",
+      "strategy": "crossing",
+      "requires": [
+        "boardman_8_2_v1",
+        "whole_w_crossing_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "w",
+          "convergence_crossing",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles",
+            "w"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exact",
+        "target": "conditional",
+        "cycles": "RE_zero",
+        "w": "W_zero_by_crossing"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "theorem": "8.2"
+    },
+    {
+      "kind": "indexed_couple",
+      "rule": "boardman_8_2_v1",
+      "strategy": "direct",
+      "requires": [
+        "boardman_8_2_v1",
+        "whole_w_direct_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "w",
+          "convergence_whole_obstruction",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles",
+            "w"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exact",
+        "target": "conditional",
+        "cycles": "RE_zero",
+        "w": "W_zero"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "theorem": "8.2"
+    },
+    {
+      "kind": "filtered_family",
+      "rule": "boardman_8_2_v1",
+      "strategy": "crossing",
+      "requires": [
+        "boardman_8_2_v1",
+        "whole_w_crossing_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "w",
+          "convergence_crossing",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles",
+            "w"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exact",
+        "target": "conditional",
+        "cycles": "RE_zero",
+        "w": "W_zero_by_crossing"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "formal_checker": "check_composition_formal",
+      "theorem": "8.2"
+    },
+    {
+      "kind": "filtered_family",
+      "rule": "boardman_8_2_v1",
+      "strategy": "direct",
+      "requires": [
+        "boardman_8_2_v1",
+        "whole_w_direct_v1"
+      ],
+      "slots": [
+        [
+          "exact",
+          "exact_couple_verify",
+          []
+        ],
+        [
+          "target",
+          "convergence_conditional",
+          []
+        ],
+        [
+          "cycles",
+          "convergence_re_infinity",
+          []
+        ],
+        [
+          "w",
+          "convergence_whole_obstruction",
+          []
+        ],
+        [
+          "root",
+          "convergence_boardman",
+          [
+            "exact",
+            "target",
+            "cycles",
+            "w"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "exact": "exact",
+        "target": "conditional",
+        "cycles": "RE_zero",
+        "w": "W_zero"
+      },
+      "checker": "check_solver",
+      "cost_model": "shared_work",
+      "formal_checker": "check_composition_formal",
+      "theorem": "8.2"
+    },
+    {
+      "kind": "filtered_pages",
+      "rule": "page_target_v1",
+      "strategy": "tuple",
+      "requires": [
+        "page_target_v1"
+      ],
+      "slots": [
+        [
+          "page",
+          "filtered_lifts",
+          []
+        ],
+        [
+          "next",
+          "filtered_lifts",
+          [
+            "page"
+          ]
+        ],
+        [
+          "target",
+          "bounded_filtration",
+          []
+        ],
+        [
+          "root",
+          "page_target_v1",
+          [
+            "page",
+            "next",
+            "target"
+          ]
+        ]
+      ],
+      "engine": "python",
+      "predicate": "page_target",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "page": "quotient_next",
+        "next": "quotient_stable",
+        "target": "target_identification"
+      },
+      "checker": "check_composition_pilots",
+      "cost_model": "fixed_tuple"
+    },
+    {
+      "kind": "model_orbit",
+      "rule": "orbit_tail_v1",
+      "strategy": "tuple",
+      "requires": [
+        "orbit_tail_v1"
+      ],
+      "slots": [
+        [
+          "law",
+          "recurrence_route",
+          []
+        ],
+        [
+          "orbit",
+          "recurrence_route",
+          [
+            "law"
+          ]
+        ],
+        [
+          "window",
+          "orbit.zero_window",
+          [
+            "orbit"
+          ]
+        ],
+        [
+          "root",
+          "orbit_tail_v1",
+          [
+            "law",
+            "orbit",
+            "window"
+          ]
+        ]
+      ],
+      "engine": "python",
+      "predicate": "zero_tail",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "law": "monic_law",
+        "orbit": "specified_orbit",
+        "window": "zero_window"
+      },
+      "checker": "check_composition_pilots",
+      "cost_model": "fixed_tuple"
+    },
+    {
+      "kind": "weil_export",
+      "rule": "finite_weil_v1",
+      "strategy": "tuple",
+      "requires": [
+        "finite_weil_v1"
+      ],
+      "slots": [
+        [
+          "source",
+          "weil_source",
+          []
+        ],
+        [
+          "bracket",
+          "weil_bracket",
+          [
+            "source"
+          ]
+        ],
+        [
+          "matrix",
+          "weil_portable",
+          [
+            "bracket"
+          ]
+        ],
+        [
+          "root",
+          "finite_weil_v1",
+          [
+            "source",
+            "bracket",
+            "matrix"
+          ]
+        ]
+      ],
+      "engine": "python",
+      "predicate": "finite_positivity",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "source": "source",
+        "bracket": "bracket",
+        "matrix": "shifted_matrix"
+      },
+      "checker": "check_composition_pilots",
+      "cost_model": "fixed_tuple"
+    },
+    {
+      "kind": "dual_sequence",
+      "rule": "k0_relation_v1",
+      "strategy": "tuple",
+      "requires": [
+        "k0_relation_v1"
+      ],
+      "slots": [
+        [
+          "triple",
+          "minor_pair",
+          []
+        ],
+        [
+          "field",
+          "field_classes",
+          []
+        ],
+        [
+          "presentation",
+          "grothendieck_smith",
+          [
+            "triple",
+            "field"
+          ]
+        ],
+        [
+          "root",
+          "k0_relation_v1",
+          [
+            "triple",
+            "field",
+            "presentation"
+          ]
+        ]
+      ],
+      "engine": "python",
+      "predicate": "additive_relation",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "triple": "exact_sequence",
+        "field": "field_coordinates",
+        "presentation": "relation_row"
+      },
+      "checker": "check_composition_pilots",
+      "cost_model": "fixed_tuple"
+    },
+    {
+      "kind": "dual_action",
+      "rule": "page_product_v1",
+      "strategy": "tuple",
+      "requires": [
+        "page_product_v1"
+      ],
+      "slots": [
+        [
+          "action",
+          "bounded_barratt_eccles",
+          []
+        ],
+        [
+          "page",
+          "filtered_lifts",
+          []
+        ],
+        [
+          "root",
+          "page_product_v1",
+          [
+            "action",
+            "page"
+          ]
+        ]
+      ],
+      "engine": "python",
+      "predicate": "page_product",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "action": "operation",
+        "page": "page_product"
+      },
+      "checker": "check_composition_pilots",
+      "cost_model": "fixed_tuple"
+    },
+    {
+      "kind": "integral_schur",
+      "rule": "integral_schur_v1",
+      "strategy": "smith",
+      "requires": [
+        "integral_response_v1",
+        "filtered_contraction_v1",
+        "indexed_transport_v1"
+      ],
+      "slots": [
+        [
+          "response",
+          "integral_response_v1",
+          []
+        ],
+        [
+          "contraction",
+          "filtered_contraction_v1",
+          [
+            "response"
+          ]
+        ],
+        [
+          "root",
+          "indexed_transport_v1",
+          [
+            "response",
+            "contraction"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strict_filtered_compression",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "response": "smith",
+        "contraction": "filtered_homotopy"
+      },
+      "checker": "check_integral_schur",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "presented_map",
+      "rule": "presented_map_v1",
+      "strategy": "presented_smith",
+      "requires": [
+        "descend_map_v1",
+        "quotient_image_v1",
+        "integral_section_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "descend_map_v1",
+          []
+        ],
+        [
+          "residual",
+          "quotient_image_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "integral_section_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "presented_map_objective",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "descend_map_v1",
+        "residual": "quotient_image_v1"
+      },
+      "checker": "check_ic_presented",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "causal_complex",
+      "rule": "causal_complex_v1",
+      "strategy": "prefix_inverse",
+      "requires": [
+        "causal_pivot_v1",
+        "limiting_schur_v1",
+        "residual_target_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "causal_pivot_v1",
+          []
+        ],
+        [
+          "residual",
+          "limiting_schur_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "residual_target_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "causal_complex_objective",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "causal_pivot_v1",
+        "residual": "limiting_schur_v1"
+      },
+      "checker": "check_ic",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "integral_tower",
+      "rule": "integral_tower_v1",
+      "strategy": "periodic_image",
+      "requires": [
+        "cofinal_product_v1",
+        "image_chain_v1",
+        "derived_limit_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "cofinal_product_v1",
+          []
+        ],
+        [
+          "residual",
+          "image_chain_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "derived_limit_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "integral_tower_objective",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "cofinal_product_v1",
+        "residual": "image_chain_v1"
+      },
+      "checker": "check_ic",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "parametric",
+      "rule": "derive_conditions_v1",
+      "strategy": "symbolic",
+      "requires": [
+        "derive_conditions_v1"
+      ],
+      "slots": [
+        [
+          "root",
+          "derive_conditions_v1",
+          []
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "discover_conditions",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {},
+      "checker": "check_composition_conditions",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "contracted_convergence",
+      "rule": "contraction_to_couple_v1",
+      "strategy": "derived_source",
+      "requires": [
+        "source_reduction_v1",
+        "contraction_to_couple_v1",
+        "residual_target_compare_v1",
+        "boardman_premises_v1",
+        "source_verdict_v1"
+      ],
+      "slots": [
+        [
+          "reduction",
+          "source_reduction_v1",
+          []
+        ],
+        [
+          "couples",
+          "contraction_to_couple_v1",
+          [
+            "reduction"
+          ]
+        ],
+        [
+          "target",
+          "residual_target_compare_v1",
+          [
+            "reduction",
+            "couples"
+          ]
+        ],
+        [
+          "premises",
+          "boardman_premises_v1",
+          [
+            "couples",
+            "target"
+          ]
+        ],
+        [
+          "root",
+          "source_verdict_v1",
+          [
+            "reduction",
+            "couples",
+            "target",
+            "premises"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "derived_from_source",
+      "projections": {
+        "reduction": "source_reduction_v1",
+        "couples": "contraction_to_couple_v1",
+        "target": "residual_target_compare_v1",
+        "premises": "boardman_premises_v1"
+      },
+      "checker": "check_contracted_convergence",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "contracted_convergence",
+      "rule": "projected_cokernel_v1",
+      "strategy": "projected_refutation",
+      "requires": [
+        "polynomial_projection_v1",
+        "repeated_cokernel_v1",
+        "lifted_incompleteness_v1",
+        "projected_refutation_v1"
+      ],
+      "slots": [
+        [
+          "projection",
+          "polynomial_projection_v1",
+          []
+        ],
+        [
+          "cokernel",
+          "repeated_cokernel_v1",
+          [
+            "projection"
+          ]
+        ],
+        [
+          "incomplete",
+          "lifted_incompleteness_v1",
+          [
+            "projection",
+            "cokernel"
+          ]
+        ],
+        [
+          "root",
+          "projected_refutation_v1",
+          [
+            "projection",
+            "cokernel",
+            "incomplete"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "derived_from_source",
+      "projections": {
+        "projection": "polynomial_projection_v1",
+        "cokernel": "repeated_cokernel_v1",
+        "incomplete": "lifted_incompleteness_v1"
+      },
+      "checker": "check_contracted_convergence",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "joint_tensor_lift",
+      "rule": "joint_tensor_lift_v1",
+      "strategy": "joint_tensor",
+      "requires": [
+        "joint_tensor_system_v1",
+        "simultaneous_response_v1",
+        "joint_tensor_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "joint_tensor_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "joint_tensor_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "common_tensor_exists",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "tower_section",
+      "rule": "tower_section_v1",
+      "strategy": "tower",
+      "requires": [
+        "tower_system_v1",
+        "simultaneous_response_v1",
+        "tower_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "tower_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "tower_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "coefficientwise_right_section",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "k0_comparison",
+      "rule": "k0_comparison_v1",
+      "strategy": "split_class",
+      "requires": [
+        "split_class_system_v1",
+        "simultaneous_response_v1",
+        "split_class_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "split_class_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "split_class_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "class_equality",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "variable_lag",
+      "rule": "variable_lag_v1",
+      "strategy": "triangular",
+      "requires": [
+        "triangular_system_v1",
+        "simultaneous_response_v1",
+        "triangular_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "triangular_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "triangular_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "two_sided_inverse",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "countable_sweep",
+      "rule": "countable_sweep_v1",
+      "strategy": "sweep",
+      "requires": [
+        "sweep_system_v1",
+        "simultaneous_response_v1",
+        "sweep_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "sweep_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "sweep_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "filtered_elimination",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "product_difference",
+      "rule": "product_difference_v1",
+      "strategy": "difference",
+      "requires": [
+        "difference_system_v1",
+        "simultaneous_response_v1",
+        "difference_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "difference_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "difference_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "surjective_difference",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "finite_field_prediction",
+      "rule": "finite_field_prediction_v1",
+      "strategy": "field_order",
+      "requires": [
+        "field_order_system_v1",
+        "simultaneous_response_v1",
+        "field_order_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "field_order_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "field_order_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "predicted_order",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "strict_augmentation",
+      "rule": "strict_augmentation_v1",
+      "strategy": "commutative",
+      "requires": [
+        "commutative_system_v1",
+        "simultaneous_response_v1",
+        "commutative_decision_v1"
+      ],
+      "slots": [
+        [
+          "system",
+          "commutative_system_v1",
+          []
+        ],
+        [
+          "response",
+          "simultaneous_response_v1",
+          [
+            "system"
+          ]
+        ],
+        [
+          "root",
+          "commutative_decision_v1",
+          [
+            "system",
+            "response"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "all_arity_action",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "system": "presentation",
+        "response": "common_solution_or_separator"
+      },
+      "checker": "check_composition_lift",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "graded_adapter",
+      "rule": "graded_adapter_v1",
+      "strategy": "symmetric_bars",
+      "requires": [
+        "decode_symmetric_bars_v1",
+        "construct_limit_v1",
+        "graded_limit_proof_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "decode_symmetric_bars_v1",
+          []
+        ],
+        [
+          "residual",
+          "construct_limit_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "graded_limit_proof_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "strong_convergence",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "graded_bars",
+        "residual": "threads_and_cycles"
+      },
+      "checker": "check_ic_external",
+      "cost_model": "shared_work"
+    },
+    {
+      "kind": "k_calculation",
+      "rule": "k_calculation_v1",
+      "strategy": "finite_k",
+      "requires": [
+        "decode_coordinate_claim_v1",
+        "algebra_witness_v1",
+        "check_coordinates_v1"
+      ],
+      "slots": [
+        [
+          "local",
+          "decode_coordinate_claim_v1",
+          []
+        ],
+        [
+          "residual",
+          "algebra_witness_v1",
+          [
+            "local"
+          ]
+        ],
+        [
+          "root",
+          "check_coordinates_v1",
+          [
+            "local",
+            "residual"
+          ]
+        ]
+      ],
+      "engine": "rust",
+      "predicate": "verify_coordinates",
+      "capabilities": [
+        "construct",
+        "replay",
+        "infer"
+      ],
+      "binding": "identical_subject",
+      "projections": {
+        "local": "scope_and_route",
+        "residual": "arithmetic"
+      },
+      "checker": "check_ic_coordinates",
+      "cost_model": "shared_work"
+    }
+  ],
+  "source": {
+    "model": "nonuniform_blocks_v1",
+    "coefficients": "Q",
+    "domain": "Z",
+    "grading": "cohomological",
+    "filtration": "decreasing",
+    "basis": [
+      "x",
+      "y",
+      "z"
+    ],
+    "degrees": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "levels": [
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "differential": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "couple": {
+    "grading": "cohomological",
+    "bars": [
+      {
+        "domain": "N",
+        "module": "Q",
+        "degree": [
+          1,
+          2,
+          0
+        ],
+        "left": [
+          1,
+          1,
+          0
+        ],
+        "right": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "domain": "N",
+        "module": "Q",
+        "degree": [
+          1,
+          2,
+          0
+        ],
+        "left": null,
+        "right": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "domain": "N",
+        "module": "Q",
+        "degree": [
+          -1,
+          -2,
+          0
+        ],
+        "left": [
+          0,
+          -1,
+          0
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "domain": "N",
+        "module": "Q",
+        "degree": [
+          -1,
+          -2,
+          0
+        ],
+        "left": null,
+        "right": [
+          -1,
+          -1,
+          0
+        ]
+      }
+    ]
+  }
+}

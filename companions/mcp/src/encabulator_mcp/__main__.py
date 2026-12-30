@@ -60,6 +60,9 @@ async def check(full=False, *, profile="full", available_profile=None):
     if set(names) - (PROBES.keys() | OPT_IN_PROBES.keys()):
         raise SystemExit("Selected profile includes an unprobed tool")
     report = runtime(profile)
+    if (os.environ.get("ENCABULATOR_NATIVE") and not report["backends"]["native"]
+            and any(key in {"native", "native solver"} for key in report["unavailable"].values())):
+        raise SystemExit("Check ENCABULATOR_NATIVE. Install the matching 0.5.0 native worker and solver catalogue.")
     if full and report["unavailable"]:
         raise SystemExit("Missing backends: " + ", ".join(sorted(set(report["unavailable"].values()))))
     # Exercise the same concurrency limit as the service. Keep the report
@@ -92,6 +95,15 @@ async def check(full=False, *, profile="full", available_profile=None):
                 group.create_task(probe(name))
     except* ValueError as errors:
         raise SystemExit("\n".join(map(str, errors.exceptions))) from None
+    # The four portable examples may pass with a different executable
+    # configured as the bridge. Probe only an advertised, available call.
+    if (not full and available_profile is None and "linear_exactness" in names
+            and "linear_exactness" in report["available_tools"]):
+        try:
+            await probe("linear_exactness")
+        except ValueError as exc:
+            raise SystemExit(f"Check ENCABULATOR_NATIVE. {exc}") from None
+        report["backend_probes"] = ["linear_exactness"]
     if "shtuka" in passed and full:
         from .shtuka import describe, producer_available
         if not producer_available():
@@ -105,16 +117,39 @@ async def check(full=False, *, profile="full", available_profile=None):
     # producer-free check when it is the only supported composition action.
     if "composition_solve" in names and (full or available_profile is not None):
         from .service import capabilities
-        from .solver_composition import _digest
+        from .solver_composition import REGISTRY, _digest
         from .workflows import review
-        kind = "rational_panels"
-        cap = capabilities(profile, ["composition_solve"], subject=kind, action="check")
-        if cap["tools"]["composition_solve"]["actions"]["check"]:
+        actions, missing = [], {}
+        jobs = []
+        for kind in sorted(json.loads(REGISTRY.read_bytes())["contracts"]):
+            cap = capabilities(profile, ["composition_solve"], subject=kind, action="check")
+            if not cap["tools"]["composition_solve"]["actions"]["check"]:
+                missing[kind] = ("formal child requires pinned Lean" if kind in ("lag_tail","integral_moment_lift")
+                                 else "checker unavailable")
+                continue
             fixture = review(kind)
-            result = await execute("composition_solve", fixture["arguments"], profile=profile)
-            if _digest(result) != fixture["expected_sha256"]:
-                raise SystemExit("Failed independent rational-panel review")
-            report["reviewed_actions"] = ["composition_solve.check.rational_panels"]
+            q = fixture["arguments"]["request"]
+            if q["objects"][q["subject"]]["kind"] != kind:
+                raise SystemExit("Misdirected independent review " + kind)
+            jobs.append((kind, fixture))
+
+        async def verify_example(kind, fixture):
+            async with slots:
+                result = await execute("composition_solve", fixture["arguments"], profile=profile)
+                if _digest(result) != fixture["expected_sha256"]:
+                    raise ValueError("Failed independent review " + kind)
+                actions.append("composition_solve.check." + kind)
+
+        try:
+            async with asyncio.TaskGroup() as group:
+                for kind, fixture in jobs:
+                    group.create_task(verify_example(kind, fixture))
+        except* ValueError as errors:
+            raise SystemExit("\n".join(map(str, errors.exceptions))) from None
+        report.update(reviewed_actions=sorted(actions), unavailable_reviews=missing)
+        required_missing = set(missing) - {"lag_tail", "integral_moment_lift"}
+        if full and required_missing:
+            raise SystemExit("Missing composition reviews: " + ", ".join(sorted(required_missing)))
     count = len(names) if available_profile is None else report["profile"]["advertised"]
     print(json.dumps({**report, "tools": count, "passed": passed}, indent=2))
 
@@ -124,11 +159,13 @@ def main():
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--transport", choices=("stdio", "http"), default="stdio",
                         help="stdio (default) or loopback Streamable HTTP at /mcp")
+    parser.add_argument("--queue", action="store_true",
+                        help="allow two waiting calls behind the two running workers before returning BUSY")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port (default 8765)")
     parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
                         help="advertise the stable full set (default) or an explicit profile")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--check", action="store_true", help="run four portable examples in the selected profile")
+    action.add_argument("--check", action="store_true", help="run four portable examples and probe the native linear bridge when available")
     action.add_argument("--example", metavar="TOOL", help="execute a built-in tool example and exit")
     action.add_argument("--check-available", action="store_true",
                         help="run every available example in the selected profile, reporting any missing backends")
@@ -158,11 +195,11 @@ def main():
         if secret is not None and (len(secret) < 32 or not secret.isascii() or
                                    not secret.isprintable() or " " in secret):
             parser.error("ENCABULATOR_MCP_TOKEN must have at least 32 visible non-space ASCII characters")
-        app = http_app(args.port, secret.encode("ascii") if secret else None, args.profile)
+        app = http_app(args.port, secret.encode("ascii") if secret else None, args.profile, queue=args.queue)
         uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False,
                     log_level="warning", access_log=False, limit_concurrency=24, ws="none")
     else:
-        asyncio.run(stdio(args.profile))
+        asyncio.run(stdio(args.profile, queue=args.queue))
 
 
 if __name__ == "__main__":

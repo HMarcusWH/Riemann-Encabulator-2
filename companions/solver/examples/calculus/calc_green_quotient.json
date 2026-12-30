@@ -1,0 +1,8 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "green.quotient",
+  "op": "kernel",
+  "order": 2,
+  "argument": "0",
+  "precision_bits": 96
+}

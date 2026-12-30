@@ -1,0 +1,254 @@
+{
+  "C01": {
+    "kind": "window_energy",
+    "unmet": {
+      "field": "strict",
+      "relation": "eq",
+      "value": false
+    },
+    "missing": "sign",
+    "goal": {
+      "field": "strict",
+      "relation": "eq",
+      "value": true
+    }
+  },
+  "C02": {
+    "kind": "paired_source",
+    "unmet": {
+      "field": "margin",
+      "relation": "ge",
+      "value": "2"
+    },
+    "missing": "complement",
+    "goal": {
+      "field": "margin",
+      "relation": "ge",
+      "value": "1"
+    }
+  },
+  "C03": {
+    "kind": "green_budget",
+    "unmet": {
+      "field": "upper",
+      "relation": "le",
+      "value": "1"
+    },
+    "missing": "background",
+    "goal": {
+      "field": "upper",
+      "relation": "le",
+      "value": "3/2"
+    }
+  },
+  "C04": {
+    "kind": "strip_transfer",
+    "unmet": {
+      "field": "unconditional",
+      "relation": "eq",
+      "value": true
+    },
+    "missing": "budgets",
+    "goal": {
+      "field": "conditional",
+      "relation": "eq",
+      "value": true
+    }
+  },
+  "C05": {
+    "kind": "pole_obstruction",
+    "unmet": {
+      "field": "unconditional",
+      "relation": "eq",
+      "value": true
+    },
+    "missing": "continuation",
+    "goal": {
+      "field": "conditional",
+      "relation": "eq",
+      "value": true
+    }
+  },
+  "C06": {
+    "kind": "common_window",
+    "unmet": {
+      "field": "canonical",
+      "relation": "eq",
+      "value": true
+    },
+    "missing": "selection",
+    "goal": {
+      "field": "qualified",
+      "relation": "eq",
+      "value": true
+    }
+  },
+  "B01": {
+    "kind": "moment_border",
+    "unmet": {
+      "field": "compatible",
+      "relation": "eq",
+      "value": true
+    },
+    "missing": "kernel",
+    "goal": {
+      "field": "compatible",
+      "relation": "eq",
+      "value": false
+    }
+  },
+  "B02": {
+    "kind": "contact_crossing",
+    "unmet": {
+      "field": "contact_order",
+      "relation": "eq",
+      "value": "1"
+    },
+    "missing": "complement",
+    "goal": {
+      "field": "contact_order",
+      "relation": "eq",
+      "value": "3"
+    }
+  },
+  "B03": {
+    "kind": "moment_extremum",
+    "unmet": {
+      "field": "extremizer_recovers",
+      "relation": "eq",
+      "value": true
+    },
+    "missing": "dual",
+    "goal": {
+      "field": "extremizer_recovers",
+      "relation": "eq",
+      "value": false
+    }
+  },
+  "B04": {
+    "kind": "confluent_transform",
+    "unmet": {
+      "field": "surviving_order",
+      "relation": "eq",
+      "value": "0"
+    },
+    "missing": "tails",
+    "goal": {
+      "field": "surviving_order",
+      "relation": "eq",
+      "value": "1"
+    }
+  },
+  "B05": {
+    "kind": "pick_parity",
+    "unmet": {
+      "field": "canonical",
+      "relation": "eq",
+      "value": true
+    },
+    "missing": "chart",
+    "goal": {
+      "field": "margin",
+      "relation": "gt",
+      "value": "1/2"
+    }
+  },
+  "B06": {
+    "kind": "moment_annihilator",
+    "unmet": {
+      "field": "rank",
+      "relation": "eq",
+      "value": "2"
+    },
+    "missing": "model",
+    "goal": {
+      "field": "rank",
+      "relation": "eq",
+      "value": "3"
+    }
+  },
+  "B07": {
+    "kind": "parameter_energy",
+    "unmet": {
+      "field": "accepted",
+      "relation": "eq",
+      "value": false
+    },
+    "missing": "assignment",
+    "goal": {
+      "field": "accepted",
+      "relation": "eq",
+      "value": true
+    }
+  },
+  "B08": {
+    "kind": "uniform_inertia",
+    "unmet": {
+      "field": "lower",
+      "relation": "ge",
+      "value": "3/4"
+    },
+    "missing": "norm",
+    "goal": {
+      "field": "lower",
+      "relation": "ge",
+      "value": "1/2"
+    }
+  },
+  "B09": {
+    "kind": "orbit_tail_sum",
+    "unmet": {
+      "field": "tail",
+      "relation": "eq",
+      "value": "0"
+    },
+    "missing": "law",
+    "goal": {
+      "field": "total",
+      "relation": "eq",
+      "value": "10/3"
+    }
+  },
+  "B10": {
+    "kind": "centered_observations",
+    "unmet": {
+      "field": "full_rank",
+      "relation": "eq",
+      "value": false
+    },
+    "missing": "center",
+    "goal": {
+      "field": "full_rank",
+      "relation": "eq",
+      "value": true
+    }
+  },
+  "B11": {
+    "kind": "lag_tail",
+    "unmet": {
+      "field": "upper",
+      "relation": "le",
+      "value": "0"
+    },
+    "missing": "input_base",
+    "goal": {
+      "field": "upper",
+      "relation": "le",
+      "value": "1/72"
+    }
+  },
+  "B12": {
+    "kind": "integral_moment_lift",
+    "unmet": {
+      "field": "integral_solution",
+      "relation": "eq",
+      "value": false
+    },
+    "missing": "presentation",
+    "goal": {
+      "field": "integral_solution",
+      "relation": "eq",
+      "value": true
+    }
+  }
+}

@@ -230,14 +230,16 @@ python3 -IB qa/integration/beilinson-soule/relations/affine_bench.py  # POSIX
 
 | Tool | Result | What is checked |
 | --- | --- | --- |
-| `polynomial_factor` | Content and factors, each integral and primitive with a positive lex-leading coefficient; or squarefree parts | content · ∏ factor<sup>exponent</sup> is expanded exactly. Each factor is marked irreducible `certified` (Rabin's test modulo p, a degree-one criterion, or an irreducible specialization with a content certificate) or `unchecked`. Squarefree parts are certified squarefree and pairwise coprime. |
+| `polynomial_factor` | Content and factors, each integral and primitive with a positive lex-leading coefficient; or squarefree parts | content · ∏ factor<sup>exponent</sup> is expanded exactly. Each factor is marked irreducible `certified` (Rabin's test modulo p, a degree-one criterion, or an irreducible specialization with a content certificate) or `unchecked`. Square-free mode reports the status of each part and a separate coprimality result. |
 | `polynomial_gcd` | gcd of 2–16 polynomials with exact cofactors | gcd · cofactor is expanded exactly for each input. Maximality is `certified` when nonzero specialized resultants show the cofactors coprime. |
 | `polynomial_resultant` | Res<sub>x</sub>(f, g), or the discriminant of f when g is omitted | The value is recomputed from the Sylvester matrix by fraction-free elimination. |
 | `parametric_solve` | Ax = b over Q(parameters): generic rank, x = N/d, a kernel basis and the pivots whose zero sets are the exceptional strata | AN = d·b and Ak = 0 are expanded, and the rank is certified by a nonzero minor. A generically inconsistent system returns y with yA = 0 and y·b ≠ 0. |
 
 Write polynomials with `+ - * / ^`, integers and variable names, for example `"(y+5)^2-(y^3+17)"`. Division is only by constants. A call accepts up to 12 variables and, for `parametric_solve`, a 24 × 24 matrix. python-flint 0.9.0 proposes when it is installed (the `full` extra). pip installs it from PyPI under its own licence, LGPL-3.0-or-later; the repository does not redistribute it. SymPy proposes otherwise. Set `ENCABULATOR_POLYNOMIAL_PROPOSER` to `flint` or `sympy` to choose. The server validates the value and forwards it to the polynomial workers only, apart from the path settings. Readiness and execution use the same resolution. A forced proposer that is not installed is refused with `RUNTIME_UNAVAILABLE` and is never replaced by the other one; any other value is `INVALID_INPUT`. [`verification/check_polynomial.py`](../../verification/check_polynomial.py) imports neither library: it replays any reply, or every reply in [the stored python-flint replies](../../qa/integration/polynomial/replies.json).
 
-An `unchecked` factor may still be irreducible. For example, x⁴ + 1 is irreducible over Q but reducible modulo every prime, so neither certificate applies. Treat `complete: false` as an open question about that factor, not as a factorization.
+For `polynomial_factor`, try `{"polynomial":"(x-1)^2*(x+3)^3","mode":"squarefree"}`. The response has `operation: "squarefree"`, exponents 2 and 3, and one pair to check. A certified coprimality claim for `n` parts requires all `n(n−1)/2` distinct unordered pairs. The reviewer accepts reordering and rejects duplicate or missing pairs. With `mode: "irreducible"` the response has `operation: "factor"` and per-factor irreducibility claims. Both modes check the product.
+
+An `unchecked` factor may still be irreducible. For example, x⁴ + 1 is irreducible over Q but reducible modulo every prime, so neither certificate applies. If `complete: false`, use the checked product and keep any unchecked claim open.
 
 ## Fixtures
 

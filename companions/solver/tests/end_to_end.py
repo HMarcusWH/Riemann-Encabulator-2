@@ -82,15 +82,85 @@ def server(native):
             p.wait(timeout=15)
 
 
-def run():
+def alternative(objective):
+    """Ask for a different ordinary value, keeping the registered comparison."""
+    from fractions import Fraction
+    def changed(v):
+        if type(v) is bool:
+            return not v
+        if type(v) is int:
+            return v+1
+        if isinstance(v,str):
+            if v in ("colimit","limit"):
+                return "limit" if v=="colimit" else "colimit"
+            return str(Fraction(v)+1)
+        if isinstance(v,list) and v:
+            return [changed(v[0]),*v[1:]]
+        if isinstance(v,dict):
+            return alternative(v)
+        raise ValueError("no other value")
+    result = deepcopy(objective)
+    if "member" in result:
+        result["member"] = not result["member"]
+        return result
+    if "missing" in result and result.get("status") == "inconclusive":
+        result["missing"] = []
+        return result
+    if "full" in result and "positive" in result:
+        result["full"] = [changed(x) for x in result["full"]]
+        return result
+    for key,value in result.items():
+        if key in ("type","assessment","decided","obligations"):
+            continue
+        try:
+            result[key] = changed(value)
+            return result
+        except ValueError:
+            pass
+    raise AssertionError(objective)
+
+
+def spectral_decisions(full,reviewer,tmp):
+    # A sign change alone does not distinguish one root from three.
+    # An even-order zero and a positive polynomial can agree at both ends.
+    guide = full.call("engine_status",{"guide":"solver:calc_spectral_flow"})
+    req = guide["arguments"]
+    req["goal"] = dict(format="encabulator/solver-goal-v1",kind="spectral.flow",op="bracket",
+                       endpoints=["-1","1"],subspace="full",continuity="polynomial")
+    count = 0
+    for coefs,existence in (([0,1],True),([0,"-1/4",0,1],True),([0,0,1],None),([1,0,1],None)):
+        req["goal"]["path"] = [[[str(c)]] for c in coefs]
+        for field,target in (("existence",True),("existence",False),("unique",True),("unique",False)):
+            req["objective"]["conclusion"]={field:target}
+            expected = field=="existence" and target is True and existence is True
+            path = tmp/"bracket.request.json"
+            path.write_bytes(raw(req))
+            case = tmp/("bracket-"+str(count))
+            command(CLI,"solve","--request",path,"--out",case)
+            answer = full.call("goal_solve",req)
+            assert raw(answer)==raw(read(case/"answer.json"))
+            assert answer["status"]=="checked" and answer["objective_met"] is expected
+            claim = answer["conclusion"]
+            assert claim["unique"] is None and claim["existence"] is existence
+            bundle = read(case/"replay.json")
+            result = reviewer.call("case_replay",bundle)
+            assert result["replayed"] is True and result["objectives"]["complete"] is expected
+            count += 1
+    assert count==16
+    print("PASS 16 installed spectral decisions",flush=True)
+
+
+def run(log=None):
     catalogue = read(BASE/"data/catalogue.json")
     want = read(BASE/"data/expected.json")
     assert command(CLI,"catalogue") == catalogue
     assert {row["id"] for row in catalogue["routes"]} == set(want)
-    assert len(want)==54
+    assert len(want)==70
     revision = sp.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     sys.path.insert(0, str(BASE / 'tests'))
     import solver_coverage
+    from interface_observations import Observations, digest
+    observations = Observations("handoff", 350)
     observed = {}
     times=[]
     with server(True) as full, server(False) as reviewer, tempfile.TemporaryDirectory() as tmp:
@@ -100,7 +170,7 @@ def run():
         assert "goal_solve" in report["unavailable"] and "case_replay" in report["available_tools"]
         producer_manifest = full.call("case_adapters",{})
         reviewer_manifest = reviewer.call("case_adapters",{})
-        assert reviewer_manifest["count"] == 84
+        assert reviewer_manifest["count"] == 100
         reviewer.call("goal_solve",read(BASE/"examples/request.json"),error=True)
         for file in sorted((BASE/"fixtures/examples").glob("*.json")):
             fixture=read(file)
@@ -148,24 +218,48 @@ def run():
             replay=reviewer.call("case_replay",inputs)
             replay_time=perf_counter()-start
             assert replay["objectives"]["complete"],(name,str(replay)[:400])
-            moved_checked = False
-            if name in ("q_sparse","joint_terminal_flags","supplier_audit","squarefree_sum",
-                        "field_classes","bounded_barratt_eccles","boardman_whole","filtered_lifts","convergence_boardman","tower_lim1",
-                        "flag_joint","filtered_page_ranks"):
-                target=tmp/(name+".portable")
-                command(PY,"-IB",CASE,"handoff","--request",case/"replay.json","--expect",expect,
-                        "--out",target,"--source-revision",revision)
-                moved=tmp/(name+".moved")
-                target.rename(moved)
-                command(PY,"-IB",CASE,"check","--case",moved,"--expect",expect,"--require-objectives")
-                bad=deepcopy(inputs)
-                bad["nodes"][0]["objective"]["conclusion"]["unrestricted"]=True
-                assert not reviewer.call("case_replay",bad)["objectives"]["complete"]
-                moved_checked = True
+            node, = inputs["nodes"]
+            assert replay["objectives"]["met"] == [node["id"]], name
+            target=tmp/(name+".portable")
+            command(PY,"-IB",CASE,"handoff","--request",case/"replay.json","--expect",expect,
+                    "--out",target,"--source-revision",revision)
+            moved=tmp/(name+".moved")
+            target.rename(moved)
+            moved_verdict = command(PY,"-IB",CASE,"check","--case",moved,"--expect",expect,"--require-objectives")
+            corrupted = deepcopy(inputs)
+            corrupted["nodes"][0]["evidence"] = solver_coverage.corrupt(entry, node["evidence"])
+            assert raw(corrupted) != raw(inputs)
+            rejected = reviewer.call("case_replay", corrupted)
+            assert rejected["replayed"] is False and rejected["unresolved"] == [node["id"]], name
+            assert rejected["nodes"][0]["status"] == "rejected" and not rejected["objectives"]["complete"], name
+            bad=deepcopy(inputs)
+            changed = alternative(node["objective"]["conclusion"])
+            bad["nodes"][0]["objective"]["conclusion"]=changed
+            denied = reviewer.call("case_replay",bad)["objectives"]
+            assert not denied["complete"] and denied["unmet"] == [node["id"]], (name,denied)
+            negative = dict(request, objective=dict(obj,conclusion=changed))
+            path.write_bytes(raw(negative))
+            unmet = command(CLI,"solve","--request",path)
+            assert unmet["status"]=="checked" and unmet["objective_met"] is False, name
+            assert raw(unmet["evidence"]) == raw(answer["evidence"]), name
+            moved_checked = True
             observed[name] = solver_coverage.observe(entry, goal, answer, moved_checked)
+            fixture = name+" / "+entry["goal"]
+            for op, value in (("plan", plan), ("solve", answer), ("relocate_producer_free", moved_verdict)):
+                observations.record(fixture, op, "retained_semantic_expectation", request, value,
+                                    original_expectation_sha256=digest(expected), goal_sha256=answer["goal_sha256"],
+                                    producer_removed=(op == "relocate_producer_free"))
+            observations.record(fixture, "valid_objective_change", "objective_false", negative, unmet,
+                                original_request_sha256=digest(request), objective_met=False,
+                                evidence_sha256=digest(answer["evidence"]), independently_unmet=denied["unmet"])
+            observations.record(fixture, "proof_mutation", "reject_evidence", request, rejected,
+                                original_evidence_sha256=digest(answer["evidence"]),
+                                mutation_sha256=digest(corrupted["nodes"][0]["evidence"]),
+                                producer_removed=True, node_status="rejected")
             times.append(dict(route=name,cli_ms=round(native*1000,2),solve_ms=round(elapsed*1000,2),
                          replay_ms=round(replay_time*1000,2),answer_bytes=len(raw(answer)),replay_bytes=len(raw(inputs))))
             print("PASS",name, flush=True)
+        spectral_decisions(full,reviewer,tmp)
         request["goal"]=read(BASE/"examples/homological/gap_witness.json")
         del request["goal"]["method"]
         request["objective"].update(scope="finite_complex",conclusion={"exact":False,"gap":1})
@@ -174,8 +268,13 @@ def run():
         request["limits"]["max_attempts"]=1
         assert full.call("goal_solve",request)["status"]=="open"
     solver_coverage.audit(CLI, catalogue["routes"], observed, producer_manifest, reviewer_manifest)
+    observations.finish(log)
     print(json.dumps(times,separators=(",",":")))
 
 
 if __name__=="__main__":
-    run()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("solver", type=Path)
+    parser.add_argument("--out", type=Path)
+    run(parser.parse_args().out)

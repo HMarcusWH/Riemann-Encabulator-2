@@ -56,10 +56,19 @@ different assignment for each row.</p></details>
 <p class="review">Delete the final exclusion level. Preserve feasibility but remove the unsupported minimality claim.</p><a href="#W13">W13</a> <a href="#W14">W14</a> <a href="#W16">W16</a> <a href="#W60">W60</a> <a href="#W61">W61</a> <a href="#W68">W68</a></details><details><summary>J08 · Discover and then apply a sufficient condition</summary>
 <p><code>journey:J08</code><code>guided</code> solver-composition with offline Lean for formal goals</p>
 <p>Choose a parametric family. Bind quantified unknowns once. Synthesize a region from obstructions, test counterexamples, prove the implication for all permitted indices and replay it. Discharge the region separately for each chosen instance.</p><p>Return the symbolic condition, exact object, scoped implication, outstanding premises and instance receipts. Use the separate specialization check. General presentations require an offline Lean adapter.</p>
-<p class="review">Change one shared parameter occurrence or the filtration. Reject the old receipt. Any claim of necessity needs a separate proof.</p><a href="#F02">F02</a> <a href="#F03">F03</a> <a href="#F04">F04</a> <a href="#F05">F05</a> <a href="#F06">F06</a> <a href="#F07">F07</a> <a href="#F08">F08</a></details></details>
+<p class="review">Change one shared parameter occurrence or the filtration. Reject the old receipt. Any claim of necessity needs a separate proof.</p><a href="#F02">F02</a> <a href="#F03">F03</a> <a href="#F04">F04</a> <a href="#F05">F05</a> <a href="#F06">F06</a> <a href="#F07">F07</a> <a href="#F08">F08</a></details><details><summary>J09 · Review both receivers at one level</summary>
+<p><code>journey:J09</code><code>guided</code> Follow stage handoffs and finish in solver-composition.</p>
+<p>Retain independently chosen inputs, then use linked:J09 with a v3 question and corresponding proof.</p><p>common_window_v1</p>
+<p class="review">Reject a synthetic source in a canonical objective.</p><a href="#W71">W71</a> <a href="#W72">W72</a> <a href="#W73">W73</a> <a href="#W76">W76</a></details><details><summary>J10 · Review a conditional strip transfer</summary>
+<p><code>journey:J10</code><code>guided</code> Follow stage handoffs and finish in solver-composition.</p>
+<p>Retain independently chosen inputs, then use linked:J10 with a v3 question and corresponding proof.</p><p>strip_transfer_v1</p>
+<p class="review">Do not turn an existential constant into a numeric upper.</p><a href="#W38">W38</a> <a href="#W74">W74</a></details><details><summary>J11 · Review a filtered obstruction</summary>
+<p><code>journey:J11</code><code>guided</code> Follow stage handoffs and finish in solver-composition.</p>
+<p>Retain independently chosen inputs, then use linked:J11 with a v3 question and corresponding proof.</p><p>pole_obstruction_v1</p>
+<p class="review">Preserve the hypotheses and check positive real residues.</p><a href="#W07">W07</a> <a href="#W80">W80</a> <a href="#W75">W75</a></details></details>
 </header><nav><input id="query" type="search" aria-label="Search workflows" placeholder="Search title, tool or method">
 <select aria-label="Profile" id="profile"><option value="">All profiles</option><option>linear</option><option>laws</option><option>analysis</option><option>formal</option><option>solver</option><option>solver-composition</option><option>full</option>
-</select><select id="family" aria-label="Family"><option value="">All families</option><option>01 / Exact computation</option><option>02 / Linear algebra and optimization</option><option>03 / Laws, dynamics and discrete models</option><option>04 / Spectral analysis and bounds</option><option>05 / Homology, K-theory and elliptic problems</option><option>06 / Towers and spectral sequences</option><option>07 / Proof delivery and reproducibility</option><option>08 / Convergence criteria</option><option>09 / Source proofs and linked operations</option></select>
+</select><select id="family" aria-label="Family"><option value="">All families</option><option>01 / Exact computation</option><option>02 / Linear algebra and optimization</option><option>03 / Laws, dynamics and discrete models</option><option>04 / Spectral analysis and bounds</option><option>05 / Homology, K-theory and elliptic problems</option><option>06 / Towers and spectral sequences</option><option>07 / Proof delivery and reproducibility</option><option>08 / Convergence criteria</option><option>09 / Source proofs and linked operations</option><option>10 / Calculus and checked transfers</option></select>
 <button id="reset">Reset</button><output aria-live="polite"></output></nav>
 <main><article id="W01" data-profiles="full"
 data-family="01 / Exact computation">
@@ -1119,7 +1128,7 @@ data-family="09 / Source proofs and linked operations">
 <details><summary>Calls and evidence</summary>
 <dl><dt>engine_status guide</dt><dd><code>workflow:W68</code></dd>
 <dt>Inputs</dt><dd>J07 v2 support goal, ordered labels, normalized LP certificate and portable proof</dd>
-
+<dt>Focused guides</dt><dd><code>linked:J07</code></dd>
 <dt>Profiles</dt><dd><code>solver-composition</code></dd>
 <dt>Tools</dt><dd><code>linked_review</code></dd>
 <dt>Protocols</dt><dd></dd></dl>
@@ -1152,6 +1161,258 @@ data-family="09 / Source proofs and linked operations">
 <dt>Tools</dt><dd><code>goal_plan</code><code>goal_solve</code></dd><dt>methods</dt><dd><code>bounded_barratt_eccles</code></dd><dt>compositions</dt><dd><code>strict_augmentation</code></dd>
 <dt>Protocols</dt><dd><code>goal</code></dd></dl>
 <p>Preserve goal, original objective, mode and limits. Use the specified adapter. Recheck the retained expected statement and require objectives.complete. If evidence is omitted, use the offline checker.</p>
+</details></article>
+<article id="W71" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W71 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W71">Compare literal energy and its moment specialization</a></h2>
+<p>Resolve composition:window_energy. Plan, construct, then check against the retained request.</p><p class="review">Bind measure, density, sign convention, all events and window. Intersect only independently replayed enclosures. The small example tests whether the intervals are separated. Check level 28 offline for strict separation.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W71</code></dd>
+<dt>Inputs</dt><dd>Retain the complete window_energy subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:window_energy</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>window_energy</code></dd><dt>methods</dt><dd><code>calc_energy_literal_window</code><code>calc_energy_moment</code><code>calc_growth_bound</code><code>calc_scale_certify</code></dd><dt>adapters</dt><dd><code>energy_literal_window</code><code>energy_moment</code><code>growth_bound</code><code>scale_certify</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W72" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W72 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W72">Certify a paired spectral source</a></h2>
+<p>Resolve composition:paired_source. Plan, construct, then check against the retained request.</p><p class="review">Reconstruct the physical basis and metric, cutoff, source normalizations, independent diagonal and both full slice inequalities. The supplied rank-one instance is synthetic. Keep the canonical source open.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W72</code></dd>
+<dt>Inputs</dt><dd>Retain the complete paired_source subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:paired_source</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>paired_source</code></dd><dt>methods</dt><dd><code>calc_energy_literal_window</code><code>calc_scale_certify</code><code>calc_spectral_flow</code><code>calc_spectral_pair</code><code>calc_structured_operator</code></dd><dt>adapters</dt><dd><code>energy_literal_window</code><code>scale_certify</code><code>spectral_flow</code><code>spectral_pair</code><code>structured_operator</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W73" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W73 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W73">Verify the short and long Green bounds</a></h2>
+<p>Resolve composition:green_budget. Plan, construct, then check against the retained request.</p><p class="review">Use a direct proof or admitted real-endpoint proof for the short branch. Reconstruct the subtracted background and endpoint terms. Check both the omitted interval and the sign of the short background.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W73</code></dd>
+<dt>Inputs</dt><dd>Retain the complete green_budget subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:green_budget</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>green_budget</code></dd><dt>methods</dt><dd><code>calc_energy_literal_window</code><code>calc_green_quotient</code><code>calc_scale_certify</code><code>calc_series_euler_maclaurin</code><code>calc_tail_bound</code><code>calc_witness_synchronize</code></dd><dt>adapters</dt><dd><code>energy_literal_window</code><code>green_quotient</code><code>scale_certify</code><code>series_euler_maclaurin</code><code>tail_bound</code><code>witness_synchronize</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W74" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W74 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W74">Transfer an arithmetic premise through a contour</a></h2>
+<p>Resolve composition:strip_transfer. Plan, construct, then check against the retained request.</p><p class="review">Retain the strip as a premise unless the exact bridge proves it. A finite sample cannot fill the universal slots. Use s(s−1). Preserve the quantified hypotheses and the symbolic constant.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W74</code></dd>
+<dt>Inputs</dt><dd>Retain the complete strip_transfer subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:strip_transfer</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>strip_transfer</code></dd><dt>methods</dt><dd><code>calc_arithmetic_weighted_transfer</code><code>calc_contour_perron</code><code>calc_growth_bound</code><code>calc_tail_bound</code></dd><dt>adapters</dt><dd><code>arithmetic_weighted_transfer</code><code>contour_perron</code><code>growth_bound</code><code>tail_bound</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W75" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W75 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W75">Check incompatibility of a pole with a window bound</a></h2>
+<p>Resolve composition:pole_obstruction. Plan, construct, then check against the retained request.</p><p class="review">Fix the actual reweighted function, continuation, positivity at real poles and cofinal majorants. Compact test functions cannot supply a right pole.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W75</code></dd>
+<dt>Inputs</dt><dd>Retain the complete pole_obstruction subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:pole_obstruction</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>pole_obstruction</code></dd><dt>methods</dt><dd><code>calc_analytic_obstruction</code><code>calc_analytic_poles</code><code>calc_energy_moment</code><code>calc_transform_apply</code></dd><dt>adapters</dt><dd><code>analytic_obstruction</code><code>analytic_poles</code><code>energy_moment</code><code>transform_apply</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W76" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W76 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W76">Join parity and quotient evidence at one level</a></h2>
+<p>Resolve composition:common_window. Plan, construct, then check against the retained request.</p><p class="review">Construct the root first. Require identical scale and E objects. Reconcile both outcomes without changing quantifier order or losing a claim tag. Use shared_cells_v1 for the bounded example. The expanded 32-node proof requires offline review.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W76</code></dd>
+<dt>Inputs</dt><dd>Retain the complete common_window subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:common_window</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>common_window</code></dd><dt>methods</dt><dd><code>calc_scale_certify</code><code>calc_witness_synchronize</code></dd><dt>adapters</dt><dd><code>scale_certify</code><code>witness_synchronize</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W77" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W77 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W77">Recover the moment form and detect a singular border</a></h2>
+<p>Resolve composition:moment_border. Plan, construct, then check against the retained request.</p><p class="review">Check the product grid, exact kernel, range and full-space versus directional error. Recover the orthogonal response or an explicit obstruction.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W77</code></dd>
+<dt>Inputs</dt><dd>Retain the complete moment_border subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:moment_border</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>moment_border</code></dd><dt>methods</dt><dd><code>calc_energy_moment</code><code>calc_spectral_flow</code><code>calc_structured_operator</code></dd><dt>adapters</dt><dd><code>energy_moment</code><code>spectral_flow</code><code>structured_operator</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W78" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W78 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W78">Distinguish a flat crossing from a touch</a></h2>
+<p>Resolve composition:contact_crossing. Plan, construct, then check against the retained request.</p><p class="review">Prove the complement stays invertible, convert Taylor coefficients to raw derivatives and use verified endpoint inertia. Prove transversality separately.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W78</code></dd>
+<dt>Inputs</dt><dd>Retain the complete contact_crossing subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:contact_crossing</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>contact_crossing</code></dd><dt>methods</dt><dd><code>calc_spectral_flow</code></dd><dt>adapters</dt><dd><code>spectral_flow</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W79" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W79 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W79">Bound missing mass and test recovery against held-out data</a></h2>
+<p>Resolve composition:moment_extremum. Plan, construct, then check against the retained request.</p><p class="review">Fix training and withheld rows. Check both primal and dual, reconstruction rank, noise gain and signed residual. Refit only with a new training ID.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W79</code></dd>
+<dt>Inputs</dt><dd>Retain the complete moment_extremum subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:moment_extremum</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>moment_extremum</code></dd><dt>methods</dt><dd><code>calc_energy_moment</code><code>calc_growth_bound</code></dd><dt>adapters</dt><dd><code>energy_moment</code><code>growth_bound</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W80" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W80 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W80">Translate a Laplace Gram family through Mellin and Laurent data</a></h2>
+<p>Resolve composition:confluent_transform. Plan, construct, then check against the retained request.</p><p class="review">Use x=exp(−t), track orientation and multiplicity. Distinguish the local multiplier test from the compact differentiation identity.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W80</code></dd>
+<dt>Inputs</dt><dd>Retain the complete confluent_transform subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:confluent_transform</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>confluent_transform</code></dd><dt>methods</dt><dd><code>calc_analytic_poles</code><code>calc_transform_apply</code></dd><dt>adapters</dt><dd><code>analytic_poles</code><code>transform_apply</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W81" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W81 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W81">Turn reflected poles into a structured operator and certify a subspace</a></h2>
+<p>Resolve composition:pick_parity. Plan, construct, then check against the retained request.</p><p class="review">Translate and reflect simple atoms. Check the derivative diagonal, identity shift and parity congruence using the physical metric. Preserve the synthetic source tag.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W81</code></dd>
+<dt>Inputs</dt><dd>Retain the complete pick_parity subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:pick_parity</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>pick_parity</code></dd><dt>methods</dt><dd><code>calc_analytic_poles</code><code>calc_spectral_pair</code><code>calc_structured_operator</code></dd><dt>adapters</dt><dd><code>analytic_poles</code><code>spectral_pair</code><code>structured_operator</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W82" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W82 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W82">Recover a common recurrence and prove a tensor rank</a></h2>
+<p>Resolve composition:moment_annihilator. Plan, construct, then check against the retained request.</p><p class="review">Certify CP upper and lower bounds independently. Use the same variable labels on stacked panels. Only a source identity upgrades a prefix law.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W82</code></dd>
+<dt>Inputs</dt><dd>Retain the complete moment_annihilator subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:moment_annihilator</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>moment_annihilator</code></dd><dt>methods</dt><dd><code>calc_energy_moment</code><code>calc_spectral_flow</code></dd><dt>adapters</dt><dd><code>energy_moment</code><code>spectral_flow</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W83" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W83 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W83">Intersect a convergence condition with an energy budget</a></h2>
+<p>Resolve composition:parameter_energy. Plan, construct, then check against the retained request.</p><p class="review">Retain sum or product, quantifiers and variable ring. Derive a separate exact inequality over the same parameters. Preserve sufficient-only implications.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W83</code></dd>
+<dt>Inputs</dt><dd>Retain the complete parameter_energy subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:parameter_energy</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>parameter_energy</code></dd><dt>methods</dt><dd><code>calc_energy_moment</code><code>calc_growth_bound</code></dd><dt>adapters</dt><dd><code>energy_moment</code><code>growth_bound</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W84" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W84 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W84">Extend spectral margins from samples to an interval</a></h2>
+<p>Resolve composition:uniform_inertia. Plan, construct, then check against the retained request.</p><p class="review">Check a common metric and dimension and bound the derivative on entire cells. Deduct radii, rounding, metric and projection errors before testing strict positivity.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W84</code></dd>
+<dt>Inputs</dt><dd>Retain the complete uniform_inertia subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:uniform_inertia</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>uniform_inertia</code></dd><dt>methods</dt><dd><code>calc_growth_bound</code><code>calc_spectral_flow</code><code>calc_structured_operator</code></dd><dt>adapters</dt><dd><code>growth_bound</code><code>spectral_flow</code><code>structured_operator</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W85" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W85 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W85">Sum a verified orbit with a certified remainder</a></h2>
+<p>Resolve composition:orbit_tail_sum. Plan, construct, then check against the retained request.</p><p class="review">Prove the solution against model, initial conditions and law. Prove convergence for each geometric mode. Reconstruct the head once and price every omitted term.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W85</code></dd>
+<dt>Inputs</dt><dd>Retain the complete orbit_tail_sum subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:orbit_tail_sum</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>orbit_tail_sum</code></dd><dt>methods</dt><dd><code>calc_scale_certify</code><code>calc_tail_bound</code></dd><dt>adapters</dt><dd><code>scale_certify</code><code>tail_bound</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W86" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W86 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W86">Construct and re-center weighted moment flags</a></h2>
+<p>Resolve composition:centered_observations. Plan, construct, then check against the retained request.</p><p class="review">Use the actual finite integer nodes, exact center and order caps. Check the weighted map and inverse triangular transformation. Repeated nodes retain output positions.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W86</code></dd>
+<dt>Inputs</dt><dd>Retain the complete centered_observations subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:centered_observations</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>centered_observations</code></dd><dt>methods</dt><dd><code>calc_energy_moment</code></dd><dt>adapters</dt><dd><code>energy_moment</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W87" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W87 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W87">Bound the weighted output of a variable-lag inverse</a></h2>
+<p>Resolve composition:lag_tail. Plan, construct, then check against the retained request.</p><p class="review">Use only a proved inverse on the exact integer stream. Establish a separate global norm induction. Never infer Boardman convergence or summability from invertibility alone. The inverse premise requires pinned Lean. Compare both endpoints of the extremal tail.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W87</code></dd>
+<dt>Inputs</dt><dd>Retain the complete lag_tail subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:lag_tail</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>lag_tail</code></dd><dt>methods</dt><dd><code>calc_growth_bound</code><code>calc_scale_certify</code><code>calc_tail_bound</code></dd><dt>adapters</dt><dd><code>growth_bound</code><code>scale_certify</code><code>tail_bound</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
+</details></article>
+<article id="W88" data-profiles="solver-composition"
+data-family="10 / Calculus and checked transfers">
+<p class="eyebrow">W88 · 10 / Calculus and checked transfers · ready</p>
+<h2><a href="#W88">Lift exact mixed moments into signed tensor panels</a></h2>
+<p>Resolve composition:integral_moment_lift. Plan, construct, then check against the retained request.</p><p class="review">Certify an integer value, exact degree sign and presentation before solving one common system. Preserve denominators, torsion and all panel labels. Retain the formal tensor premise and the signed panel order.</p>
+<details><summary>Calls and evidence</summary>
+<dl><dt>engine_status guide</dt><dd><code>workflow:W88</code></dd>
+<dt>Inputs</dt><dd>Retain the complete integral_moment_lift subject, objective, parent roles, conventions and limits.</dd>
+<dt>Focused guides</dt><dd><code>composition:integral_moment_lift</code></dd>
+<dt>Profiles</dt><dd><code>solver-composition</code></dd>
+<dt>Tools</dt><dd><code>composition_plan</code><code>composition_solve</code></dd><dt>compositions</dt><dd><code>integral_moment_lift</code></dd><dt>methods</dt><dd><code>calc_energy_moment</code><code>calc_witness_synchronize</code></dd><dt>adapters</dt><dd><code>energy_moment</code><code>witness_synchronize</code></dd>
+<dt>Protocols</dt><dd><code>composition</code></dd></dl>
+<p>Use profile solver-composition. Pin request and policy. After planning, solve, then check with action=check, the retained request and full proof. Inspect verification, objective_met and conclusion separately.</p>
 </details></article></main>
 <script>
 const byId=id=>document.getElementById(id);

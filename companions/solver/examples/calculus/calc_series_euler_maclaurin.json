@@ -1,0 +1,19 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "series.euler_maclaurin",
+  "op": "sum",
+  "summand": {
+    "kind": "polynomial",
+    "coefficients": [
+      "0",
+      "0",
+      "1"
+    ]
+  },
+  "bounds": [
+    "1",
+    "3"
+  ],
+  "order": 1,
+  "derivatives": "symbolic"
+}

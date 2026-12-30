@@ -2,24 +2,9 @@ name: Native analytic Arb comparison
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/native-analytic-reference.yml'
-      - 'verification/native_analytic_reference/**'
-      - 'profiles/validated-real/**'
-      - 'src/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'rust-toolchain.toml'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/native-analytic-reference.yml'
-      - 'verification/native_analytic_reference/**'
-      - 'profiles/validated-real/**'
-      - 'src/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'rust-toolchain.toml'
   workflow_dispatch:
 concurrency:
   group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -50,8 +35,44 @@ jobs:
           python -B verification/native_analytic_reference/check.py \
             --probe "$RUNNER_TEMP/arb-probe/release/native-analytic-reference-probe" \
             --out "$RUNNER_TEMP/native-analytic-reference.json"
+          python -B verification/native_analytic_reference/grid.py \
+            --probe "$RUNNER_TEMP/arb-probe/release/native-analytic-reference-probe" \
+            --out "$RUNNER_TEMP/native-analytic-grid.json"
+          git archive --format=tar.gz -o "$RUNNER_TEMP/native-analytic-source.tar.gz" HEAD \
+            Cargo.toml Cargo.lock src profiles/validated-real verification/native_analytic_reference
+          (cd "$RUNNER_TEMP" && sha256sum native-analytic-source.tar.gz \
+              native-analytic-reference.json native-analytic-grid.json > native-analytic.sha256)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: native-analytic-reference-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native-analytic-reference.json
+          path: |
+            ${{ runner.temp }}/native-analytic-reference.json
+            ${{ runner.temp }}/native-analytic-grid.json
+            ${{ runner.temp }}/native-analytic-source.tar.gz
+            ${{ runner.temp }}/native-analytic.sha256
+          if-no-files-found: error
+
+  accepted:
+    name: Validate native-analytic-reference
+    needs: [compare]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("compare".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-native-analytic-reference-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

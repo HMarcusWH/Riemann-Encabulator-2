@@ -1,12 +1,12 @@
 # Automatic mathematical composition
 
-For alpha.12, start with [construction and review](ALPHA12.md). The earlier [source proof](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md) document the inherited composition routes.
+For alpha.13, start with [the sharp sum and common window](ALPHA13.md) or go straight to [the new subjects](#calculus-compositions). The earlier [source proof](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md) document the inherited composition routes.
 
 Start here when the question fixes a mathematical object and several results must fit together. A [composition request](../companions/solver/examples/composition.json) fixes the object, the quantifiers in order, the allowed operations, any required rule, and the budget. The planner selects a proof within the [installed rules](../companions/solver/data/composition.json). The reviewer uses the original question and the full proof. The two parties can work on different machines.
 
 For independent integer cochains, the [integral workflow](INTEGRAL-COMPRESSION.md) checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof. For interacting periods, presented abelian groups or cyclic towers, start with the [three integral examples](#compare-three-integral-questions) and the [causal compression guide](CAUSAL-COMPRESSION.md).
 
-Build the [matching wheel and native worker](../companions/mcp/README.md#install-from-source) together. MCP 0.10.0 exposes 157 default tools and nine tools in `solver`. The twelve-tool `solver-composition` profile adds `composition_plan`, `composition_solve` and `linked_review`. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
+Build the [matching wheel and native worker](../companions/mcp/README.md#install-from-source) together. MCP 0.11.0 exposes 157 default tools and nine tools in `solver`. The twelve-tool `solver-composition` profile adds `composition_plan`, `composition_solve` and `linked_review`. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
 ## One witness for two panels
 
@@ -57,7 +57,7 @@ Without `--lean`, the formal request reports `formal_checker`. A separately requ
 
 ## Registered questions
 
-The registry lists 24 subject kinds and 31 rule and strategy entries. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
+The registry lists 42 subject kinds, 49 rule and strategy entries and 46 distinct rules. Each request names a single closed subject. A rule can expand to several premises that must all succeed together. All current rules require empty inherited assumptions.
 
 | Subject and example | Authorized conclusion and evidence | A reason to stop |
 |---|---|---|
@@ -76,6 +76,96 @@ The registry lists 24 subject kinds and 31 rule and strategy entries. Each reque
 | [Dual action](../companions/solver/examples/composition/dual_action.json) | `page_product_v1` compares the bounded action and the product on the same representatives. | Changed signs or a different page prevent transfer. |
 
 See the [pilot input restrictions and additional examples](COMPOSITION-PILOTS.md) and [Boardman conditions](BOARDMAN-THEOREMS.md). For 8.2 the operations `whole_w_crossing_v1` and `whole_w_direct_v1` control the two obstruction proofs independently. Remove either to force the other. Remove both to retain the missing obligation. A missing proof of vanishing does not establish a nonzero obstruction.
+
+## Calculus compositions
+
+The first six subjects share inputs between [calculus operations](SOLVER_CALCULUS.md). The next twelve use existing RE2 methods as well. Choose a request from the table. Preserve its domain, order of quantifiers and allowed assumptions. Each required rule has the subject name followed by `_v1`.
+
+| Workflow | Request | What to check | A reason to stop |
+| --- | --- | --- | --- |
+| W71 · C01 | [`window_energy`](../companions/solver/examples/composition/window_energy.json) | Compare literal energy and its moment specialization | missing sign enclosure |
+| W72 · C02 | [`paired_source`](../companions/solver/examples/composition/paired_source.json) | Certify a paired spectral source | unverified complement |
+| W73 · C03 | [`green_budget`](../companions/solver/examples/composition/green_budget.json) | Verify the short and long Green bounds | missing background identity |
+| W74 · C04 | [`strip_transfer`](../companions/solver/examples/composition/strip_transfer.json) | Transfer an arithmetic premise through a contour | unpriced shifted vertical |
+| W75 · C05 | [`pole_obstruction`](../companions/solver/examples/composition/pole_obstruction.json) | Check incompatibility of a pole with a window bound | partial pole list |
+| W76 · C06 | [`common_window`](../companions/solver/examples/composition/common_window.json) | Join parity and quotient evidence at one level | no common hit |
+| W77 · B01 | [`moment_border`](../companions/solver/examples/composition/moment_border.json) | Recover the moment form and detect a singular border | additive Hankel sequence without a product representation |
+| W78 · B02 | [`contact_crossing`](../companions/solver/examples/composition/contact_crossing.json) | Distinguish a flat crossing from a touch | singular complement with no range certificate |
+| W79 · B03 | [`moment_extremum`](../companions/solver/examples/composition/moment_extremum.json) | Bound missing mass and test recovery against held-out data | without a dual, report feasibility only |
+| W80 · B04 | [`confluent_transform`](../companions/solver/examples/composition/confluent_transform.json) | Translate a Laplace Gram family through Mellin and Laurent data | no integrable tail on the stated domain |
+| W81 · B05 | [`pick_parity`](../companions/solver/examples/composition/pick_parity.json) | Turn reflected poles into a structured operator and certify a subspace | pole on a sample node |
+| W82 · B06 | [`moment_annihilator`](../companions/solver/examples/composition/moment_annihilator.json) | Recover a common recurrence and prove a tensor rank | prefix alone for an all-index recurrence |
+| W83 · B07 | [`parameter_energy`](../companions/solver/examples/composition/parameter_energy.json) | Intersect a convergence condition with an energy budget | unbound assignment |
+| W84 · B08 | [`uniform_inertia`](../companions/solver/examples/composition/uniform_inertia.json) | Extend spectral margins from samples to an interval | sample-only Lipschitz estimate |
+| W85 · B09 | [`orbit_tail_sum`](../companions/solver/examples/composition/orbit_tail_sum.json) | Sum a verified orbit with a certified remainder | only a fitted prefix |
+| W86 · B10 | [`centered_observations`](../companions/solver/examples/composition/centered_observations.json) | Construct and re-center weighted moment flags | outside old integer-node bounds |
+| W87 · B11 | [`lag_tail`](../companions/solver/examples/composition/lag_tail.json) | Bound the weighted output of a variable-lag inverse | no uniform bound on the input |
+| W88 · B12 | [`integral_moment_lift`](../companions/solver/examples/composition/integral_moment_lift.json) | Lift exact mixed moments into signed tensor panels | uncertain interval masquerading as an integer |
+
+For example, after building the solver in [Run it offline](#run-it-offline), test one common window. The example uses an explicitly synthetic spectral source. The offline proof shows every component. The [inline request](../companions/solver/examples/inline/common_window.json) uses `shared_cells_v1`. Both reconstruct the same mathematical conclusion from the same data.
+
+```sh
+req=companions/solver/examples/composition/common_window.json
+python3 -IB "$tool" solve --request "$req" --solver "$solver" --out "$work/common"
+python3 -IB "$tool" check --request "$req" --proof "$work/common/proof.json"
+python3 -IB companions/solver/tests/calculus_shared_window.py "$solver"
+```
+
+The compact path checks 16 nodes in place of 32. It shares the event stream and the spectral calculation and checks every typed projection independently. For the level-5 example, a rank-one update to a negative diagonal still misses the requested positive margin. Changing the energy convention, level, source, sign or input vector invalidates the corresponding link. The direct-cell alternative exceeds the inline replay limit on this example. Request offline evaluation for the larger proof.
+
+### Choose a Green method
+
+C03 certifies the Green bound. C06 uses it with the energy and spectral calculations on a common window. For a fixed level, choose a method from the table. For a progression, C06 applies the method range during selection.
+
+| Method | Eligible C03 levels | Divisor calculation |
+| --- | --- | --- |
+| `direct_cells` | 4–16 | Enumerate multiples and integrate the cells directly. |
+| `projected_cells` | 5–28 | Bound the projection residual with a separate contribution for the omitted interval. |
+| `finite_bernoulli` | 289–400 | Check the finite Bernoulli bound with a squarefree divisor identity. |
+
+C06 chooses the first point on `origin + k × stride`, for an integer `k ≥ 0`, that meets **all** the constraints. The origin is at least 5. The level must reach the log aperture and lie in the method range, its cube must strictly exceed `after_X`, and the level must stay at or below `cap`. For `n=8`, origin 7, stride 100, `after_X=0` and cap 307, the first Bernoulli hit is **307**. Level 207 reaches the aperture but is below the method range. Lowering the cap to 306 gives `no_common_hit`, zero construction attempts and no proof.
+
+The planner reports a lower bound in `estimate.min_replay_work`. For expanded C06 it reserves each child in full and counts two further scans. With `X = r³`, each scan costs at least `X + 2048 + 20π(X)`, where `π(X)` counts primes through X. Higher prime powers, subdivisions and proof framing can increase the actual cost. The [boundary tests](../companions/solver/tests/calculus_window_domains.py) compare both planners with a dense sieve.
+
+| Bernoulli level | Expanded work before framing, at least | Planning guidance |
+| ---: | ---: | --- |
+| 307 | 659,531,107 | Both layouts replay under the full offline budget. |
+| 353 | 991,978,040 | The lower bound fits. Final replay still depends on the proof. |
+| 354 | 1,000,238,388 | Choose `shared_cells_v1`. |
+| 400 | 1,432,166,128 | Choose `shared_cells_v1`. |
+
+Every expanded level from 354 through 400 exceeds the billion-unit limit. An expanded request returns `open` and `expanded_budget_try_shared_cells_v1` before invoking a child. To use the compact layout, set `layout` on the subject as in the [shared request](../companions/solver/examples/inline/common_window.json) and submit a fresh question. Changing the layout changes the request identity. For a Green bound alone, use the [standalone C03 request](../companions/solver/examples/composition/green_budget.json).
+
+C02 uses the centered basis with `2K+1` coordinates, up to 42,001 for `K=21000`. Its build and action accept all 41,239 coordinates at level 400. Each calculation still checks its input, precision and work limits.
+
+For the larger horizons, `squarefree_subsets_v1` verifies the divisor sum without constructing an array of length X. For n > 1, each divisor with nonzero Möbius weight corresponds to a subset of the distinct primes dividing n. Toggling one fixed prime pairs the even and odd subsets. For n = 1 only the empty subset remains. The reviewer recomputes the parity totals from binomial coefficients, checks the prime-power contributions to the logarithm and recomputes the prefix of Möbius values through M. The split and the short sum must bind to the same prefix.
+
+To repeat the level-307 comparison, use a matching installation with `jsonschema` and a fresh output directory. The second command checks six saved request and proof pairs without calling the producer.
+
+```sh
+python3 -IB companions/solver/tests/calculus_bernoulli.py --produce "$solver" --installed-schemas --out "$work/bernoulli"
+python3 -IB companions/solver/tests/calculus_bernoulli.py --review "$work/bernoulli"
+```
+
+At 307 C03 uses M = 5,539. The shared, expanded and progression-selected C06 cases must agree on full energy, Green bound and the open `canonical_source` obligation. The two remaining cases check the shared layout at 289 and 400. All C06 cases here use a **synthetic rank-one source**. The [canonical calculation](ALPHA13.md#what-level-307-establishes) has its own source and still requires two positivity proofs.
+
+For B04 and B05 the local Laurent radius uses every distinct singularity. For example, nodes 1 and 9/8 produce poles at −1/2 and −9/16, with gap 1/16. A radius of 1/48 keeps the two neighborhoods disjoint. The reviewer checks separation again at the original, filtered and remaining terms.
+
+### Two refinements from the comparison suite
+
+For C06 the projected-cell bound integrates the squared residual after fitting a six-dimensional basis. The proof includes the contribution from the omitted interval between A and Y. The reviewer encloses the fit again and recomputes the bound. The full-energy denominator must agree with the parent. Substituting the smaller positive-part energy changes the question. See [the projection controls](../companions/solver/tests/calculus_projection.py).
+
+For B11 write `d x_n = y_n + (a n+b)x_floor(n/k)` for positive indices and `d x_0 = y_0`. Here `|d|=1`, `k≥2`, `|y_n|≤B^n`, and `2|a|+|b| < B < W`. The objective bounds the weighted absolute output from N onward. The formal child checks the triangular inverse. The remainder estimate below uses exact rational arithmetic.
+
+* Choose the driving sign to agree with the known lagged term at every step. Triangular dependence permits one sequence to attain all absolute row maxima. Sum the first contributions from N through H−1 to get P.
+* Write `C = 1/(1−(2|a|+|b|)/B)` and `R = (B/W)^H/(1−B/W)`. The index gap `j(n) = n−floor(n/k)` is nondecreasing. Since `n≤2j(n)`, the outer lag coefficient after normalization is bounded by `D = (2|a|j(H)+|b|)/B^j(H)`.
+* The supremum lies in **[P+R, P+R+CDR]**. The second term accounts for the driving signal, and only the lagged part needs the larger factor. The [reviewer](../verification/check_composition_calculus.py) computes the envelope through predecessor chains.
+
+The supplied B11 example uses N=8, H=64, B=16 and W=32. Its upper bound is about 0.00781419403 and its interval width is below 1.1 × 10⁻⁵⁵. Compare this with the uniform estimate 1/72 and the prefix-only estimate P+CR in the [benchmark report](../verification/measurements/alpha13/README.md). B11 and B12 need a pinned Lean executable for their formal premises even when the parent computation has computational scope. Supply `--lean "$ENCABULATOR_LEAN"` to both `solve` and `check`.
+
+### How to review a partial proof
+
+J09 checks the common window, J10 the strip transfer and J11 the pole obstruction. The v3 linked question fixes the journey, original goal and ordered roles. A prefix can establish earlier roles while leaving the final result open. The [reviewer](../verification/check_linked_workflow.py) replays each closed step, verifies its edges and reconstructs the first missing step. Reordering valid children, changing a target or claiming completion prematurely must fail. Use the [profile instructions](../companions/mcp/README.md#get-guidance-inside-a-client) to inspect a live example.
 
 ## Compare three integral questions
 

@@ -1,10 +1,10 @@
 # Validated real intervals and enclosures
 
-**Rust 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.12/riemann_encabulator_validated_real/).
+After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.13/riemann_encabulator_validated_real/).
 
 Use exact rational intervals to bound elementary functions, solve interval systems and check selected integrals. This `no_std` library uses caller-owned storage and the core's `Rational128`. An unrepresentable result or intermediate yields `WideError::Overflow`.
 
@@ -13,7 +13,7 @@ Use exact rational intervals to bound elementary functions, solve interval syste
 For a sibling application, put `riemann-encabulator-2-validated-real = { path = "../Riemann-Encabulator-2/profiles/validated-real" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_validated_real`.
 
 ```toml
-riemann-encabulator-2-validated-real = "=2.0.0-alpha.12"
+riemann-encabulator-2-validated-real = "=2.0.0-alpha.13"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -103,6 +103,25 @@ compares it with the independently supplied byte pin and recomputes all four
 numeric fields from the caller's target. A matching pin for an incomplete sum
 fails. Complex exponents and the pole at one fall outside this adapter.
 
+The last rational addition cancels common factors before forming the final numerator. This recovers the six endpoints at `s = 6`, `x = 2835/256`. A reduced endpoint outside the fixed return type yields `EndpointOutOfRange`. Preserve that result as a refusal. [Independent cutoff comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/native_analytic_reference/README.md).
+
+## Certify a cubic window or a rational power
+
+`scale::window(level, n)` accepts levels 2 through 2,000,000 and thresholds 1 through 1,000,000. It encloses the natural logarithm of Y = level² and the lower endpoint X/log²(X) for X = level³. The integer cutoff is the ceiling of log⁴(Y). The result carries separate checks for containment, the aperture threshold and the Green conditions. A rounded decision must agree at both endpoints. `Undecided` leaves an ambiguous threshold open.
+
+```rust
+use riemann_encabulator_validated_real::scale;
+
+fn main() {
+    let w = scale::window(307, 8).unwrap();
+    assert_eq!((w.y, w.x, w.cutoff, w.dimension), (94249, 28934443, 17211, 34423));
+    assert!(w.contained && w.aperture_ok && w.green_ok);
+    scale::review_window(307, 8, &w).unwrap();
+}
+```
+
+`scale::power(base, exponent, bits)` encloses a rational power on a dyadic grid. A reduced exponent p/q must satisfy |p| ≤ 1,024 and 1 ≤ q ≤ 128. Use 1 through 126 fractional bits. A negative base needs an odd root. Zero needs a positive exponent. An exact tie gives a point interval. `review_power` recomputes the enclosure for the original arguments. `Capacity` signals a fixed-width limit. Increase the arithmetic capacity in the caller before trying again.
+
 ## Elementary enclosures
 
 | Operation | Enclosure and domain |
@@ -178,4 +197,4 @@ interval representation and has no new dependencies.
 
 ## Verify from a checkout
 
-From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/OPTIONAL_PROFILE_PACKAGES.md).
+From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/OPTIONAL_PROFILE_PACKAGES.md).

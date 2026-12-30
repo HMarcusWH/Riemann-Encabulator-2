@@ -1,6 +1,18 @@
 use riemann_encabulator_solver::client::{Question, Reviewer, Search};
+use riemann_encabulator_solver::{Checker, Request, Solver};
 use std::path::Path;
 fn main() -> Result<(), String> {
+    let request = Request::parse(
+        serde_json::from_slice(include_bytes!("scale.request.json")).map_err(|e| e.to_string())?,
+    )?;
+    let mut answer = Solver::solve_checked(&request)?;
+    Checker::check(&request, &answer)?;
+    assert_eq!(answer["objective_met"], true);
+    assert_eq!(answer["evidence"]["result"]["conclusion"]["cutoff"], 17211);
+    answer["evidence"]["result"]["conclusion"]["cutoff"] = 17210.into();
+    assert!(Checker::check(&request, &answer).is_err());
+    println!("Verified the level 307 finite scale and rejected an altered cutoff.");
+
     let args: Vec<_> = std::env::args().collect();
     let reviewer = Reviewer {
         python: Path::new(&args[1]),

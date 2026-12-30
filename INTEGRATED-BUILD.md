@@ -10,7 +10,7 @@ The [end-to-end audit](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/m
 
 To work on cumulative discovery, record `git rev-parse HEAD 'HEAD^{tree}'` in the checkout you intend to test. Start by [replaying a case](docs/GETTING_STARTED.md#replay-a-case-from-current-source) with standard Python. Then [change the requested outcome](docs/RESEARCH_METHODS.md#does-the-evidence-answer-the-question) and verify that the same evidence leaves it unmet. For the installed server, [test a handoff](docs/END_TO_END.md#move-and-replay-a-recurrence-case) with a changed model. Keep the case, the independent request and any open premises together with the revision.
 
-The full checkout exposes 157 MCP tools. Its [84 case adapters](companions/discovery/CASES.md#replay-through-mcp) include 41 solver goals with 54 methods. The [graded core checks](docs/adr/solver-bounded-core.md) and [Zeta replay campaign](docs/SOLVER_ZETA.md) exercise the new code. The [alpha.9 results](docs/PERFORMANCE.md#published-alpha9-measurements) cover 154 installed MCP examples, 41 local integration groups and [paired benchmarks](verification/measurements/alpha9/README.md). The [earlier audit measurements](verification/measurements/2026-12-27/README.md) retain their original baselines. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
+The full profile exposes 157 MCP tools. The three composition-only tools bring the total across all seven profiles to 160. Its [100 case adapters](companions/discovery/CASES.md#replay-through-mcp) include 57 solver goals with 70 methods. The [graded core checks](docs/adr/solver-bounded-core.md) and [Zeta replay campaign](docs/SOLVER_ZETA.md) exercise the new code. The [alpha.9 results](docs/PERFORMANCE.md#published-alpha9-measurements) cover 154 installed MCP examples, 41 local integration groups and [paired benchmarks](verification/measurements/alpha9/README.md). The [earlier audit measurements](verification/measurements/2026-12-27/README.md) retain their original baselines. For an edit, run the [checks for the affected component](CONTRIBUTING.md) first.
 
 <a id="alpha9-build"></a>
 
@@ -20,11 +20,11 @@ The full checkout exposes 157 MCP tools. Its [84 case adapters](companions/disco
 
 <a id="alpha11-release-build"></a>
 
-## Alpha.12 release build
+## Alpha.13 release build
 
-Start with the [alpha.12 candidate packages](docs/GETTING_STARTED.md#install-from-a-local-checkout) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+Start with the [alpha.13 candidate packages](docs/GETTING_STARTED.md#install-from-a-local-checkout) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
 
-[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/ALPHA12_RELEASE_CHECKLIST.md)
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/ALPHA13_RELEASE_CHECKLIST.md)
 
 | Goal | Start here |
 | --- | --- |
@@ -60,7 +60,7 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha12.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha13.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
@@ -73,7 +73,7 @@ import json
 from pathlib import Path
 import subprocess
 
-packages = json.loads(Path("verification/release-packages-alpha12.json").read_bytes())["packages"]
+packages = json.loads(Path("verification/release-packages-alpha13.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
         subprocess.run(["cargo", "+1.100.1", "test", "--offline", "--locked",
@@ -216,9 +216,9 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 <a id="what-is-new-in-this-candidate"></a>
 
-## What changes in alpha.12
+## What changes in alpha.13
 
-Build the [twelve packages](verification/release-packages-alpha12.json) and [MCP 0.10.0](docs/ALPHA12.md) from the same revision. Exercise the [50 finite operations](docs/INTEGRATED-48.md) and compare [installed and native measurements](verification/measurements/alpha12/README.md). Record the commit and tree before [staging](docs/ALPHA12_RELEASE_CHECKLIST.md).
+Build the [twelve packages](verification/release-packages-alpha13.json) and [MCP 0.11.0](docs/ALPHA13.md) from the same revision. Replay the [50 finite shtuka operations](docs/INTEGRATED-48.md), the [62 calculus operations](docs/SOLVER_CALCULUS.md) and the [18 new compositions](docs/SOLVER_COMPOSITION.md#calculus-compositions). Compare [installed and native measurements](verification/measurements/alpha13/README.md). Record the commit and tree before [staging](docs/ALPHA13_RELEASE_CHECKLIST.md).
 
 ## What changes in alpha.11
 

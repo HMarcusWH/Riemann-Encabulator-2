@@ -1,6 +1,19 @@
 name: Measured mathematical benchmarks
 on:
   workflow_dispatch:
+    inputs:
+      pair_installed:
+        description: Alternate Alpha 12 and Alpha 13 on the same host and compare timing and peak memory
+        type: boolean
+        default: false
+      release_panels:
+        description: Rerun native APIs, POSIX replays, current and historical recurrence studies and alpha.2 archives
+        type: boolean
+        default: false
+      compare_peers:
+        description: Run the independent Alpha 13 comparison in a separate Python environment
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -24,4 +37,135 @@ jobs:
         with:
           name: math-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/benchmarks/math.json
+          if-no-files-found: error
+
+  compare-peers:
+    if: inputs.compare_peers
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install comparison libraries in an isolated environment
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/peers"
+          "$RUNNER_TEMP/peers/bin/python" -m pip install --only-binary=:all: -r research/alpha13-comparisons/requirements.txt
+      - name: Run and independently review external calculations
+        working-directory: research/alpha13-comparisons
+        env:
+          GREEN_STRESS: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -eu
+          source "$RUNNER_TEMP/peers/bin/activate"
+          Z3_LIBRARY=$(python -c 'from pathlib import Path; import z3; print(Path(z3.__file__).parent / "lib" / "libz3.so")')
+          test -f "$Z3_LIBRARY"
+          export Z3_LIBRARY
+          out="$GITHUB_WORKSPACE/target/benchmarks/peers"
+          mkdir -p "$out"
+          python -m pip freeze > "$out/versions.txt"
+          git rev-parse HEAD > "$out/revision.txt"
+          python -m unittest -v b07.tests b11.tests c06.tests c06.green_tests
+          python run.py --samples 5 --out "$out/peer.json"
+          python replay.py "$out/peer.json"
+          python sweep.py --out "$out/sweep.json"
+          python wire.py --out "$out/wire.json"
+          python audit.py "$out" > "$out/summary.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: external-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/benchmarks/peers/
+          if-no-files-found: error
+
+  supplementary:
+    if: inputs.release_panels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        panel: [native, fresh, recurrence, structure]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Set up the recorded toolchains and arithmetic dependencies
+        run: |
+          rustup toolchain install 1.100.1 1.85.1 --profile minimal
+          python -IB -m pip install --only-binary=:all: python-flint==0.9.0 sympy==1.14.0 mpmath==1.3.0
+      - name: Run measurements in fresh directories
+        env:
+          PANEL: ${{ matrix.panel }}
+        run: |
+          bash verification/measurements/alpha13/hosted.sh "$PANEL" "$RUNNER_TEMP/measurements"
+          test "$(cat "$RUNNER_TEMP/measurements/complete.txt")" = "$PANEL"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: study-${{ matrix.panel }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/measurements
+          if-no-files-found: error
+
+  inherited:
+    if: inputs.pair_installed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_BUILD_JOBS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Build each wheel and worker from its own source
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          python -IB -m pip install build
+          git worktree add --detach "$RUNNER_TEMP/alpha12" 312cd70ce7b1c7e50c802fd6eb198ad41b45606b
+          out="$RUNNER_TEMP/inherited"
+          mkdir "$out"
+          rustc +1.100.1 -Vv > "$out/rust.txt"
+          lscpu > "$out/host.txt"
+          for variant in a12 a13; do
+            src="$GITHUB_WORKSPACE"
+            if [[ "$variant" = a12 ]]; then src="$RUNNER_TEMP/alpha12"; fi
+            base="$RUNNER_TEMP/$variant"
+            python -IB -m venv "$base"
+            python -IB -m build --outdir "$base/dist" "$src"
+            "$base/bin/python" -IB -m pip install "$base"/dist/*.whl
+            "$base/bin/python" -IB -m pip freeze --exclude riemann-encabulator-mcp > "$out/$variant.txt"
+            git -C "$src" rev-parse HEAD 'HEAD^{tree}' > "$out/$variant-revision.txt"
+            cargo +1.100.1 build --release --locked --manifest-path "$src/companions/mcp/native/Cargo.toml" \
+              --target-dir "$base/target" --bin encabulator-mcp-native
+            sha256sum "$base"/dist/* "$base/target/release/encabulator-mcp-native" > "$out/$variant-sha256.txt"
+          done
+          diff -u "$out/a12.txt" "$out/a13.txt"
+      - name: Measure both versions in alternating order
+        run: |
+          set -euo pipefail
+          for pair in 1 2; do
+            python -IBu verification/measurements/alpha13/paired_installs.py \
+              --a12 "$RUNNER_TEMP/a12/bin/python" "$RUNNER_TEMP/a12/target/release/encabulator-mcp-native" \
+              --a13 "$RUNNER_TEMP/a13/bin/python" "$RUNNER_TEMP/a13/target/release/encabulator-mcp-native" \
+              --rounds 5 --out "$RUNNER_TEMP/inherited/pair-$pair.json"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: inherited-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inherited
           if-no-files-found: error

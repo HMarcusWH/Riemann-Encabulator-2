@@ -1,0 +1,45 @@
+{
+  "#FORMAT": "riemann-encabulator/proof-v1",
+  "#LINEAR_CAPABILITIES": {
+    "maxComponentBits": "ceiling_only",
+    "maxDepth": "enforced",
+    "maxDimension": "not_applicable",
+    "maxInputDigits": "ceiling_only",
+    "maxLinearDimension": "enforced",
+    "maxNodes": "enforced",
+    "maxSteps": "enforced",
+    "maxWireBytes": "enforced",
+    "maxWork": "unsupported"
+  },
+  "#LINEAR_POLICY": "riemann-encabulator/rust-proof-policy-v2",
+  "#LINEAR_RULES": [
+    "linearInconsistency",
+    "linearProgramCertificate",
+    "linearProgramProblem",
+    "rationalLinearSystem"
+  ],
+  "#MAX_WIRE_BYTES": 1048576,
+  "/exact#MAX_DIMENSION": 24,
+  "/exact#MAX_LINEAR_DIMENSION": 1024,
+  "/exact#MAX_RATIONAL_DIGITS": 256,
+  "/exact#ONE": [
+    "1n",
+    "1n"
+  ],
+  "/exact#ZERO": [
+    "0n",
+    "1n"
+  ],
+  "/machine#MAX_MACHINE_LINE_BYTES": 4195328,
+  "/providers#PROVIDER_FORMAT": "riemann-encabulator/proof-providers-v1",
+  "/domains/positive-real#FILTER_CEILINGS": {
+    "maxWireBytes": 1048576,
+    "maxDepth": 12,
+    "maxNodes": 131072,
+    "maxSteps": 64,
+    "maxDimension": 24,
+    "maxInputDigits": 256,
+    "maxComponentBits": 16384,
+    "maxWork": 1000000
+  }
+}

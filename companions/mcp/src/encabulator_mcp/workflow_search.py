@@ -117,7 +117,14 @@ def rank(question):
     key = question.strip().upper()
     if key in rows:
         return [key]
-    if re.fullmatch(r"[WF]\d+", key):
+    # Exact contract names and registered aliases take precedence over a
+    # corpus-dependent keyword score. A shared alias stays ambiguous.
+    normalized = " ".join(re.split(r"[ _-]+", key))
+    exact = [k for k, row in rows.items() if any(
+        normalized == " ".join(re.split(r"[ _-]+", a.upper())) for a in row["aliases"])]
+    if len(exact) == 1 and rows[exact[0]].get("selector","").startswith("composition:"):
+        return exact
+    if re.fullmatch(r"[WFJ]\d+", key):
         return []
     if OUTSIDE.search(question):
         return []

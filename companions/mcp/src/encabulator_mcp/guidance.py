@@ -250,10 +250,41 @@ def lookup(profile, guide):
             detail.update(integral_schur=book[key],
                           interpretation="Read verification.conclusion. Cancellation and original image membership "
                                          "are separate. Transport preserves obstructions without proving vanishing.")
+    elif guide in {"linked:J09", "linked:J10", "linked:J11"} and "linked_review" in names:
+        from .solver_composition import REGISTRY
+        from .workflows import review
+        journey = guide.split(":")[1]
+        key = {"J09":"common_window", "J10":"strip_transfer", "J11":"pole_obstruction"}[journey]
+        fixture = review(key)["arguments"]
+        rule, = [r for r in json.loads(REGISTRY.read_bytes())["rules"] if r["kind"] == key]
+        req = fixture["request"]
+        if (rule["rule"] != key+"_v1" or req["objects"][req["subject"]]["kind"] != key
+                or req["objective"]["required_rule"] != rule["rule"]):
+            raise ToolFailure(Code.REJECTED, "Misdirected linked proof.")
+        q = dict(format="encabulator/linked-question-v3", journey=journey,
+                 requested_link=rule["rule"], request=req, roles=[slot[0] for slot in rule["slots"]],
+                 arithmetic="encabulator/calculus-v1/outward-rational",
+                 max_evidence_bytes=req["limits"]["max_result_bytes"])
+        args = dict(question=q, proof=fixture["proof"])
+        name = "linked_review"
+        detail.update(scope="Keep the original question separate. A stopped receipt has no root verdict. "
+                            "Inspect verification.objective_met and obligations after full review.")
+    elif guide == "linked:J07" and "linked_review" in names:
+        from .solver_composition import ROOT
+        path = ROOT / "companions/solver/examples/linked/J07.json"
+        if not path.is_file():
+            raise ToolFailure(Code.UNAVAILABLE, "Missing installed J07 support example.")
+        args = json.loads(path.read_bytes())
+        q = args["question"]
+        if (q.get("format"), q.get("journey"), q.get("requested_link")) != (
+                "encabulator/linked-question-v2", "J07", "lp_to_support"):
+            raise ToolFailure(Code.REJECTED, "Misdirected J07 support example.")
+        name = "linked_review"
+        detail.update(scope="Feasible signed support. Minimality needs separate exclusion evidence.")
     elif guide in names:
         name, args = guide, deepcopy(example(guide))
     else:
-        if guide.startswith(("composition:", "review:", "condition:")) or guide in {"composition_plan", "composition_solve"}:
+        if guide.startswith(("composition:", "review:", "condition:", "linked:")) or guide in {"composition_plan", "composition_solve"}:
             remedy = "Reconnect with --profile solver-composition."
         elif guide.startswith(("solver:", "shtuka:")) or guide in advertised("full"):
             remedy = "Reconnect with --profile full."
@@ -303,18 +334,22 @@ def lookup(profile, guide):
         formal = bool(request["objective"].get("formal"))
         translated = supports_formal(request)
         runtime = caps["composition_solve"]
-        lean = " --lean /installed/lean" if formal and translated else ""
+        child = subject_kind in ("lag_tail", "integral_moment_lift")
+        lean = " --lean /installed/lean" if child or (formal and translated) else ""
         follow_up = (
             "Plan first and inspect missing obligations. For inline delivery call composition_solve, then send "
             "action='check', the retained request and full proof. Check verification.status and objective_met "
             "independently. For offline delivery regenerate the full proof before checking."
         )
-        ready = bool(translated and lean_runtime())
+        ready = bool((translated or child) and lean_runtime())
+        if child:
+            detail["formal_child"] = True
+            follow_up += " Both solve and check require pinned Lean for the mandatory inherited premise."
         if formal and not ready:
             follow_up = "Keep formal=true. Check formal_instance and install the matching compiler and modules before solve or review."
         detail.update(
             actions=runtime["actions"],
-            request_actions={op: enabled and (not formal or ready) for op, enabled in runtime["actions"].items()},
+            request_actions={op: enabled and (not (formal or child) or ready) for op, enabled in runtime["actions"].items()},
             formal=formal, formal_translator=translated, follow_up=follow_up,
             offline_plan=caps["composition_plan"]["offline_route"],
             offline_solve=runtime["offline_route"] + lean,

@@ -276,7 +276,7 @@ def main(solver):
     support()
     family(native)
     index = linked.read(ROOT/"companions/mcp/src/encabulator_mcp/workflows.json")
-    need(set(index["journeys"]) == set(linked.PATHS), "MCP journey drift")
+    need(set(index["journeys"]) == set(linked.PATHS) | set(linked.V3), "MCP journey drift")
 
 
 if __name__ == "__main__":

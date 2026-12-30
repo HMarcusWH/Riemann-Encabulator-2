@@ -1,0 +1,338 @@
+{
+  "direct_sum_colimit": {
+    "format": "encabulator/composition-request-v1",
+    "limits": {
+      "construct_work": 10000000,
+      "max_attempts": 32,
+      "max_bits": 4096,
+      "max_depth": 16,
+      "max_nodes": 16,
+      "max_request_bytes": 262144,
+      "max_result_bytes": 524288,
+      "replay_work": 100000
+    },
+    "objective": {
+      "allowed_assumptions": [],
+      "formal": false,
+      "predicate": "strong_convergence",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ],
+      "required_rule": null,
+      "scope": "original_filtered_complex"
+    },
+    "objects": {
+      "problem": {
+        "grading": "cohomological",
+        "kind": "contracted_convergence",
+        "source": {
+          "assembly": "direct_sum",
+          "bands": [
+            [
+              [
+                "1",
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1",
+                "1"
+              ]
+            ],
+            [
+              [
+                "-2",
+                "0",
+                "1"
+              ],
+              [
+                "-2",
+                "2",
+                "5"
+              ],
+              [
+                "-1",
+                "7",
+                "15"
+              ]
+            ],
+            [
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "-2",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          "kind": "causal_complex",
+          "objective": "strong"
+        },
+        "target": "colimit"
+      }
+    },
+    "policy": {
+      "allow_experimental": false,
+      "allowed_operations": [
+        "source_reduction_v1",
+        "contraction_to_couple_v1",
+        "residual_target_compare_v1",
+        "boardman_premises_v1",
+        "source_verdict_v1",
+        "polynomial_projection_v1",
+        "repeated_cokernel_v1",
+        "lifted_incompleteness_v1",
+        "projected_refutation_v1"
+      ],
+      "version": 2
+    },
+    "subject": "problem"
+  },
+  "product_colimit": {
+    "format": "encabulator/composition-request-v1",
+    "limits": {
+      "construct_work": 10000000,
+      "max_attempts": 32,
+      "max_bits": 4096,
+      "max_depth": 16,
+      "max_nodes": 16,
+      "max_request_bytes": 262144,
+      "max_result_bytes": 524288,
+      "replay_work": 100000
+    },
+    "objective": {
+      "allowed_assumptions": [],
+      "formal": false,
+      "predicate": "strong_convergence",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ],
+      "required_rule": null,
+      "scope": "original_filtered_complex"
+    },
+    "objects": {
+      "problem": {
+        "grading": "cohomological",
+        "kind": "contracted_convergence",
+        "source": {
+          "assembly": "product",
+          "bands": [
+            [
+              [
+                "1",
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1",
+                "1"
+              ]
+            ],
+            [
+              [
+                "-2",
+                "0",
+                "1"
+              ],
+              [
+                "-2",
+                "2",
+                "5"
+              ],
+              [
+                "-1",
+                "7",
+                "15"
+              ]
+            ],
+            [
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "-2",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          "kind": "causal_complex",
+          "objective": "strong"
+        },
+        "target": "colimit"
+      }
+    },
+    "policy": {
+      "allow_experimental": false,
+      "allowed_operations": [
+        "source_reduction_v1",
+        "contraction_to_couple_v1",
+        "residual_target_compare_v1",
+        "boardman_premises_v1",
+        "source_verdict_v1",
+        "polynomial_projection_v1",
+        "repeated_cokernel_v1",
+        "lifted_incompleteness_v1",
+        "projected_refutation_v1"
+      ],
+      "version": 2
+    },
+    "subject": "problem"
+  },
+  "product_limit": {
+    "format": "encabulator/composition-request-v1",
+    "limits": {
+      "construct_work": 10000000,
+      "max_attempts": 32,
+      "max_bits": 4096,
+      "max_depth": 16,
+      "max_nodes": 16,
+      "max_request_bytes": 262144,
+      "max_result_bytes": 524288,
+      "replay_work": 100000
+    },
+    "objective": {
+      "allowed_assumptions": [],
+      "formal": false,
+      "predicate": "strong_convergence",
+      "quantifiers": [
+        "all_filtration_levels",
+        "all_total_degrees"
+      ],
+      "required_rule": null,
+      "scope": "original_filtered_complex"
+    },
+    "objects": {
+      "problem": {
+        "grading": "cohomological",
+        "kind": "contracted_convergence",
+        "source": {
+          "assembly": "product",
+          "bands": [
+            [
+              [
+                "1",
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1",
+                "1"
+              ]
+            ],
+            [
+              [
+                "-2",
+                "0",
+                "1"
+              ],
+              [
+                "-2",
+                "2",
+                "5"
+              ],
+              [
+                "-1",
+                "7",
+                "15"
+              ]
+            ],
+            [
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "-2",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          "kind": "causal_complex",
+          "objective": "strong"
+        },
+        "target": "limit"
+      }
+    },
+    "policy": {
+      "allow_experimental": false,
+      "allowed_operations": [
+        "source_reduction_v1",
+        "contraction_to_couple_v1",
+        "residual_target_compare_v1",
+        "boardman_premises_v1",
+        "source_verdict_v1",
+        "polynomial_projection_v1",
+        "repeated_cokernel_v1",
+        "lifted_incompleteness_v1",
+        "projected_refutation_v1"
+      ],
+      "version": 2
+    },
+    "subject": "problem"
+  }
+}

@@ -1,5 +1,7 @@
 # Replaying the research inventory
 
+The [alpha.13 filter receipts](filter/alpha13-receipts.json) were regenerated with the native verifier, WASI and an installed Python wheel. They preserve all nine filter goals, proofs and work counts. The new verifier source digest and the nine source-bound receipts changed. The previous records remain available for replay.
+
 The [alpha.12 filter receipts](filter/alpha12-receipts.json) bind the new verifier source. The nine input, proof and work records match [alpha.11](filter/alpha11-receipts.json). The verifier lockfile changes the source and receipt digests.
 
 The [manifest](manifest.json) maps 41 acceptance groups to 26 implementation units. Paper identifiers are provenance labels for reusable finite tests. Every group names a positive check and adverse control. The [driver](../../verification/replay_integration.py) assigns groups after the corresponding suite succeeds. The Node package, Python modules and Rust binaries have different supported interfaces.

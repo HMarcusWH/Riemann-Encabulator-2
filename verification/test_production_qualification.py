@@ -13,6 +13,16 @@ import production_qualification as runner
 
 
 class ProductionQualificationControls(unittest.TestCase):
+    def test_macos_release_requires_the_approved_native_compiler(self):
+        pin, date = runner.RUST_RELEASES["1.100.1"]
+        native = (f"rustc 1.100.1 ({pin[:9]} {date})\nbinary: rustc\ncommit-hash: {pin}\n"
+                  f"commit-date: {date}\nrelease: 1.100.1\nhost: aarch64-apple-darwin\n")
+        runner.validate_rustc(native, "macos")
+        for changed in (native.replace("aarch64", "x86_64"), native + "host: x86_64-apple-darwin\n",
+                        native.replace("apple-darwin", "unknown-linux-gnu")):
+            with self.assertRaises(ValueError):
+                runner.validate_rustc(changed, "macos")
+
     def test_external_probe_coverage_checks_each_selected_identity_once(self):
         api = {"items": [{"kind": "function", "symbol": "crate::f"},
                          {"kind": "method", "symbol": "crate::T::m"},

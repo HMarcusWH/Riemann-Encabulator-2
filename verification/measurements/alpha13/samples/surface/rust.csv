@@ -1,0 +1,1070 @@
+manifest,file,line,column,end,name,const,hits,coverage_sources
+companions/accumulation/Cargo.toml,companions/accumulation/src/lib.rs,102,1,116,riemann_encabulator_accumulation::filter,0,158,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/lib.rs,120,1,134,riemann_encabulator_accumulation::convolve,0,111,companions-accumulation companions-mcp-native
+companions/accumulation/Cargo.toml,companions/accumulation/src/lib.rs,138,1,145,riemann_encabulator_accumulation::support,0,7,companions-accumulation companions-mcp-native
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,33,5,35,Memory::new,0,7,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,38,5,40,Memory::len,0,1046,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,43,5,45,Memory::is_empty,0,1,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,48,5,50,Memory::get,0,1043,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,53,5,55,Memory::iter,0,8,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,62,5,87,riemann_encabulator_accumulation::memory::Memory::admit,0,1047,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,91,5,104,Memory::to_bytes,0,8,companions-accumulation
+companions/accumulation/Cargo.toml,companions/accumulation/src/memory.rs,110,5,158,Memory::from_bytes,0,60,companions-accumulation
+companions/analytic-core/Cargo.toml,companions/analytic-core/src/lib.rs,71,5,73,Rational::parse_integer,0,1,companions-analytic-core
+companions/analytic-core/Cargo.toml,companions/analytic-core/src/lib.rs,152,1,193,analytic_core::trace_rank,0,14,companions-analytic-core
+companions/analytic-core/Cargo.toml,companions/analytic-core/src/lib.rs,198,1,207,analytic_core::psd_budget,0,266,companions-analytic-core
+companions/analytic-core/Cargo.toml,companions/analytic-core/src/lib.rs,216,1,221,analytic_core::signed_comb_feasible,0,35,companions-analytic-core
+companions/analytic-core/Cargo.toml,companions/analytic-core/src/lib.rs,230,1,278,analytic_core::minimum_rank,0,18,companions-analytic-core
+companions/boardman/Cargo.toml,companions/boardman/src/couples.rs,328,1,330,enc_boardman::couples::validate,0,2,consumer
+companions/boardman/Cargo.toml,companions/boardman/src/couples.rs,334,1,483,enc_boardman::couples::certify,0,266,companions-boardman companions-solver
+companions/boardman/Cargo.toml,companions/boardman/src/lib.rs,26,1,47,enc_boardman::descriptor,0,427,companions-boardman companions-solver
+companions/boardman/Cargo.toml,companions/boardman/src/lib.rs,60,5,62,Phase::analyses,0,4,companions-boardman
+companions/boardman/Cargo.toml,companions/boardman/src/lib.rs,133,1,135,enc_boardman::certify,0,66,companions-boardman
+companions/boardman/Cargo.toml,companions/boardman/src/lib.rs,138,1,148,enc_boardman::certify_in,0,104,companions-boardman companions-solver
+companions/boardman/Cargo.toml,companions/boardman/src/lib.rs,154,1,156,enc_boardman::check,0,174,companions-boardman
+companions/boardman/Cargo.toml,companions/boardman/src/lib.rs,159,1,208,enc_boardman::check_in,0,220,companions-boardman companions-solver
+companions/boardman/Cargo.toml,companions/boardman/src/towers.rs,337,1,412,enc_boardman::towers::certify,0,193,companions-boardman
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,69,1,90,riemann_encabulator_discovery::samples,0,1465,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,157,5,159,Reduction::rank,0,2197,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,162,5,164,Reduction::basis,0,1,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,167,5,169,Reduction::taps,0,2,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,172,5,177,riemann_encabulator_discovery::Reduction::verify,0,733,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,180,5,192,Reduction::samples,0,1468,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,197,1,236,riemann_encabulator_discovery::discover,0,740,companions-discovery-rust
+companions/discovery/rust/Cargo.toml,companions/discovery/rust/src/lib.rs,262,1,290,riemann_encabulator_discovery::replay,0,743,companions-discovery-rust
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/conditional.rs,36,1,40,encabulator_proof_verifier::conditional::default_conditional_policy,0,8,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/conditional.rs,292,1,340,encabulator_proof_verifier::conditional::verify_conditional,0,21,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,46,5,53,Status::as_str,0,8,consumer
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,77,5,79,VerificationError::as_json,0,4,consumer
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,139,1,141,encabulator_proof_verifier::default_policy,0,51,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,147,1,149,encabulator_proof_verifier::linear_policy,0,11,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,151,1,155,encabulator_proof_verifier::optimum_policy,0,12,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,158,1,162,encabulator_proof_verifier::bounds_policy,0,6,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,166,1,179,encabulator_proof_verifier::inspect,0,1,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/lib.rs,185,1,213,encabulator_proof_verifier::verify,0,125,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/sparse.rs,18,1,20,encabulator_proof_verifier::sparse::sparse_policy,0,2,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/sparse.rs,200,1,243,encabulator_proof_verifier::sparse::verify_sparse,0,3,companions-proof-verifier
+companions/proof-verifier/Cargo.toml,companions/proof-verifier/src/wire.rs,229,1,239,encabulator_proof_verifier::wire::canonical_bytes,0,709,companions-proof-verifier
+companions/solver/Cargo.toml,companions/solver/src/api.rs,25,1,29,riemann_encabulator_solver::api::digest,0,173806,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,30,1,35,riemann_encabulator_solver::api::catalogue,0,24128,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,51,5,53,Request::new,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,54,5,97,Request::parse,0,23853,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,98,5,100,Request::as_json,0,2,consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,101,5,103,Request::goal,0,56056,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,104,5,106,Request::objective,0,72292,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,316,5,327,Checker::replay,0,112,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,328,5,341,Checker::check,0,71,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,345,5,348,Solver::plan,0,9,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,349,5,391,Solver::solve_checked,0,34,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/api.rs,394,1,416,riemann_encabulator_solver::api::run,0,5,consumer
+companions/solver/Cargo.toml,companions/solver/src/calculus.rs,29,1,34,riemann_encabulator_solver::calculus::contracts,0,2,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,29,5,37,Question::parse,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,38,5,40,Question::plan,0,2,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,41,5,48,Question::solve,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,49,5,51,Question::check,0,3,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,54,5,58,Plan::alternatives,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,61,5,63,Candidate::evidence,0,3,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,66,5,68,ArithmeticReview::requires_lean,0,2,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,69,5,71,ArithmeticReview::receipt,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,74,5,76,FormalReview::objective_met,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,77,5,79,FormalReview::proof,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,80,5,82,FormalReview::receipt,0,2,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,93,5,98,Reviewer::certify,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/client.rs,99,5,101,Reviewer::replay,0,1,consumer
+companions/solver/Cargo.toml,companions/solver/src/composition/mod.rs,29,5,43,Composer::plan,0,20,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/composition/mod.rs,47,5,49,Composer::solve,0,3719,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/composition/mod.rs,52,5,54,Composer::solve_adaptive,0,15,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/composition/mod.rs,55,5,57,Composer::check,0,3531,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/composition/mod.rs,60,1,83,riemann_encabulator_solver::composition::run,0,10,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/composition/types.rs,4,1,10,riemann_encabulator_solver::composition::types::registry,0,25902,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/composition/types.rs,196,5,354,CompositionRequest::parse,0,7294,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/conditions/mod.rs,267,1,269,riemann_encabulator_solver::conditions::validate,0,57,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/conditions/mod.rs,378,1,380,riemann_encabulator_solver::conditions::derive,0,321,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/conditions/mod.rs,382,1,389,riemann_encabulator_solver::conditions::measured,0,363,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/elliptic.rs,452,1,454,riemann_encabulator_solver::elliptic::solve,0,33,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/elliptic.rs,456,1,461,riemann_encabulator_solver::elliptic::check,0,22,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,286,1,288,riemann_encabulator_solver::flags::bands::profile,0,92,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,382,1,388,riemann_encabulator_solver::flags::bands::evaluate,0,6,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,392,1,428,riemann_encabulator_solver::flags::bands::dilation_crossing,0,9,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,431,1,496,riemann_encabulator_solver::flags::bands::update,0,5,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,498,1,532,riemann_encabulator_solver::flags::bands::move_leg,0,10,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,534,1,546,riemann_encabulator_solver::flags::bands::dilate,0,2,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/bands.rs,549,1,581,riemann_encabulator_solver::flags::bands::pullback,0,4,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,209,5,231,Form::normalize,0,187,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,233,5,254,Form::check_normalization,0,186,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,287,5,303,Split::prove,0,64,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,305,5,336,Split::check,0,120,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,347,5,357,Form::intersection,0,82,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,359,5,384,Form::check_intersection,0,163,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,447,5,470,Inclusion::decide,0,294,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/division.rs,474,5,526,Inclusion::check,0,295,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/intervals.rs,119,1,125,riemann_encabulator_solver::flags::intervals::interval_intersections,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/intervals.rs,142,1,169,riemann_encabulator_solver::flags::intervals::order_one_bars,0,5,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/intervals.rs,217,1,219,riemann_encabulator_solver::flags::intervals::verify_bars,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/jets.rs,60,1,104,riemann_encabulator_solver::flags::jets::lift,0,16,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/jets.rs,143,1,178,riemann_encabulator_solver::flags::jets::verify,0,46,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/jets.rs,211,1,213,riemann_encabulator_solver::flags::jets::erasure_recovery,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/joint.rs,37,1,63,riemann_encabulator_solver::flags::joint::match_image,0,2015,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/joint.rs,67,1,93,riemann_encabulator_solver::flags::joint::match_flags,0,1815,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/joint.rs,106,1,171,riemann_encabulator_solver::flags::joint::filtered_defect,0,18,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/realize.rs,56,1,110,riemann_encabulator_solver::flags::realize::realize_legs,0,2750,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/realize.rs,135,1,183,riemann_encabulator_solver::flags::realize::verify_realization,0,2750,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/rees.rs,129,1,135,riemann_encabulator_solver::flags::rees::rees_lattice,0,28,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/rees.rs,181,1,198,riemann_encabulator_solver::flags::rees::verify_obstruction,0,4,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/rees.rs,209,1,277,riemann_encabulator_solver::flags::rees::rees_recognize,0,31,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/rees.rs,370,1,424,riemann_encabulator_solver::flags::rees::rees_compare,0,492,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,110,5,121,Relation::new,0,8,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,123,5,125,Relation::generators,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,127,5,129,Relation::dimensions,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,131,5,138,Relation::converse,0,4,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,140,5,142,Relation::inverse_image,0,2,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,144,5,168,Relation::image,0,8,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,171,5,187,Relation::then,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,222,1,271,riemann_encabulator_solver::flags::transport::inspect_action,0,56,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,293,1,323,riemann_encabulator_solver::flags::transport::trace_form,0,4,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,327,1,351,riemann_encabulator_solver::flags::transport::check_scaled_decoder,0,3,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,368,5,370,Transport::equivalent,0,4,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/flags/transport.rs,409,1,432,riemann_encabulator_solver::flags::transport::trace_transport,0,8,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/homological.rs,596,1,598,riemann_encabulator_solver::homological::solve,0,237,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/homological.rs,621,1,629,riemann_encabulator_solver::homological::check,0,187,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic.rs,128,1,130,riemann_encabulator_solver::ic::validate,0,12,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic.rs,132,1,134,riemann_encabulator_solver::ic::solve,0,22,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic.rs,136,1,142,riemann_encabulator_solver::ic::truncation,0,12,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic_causal.rs,556,1,558,riemann_encabulator_solver::ic_causal::validate,0,12,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic_causal.rs,562,1,564,riemann_encabulator_solver::ic_causal::solve,0,32,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic_causal.rs,724,1,727,riemann_encabulator_solver::ic_causal::truncation,0,30,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic_presented.rs,299,1,301,riemann_encabulator_solver::ic_presented::validate,0,186,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/ic_presented.rs,305,1,307,riemann_encabulator_solver::ic_presented::solve,0,110,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/lib.rs,20,5,22,Meter::remaining,0,145811,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/lib.rs,23,5,29,Meter::new,0,24810,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/lib.rs,30,5,33,Meter::charge,0,1314131,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/schur.rs,152,1,154,riemann_encabulator_solver::schur::validate,0,702,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/schur.rs,158,1,161,riemann_encabulator_solver::schur::solve,0,671,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/schur.rs,166,1,170,riemann_encabulator_solver::schur::check,0,700,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/shtuka/mod.rs,153,1,207,riemann_encabulator_solver::shtuka::run,0,90,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/wire.rs,53,1,57,riemann_encabulator_solver::wire::validate_bytes,0,15,companions-solver consumer
+companions/solver/Cargo.toml,companions/solver/src/zeta.rs,328,1,342,riemann_encabulator_solver::zeta::solve,0,97,companions-solver
+companions/solver/Cargo.toml,companions/solver/src/zeta.rs,345,1,348,riemann_encabulator_solver::zeta::check,0,40,companions-solver
+companions/theorems/Cargo.toml,companions/theorems/src/lib.rs,177,1,180,riemann_encabulator_theorems::conjecture,0,7305,companions-theorems
+companions/theorems/Cargo.toml,companions/theorems/src/lib.rs,215,1,228,riemann_encabulator_theorems::conjecture_on_support,0,10,companions-theorems
+companions/theorems/Cargo.toml,companions/theorems/src/lib.rs,244,1,276,riemann_encabulator_theorems::verify,0,6600,companions-theorems
+companions/theorems/Cargo.toml,companions/theorems/src/lib.rs,287,1,301,riemann_encabulator_theorems::verify_minimal,0,6575,companions-theorems
+companions/theorems/Cargo.toml,companions/theorems/src/lib.rs,318,5,325,Decision::name,0,4,consumer
+companions/theorems/Cargo.toml,companions/theorems/src/lib.rs,352,1,370,riemann_encabulator_theorems::classify,0,11,companions-theorems
+companions/theorems/Cargo.toml,companions/theorems/src/screen.rs,48,1,96,riemann_encabulator_theorems::screen::screened_conjecture,0,740,companions-theorems
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/divided_power.rs,31,1,48,riemann_encabulator_arbitrary_precision::divided_power::primitive,0,49,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/divided_power.rs,54,1,73,riemann_encabulator_arbitrary_precision::divided_power::check_primitive,0,251,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,38,5,43,Arithmetic::new,0,135,companions-mcp-native consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,45,5,47,Arithmetic::max_bits,1,1,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,50,5,52,Arithmetic::with_work_limit,1,35,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,54,5,78,Arithmetic::parse_integer,0,20,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,80,5,83,Arithmetic::add_integer,0,670,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,85,5,92,Arithmetic::subtract_integer,0,4939,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,94,5,107,Arithmetic::multiply_integer,0,27077,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,110,5,124,Arithmetic::div_rem_integer,0,39,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,126,5,129,Arithmetic::gcd,0,36,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,132,5,142,Arithmetic::rational,0,12347,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,144,5,150,Arithmetic::add_rational,0,631,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,152,5,158,Arithmetic::subtract_rational,0,4902,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,160,5,167,Arithmetic::multiply_rational,0,4164,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,169,5,179,Arithmetic::divide_rational,0,1881,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/lib.rs,181,5,203,Arithmetic::compare_rational,0,3083,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/affine_support.rs,215,1,317,riemann_encabulator_arbitrary_precision::linear::affine_support::certify_affine_support,0,4,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/affine_support.rs,320,1,390,riemann_encabulator_arbitrary_precision::linear::affine_support::check_affine_support,0,7,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,32,5,63,BlockPartition::new,0,98,companions-mcp-native consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,65,5,67,BlockPartition::count,0,1515,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,69,5,71,BlockPartition::slots,0,1365,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,73,5,75,BlockPartition::block_of,0,45,companions-mcp-native consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,77,5,79,BlockPartition::weights,0,45,companions-mcp-native consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,82,5,90,BlockPartition::totals,0,149,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,93,5,99,BlockPartition::first_slots,0,318,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,232,1,257,riemann_encabulator_arbitrary_precision::linear::block_quotient::compressed_boundary,0,283,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,411,1,507,riemann_encabulator_arbitrary_precision::linear::block_quotient::certify_block_quotient,0,83,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/block_quotient.rs,511,1,636,riemann_encabulator_arbitrary_precision::linear::block_quotient::check_block_quotient,0,177,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/exactness.rs,104,1,127,riemann_encabulator_arbitrary_precision::linear::exactness::check_exactness,0,10,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/exactness.rs,130,1,163,riemann_encabulator_arbitrary_precision::linear::exactness::certify_exactness,0,12,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,20,5,30,Field::new,0,55380,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,32,5,34,Field::modulus,1,49372,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,52,5,58,Field::mul,0,9142554,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,61,5,68,Field::add,0,10768,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,71,5,77,Field::neg,0,2861651,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,79,5,89,Field::pow,0,97435,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,92,5,95,Field::inv,0,97435,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,98,5,101,Field::residue,0,310575,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,104,5,110,Field::ratio,0,244,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,113,5,119,Field::signed,0,2,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/field.rs,141,1,171,riemann_encabulator_arbitrary_precision::linear::field::is_prime,0,73150,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/gap.rs,76,1,116,riemann_encabulator_arbitrary_precision::linear::gap::product_work,0,794,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/gap.rs,271,1,351,riemann_encabulator_arbitrary_precision::linear::gap::certify_gap,0,82,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/gap.rs,436,1,506,riemann_encabulator_arbitrary_precision::linear::gap::check_gap,0,22,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/lll.rs,73,1,129,riemann_encabulator_arbitrary_precision::linear::lll::lll_reduce,0,2,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/lll.rs,158,1,198,riemann_encabulator_arbitrary_precision::linear::lll::check_lll,0,3,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,22,5,47,SparseMatrix::new,0,128139,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,50,5,66,SparseMatrix::from_dense,0,114,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,69,5,82,SparseMatrix::from_columns,0,46374,companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,84,5,86,SparseMatrix::rows,1,262362,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,88,5,90,SparseMatrix::columns,1,267505,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,92,5,94,SparseMatrix::entries,0,294507,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,96,5,98,SparseMatrix::nonzeros,0,97133,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,101,5,114,SparseMatrix::canonical,0,24016,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,116,5,128,SparseMatrix::transpose,0,12414,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,131,5,149,SparseMatrix::select_columns,0,2899,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,152,5,168,SparseMatrix::append_columns,0,9533,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,172,5,184,SparseMatrix::integer_rows,0,43955,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,187,5,195,SparseMatrix::apply,0,26267,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,198,5,206,SparseMatrix::apply_left,0,3901,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,209,5,215,SparseMatrix::max_bits,0,17228,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,219,1,225,riemann_encabulator_arbitrary_precision::linear::matrix::rational_text,0,295986,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,228,1,271,riemann_encabulator_arbitrary_precision::linear::matrix::parse_rational,0,129750,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,299,1,308,riemann_encabulator_arbitrary_precision::linear::matrix::integer_vector,0,14757,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,311,1,317,riemann_encabulator_arbitrary_precision::linear::matrix::sparse_vector,0,89,companions-mcp-native consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,320,1,336,riemann_encabulator_arbitrary_precision::linear::matrix::dense_vector,0,537,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/matrix.rs,339,1,341,riemann_encabulator_arbitrary_precision::linear::matrix::bit_length,0,121067,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,139,5,145,Budget::new,1,59856,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,148,5,153,Budget::profiled,0,55,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,156,5,158,Budget::elimination_stats,0,7,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,160,5,162,Budget::used,1,58739,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,164,5,166,Budget::limit,1,1,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,169,5,176,Budget::charge,0,527192,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/mod.rs,179,5,185,Budget::reserve,0,66522,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,130,1,176,riemann_encabulator_arbitrary_precision::linear::rank::certify_rank,0,13078,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,179,1,184,riemann_encabulator_arbitrary_precision::linear::rank::certify_kernel,0,11133,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,197,1,243,riemann_encabulator_arbitrary_precision::linear::rank::check_rank,0,12770,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,278,1,324,riemann_encabulator_arbitrary_precision::linear::rank::solve,0,7865,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,362,1,391,riemann_encabulator_arbitrary_precision::linear::rank::check_solve,0,24782,companions-mcp-native companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,422,1,458,riemann_encabulator_arbitrary_precision::linear::rank::rank_mod_prime,0,17,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/rank.rs,461,1,515,riemann_encabulator_arbitrary_precision::linear::rank::check_rank_mod_prime,0,17,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,50,5,52,ReductionCertificate::residual_dimension,0,17,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,56,5,66,ReductionCertificate::combination,0,294,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,116,1,235,riemann_encabulator_arbitrary_precision::linear::reduce::check_reduction,0,20372,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,245,1,332,riemann_encabulator_arbitrary_precision::linear::reduce::certify_reduction,0,132,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,381,1,447,riemann_encabulator_arbitrary_precision::linear::reduce::certify_reduction_shared,0,5984,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,513,1,539,riemann_encabulator_arbitrary_precision::linear::reduce::join_lower_terms,0,5985,companions-mcp-native companions-solver profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/reduce.rs,542,1,557,riemann_encabulator_arbitrary_precision::linear::reduce::split_coefficients,0,2,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/smith.rs,142,1,203,riemann_encabulator_arbitrary_precision::linear::smith::smith_form,0,2385,companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/smith.rs,261,1,304,riemann_encabulator_arbitrary_precision::linear::smith::check_smith,0,3768,companions-solver consumer profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/support_trace.rs,75,1,126,riemann_encabulator_arbitrary_precision::linear::support_trace::reduce_windows,0,3,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/linear/support_trace.rs,130,1,190,riemann_encabulator_arbitrary_precision::linear::support_trace::check_ordered_trace,0,2,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,38,5,40,MeteredArithmetic::remaining_work,1,19,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,42,5,46,MeteredArithmetic::parse_integer,0,8,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,48,5,50,MeteredArithmetic::add_integer,0,3,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,52,5,54,MeteredArithmetic::subtract_integer,0,1,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,56,5,58,MeteredArithmetic::multiply_integer,0,1,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,60,5,68,MeteredArithmetic::div_rem_integer,0,2,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,70,5,72,MeteredArithmetic::gcd,0,1,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,82,5,88,MeteredArithmetic::rational,0,198,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,90,5,96,MeteredArithmetic::add_rational,0,595,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,98,5,104,MeteredArithmetic::subtract_rational,0,4868,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,106,5,112,MeteredArithmetic::multiply_rational,0,4128,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,114,5,120,MeteredArithmetic::divide_rational,0,1846,companions-mcp-native profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/metered.rs,122,5,128,MeteredArithmetic::compare_rational,0,3046,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/prime_modes.rs,79,1,134,riemann_encabulator_arbitrary_precision::prime_modes::sum,0,11,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/prime_modes.rs,138,1,144,riemann_encabulator_arbitrary_precision::prime_modes::review,0,3,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ramp.rs,69,5,74,Logs::new,0,17,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ramp.rs,77,5,84,Logs::integer,0,36,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ramp.rs,86,5,92,Logs::review_integer,0,22,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ramp.rs,234,1,314,riemann_encabulator_arbitrary_precision::ramp::integrate,0,17,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ramp.rs,317,1,329,riemann_encabulator_arbitrary_precision::ramp::review,0,11,consumer
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ratio.rs,24,5,26,RatioLaw::numerator,0,2,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ratio.rs,29,5,31,RatioLaw::denominator,0,1,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ratio.rs,35,5,47,RatioLaw::next,0,159,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/ratio.rs,80,1,101,riemann_encabulator_arbitrary_precision::ratio::discover_ratio,0,14,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/secant.rs,74,1,123,riemann_encabulator_arbitrary_precision::secant::action,0,128,profiles-arbitrary-precision
+profiles/arbitrary-precision/Cargo.toml,profiles/arbitrary-precision/src/secant.rs,126,1,139,riemann_encabulator_arbitrary_precision::secant::review,0,32,profiles-arbitrary-precision
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,55,1,59,riemann_encabulator_exact_complex::certificates::signed_gram_energy,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,65,1,92,riemann_encabulator_exact_complex::certificates::negative_gram_witness_into,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,100,5,110,PositiveMetric::from_congruence,0,2,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,113,5,115,PositiveMetric::matrix,1,1,consumer
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,128,1,137,riemann_encabulator_exact_complex::certificates::check_least_squares,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,142,1,159,riemann_encabulator_exact_complex::certificates::check_metric_least_squares,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,205,1,225,riemann_encabulator_exact_complex::certificates::exact_energy,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,230,1,269,riemann_encabulator_exact_complex::certificates::check_data_error_bounds,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,281,1,317,riemann_encabulator_exact_complex::certificates::check_eigenbasis,0,4,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,321,1,339,riemann_encabulator_exact_complex::certificates::check_ground_level,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/certificates.rs,351,1,378,riemann_encabulator_exact_complex::certificates::disk_support_bound,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/inertia.rs,17,1,42,riemann_encabulator_exact_complex::inertia::check_hermitian_inertia,0,5,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/laplace.rs,34,5,50,LaplaceNodes::new,0,5,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/laplace.rs,53,5,55,LaplaceNodes::order,1,1,consumer
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/laplace.rs,65,5,84,LaplaceNodes::gram_into,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/laplace.rs,91,5,118,LaplaceNodes::determinant,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/laplace.rs,121,5,137,LaplaceNodes::check_gram,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,38,5,40,GaussianRational::new,1,41093,companions-mcp-native profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,43,5,45,GaussianRational::real,1,19424,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,48,5,50,GaussianRational::imaginary,1,22137,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,53,5,55,GaussianRational::checked_conj,0,1207,companions-mcp-native profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,58,5,63,GaussianRational::checked_neg,0,50,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,66,5,71,GaussianRational::checked_add,0,8999,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,74,5,79,GaussianRational::checked_sub,0,2452,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,82,5,94,GaussianRational::checked_mul,0,6014,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,97,5,101,GaussianRational::checked_norm_squared,0,1873,companions-mcp-native profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,104,5,106,GaussianRational::checked_recip,0,25,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,110,5,133,GaussianRational::checked_div,0,2442,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,145,5,168,HermitianMatrix::new,0,24,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,171,5,173,HermitianMatrix::as_matrix,1,23,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,176,5,178,HermitianMatrix::order,1,22,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,181,5,185,HermitianMatrix::realification_size,0,35,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,190,5,212,HermitianMatrix::realification_into,0,8,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/lib.rs,215,5,235,HermitianMatrix::is_realification,0,25,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,75,1,95,riemann_encabulator_exact_complex::linear::solve_workspace_size,0,180,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,101,1,115,riemann_encabulator_exact_complex::linear::solve_into,0,165,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,130,1,168,riemann_encabulator_exact_complex::linear::prepare_solve,0,177,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,173,5,206,PreparedSolve::solve_into,0,494,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,210,1,224,riemann_encabulator_exact_complex::linear::check_solution,0,246,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,227,1,256,riemann_encabulator_exact_complex::linear::check_inconsistency,0,84,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,280,1,307,riemann_encabulator_exact_complex::linear::krylov_columns_into,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,312,1,330,riemann_encabulator_exact_complex::linear::is_cyclic_with_workspace,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/linear.rs,346,1,398,riemann_encabulator_exact_complex::linear::check_krylov_span,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,21,5,30,ComplexMatrix::new,0,27,companions-mcp-native consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,41,5,43,ComplexMatrix::rows,1,950,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,46,5,48,ComplexMatrix::cols,1,696,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,51,5,56,ComplexMatrix::get,0,3,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,63,5,65,ComplexMatrix::transpose_into,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,69,5,71,ComplexMatrix::adjoint_into,0,2,companions-mcp-native profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,90,5,94,ComplexMatrix::realification_size,0,360,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,98,5,117,ComplexMatrix::realification_into,0,181,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,134,5,142,ComplexMatrix::apply_into,0,15,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,159,5,171,ComplexMatrix::gram_into,0,2,companions-mcp-native profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,174,5,187,ComplexMatrix::check_gram,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,196,5,206,SymmetricMatrix::new,0,4,consumer profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,209,5,211,SymmetricMatrix::as_matrix,1,1,consumer
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,215,5,223,SymmetricMatrix::pullback_into,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,226,5,233,SymmetricMatrix::check_pullback,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,239,5,247,crate::HermitianMatrix::pullback_into,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,250,5,263,crate::HermitianMatrix::check_pullback,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,359,1,386,riemann_encabulator_exact_complex::matrix::conjugate_pair_map_into,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/matrix.rs,390,1,417,riemann_encabulator_exact_complex::matrix::check_conjugate_pair_coordinates,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/poles.rs,27,5,37,GroupedComplexPoles::new,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/poles.rs,40,5,42,GroupedComplexPoles::terms,1,4,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/poles.rs,52,1,81,riemann_encabulator_exact_complex::poles::group_complex_poles_into,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/poles.rs,86,1,126,riemann_encabulator_exact_complex::poles::group_complex_poles_indexed_into,0,1,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/poles.rs,148,1,180,riemann_encabulator_exact_complex::poles::complex_pole_jets_into,0,5,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/poles.rs,183,1,195,riemann_encabulator_exact_complex::poles::check_complex_pole_jets,0,2,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/signed_pick.rs,54,1,85,riemann_encabulator_exact_complex::signed_pick::signed_pick_gram_into,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/signed_pick.rs,90,1,117,riemann_encabulator_exact_complex::signed_pick::check_signed_pick_gram,0,3,profiles-exact-complex
+profiles/exact-complex/Cargo.toml,profiles/exact-complex/src/signed_pick.rs,129,1,157,riemann_encabulator_exact_complex::signed_pick::check_signed_pick_inertia,0,1,profiles-exact-complex
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/lib.rs,17,1,31,riemann_encabulator_finite_combinatorics::threshold_determinant,0,3221,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/mobius.rs,30,5,46,SignedPrefixPlan::new,0,48,companions-discovery-native profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/mobius.rs,57,5,59,SignedPrefixPlan::sieve_len,1,32,companions-discovery-native profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/mobius.rs,62,5,64,SignedPrefixPlan::payload_bytes,0,32,companions-discovery-native profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/mobius.rs,67,5,69,SignedPrefixPlan::work_bound,0,32,companions-discovery-native profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/mobius.rs,73,5,98,SignedPrefixPlan::fill,0,32,companions-discovery-native profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,87,5,95,SpherePlan::new,0,63,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,100,5,108,SpherePlan::new_packed,0,6,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,184,5,186,SpherePlan::cost,1,59,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,189,5,191,SpherePlan::pigeonhole_lower_bound,0,48,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,227,5,249,SpherePlan::construct,0,59,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,253,5,292,SpherePlan::verify_counts,0,103,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,306,5,308,Sphere::counts,1,48,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,311,5,313,Sphere::squared_norm,1,83,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,316,5,318,Sphere::cardinality,1,133,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,321,5,325,Sphere::bucket_count,0,32438,profiles-finite-combinatorics
+profiles/finite-combinatorics/Cargo.toml,profiles/finite-combinatorics/src/sphere.rs,330,5,367,Sphere::member_into,0,261,profiles-finite-combinatorics
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/construct.rs,95,1,117,riemann_encabulator_integer_lattice::construct::construct_smith,0,4294,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/construct.rs,122,1,137,riemann_encabulator_integer_lattice::construct::construct_smith_log,0,1544,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/construct.rs,186,1,216,riemann_encabulator_integer_lattice::construct::verify_hermite,0,6,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/construct.rs,249,1,263,riemann_encabulator_integer_lattice::construct::construct_hermite,0,1544,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/construct.rs,268,1,282,riemann_encabulator_integer_lattice::construct::construct_hermite_log,0,1545,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/folded_lift.rs,58,1,66,riemann_encabulator_integer_lattice::folded_lift::folded_lift_workspace_size,0,44,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/folded_lift.rs,82,1,104,riemann_encabulator_integer_lattice::folded_lift::folded_lift_cost,0,5771,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/folded_lift.rs,151,1,195,riemann_encabulator_integer_lattice::folded_lift::construct_folded_lift,0,2047,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/folded_lift.rs,203,1,230,riemann_encabulator_integer_lattice::folded_lift::folded_lift_entry,0,10502,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/folded_lift.rs,238,1,279,riemann_encabulator_integer_lattice::folded_lift::check_folded_lift,0,1658,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,73,5,75,VerifiedHomology::certificate,1,250,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,78,5,80,VerifiedHomology::cycle_rank,1,1495,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,83,5,85,VerifiedHomology::boundary_rank,1,747,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,88,5,90,VerifiedHomology::free_rank,1,748,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,95,5,97,VerifiedHomology::torsion_invariants,1,749,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,103,5,105,VerifiedHomology::cycle_basis_into,0,247,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,112,1,120,riemann_encabulator_integer_lattice::homology::homology_scratch_len,0,758,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,126,1,145,riemann_encabulator_integer_lattice::homology::check_chain_boundary,0,560,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,157,1,168,riemann_encabulator_integer_lattice::homology::verify_homology,0,254,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/homology.rs,175,1,211,riemann_encabulator_integer_lattice::homology::construct_homology,0,254,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,95,5,104,IntegerMatrix::new,0,20260,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,202,1,261,riemann_encabulator_integer_lattice::verify_smith,0,3265,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,300,1,303,riemann_encabulator_integer_lattice::is_residue_unit,0,1128,profiles-integer-lattice profiles-multivariate
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,311,1,318,riemann_encabulator_integer_lattice::multiply_residues,0,67415,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,342,1,378,riemann_encabulator_integer_lattice::verify_integral_obstruction,0,4,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,382,5,384,VerifiedSmith::rank,1,4742,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,388,5,390,VerifiedSmith::integral_rhs_compatible,0,5,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,397,5,419,VerifiedSmith::solve_integral_into,0,3,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,424,5,426,VerifiedSmith::left_transform_row,0,14,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,432,5,444,VerifiedSmith::kernel_basis_into,0,251,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,475,5,485,VerifiedSmith::image_index,0,3,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/lib.rs,489,5,501,VerifiedSmith::modular_kernel_cardinality,0,24,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/modular.rs,42,1,65,riemann_encabulator_integer_lattice::modular::verify_modular_obstruction,0,52,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/modular.rs,72,5,87,crate::VerifiedSmith::modular_kernel_factors_into,0,9,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/modular.rs,95,5,146,crate::VerifiedSmith::solve_modular_into,0,33,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/modular.rs,153,5,179,crate::VerifiedSmith::lift_modular_coordinates_into,0,377,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,52,1,59,riemann_encabulator_integer_lattice::module_elimination::module_elimination_workspace_size,0,215,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,79,5,100,SolutionModule::new,0,109,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,103,5,105,riemann_encabulator_integer_lattice::module_elimination::SolutionModule::cols,0,243,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,108,5,110,SolutionModule::modulus,0,102,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,113,5,115,SolutionModule::columns,0,16,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,118,5,124,SolutionModule::column,0,20374,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,146,5,151,SolutionModule::check_row_soundness,0,55,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/module_elimination.rs,159,5,197,SolutionModule::push_row,0,150,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/primitive.rs,63,1,77,riemann_encabulator_integer_lattice::primitive::unitary_split,0,190,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/primitive.rs,112,5,152,riemann_encabulator_integer_lattice::module_elimination::SolutionModule::extract_primitive_into,0,68,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/primitive.rs,167,1,184,riemann_encabulator_integer_lattice::primitive::check_primitive_certificate,0,54,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/primitive.rs,216,1,224,riemann_encabulator_integer_lattice::primitive::obstruction_divisor,0,77,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_floor.rs,136,1,145,riemann_encabulator_integer_lattice::rank_floor::rank_floor_cost,0,31,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_floor.rs,153,1,162,riemann_encabulator_integer_lattice::rank_floor::frobenius_floor,0,6775,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_floor.rs,179,1,193,riemann_encabulator_integer_lattice::rank_floor::check_two_sided,0,6109,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_floor.rs,200,1,269,riemann_encabulator_integer_lattice::rank_floor::check_rank_floor,0,27,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_one.rs,134,1,197,riemann_encabulator_integer_lattice::rank_one::rank_one_pinning_cost,0,5813,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_one.rs,227,5,262,RankOnePinning::new,0,5784,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_one.rs,265,5,267,RankOnePinning::modulus,0,12,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_one.rs,270,5,272,RankOnePinning::shape,0,12,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/rank_one.rs,379,5,478,RankOnePinning::check,0,5778,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,111,1,119,riemann_encabulator_integer_lattice::ratio_search::ratio_search_cost,0,10243,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,130,1,155,riemann_encabulator_integer_lattice::ratio_search::order_prime_divisors,0,35135,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,168,1,199,riemann_encabulator_integer_lattice::ratio_search::check_uniform_order,0,3417,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,211,1,236,riemann_encabulator_integer_lattice::ratio_search::least_unit_exponent,0,10239,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,249,1,280,riemann_encabulator_integer_lattice::ratio_search::coprime_assignment,0,31719,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,292,1,304,riemann_encabulator_integer_lattice::ratio_search::combine_orders,0,3374,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,313,1,319,riemann_encabulator_integer_lattice::ratio_search::order_growth,0,14171,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/ratio_search.rs,342,1,354,riemann_encabulator_integer_lattice::ratio_search::split_moduli,0,14,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/transform_log.rs,121,1,146,riemann_encabulator_integer_lattice::transform_log::verify_smith_log,0,1556,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/transform_log.rs,151,1,165,riemann_encabulator_integer_lattice::transform_log::verify_hermite_log,0,1545,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,99,1,113,riemann_encabulator_integer_lattice::valuation_shift::check_digit_shape,0,53859,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,116,1,121,riemann_encabulator_integer_lattice::valuation_shift::multiplicity_margin,0,12072,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,129,1,134,riemann_encabulator_integer_lattice::valuation_shift::digit_shift_cost,0,4019,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,141,1,154,riemann_encabulator_integer_lattice::valuation_shift::digit_box,0,28691,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,163,1,182,riemann_encabulator_integer_lattice::valuation_shift::centre_shift,0,4028,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,190,1,211,riemann_encabulator_integer_lattice::valuation_shift::recover_digits,0,8,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,218,1,243,riemann_encabulator_integer_lattice::valuation_shift::check_approximate,0,8020,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,249,1,275,riemann_encabulator_integer_lattice::valuation_shift::check_central,0,4038,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,336,1,385,riemann_encabulator_integer_lattice::valuation_shift::add_end_around,0,4521,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,403,1,457,riemann_encabulator_integer_lattice::valuation_shift::subtract_end_around,0,521,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,467,1,488,riemann_encabulator_integer_lattice::valuation_shift::apply_centre_shift,0,4016,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,494,1,511,riemann_encabulator_integer_lattice::valuation_shift::pack_digits,0,12310,profiles-integer-lattice
+profiles/integer-lattice/Cargo.toml,profiles/integer-lattice/src/valuation_shift.rs,527,1,548,riemann_encabulator_integer_lattice::valuation_shift::unpack_digits,0,16361,profiles-integer-lattice
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,57,1,81,riemann_encabulator_multivariate::residue::add_into,0,4,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,86,1,124,riemann_encabulator_multivariate::residue::multiply_into,0,13,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,135,5,152,PrimePower::new,0,361,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,155,5,157,PrimePower::modulus,1,4,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,160,5,168,PrimePower::factorial_valuation,0,6214,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,209,5,224,FactorialUnits::prepare,0,6,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,242,5,251,FactorialUnits::normalized_monomial_weight,0,2025,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,283,1,292,riemann_encabulator_multivariate::residue::normalized_monomial_weight,0,2425,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,371,1,412,riemann_encabulator_multivariate::residue::verify_root_multiplicities,0,6,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/residue.rs,449,1,488,riemann_encabulator_multivariate::residue::verify_root_quotient,0,2,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,46,5,66,Polynomial::new,0,155,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,69,5,71,Polynomial::terms,0,48,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,74,5,76,Polynomial::degree,0,1,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,79,5,83,Polynomial::coefficient,0,20,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,100,1,133,riemann_encabulator_multivariate::sparse::add_into,0,1,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,318,1,333,riemann_encabulator_multivariate::sparse::multiply_into,0,653,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,342,1,385,riemann_encabulator_multivariate::sparse::multiply_with_scratch_into,0,870,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,388,1,421,riemann_encabulator_multivariate::sparse::differentiate_into,0,1,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,432,1,440,riemann_encabulator_multivariate::sparse::linear_substitute_into,0,28,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,446,1,467,riemann_encabulator_multivariate::sparse::linear_substitution_coefficient,0,17,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,591,1,598,riemann_encabulator_multivariate::sparse::evaluate_at,0,2,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,622,1,667,riemann_encabulator_multivariate::sparse::verify_linear_substitution,0,43,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,674,1,697,riemann_encabulator_multivariate::sparse::normalized_monomial_weight,0,9,profiles-multivariate
+profiles/multivariate/Cargo.toml,profiles/multivariate/src/sparse.rs,703,1,748,riemann_encabulator_multivariate::sparse::verify_normalized_transpose_pairing,0,7,profiles-multivariate
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,14,5,16,ComplexRectangle::new,1,102,consumer profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,19,5,21,ComplexRectangle::coordinates,1,35,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,24,5,29,ComplexRectangle::checked_add,0,1,consumer
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,32,5,38,ComplexRectangle::checked_mul,0,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,41,5,45,ComplexRectangle::checked_norm_squared,0,49,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,48,5,58,ComplexRectangle::checked_reciprocal,0,2,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,61,5,67,ComplexRectangle::exp_small_angle,0,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_rectangle.rs,76,1,102,riemann_encabulator_validated_real::complex_rectangle::realify_rectangle_matrix,0,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/complex_sqrt.rs,15,5,48,crate::ComplexRectangle::sqrt_principal,0,23,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,25,5,40,PolynomialMap::new,0,12,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,42,5,44,PolynomialMap::input_dimension,1,30,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,46,5,48,PolynomialMap::output_dimension,1,23,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,88,5,90,PolynomialContraction::map,1,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,92,5,94,PolynomialContraction::domain,1,2,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,96,5,98,PolynomialContraction::lipschitz,1,2,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,106,1,121,riemann_encabulator_validated_real::dynamics::enclose_polynomial_map,0,6,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,129,1,152,riemann_encabulator_validated_real::dynamics::check_polynomial_trajectory,0,5,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,158,1,170,riemann_encabulator_validated_real::dynamics::check_polynomial_invariant,0,5,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/dynamics.rs,179,1,209,riemann_encabulator_validated_real::dynamics::certify_polynomial_contraction,0,7,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/elementary.rs,13,5,18,crate::Interval::sqrt,0,254,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/elementary.rs,25,5,27,crate::Interval::exp,0,7,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/elementary.rs,33,5,38,crate::Interval::ln,0,1252,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/elementary.rs,43,5,54,crate::Interval::sin_small,0,3,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/elementary.rs,59,5,77,crate::Interval::cos_small,0,73,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/euler_maclaurin.rs,103,1,186,riemann_encabulator_validated_real::euler_maclaurin::replay_euler_maclaurin,0,13,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,11,1,25,riemann_encabulator_validated_real::integration::integrate_range,0,3,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,28,1,45,riemann_encabulator_validated_real::integration::factorial_kernel_mass,0,6,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,51,1,76,riemann_encabulator_validated_real::integration::factorial_kernel_tail,0,5,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,79,1,95,riemann_encabulator_validated_real::integration::factorial_kernel_window,0,2,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,129,5,131,BoundIntegralEnclosure::binding,1,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,133,5,135,BoundIntegralEnclosure::window,1,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,137,5,139,BoundIntegralEnclosure::range,1,1,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/integration.rs,149,1,174,riemann_encabulator_validated_real::integration::bind_integral,0,4,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,42,5,47,Interval::new,0,10468,companions-solver profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,49,5,54,Interval::point,1,2696,consumer profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,56,5,58,Interval::endpoints,1,7386,companions-solver profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,61,5,66,Interval::checked_add,0,2593,consumer profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,69,5,74,Interval::checked_sub,0,779,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,77,5,88,Interval::checked_scale,0,3808,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,91,5,97,Interval::checked_mul,0,114,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,100,5,109,Interval::checked_square,0,633,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,112,5,121,Interval::checked_reciprocal,0,154,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,144,5,146,SolutionEnclosure::contraction,1,4,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,149,5,151,SolutionEnclosure::residual,1,3,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,154,5,156,SolutionEnclosure::radius,1,5,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,159,5,166,SolutionEnclosure::coordinate,0,11,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/lib.rs,183,1,267,riemann_encabulator_validated_real::enclose_preconditioned,0,15,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/literal_ramp.rs,187,1,244,riemann_encabulator_validated_real::literal_ramp::replay_literal_ramp,0,90,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/literal_ramp.rs,249,1,288,riemann_encabulator_validated_real::literal_ramp::replay_literal_ramp_batch,0,2,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/positive_definite.rs,13,1,62,riemann_encabulator_validated_real::positive_definite::certify_positive_definite,0,3,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/scale.rs,94,1,140,riemann_encabulator_validated_real::scale::window,0,1329,companions-solver profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/scale.rs,143,1,149,riemann_encabulator_validated_real::scale::review_window,0,662,profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/scale.rs,181,1,222,riemann_encabulator_validated_real::scale::power,0,374,companions-solver profiles-validated-real
+profiles/validated-real/Cargo.toml,profiles/validated-real/src/scale.rs,225,1,231,riemann_encabulator_validated_real::scale::review_power,0,1,profiles-validated-real
+Cargo.toml,src/abel.rs,37,1,86,riemann_encabulator::abel::prefix_abel,0,3138,root
+Cargo.toml,src/accumulate.rs,21,5,27,Rational128Accumulator::new,1,5,root
+Cargo.toml,src/accumulate.rs,30,5,39,Rational128Accumulator::with_denominator,0,3,root
+Cargo.toml,src/accumulate.rs,42,5,44,Rational128Accumulator::denominator,1,4,root
+Cargo.toml,src/accumulate.rs,47,5,49,Rational128Accumulator::add,0,12,root
+Cargo.toml,src/accumulate.rs,52,5,54,Rational128Accumulator::sub,0,5,root
+Cargo.toml,src/accumulate.rs,57,5,59,riemann_encabulator::accumulate::Rational128Accumulator::finish,0,7,root
+Cargo.toml,src/atomic_spectral.rs,66,5,71,RealPoleTable::new,0,56,profiles-exact-complex root
+Cargo.toml,src/atomic_spectral.rs,74,5,76,RealPoleTable::atoms,1,23,profiles-exact-complex
+Cargo.toml,src/atomic_spectral.rs,95,1,103,riemann_encabulator::atomic_spectral::stieltjes_response,0,2,root
+Cargo.toml,src/atomic_spectral.rs,107,1,120,riemann_encabulator::atomic_spectral::signed_divided_difference,0,1288,root
+Cargo.toml,src/atomic_spectral.rs,125,1,143,riemann_encabulator::atomic_spectral::cauchy_samples_into,0,103,root
+Cargo.toml,src/atomic_spectral.rs,148,1,171,riemann_encabulator::atomic_spectral::signed_pick_gram_into,0,54,root
+Cargo.toml,src/atomic_spectral.rs,175,1,192,riemann_encabulator::atomic_spectral::check_signed_pick_gram,0,53,root
+Cargo.toml,src/atomic_spectral.rs,207,1,251,riemann_encabulator::atomic_spectral::check_pick_inertia,0,4,root
+Cargo.toml,src/atomic_spectral.rs,325,5,327,GroupedPoleTerms::original,1,121,root
+Cargo.toml,src/atomic_spectral.rs,330,5,332,GroupedPoleTerms::groups,1,121,root
+Cargo.toml,src/atomic_spectral.rs,340,1,369,riemann_encabulator::atomic_spectral::group_pole_terms_into,0,125,root
+Cargo.toml,src/atomic_spectral.rs,389,1,421,riemann_encabulator::atomic_spectral::rational_pole_jets,0,124,root
+Cargo.toml,src/atomic_spectral.rs,425,1,435,riemann_encabulator::atomic_spectral::ordinary_pole_derivative,0,2,root
+Cargo.toml,src/atomic_spectral.rs,439,1,448,riemann_encabulator::atomic_spectral::signed_laplace_coefficient,0,3,root
+Cargo.toml,src/atomic_spectral.rs,653,1,692,riemann_encabulator::atomic_spectral::isolated_pole,0,481,root
+Cargo.toml,src/atomic_spectral.rs,699,1,724,riemann_encabulator::atomic_spectral::verify_isolation,0,479,root
+Cargo.toml,src/atomic_spectral.rs,727,1,753,riemann_encabulator::atomic_spectral::verify_isolation_radius,0,5,root
+Cargo.toml,src/atomic_spectral.rs,757,1,795,riemann_encabulator::atomic_spectral::rational_isolation_radius,0,3,root
+Cargo.toml,src/basis.rs,11,1,25,riemann_encabulator::basis::check_polynomial_constraints,0,10,root
+Cargo.toml,src/basis.rs,32,1,52,riemann_encabulator::basis::coordinate_norm_squared,0,11,root
+Cargo.toml,src/block.rs,7,1,38,riemann_encabulator::block::assemble,0,15,root
+Cargo.toml,src/block.rs,43,1,69,riemann_encabulator::block::extract_into,0,14,root
+Cargo.toml,src/calibration.rs,32,1,43,riemann_encabulator::calibration::two_shell_bound,0,3379,root
+Cargo.toml,src/calibration.rs,49,1,99,riemann_encabulator::calibration::weighted_two_shell_bound,0,3385,root
+Cargo.toml,src/canonical_response.rs,20,1,32,riemann_encabulator::canonical_response::canonical_workspace_size,0,1312,root
+Cargo.toml,src/canonical_response.rs,93,1,118,riemann_encabulator::canonical_response::prepare_canonical_response,0,81,root
+Cargo.toml,src/canonical_response.rs,124,5,155,PreparedCanonicalResponse::apply_into,0,643,root
+Cargo.toml,src/canonical_response.rs,175,1,210,riemann_encabulator::canonical_response::canonical_response_into,0,897,root
+Cargo.toml,src/canonical_response.rs,249,1,266,riemann_encabulator::canonical_response::check_canonical_response,0,1018,root
+Cargo.toml,src/certificate.rs,34,1,62,riemann_encabulator::certificate::verify_positive_factor,0,16,root
+Cargo.toml,src/certificate.rs,66,1,79,riemann_encabulator::certificate::verify_nonpositive_witness,0,14,root
+Cargo.toml,src/certificate.rs,102,1,134,riemann_encabulator::certificate::verify_rational_positive_factor,0,38,root
+Cargo.toml,src/certificate.rs,142,1,158,riemann_encabulator::certificate::verify_rational_nonpositive_witness,0,27,root
+Cargo.toml,src/chain_map.rs,17,1,32,riemann_encabulator::chain_map::zero_composite,0,438,companions-solver root
+Cargo.toml,src/chain_map.rs,43,1,53,riemann_encabulator::chain_map::commutes,0,82,companions-solver root
+Cargo.toml,src/chain_map.rs,57,1,73,riemann_encabulator::chain_map::homotopy,0,4,root
+Cargo.toml,src/charges.rs,143,1,162,riemann_encabulator::charges::charge_branch_into,0,52540,companions-solver root
+Cargo.toml,src/charges.rs,172,1,187,riemann_encabulator::charges::check_charge_branch,0,210038,companions-solver root
+Cargo.toml,src/charpoly.rs,116,5,118,VerifiedCharacteristic::coefficients,1,206,root
+Cargo.toml,src/charpoly.rs,130,1,144,riemann_encabulator::charpoly::characteristic_workspace_size,0,343,root
+Cargo.toml,src/charpoly.rs,188,1,202,riemann_encabulator::charpoly::check_regular_shift,0,36,root
+Cargo.toml,src/charpoly.rs,207,1,232,riemann_encabulator::charpoly::select_regular_shift,0,15,root
+Cargo.toml,src/charpoly.rs,267,1,312,riemann_encabulator::charpoly::check_characteristic_polynomial,0,197,root
+Cargo.toml,src/charpoly.rs,318,1,348,riemann_encabulator::charpoly::characteristic_polynomial_into,0,171,root
+Cargo.toml,src/charpoly.rs,369,1,402,riemann_encabulator::charpoly::check_characteristic_bezout,0,19,root
+Cargo.toml,src/completion.rs,130,5,132,CertifiedCompletion::vector,1,14,root
+Cargo.toml,src/completion.rs,135,5,137,CertifiedCompletion::rank_bound,1,20,root
+Cargo.toml,src/completion.rs,142,5,157,CertifiedCompletion::quadratic,0,15,root
+Cargo.toml,src/completion.rs,236,1,244,riemann_encabulator::completion::check_zero_sum_restriction,0,16,root
+Cargo.toml,src/completion.rs,264,1,274,riemann_encabulator::completion::check_completion,0,15,root
+Cargo.toml,src/completion.rs,302,1,331,riemann_encabulator::completion::completion_vector_into,0,18,root
+Cargo.toml,src/contact.rs,217,1,219,riemann_encabulator::contact::stationary_curvature_workspace_size,0,12,root
+Cargo.toml,src/contact.rs,225,1,258,riemann_encabulator::contact::stationary_curvature_into,0,8,root
+Cargo.toml,src/contact.rs,263,1,275,riemann_encabulator::contact::check_stationary_response,0,13,root
+Cargo.toml,src/contact.rs,281,1,329,riemann_encabulator::contact::check_inherited_first_jet,0,8,root
+Cargo.toml,src/contact.rs,334,1,364,riemann_encabulator::contact::check_mixed_polarization,0,4,root
+Cargo.toml,src/core_certificate.rs,55,5,57,CoreShiftEvidence::leakage_squared,1,2,root
+Cargo.toml,src/core_certificate.rs,60,5,62,CoreShiftEvidence::core_inertia,1,2,root
+Cargo.toml,src/core_certificate.rs,148,1,162,riemann_encabulator::core_certificate::core_shift_workspace_size,0,1402,root
+Cargo.toml,src/core_certificate.rs,332,1,436,riemann_encabulator::core_certificate::core_shift_certificate,0,1391,root
+Cargo.toml,src/dirichlet.rs,14,1,30,riemann_encabulator::dirichlet::convolve_into,0,10,root
+Cargo.toml,src/dirichlet.rs,38,1,55,riemann_encabulator::dirichlet::weighted_convolution,0,10,root
+Cargo.toml,src/dirichlet.rs,67,1,92,riemann_encabulator::dirichlet::dirichlet_inverse,0,23,root
+Cargo.toml,src/dirichlet.rs,103,1,120,riemann_encabulator::dirichlet::verify_inverse,0,39,root
+Cargo.toml,src/dirichlet.rs,149,5,157,DivisorPairs::workspace_size,0,6,root
+Cargo.toml,src/dirichlet.rs,162,5,195,riemann_encabulator::dirichlet::DivisorPairs::prepare,0,4,root
+Cargo.toml,src/dirichlet.rs,199,5,217,DivisorPairs::verify_inverse,0,10,root
+Cargo.toml,src/divisor_defect.rs,17,1,33,riemann_encabulator::divisor_defect::divisor_defects_into,0,20,root
+Cargo.toml,src/divisor_defect.rs,46,1,69,riemann_encabulator::divisor_defect::check_divisor_defects,0,29,root
+Cargo.toml,src/divisor_defect.rs,81,1,91,riemann_encabulator::divisor_defect::divisor_defect_energy,0,16,root
+Cargo.toml,src/divisor_defect.rs,121,1,150,riemann_encabulator::divisor_defect::squarefree_omission_certificate,0,12,root
+Cargo.toml,src/divisor_defect.rs,157,1,165,riemann_encabulator::divisor_defect::conditional_raw_residual_lower_bound,0,18,root
+Cargo.toml,src/elimination.rs,293,1,297,riemann_encabulator::elimination::determinant_workspace_size,0,1577,consumer root
+Cargo.toml,src/elimination.rs,343,1,349,riemann_encabulator::elimination::determinant_with_workspace,0,792,root
+Cargo.toml,src/elimination.rs,360,5,362,Determinant2048::numerator,1,5,root
+Cargo.toml,src/elimination.rs,365,5,367,Determinant2048::denominator,1,5,root
+Cargo.toml,src/elimination.rs,382,1,391,riemann_encabulator::elimination::determinant_2048_with_workspace,0,124,root
+Cargo.toml,src/elimination.rs,396,1,408,riemann_encabulator::elimination::is_nonsingular_with_workspace,0,163,consumer profiles-exact-complex root
+Cargo.toml,src/elimination.rs,430,1,449,riemann_encabulator::elimination::rank_workspace_size,0,23756,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/elimination.rs,464,5,466,RankCertificate::rank,1,30623,companions-discovery-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/elimination.rs,529,1,535,riemann_encabulator::elimination::check_rank_certificate,0,9351,companions-discovery-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/elimination.rs,634,1,678,riemann_encabulator::elimination::rank_with_certificate,0,7310,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/energy.rs,6,1,8,riemann_encabulator::energy::weighted_square_sum,0,6,root
+Cargo.toml,src/energy.rs,12,1,23,riemann_encabulator::energy::weighted_positive_square_sum,0,9,root
+Cargo.toml,src/energy.rs,26,1,28,riemann_encabulator::energy::rational_weighted_square_sum,0,6,root
+Cargo.toml,src/energy.rs,31,1,42,riemann_encabulator::energy::rational_weighted_positive_square_sum,0,8,root
+Cargo.toml,src/energy.rs,48,1,67,riemann_encabulator::energy::rational_signed_energy,0,10,root
+Cargo.toml,src/energy_bounds.rs,75,1,120,riemann_encabulator::energy_bounds::weighted_jensen,0,1932,root
+Cargo.toml,src/energy_bounds.rs,130,1,160,riemann_encabulator::energy_bounds::moment_interpolate,0,324,root
+Cargo.toml,src/energy_bounds.rs,165,1,185,riemann_encabulator::energy_bounds::disk_support_bound,0,7,root
+Cargo.toml,src/energy_bounds.rs,200,1,219,riemann_encabulator::energy_bounds::bipolar_transfer,0,23,root
+Cargo.toml,src/energy_bounds.rs,235,1,278,riemann_encabulator::energy_bounds::norm_ratio,0,8,root
+Cargo.toml,src/energy_bounds.rs,289,1,314,riemann_encabulator::energy_bounds::allocation,0,3,root
+Cargo.toml,src/energy_bounds.rs,326,1,339,riemann_encabulator::energy_bounds::check_horizon_transfer,0,5,root
+Cargo.toml,src/energy_bounds.rs,378,1,390,riemann_encabulator::energy_bounds::power_guard_holds,0,7,root
+Cargo.toml,src/energy_bounds.rs,395,1,418,riemann_encabulator::energy_bounds::balanced_tradeoff,0,8,root
+Cargo.toml,src/energy_bounds.rs,422,1,441,riemann_encabulator::energy_bounds::terminal_barrier,0,6,root
+Cargo.toml,src/energy_bounds.rs,474,1,488,riemann_encabulator::energy_bounds::selected_young,0,7,root
+Cargo.toml,src/energy_exchange.rs,125,5,141,ExchangeWindows::new,0,72,root
+Cargo.toml,src/energy_exchange.rs,144,5,146,ExchangeWindows::domain_size,1,625,root
+Cargo.toml,src/energy_exchange.rs,149,5,151,ExchangeWindows::codomain_size,1,617,root
+Cargo.toml,src/energy_exchange.rs,187,1,210,riemann_encabulator::energy_exchange::exchange_workspace_size,0,103,root
+Cargo.toml,src/energy_exchange.rs,234,5,236,CertifiedExchange::constant,1,1,root
+Cargo.toml,src/energy_exchange.rs,268,1,327,riemann_encabulator::energy_exchange::certify_exchange,0,73,root
+Cargo.toml,src/energy_exchange.rs,344,1,383,riemann_encabulator::energy_exchange::exchange_components,0,34,root
+Cargo.toml,src/energy_exchange.rs,427,1,455,riemann_encabulator::energy_exchange::exchange_mixed_bound,0,32,root
+Cargo.toml,src/energy_exchange.rs,477,1,526,riemann_encabulator::energy_exchange::exchange_norm_bound,0,35,root
+Cargo.toml,src/energy_exchange.rs,564,1,650,riemann_encabulator::energy_exchange::weighted_exchange_budget,0,34,root
+Cargo.toml,src/energy_exchange.rs,721,1,766,riemann_encabulator::energy_exchange::old_late_exchange_budget,0,7,root
+Cargo.toml,src/filtered_half.rs,34,5,36,FilteredHalfBasis::cutoff,1,70,root
+Cargo.toml,src/filtered_half.rs,39,5,41,FilteredHalfBasis::matrix,1,35,root
+Cargo.toml,src/filtered_half.rs,44,5,59,FilteredHalfBasis::expected_inertia,1,70,root
+Cargo.toml,src/filtered_half.rs,73,1,85,riemann_encabulator::filtered_half::filtered_half_workspace_size,0,74,root
+Cargo.toml,src/filtered_half.rs,170,1,204,riemann_encabulator::filtered_half::filtered_half_basis_into,0,36,root
+Cargo.toml,src/filtered_half.rs,208,1,254,riemann_encabulator::filtered_half::half_aperture_form_into,0,70,root
+Cargo.toml,src/filtered_half.rs,259,1,277,riemann_encabulator::filtered_half::half_aperture_inertia_into,0,35,root
+Cargo.toml,src/filtered_half.rs,297,1,317,riemann_encabulator::filtered_half::centered_index_poincare,0,29,root
+Cargo.toml,src/filtered_map.rs,7,1,26,riemann_encabulator::filtered_map::preserves,0,477,companions-solver root
+Cargo.toml,src/filtered_map.rs,30,1,37,riemann_encabulator::filtered_map::neighbors,0,749,companions-solver root
+Cargo.toml,src/graded.rs,17,1,24,riemann_encabulator::graded::degree,0,1220,companions-solver root
+Cargo.toml,src/graded.rs,28,1,37,riemann_encabulator::graded::tensor_index,0,9,companions-solver root
+Cargo.toml,src/graded.rs,41,1,60,riemann_encabulator::graded::homogeneous,0,511,companions-solver root
+Cargo.toml,src/gram.rs,16,5,18,Gram2::determinant,0,7,root
+Cargo.toml,src/gram.rs,22,1,33,riemann_encabulator::gram::weighted_inner_product,0,925,root
+Cargo.toml,src/gram.rs,36,1,62,riemann_encabulator::gram::weighted_gram,0,355,root
+Cargo.toml,src/gram.rs,75,5,79,RationalGram2::determinant,0,10,root
+Cargo.toml,src/gram.rs,90,1,102,riemann_encabulator::gram::rational_weighted_inner_product,0,1622,root
+Cargo.toml,src/gram.rs,105,1,133,riemann_encabulator::gram::rational_weighted_gram,0,1051,root
+Cargo.toml,src/gram.rs,140,1,159,riemann_encabulator::gram::rational_ordered_minors,0,8,root
+Cargo.toml,src/gram.rs,164,1,174,riemann_encabulator::gram::rational_nonnegative_gram_determinant,0,9,root
+Cargo.toml,src/gram_witness.rs,164,5,173,SignedBlock::new,0,37,root
+Cargo.toml,src/gram_witness.rs,186,5,209,SignedBlock::energy,0,42,root
+Cargo.toml,src/gram_witness.rs,244,5,263,SignedBlock::witness_into,0,27,root
+Cargo.toml,src/gram_witness.rs,270,5,309,SignedBlock::check_witness,0,23,root
+Cargo.toml,src/gram_witness.rs,318,5,343,SignedBlock::negative_rank_one_witness,0,10,root
+Cargo.toml,src/gram_witness.rs,392,5,415,CheckedWitness::positive_into,0,10,root
+Cargo.toml,src/gram_witness.rs,435,5,452,CheckedWitness::check_positive,0,7,root
+Cargo.toml,src/gram_witness.rs,471,5,477,CheckedWitness::full_target_energy,0,5,root
+Cargo.toml,src/gram_witness.rs,484,5,492,CheckedWitness::background_energy,0,17,root
+Cargo.toml,src/gram_witness.rs,499,5,521,CheckedWitness::compare_background,0,11,root
+Cargo.toml,src/ground.rs,32,5,34,CertifiedGround::pencil,1,44,root
+Cargo.toml,src/ground.rs,37,5,39,CertifiedGround::evidence,1,22,root
+Cargo.toml,src/ground.rs,42,5,44,CertifiedGround::multiplicity,1,6,root
+Cargo.toml,src/ground.rs,122,1,146,riemann_encabulator::ground::check_ground,0,10,root
+Cargo.toml,src/ground.rs,193,5,195,FirstBirth::successor,1,1,consumer
+Cargo.toml,src/ground.rs,198,5,200,FirstBirth::witness,1,1,consumer
+Cargo.toml,src/ground.rs,203,5,205,FirstBirth::witness_energy,1,3,consumer root
+Cargo.toml,src/ground.rs,208,5,210,FirstBirth::negative_index,1,2,root
+Cargo.toml,src/ground.rs,218,1,242,riemann_encabulator::ground::check_first_birth,0,7,consumer root
+Cargo.toml,src/ground.rs,281,1,329,riemann_encabulator::ground::check_negative_complement,0,7,root
+Cargo.toml,src/ground.rs,344,1,377,riemann_encabulator::ground::check_kernel_step,0,4,root
+Cargo.toml,src/ground.rs,424,1,455,riemann_encabulator::ground::check_negative_two_plane,0,4,root
+Cargo.toml,src/ground.rs,462,1,486,riemann_encabulator::ground::metric_normalized_shell_scalar,0,4,root
+Cargo.toml,src/hankel.rs,19,5,27,ProductCutoffs::new,0,18,root
+Cargo.toml,src/hankel.rs,118,5,120,VerifiedProductKernel::ledger,1,28,root
+Cargo.toml,src/hankel.rs,131,5,154,VerifiedProductKernel::check_alias_polynomial,0,10,root
+Cargo.toml,src/hankel.rs,170,1,265,riemann_encabulator::hankel::check_hankel_decomposition,0,37,root
+Cargo.toml,src/hermite.rs,27,1,79,riemann_encabulator::hermite::hermite_interpolate_into,0,202,root
+Cargo.toml,src/hermite.rs,84,1,112,riemann_encabulator::hermite::check_hermite_interpolation,0,32,root
+Cargo.toml,src/hermite.rs,131,1,144,riemann_encabulator::hermite::normalized_confluent_det,0,33,root
+Cargo.toml,src/inertia.rs,51,5,53,CertifiedCongruence::certificate,1,693,root
+Cargo.toml,src/inertia.rs,56,5,58,CertifiedCongruence::inertia,1,4075,consumer profiles-exact-complex root
+Cargo.toml,src/inertia.rs,159,1,167,riemann_encabulator::inertia::congruence_workspace_size,0,12633,companions-mcp-native consumer profiles-exact-complex root
+Cargo.toml,src/inertia.rs,411,1,451,riemann_encabulator::inertia::check_congruence,0,4805,companions-mcp-native consumer profiles-exact-complex root
+Cargo.toml,src/inertia.rs,454,1,463,riemann_encabulator::inertia::inertia_from_certificate,0,4777,companions-mcp-native consumer profiles-exact-complex root
+Cargo.toml,src/inertia.rs,471,1,518,riemann_encabulator::inertia::symmetric_congruence_into,0,4104,companions-mcp-native consumer profiles-exact-complex root
+Cargo.toml,src/integer2048.rs,57,5,71,Integer2048::from_i128,1,12099,root
+Cargo.toml,src/integer2048.rs,74,5,80,Integer2048::to_i128,0,13,root
+Cargo.toml,src/integer2048.rs,83,5,85,Integer2048::magnitude_words,0,315033,root
+Cargo.toml,src/integer2048.rs,88,5,90,Integer2048::is_zero,1,145139,root
+Cargo.toml,src/integer2048.rs,93,5,95,Integer2048::is_negative,1,8,root
+Cargo.toml,src/integer2048.rs,98,5,102,Integer2048::bits,0,70241,root
+Cargo.toml,src/interval.rs,14,5,19,Interval::new,0,3877,root
+Cargo.toml,src/interval.rs,21,5,26,Interval::point,1,13,root
+Cargo.toml,src/interval.rs,28,5,30,Interval::lower,1,3159,root
+Cargo.toml,src/interval.rs,32,5,34,Interval::upper,1,3152,root
+Cargo.toml,src/interval.rs,37,5,39,Interval::contains,0,25338,root
+Cargo.toml,src/interval.rs,41,5,46,Interval::checked_add,0,788,root
+Cargo.toml,src/interval.rs,48,5,53,Interval::checked_sub,0,787,root
+Cargo.toml,src/interval.rs,55,5,61,Interval::checked_mul,0,1127,root
+Cargo.toml,src/interval.rs,64,5,73,Interval::checked_div,0,349,root
+Cargo.toml,src/jets.rs,9,1,30,riemann_encabulator::jets::normalized_jets_into,0,6466,companions-solver root
+Cargo.toml,src/jets.rs,35,1,48,riemann_encabulator::jets::jet_product_into,0,225,root
+Cargo.toml,src/jets.rs,52,1,62,riemann_encabulator::jets::ordinary_derivative_to_jet,0,15,root
+Cargo.toml,src/kernel_projection.rs,11,1,35,riemann_encabulator::kernel_projection::verify,0,7,root
+Cargo.toml,src/laplace_gram.rs,19,5,35,LaplaceNodes::new,0,65,root
+Cargo.toml,src/laplace_gram.rs,38,5,40,LaplaceNodes::order,1,291,root
+Cargo.toml,src/laplace_gram.rs,63,1,100,riemann_encabulator::laplace_gram::laplace_gram_into,0,102,root
+Cargo.toml,src/laplace_gram.rs,120,1,162,riemann_encabulator::laplace_gram::check_laplace_gram,0,116,root
+Cargo.toml,src/laplace_gram.rs,167,1,186,riemann_encabulator::laplace_gram::confluent_laplace_determinant,0,51,root
+Cargo.toml,src/laplace_gram.rs,201,1,256,riemann_encabulator::laplace_gram::check_laplace_innovation,0,14,root
+Cargo.toml,src/laurent.rs,96,5,98,Laurent::exact,0,259,root
+Cargo.toml,src/laurent.rs,101,5,103,Laurent::truncated,0,118,root
+Cargo.toml,src/laurent.rs,106,5,108,Laurent::lower,1,26,root
+Cargo.toml,src/laurent.rs,111,5,117,Laurent::known_below,1,385,root
+Cargo.toml,src/laurent.rs,120,5,122,Laurent::coefficients,1,5,root
+Cargo.toml,src/laurent.rs,125,5,130,Laurent::coefficient,0,1544,root
+Cargo.toml,src/laurent.rs,141,5,153,Laurent::valuation,0,473,root
+Cargo.toml,src/laurent.rs,156,5,159,Laurent::shifted,0,26,root
+Cargo.toml,src/laurent.rs,302,1,309,riemann_encabulator::laurent::add_into,0,33,root
+Cargo.toml,src/laurent.rs,315,1,322,riemann_encabulator::laurent::subtract_into,0,61,root
+Cargo.toml,src/laurent.rs,360,1,370,riemann_encabulator::laurent::multiply_into,0,38,root
+Cargo.toml,src/laurent.rs,377,1,413,riemann_encabulator::laurent::invert_into,0,41,root
+Cargo.toml,src/laurent.rs,424,5,426,AffineLedger::new,1,56,root
+Cargo.toml,src/laurent.rs,429,5,431,AffineLedger::raw,1,27,root
+Cargo.toml,src/laurent.rs,434,5,436,AffineLedger::correction,1,28,root
+Cargo.toml,src/laurent.rs,439,5,445,AffineLedger::corrected_into,0,27,root
+Cargo.toml,src/laurent.rs,453,1,486,riemann_encabulator::laurent::affine_step_into,0,30,root
+Cargo.toml,src/laurent.rs,517,5,519,WordLeading::order,1,21,root
+Cargo.toml,src/laurent.rs,522,5,524,WordLeading::coefficient,1,20,root
+Cargo.toml,src/laurent.rs,528,5,532,WordLeading::residue_or_ordinary_derivative,0,22,root
+Cargo.toml,src/laurent.rs,538,1,560,riemann_encabulator::laurent::word_leading,0,26,root
+Cargo.toml,src/laurent.rs,579,1,604,riemann_encabulator::laurent::cauchy_coefficient_bound,0,36,root
+Cargo.toml,src/laurent.rs,608,1,616,riemann_encabulator::laurent::coefficient_survives,0,3,root
+Cargo.toml,src/least_squares.rs,116,1,124,riemann_encabulator::least_squares::gram_least_squares_into,0,4,root
+Cargo.toml,src/least_squares.rs,130,1,140,riemann_encabulator::least_squares::check_gram_least_squares,0,3,root
+Cargo.toml,src/least_squares.rs,184,1,206,riemann_encabulator::least_squares::gram_innovation_into,0,6,root
+Cargo.toml,src/least_squares.rs,211,1,225,riemann_encabulator::least_squares::check_gram_innovation,0,6,root
+Cargo.toml,src/matrix.rs,15,5,25,Matrix::new,0,43,root
+Cargo.toml,src/matrix.rs,27,5,29,Matrix::rows,1,106,root
+Cargo.toml,src/matrix.rs,31,5,33,Matrix::cols,1,60,root
+Cargo.toml,src/matrix.rs,36,5,41,Matrix::get,0,45,root
+Cargo.toml,src/matrix.rs,44,5,50,Matrix::row,0,49,root
+Cargo.toml,src/matrix.rs,53,5,65,Matrix::is_symmetric,0,35,root
+Cargo.toml,src/matrix.rs,68,5,79,Matrix::quadratic,0,13,root
+Cargo.toml,src/matrix.rs,94,5,105,RationalMatrix::new,0,294,root
+Cargo.toml,src/matrix.rs,108,5,114,RationalMatrix::rows,1,1462,root
+Cargo.toml,src/matrix.rs,117,5,123,RationalMatrix::cols,1,1393,root
+Cargo.toml,src/matrix.rs,126,5,136,RationalMatrix::get,0,640,root
+Cargo.toml,src/matrix.rs,139,5,142,RationalMatrix::transpose,1,90,root
+Cargo.toml,src/matrix.rs,145,5,157,RationalMatrix::is_symmetric,0,99,root
+Cargo.toml,src/matrix.rs,161,5,175,RationalMatrix::quadratic,0,26,root
+Cargo.toml,src/matrix.rs,184,5,212,RationalMatrix::mul_into,0,14,root
+Cargo.toml,src/metric.rs,56,1,86,riemann_encabulator::metric::physical_gram_into,0,9,root
+Cargo.toml,src/metric.rs,91,1,123,riemann_encabulator::metric::physical_gram_apply_into,0,2,root
+Cargo.toml,src/metric.rs,129,1,162,riemann_encabulator::metric::compress_form_into,0,4,root
+Cargo.toml,src/metric.rs,166,1,184,riemann_encabulator::metric::chart_norm_bounds,0,1,root
+Cargo.toml,src/metric.rs,187,1,196,riemann_encabulator::metric::seed_to_physical_tolerance,0,2,root
+Cargo.toml,src/metric.rs,199,1,214,riemann_encabulator::metric::physical_to_seed_tolerance,0,1,root
+Cargo.toml,src/metric.rs,275,5,277,PreparedMetric::original,1,6487,consumer root
+Cargo.toml,src/metric.rs,284,1,297,riemann_encabulator::metric::prepare_metric,0,148,consumer root
+Cargo.toml,src/metric.rs,325,1,350,riemann_encabulator::metric::check_metric_adjoint,0,30,consumer root
+Cargo.toml,src/metric.rs,356,1,389,riemann_encabulator::metric::metric_adjoint_into,0,3,root
+Cargo.toml,src/metric.rs,485,1,506,riemann_encabulator::metric::physical_lower_bound_into,0,2,root
+Cargo.toml,src/mobius.rs,12,1,35,riemann_encabulator::mobius::mobius_sieve_into,0,186,companions-discovery-native companions-solver profiles-finite-combinatorics root
+Cargo.toml,src/mobius.rs,63,1,88,riemann_encabulator::mobius::hyperbola_terms,0,54,root
+Cargo.toml,src/moment_filtration.rs,133,1,153,riemann_encabulator::moment_filtration::filtration_workspace_size,0,291,root
+Cargo.toml,src/moment_filtration.rs,250,1,300,riemann_encabulator::moment_filtration::moment_filtration_into,0,145,root
+Cargo.toml,src/moment_filtration.rs,311,1,319,riemann_encabulator::moment_filtration::centered_zero_extend,0,6,root
+Cargo.toml,src/moment_filtration.rs,323,1,333,riemann_encabulator::moment_filtration::check_centered_principal_block,0,18,root
+Cargo.toml,src/moment_filtration.rs,338,1,353,riemann_encabulator::moment_filtration::check_centered_energy_embedding,0,7,root
+Cargo.toml,src/moment_filtration.rs,379,1,388,riemann_encabulator::moment_filtration::cubic_chart_into,0,15,root
+Cargo.toml,src/moment_filtration.rs,392,1,403,riemann_encabulator::moment_filtration::check_cubic_chart,0,13,root
+Cargo.toml,src/moment_filtration.rs,423,1,499,riemann_encabulator::moment_filtration::cubic_shell_corrections_into,0,13,root
+Cargo.toml,src/moment_jets.rs,31,5,33,ScaledMomentJet::order,1,4,root
+Cargo.toml,src/moment_jets.rs,36,5,38,ScaledMomentJet::ordinary,1,4,root
+Cargo.toml,src/moment_jets.rs,41,5,43,ScaledMomentJet::taylor,0,4,root
+Cargo.toml,src/moment_jets.rs,53,1,75,riemann_encabulator::moment_jets::scaled_ordinary_moment_jet,0,9,root
+Cargo.toml,src/moment_jets.rs,82,1,97,riemann_encabulator::moment_jets::polynomial_moment_contraction,0,2,root
+Cargo.toml,src/moment_jets.rs,181,1,201,riemann_encabulator::moment_jets::check_riesz_step,0,11,root
+Cargo.toml,src/moment_jets.rs,208,1,217,riemann_encabulator::moment_jets::check_seam_jets,0,5,root
+Cargo.toml,src/moment_kernel.rs,17,1,50,riemann_encabulator::moment_kernel::polynomial_kernel_energy,0,19,root
+Cargo.toml,src/moment_kernel.rs,65,1,107,riemann_encabulator::moment_kernel::check_kernel_error,0,32,root
+Cargo.toml,src/moment_space.rs,19,1,24,riemann_encabulator::moment_space::centered_len,0,800,companions-solver consumer root
+Cargo.toml,src/moment_space.rs,27,1,33,riemann_encabulator::moment_space::basis_dimension,0,101,companions-solver consumer root
+Cargo.toml,src/moment_space.rs,59,5,61,MomentBasis::cutoff,1,1,consumer
+Cargo.toml,src/moment_space.rs,64,5,66,MomentBasis::parity,1,1,consumer
+Cargo.toml,src/moment_space.rs,69,5,71,MomentBasis::dimension,1,3680,companions-solver consumer root
+Cargo.toml,src/moment_space.rs,74,5,76,MomentBasis::ambient_len,1,637,root
+Cargo.toml,src/moment_space.rs,80,5,85,MomentBasis::free_node,0,3648,companions-solver root
+Cargo.toml,src/moment_space.rs,88,5,90,MomentBasis::anchor_coefficients,0,72,root
+Cargo.toml,src/moment_space.rs,95,5,105,MomentBasis::column_into,0,298,root
+Cargo.toml,src/moment_space.rs,212,1,232,riemann_encabulator::moment_space::build_moment_basis_into,0,57,companions-solver consumer root
+Cargo.toml,src/moment_space.rs,242,1,254,riemann_encabulator::moment_space::check_seed_vector,0,5,root
+Cargo.toml,src/moment_space.rs,297,1,303,riemann_encabulator::moment_space::apply_seed_chart,0,11,root
+Cargo.toml,src/moment_space.rs,307,1,313,riemann_encabulator::moment_space::invert_seed_chart,0,1,root
+Cargo.toml,src/moment_space.rs,317,1,326,riemann_encabulator::moment_space::apply_parity_shift,0,2,root
+Cargo.toml,src/moment_space.rs,331,1,346,riemann_encabulator::moment_space::invert_parity_shift,0,2,root
+Cargo.toml,src/moment_space.rs,351,1,379,riemann_encabulator::moment_space::check_parity_sequence,0,5,companions-solver root
+Cargo.toml,src/moments.rs,19,1,42,riemann_encabulator::moments::centered_moment,0,163,root
+Cargo.toml,src/moments.rs,62,1,72,riemann_encabulator::moments::moments_into,0,134,root
+Cargo.toml,src/moments.rs,75,1,79,riemann_encabulator::moments::check_boundary_flat,0,101,root
+Cargo.toml,src/moments.rs,96,1,115,riemann_encabulator::moments::boundary_flat_project_into,0,35,root
+Cargo.toml,src/moments.rs,119,1,130,riemann_encabulator::moments::check_projection_result,0,19,root
+Cargo.toml,src/numeric.rs,6,1,8,riemann_encabulator::numeric::add,0,5558,root
+Cargo.toml,src/numeric.rs,11,1,13,riemann_encabulator::numeric::sub,0,39,root
+Cargo.toml,src/numeric.rs,16,1,18,riemann_encabulator::numeric::mul,0,9161,root
+Cargo.toml,src/numeric.rs,21,1,23,riemann_encabulator::numeric::square,0,41,root
+Cargo.toml,src/numeric.rs,26,1,33,riemann_encabulator::numeric::dot,0,40,root
+Cargo.toml,src/numeric.rs,37,1,44,riemann_encabulator::numeric::rational_dot,0,8,root
+Cargo.toml,src/observations.rs,72,5,74,ObservationGram::matrix,1,70,root
+Cargo.toml,src/observations.rs,77,5,79,ObservationGram::horizon,1,23,root
+Cargo.toml,src/observations.rs,82,5,84,ObservationGram::covers_all_powers,1,11,root
+Cargo.toml,src/observations.rs,96,5,98,BlindKernel::basis,1,23,root
+Cargo.toml,src/observations.rs,101,5,103,BlindKernel::horizon,1,6,root
+Cargo.toml,src/observations.rs,106,5,108,BlindKernel::covers_all_powers,1,9,root
+Cargo.toml,src/observations.rs,117,1,130,riemann_encabulator::observations::observation_workspace_size,0,31,root
+Cargo.toml,src/observations.rs,142,1,194,riemann_encabulator::observations::observation_gram_into,0,22,root
+Cargo.toml,src/observations.rs,219,1,256,riemann_encabulator::observations::blind_kernel_basis_into,0,9,root
+Cargo.toml,src/observations.rs,261,1,284,riemann_encabulator::observations::check_blind_kernel_basis,0,13,root
+Cargo.toml,src/observations.rs,317,5,319,KrylovSpan::certificate,1,296,root
+Cargo.toml,src/observations.rs,322,5,324,KrylovSpan::start,1,288,root
+Cargo.toml,src/observations.rs,327,5,329,KrylovSpan::rank,1,587,root
+Cargo.toml,src/observations.rs,332,5,334,KrylovSpan::is_cyclic,1,293,root
+Cargo.toml,src/observations.rs,365,1,372,riemann_encabulator::observations::krylov_workspace_size,0,296,root
+Cargo.toml,src/observations.rs,457,1,517,riemann_encabulator::observations::check_krylov_span,0,594,root
+Cargo.toml,src/observations.rs,541,1,567,riemann_encabulator::observations::krylov_span_into,0,300,root
+Cargo.toml,src/orthogonal_poly.rs,8,1,12,riemann_encabulator::orthogonal_poly::factorial_moment,0,3642,root
+Cargo.toml,src/orthogonal_poly.rs,18,1,44,riemann_encabulator::orthogonal_poly::monic_laguerre_into,0,53,root
+Cargo.toml,src/orthogonal_poly.rs,48,1,71,riemann_encabulator::orthogonal_poly::check_monic_laguerre,0,55,root
+Cargo.toml,src/orthogonal_poly.rs,75,1,102,riemann_encabulator::orthogonal_poly::factorial_inner_product,0,417,root
+Cargo.toml,src/orthogonal_poly.rs,107,1,119,riemann_encabulator::orthogonal_poly::scaled_monic_norm_squared,0,55,root
+Cargo.toml,src/pencil.rs,18,5,20,GeneralizedPair::dimension,0,156,root
+Cargo.toml,src/pencil.rs,23,5,25,GeneralizedPair::form,1,951,root
+Cargo.toml,src/pencil.rs,28,5,30,GeneralizedPair::metric,1,1392,root
+Cargo.toml,src/pencil.rs,62,1,87,riemann_encabulator::pencil::check_generalized_pair,0,57,root
+Cargo.toml,src/periodic.rs,56,5,58,PeriodicCells::cells,1,47,root
+Cargo.toml,src/periodic.rs,64,5,66,PeriodicCells::cell,0,268,root
+Cargo.toml,src/periodic.rs,97,1,125,riemann_encabulator::periodic::periodic_cell_period,0,58,root
+Cargo.toml,src/periodic.rs,141,1,181,riemann_encabulator::periodic::periodic_cells_into,0,31,root
+Cargo.toml,src/periodic.rs,221,1,266,riemann_encabulator::periodic::certify_abel_tail,0,27,root
+Cargo.toml,src/periodic.rs,285,1,287,riemann_encabulator::periodic::frac,0,23,root
+Cargo.toml,src/periodic.rs,299,1,307,riemann_encabulator::periodic::bernoulli,0,9,root
+Cargo.toml,src/periodic.rs,321,1,336,riemann_encabulator::periodic::scaled_fejer,0,9,root
+Cargo.toml,src/piecewise.rs,22,5,33,PolynomialCells::new,0,156,consumer root
+Cargo.toml,src/piecewise.rs,36,5,38,PolynomialCells::knots,1,1,consumer
+Cargo.toml,src/piecewise.rs,41,5,43,PolynomialCells::coefficients,1,1,consumer
+Cargo.toml,src/piecewise.rs,80,1,99,riemann_encabulator::piecewise::eval,0,5,root
+Cargo.toml,src/piecewise.rs,104,1,125,riemann_encabulator::piecewise::endpoint_jet_into,0,6,root
+Cargo.toml,src/piecewise.rs,138,1,154,riemann_encabulator::piecewise::check_gluing,0,2,root
+Cargo.toml,src/piecewise.rs,232,1,286,riemann_encabulator::piecewise::integrate_product,0,52,root
+Cargo.toml,src/piecewise.rs,311,1,331,riemann_encabulator::piecewise::bernstein_bounds_hold,0,4,root
+Cargo.toml,src/piecewise.rs,335,1,365,riemann_encabulator::piecewise::check_lipschitz,0,3,root
+Cargo.toml,src/piecewise.rs,369,1,391,riemann_encabulator::piecewise::tent_interpolation_budget,0,1,root
+Cargo.toml,src/piecewise.rs,396,1,426,riemann_encabulator::piecewise::tent_pairing,0,2,root
+Cargo.toml,src/piecewise.rs,432,1,482,riemann_encabulator::piecewise::weighted_gram_into,0,2,root
+Cargo.toml,src/polynomial.rs,16,1,18,riemann_encabulator::polynomial::degree,0,10,companions-mcp-native root
+Cargo.toml,src/polynomial.rs,21,1,26,riemann_encabulator::polynomial::evaluate,0,30,companions-mcp-native root
+Cargo.toml,src/polynomial.rs,31,1,52,riemann_encabulator::polynomial::evaluate_derivative,0,29,companions-mcp-native root
+Cargo.toml,src/polynomial.rs,57,1,72,riemann_encabulator::polynomial::derivative_into,0,8,root
+Cargo.toml,src/polynomial.rs,77,1,87,riemann_encabulator::polynomial::add_into,0,8,root
+Cargo.toml,src/polynomial.rs,93,1,113,riemann_encabulator::polynomial::multiply_into,0,9,root
+Cargo.toml,src/polynomial.rs,121,1,158,riemann_encabulator::polynomial::interpolate_into,0,13,root
+Cargo.toml,src/population.rs,230,5,232,PopulationLedger::cells,1,36,root
+Cargo.toml,src/population.rs,234,5,236,PopulationLedger::occupied_bins,1,18,root
+Cargo.toml,src/population.rs,240,5,257,PopulationLedger::fingerprint_count,0,139,root
+Cargo.toml,src/population.rs,273,1,374,riemann_encabulator::population::verify_population_into,0,40,root
+Cargo.toml,src/prime_hyperbola.rs,60,1,176,riemann_encabulator::prime_hyperbola::weighted_prime_hyperbola,0,30,root
+Cargo.toml,src/prime_log.rs,93,5,111,PrimeLog::new,0,6,root
+Cargo.toml,src/prime_log.rs,114,5,116,PrimeLog::terms,1,1042,root
+Cargo.toml,src/prime_log.rs,121,5,157,PrimeLog::add_into,0,1,root
+Cargo.toml,src/prime_log.rs,162,5,188,PrimeLog::scale_into,0,2,root
+Cargo.toml,src/prime_log.rs,195,1,217,riemann_encabulator::prime_log::symbolic_log,0,454,root
+Cargo.toml,src/prime_log.rs,223,1,252,riemann_encabulator::prime_log::symbolic_mangoldt,0,344,root
+Cargo.toml,src/prime_log.rs,263,5,265,PrimeTable::primes,1,2,consumer root
+Cargo.toml,src/prime_log.rs,268,5,270,PrimeTable::horizon,1,1,consumer
+Cargo.toml,src/prime_log.rs,277,5,329,PrimeTable::logarithm_into,0,391,root
+Cargo.toml,src/prime_log.rs,337,1,370,riemann_encabulator::prime_log::prime_table_into,0,8,consumer root
+Cargo.toml,src/prime_log.rs,377,1,394,riemann_encabulator::prime_log::symbolic_ramp,0,17,root
+Cargo.toml,src/prime_log.rs,422,5,435,PrimeRampStream::new,0,2,root
+Cargo.toml,src/prime_log.rs,442,5,477,PrimeRampStream::query,0,21,root
+Cargo.toml,src/prime_log.rs,487,1,529,riemann_encabulator::prime_log::conditional_twist_weight,0,7,root
+Cargo.toml,src/projection.rs,82,5,84,PreparedProjection::rank,1,33,root
+Cargo.toml,src/projection.rs,88,1,106,riemann_encabulator::projection::projection_workspace_size,0,58,root
+Cargo.toml,src/projection.rs,162,1,209,riemann_encabulator::projection::prepare_projection,0,15,root
+Cargo.toml,src/projection.rs,255,1,273,riemann_encabulator::projection::project_into,0,13,root
+Cargo.toml,src/projection.rs,280,1,301,riemann_encabulator::projection::least_squares_into,0,4,root
+Cargo.toml,src/projection.rs,306,1,342,riemann_encabulator::projection::check_least_squares,0,6,root
+Cargo.toml,src/rational.rs,20,5,22,Rational::new,0,21280,companions-mcp-native root
+Cargo.toml,src/rational.rs,24,5,29,Rational::from_integer,1,4557,root
+Cargo.toml,src/rational.rs,31,5,33,Rational::numerator,1,32,companions-mcp-native root
+Cargo.toml,src/rational.rs,35,5,37,Rational::denominator,1,33,companions-mcp-native root
+Cargo.toml,src/rational.rs,53,5,60,Rational::checked_add,0,22498,companions-mcp-native root
+Cargo.toml,src/rational.rs,63,5,70,Rational::checked_sub,0,11853,root
+Cargo.toml,src/rational.rs,72,5,78,Rational::checked_mul,0,37450,companions-mcp-native root
+Cargo.toml,src/rational.rs,81,5,96,Rational::checked_div,0,6489,root
+Cargo.toml,src/rational.rs,98,5,103,Rational::checked_neg,0,4,root
+Cargo.toml,src/recovery.rs,59,5,61,RecoveryAmplification::squared,1,16,companions-solver root
+Cargo.toml,src/recovery.rs,65,5,73,RecoveryAmplification::conditional_noise_squared,0,10,companions-solver root
+Cargo.toml,src/recovery.rs,138,1,169,riemann_encabulator::recovery::stack_measurements_into,0,1,root
+Cargo.toml,src/recovery.rs,173,1,193,riemann_encabulator::recovery::check_minimum_norm_recovery,0,38,companions-solver root
+Cargo.toml,src/recovery.rs,196,1,206,riemann_encabulator::recovery::check_recovery_obstruction,0,20,companions-solver root
+Cargo.toml,src/recovery.rs,209,1,216,riemann_encabulator::recovery::recovery_workspace_size,0,83,companions-solver root
+Cargo.toml,src/recovery.rs,230,1,265,riemann_encabulator::recovery::prepare_minimum_norm_recovery,0,29,companions-solver root
+Cargo.toml,src/recovery.rs,272,1,287,riemann_encabulator::recovery::minimum_norm_recovery_into,0,27,companions-solver root
+Cargo.toml,src/recovery.rs,310,5,352,PreparedMinimumNormRecovery::apply_into,0,31,companions-solver root
+Cargo.toml,src/recovery.rs,358,1,403,riemann_encabulator::recovery::check_recovery_noise,0,3,root
+Cargo.toml,src/residual_bounds.rs,104,5,106,VerifiedCoercivity::original,1,1,consumer
+Cargo.toml,src/residual_bounds.rs,109,5,111,VerifiedCoercivity::lower,1,1,consumer
+Cargo.toml,src/residual_bounds.rs,236,1,242,riemann_encabulator::residual_bounds::exact_energy,0,3,root
+Cargo.toml,src/residual_bounds.rs,247,1,263,riemann_encabulator::residual_bounds::check_data_error_bounds,0,7,root
+Cargo.toml,src/residual_bounds.rs,282,1,291,riemann_encabulator::residual_bounds::conditional_energy_interval,0,3,root
+Cargo.toml,src/residual_bounds.rs,301,1,312,riemann_encabulator::residual_bounds::checked_perturbed_energy_interval,0,2,root
+Cargo.toml,src/residual_bounds.rs,317,1,348,riemann_encabulator::residual_bounds::verify_coercivity,0,10,consumer root
+Cargo.toml,src/residual_bounds.rs,353,1,363,riemann_encabulator::residual_bounds::conditional_true_lower,0,2,root
+Cargo.toml,src/residual_bounds.rs,379,1,391,riemann_encabulator::residual_bounds::true_optimum_gap_upper,0,3,root
+Cargo.toml,src/residual_bounds.rs,395,1,408,riemann_encabulator::residual_bounds::true_optimum_interval,0,7,root
+Cargo.toml,src/residual_bounds.rs,413,1,439,riemann_encabulator::residual_bounds::conditional_optimum_interval,0,7,root
+Cargo.toml,src/residual_bounds.rs,443,1,457,riemann_encabulator::residual_bounds::checked_perturbed_optimum_interval,0,3,root
+Cargo.toml,src/residual_iteration.rs,61,1,75,riemann_encabulator::residual_iteration::prepare_metric_adjoint,0,76,root
+Cargo.toml,src/residual_iteration.rs,108,1,145,riemann_encabulator::residual_iteration::step_bound_form_into,0,1,root
+Cargo.toml,src/residual_iteration.rs,150,1,169,riemann_encabulator::residual_iteration::certify_step_bound,0,2,root
+Cargo.toml,src/residual_iteration.rs,204,1,278,riemann_encabulator::residual_iteration::residual_step,0,81,root
+Cargo.toml,src/residual_iteration.rs,281,1,292,riemann_encabulator::residual_iteration::residual_step_with_limit,0,2,root
+Cargo.toml,src/residual_iteration.rs,296,1,320,riemann_encabulator::residual_iteration::check_residual_iterate,0,4,root
+Cargo.toml,src/residual_iteration.rs,331,1,380,riemann_encabulator::residual_iteration::verify_residual_trace,0,6,root
+Cargo.toml,src/residual_iteration.rs,385,1,408,riemann_encabulator::residual_iteration::kernel_residual_floor,0,2,root
+Cargo.toml,src/residual_iteration.rs,420,1,456,riemann_encabulator::residual_iteration::check_iterate_transition,0,2,root
+Cargo.toml,src/scaled_certificate.rs,17,1,24,riemann_encabulator::scaled_certificate::verify_wide_positive_factor,0,15,root
+Cargo.toml,src/scaled_certificate.rs,36,1,65,riemann_encabulator::scaled_certificate::verify_scaled_wide_positive_factor,0,13,root
+Cargo.toml,src/schur.rs,8,1,32,riemann_encabulator::schur::check_response,0,25,root
+Cargo.toml,src/schur.rs,40,1,79,riemann_encabulator::schur::check_schur_complement,0,13,root
+Cargo.toml,src/schur_classify.rs,180,1,243,riemann_encabulator::schur_classify::classify_psd_shell,0,334,root
+Cargo.toml,src/schur_classify.rs,263,1,319,riemann_encabulator::schur_classify::check_shell_classification,0,339,root
+Cargo.toml,src/schur_classify.rs,333,1,338,riemann_encabulator::schur_classify::regular_shell_workspace_size,0,13,root
+Cargo.toml,src/schur_classify.rs,425,1,437,riemann_encabulator::schur_classify::regular_shell_ledger,0,10,root
+Cargo.toml,src/schur_classify.rs,444,1,450,riemann_encabulator::schur_classify::check_regular_shell_ledger,0,3,root
+Cargo.toml,src/schur_construct.rs,45,1,57,riemann_encabulator::schur_construct::schur_scalar,0,194,root
+Cargo.toml,src/schur_construct.rs,63,1,87,riemann_encabulator::schur_construct::regular_witness_into,0,194,root
+Cargo.toml,src/schur_construct.rs,93,1,118,riemann_encabulator::schur_construct::resonant_witness_into,0,74,root
+Cargo.toml,src/schur_construct.rs,121,1,129,riemann_encabulator::schur_construct::check_negative_witness,0,1,root
+Cargo.toml,src/schur_construct.rs,136,1,195,riemann_encabulator::schur_construct::schur_complement_into,0,2,root
+Cargo.toml,src/schur_jets.rs,124,1,132,riemann_encabulator::schur_jets::schur_series_workspace_size,0,32,root
+Cargo.toml,src/schur_jets.rs,244,1,292,riemann_encabulator::schur_jets::schur_series_into,0,13,root
+Cargo.toml,src/schur_jets.rs,301,1,319,riemann_encabulator::schur_jets::check_schur_series,0,11,root
+Cargo.toml,src/schur_jets.rs,328,1,367,riemann_encabulator::schur_jets::cubic_schur_response,0,4,root
+Cargo.toml,src/selector.rs,201,1,209,riemann_encabulator::selector::positive_square_change,0,5,root
+Cargo.toml,src/selector.rs,212,1,234,riemann_encabulator::selector::signed_selector_comparison,0,519,root
+Cargo.toml,src/selector.rs,255,1,275,riemann_encabulator::selector::weighted_selector_distance,0,517,root
+Cargo.toml,src/selector.rs,279,1,297,riemann_encabulator::selector::opposed_product,0,167,root
+Cargo.toml,src/selector.rs,325,1,352,riemann_encabulator::selector::weighted_opposed_remainder,0,166,root
+Cargo.toml,src/signed_action.rs,5,1,11,riemann_encabulator::signed_action::koszul,1,4480,companions-solver root
+Cargo.toml,src/signed_action.rs,16,1,35,riemann_encabulator::signed_action::permutation_sign,0,3125,companions-solver root
+Cargo.toml,src/signed_action.rs,39,1,49,riemann_encabulator::signed_action::face_into,0,3,root
+Cargo.toml,src/signed_action.rs,54,1,74,riemann_encabulator::signed_action::complement_into,0,4,root
+Cargo.toml,src/signed_atoms.rs,21,5,23,CanonicalAtoms::entries,1,449,root
+Cargo.toml,src/signed_atoms.rs,29,1,46,riemann_encabulator::signed_atoms::canonical_atoms_into,0,74,root
+Cargo.toml,src/signed_atoms.rs,58,1,101,riemann_encabulator::signed_atoms::check_canonical_atoms,0,77,root
+Cargo.toml,src/signed_atoms.rs,112,1,126,riemann_encabulator::signed_atoms::jordan_mass,0,72,root
+Cargo.toml,src/signed_atoms.rs,138,1,155,riemann_encabulator::signed_atoms::support_gap_empty,0,6,root
+Cargo.toml,src/signed_atoms.rs,166,1,184,riemann_encabulator::signed_atoms::weighted_atomic_mass,0,72,root
+Cargo.toml,src/signed_spectral.rs,67,1,81,riemann_encabulator::signed_spectral::group_residues_into,0,635,root
+Cargo.toml,src/signed_spectral.rs,109,1,111,riemann_encabulator::signed_spectral::response,0,1531,root
+Cargo.toml,src/signed_spectral.rs,116,1,121,riemann_encabulator::signed_spectral::response_derivative,0,602,root
+Cargo.toml,src/signed_spectral.rs,144,1,168,riemann_encabulator::signed_spectral::signed_gap_budget,0,9,root
+Cargo.toml,src/solve.rs,112,1,137,riemann_encabulator::solve::prepare_linear_system,0,761,companions-discovery-native companions-solver profiles-exact-complex root
+Cargo.toml,src/solve.rs,141,5,143,LinearSystem::rank,1,12014,companions-discovery-native companions-solver profiles-exact-complex root
+Cargo.toml,src/solve.rs,220,1,260,riemann_encabulator::solve::solve_into,0,2492,companions-discovery-native companions-solver profiles-exact-complex root
+Cargo.toml,src/solve.rs,263,1,282,riemann_encabulator::solve::check_solution,0,2494,companions-discovery-native companions-solver root
+Cargo.toml,src/solve.rs,285,1,307,riemann_encabulator::solve::check_inconsistency_witness,0,902,companions-discovery-native companions-solver profiles-exact-complex root
+Cargo.toml,src/solve.rs,312,1,317,riemann_encabulator::solve::nullspace_basis_into,0,432,root
+Cargo.toml,src/solve.rs,348,1,385,riemann_encabulator::solve::check_kernel_basis,0,444,root
+Cargo.toml,src/sparse_frequency.rs,21,5,23,SparseFrequency::terms,1,38,root
+Cargo.toml,src/sparse_frequency.rs,94,1,117,riemann_encabulator::sparse_frequency::check_sparse_frequency,0,233,root
+Cargo.toml,src/sparse_frequency.rs,161,1,193,riemann_encabulator::sparse_frequency::multiply_frequencies_into,0,41,root
+Cargo.toml,src/sparse_frequency.rs,199,1,208,riemann_encabulator::sparse_frequency::find_duplicate_frequency,0,23,root
+Cargo.toml,src/spectral_bounds.rs,62,5,70,SpectralPencil::new,0,99,consumer root
+Cargo.toml,src/spectral_bounds.rs,73,5,75,SpectralPencil::order,1,1054,consumer root
+Cargo.toml,src/spectral_bounds.rs,78,5,80,SpectralPencil::form,1,4670,consumer root
+Cargo.toml,src/spectral_bounds.rs,83,5,85,SpectralPencil::metric,1,4644,consumer root
+Cargo.toml,src/spectral_bounds.rs,201,1,211,riemann_encabulator::spectral_bounds::spectral_workspace_size,0,167,consumer root
+Cargo.toml,src/spectral_bounds.rs,282,5,284,ShiftedInertia::threshold,1,1,consumer
+Cargo.toml,src/spectral_bounds.rs,287,5,289,ShiftedInertia::inertia,1,463,consumer root
+Cargo.toml,src/spectral_bounds.rs,292,5,311,ShiftedInertia::position,0,423,root
+Cargo.toml,src/spectral_bounds.rs,315,1,323,riemann_encabulator::spectral_bounds::shifted_inertia,0,763,consumer root
+Cargo.toml,src/spectral_bounds.rs,326,1,336,riemann_encabulator::spectral_bounds::check_shifted_inertia,0,2,root
+Cargo.toml,src/spectral_bounds.rs,375,1,416,riemann_encabulator::spectral_bounds::bracket_eigenvalue,0,71,root
+Cargo.toml,src/spectral_bounds.rs,424,1,511,riemann_encabulator::spectral_bounds::bracket_eigenvalues_into,0,17,root
+Cargo.toml,src/spectral_source.rs,36,1,84,riemann_encabulator::spectral_source::one_negative_level,0,7,root
+Cargo.toml,src/spectral_source.rs,235,1,243,riemann_encabulator::spectral_source::parity_gap_source,0,10,root
+Cargo.toml,src/spectral_source.rs,310,1,382,riemann_encabulator::spectral_source::centered_parity_gap_source,0,5,root
+Cargo.toml,src/spectral_source.rs,430,1,508,riemann_encabulator::spectral_source::shifted_gram_radius,0,12,root
+Cargo.toml,src/spectral_transport.rs,90,5,92,SelfAdjointOperator::operator,1,82,consumer root
+Cargo.toml,src/spectral_transport.rs,95,5,97,SelfAdjointOperator::metric,1,65,consumer root
+Cargo.toml,src/spectral_transport.rs,101,1,109,riemann_encabulator::spectral_transport::check_self_adjoint_operator,0,15,consumer root
+Cargo.toml,src/spectral_transport.rs,138,5,140,RankOneTransport::input,1,1,consumer
+Cargo.toml,src/spectral_transport.rs,143,5,145,RankOneTransport::defect_rank,0,4,consumer root
+Cargo.toml,src/spectral_transport.rs,189,1,241,riemann_encabulator::spectral_transport::check_rank_one_transport,0,13,consumer root
+Cargo.toml,src/spectral_transport.rs,247,1,276,riemann_encabulator::spectral_transport::check_complementary_transport,0,2,root
+Cargo.toml,src/spectral_transport.rs,294,5,296,SpectralInventory::levels,1,1,root
+Cargo.toml,src/spectral_transport.rs,314,1,382,riemann_encabulator::spectral_transport::check_spectral_inventory,0,8,root
+Cargo.toml,src/spectral_transport.rs,398,1,432,riemann_encabulator::spectral_transport::project_eigenspace_into,0,8,root
+Cargo.toml,src/spectral_transport.rs,439,1,468,riemann_encabulator::spectral_transport::prepare_eigenspace_projection,0,9,root
+Cargo.toml,src/spectral_transport.rs,488,5,490,TransportResidues::groups,1,6,root
+Cargo.toml,src/spectral_transport.rs,513,1,587,riemann_encabulator::spectral_transport::grouped_transport_residues_into,0,5,root
+Cargo.toml,src/spectral_transport.rs,591,1,603,riemann_encabulator::spectral_transport::evaluate_transport_residues,0,3,root
+Cargo.toml,src/spectral_transport.rs,664,1,709,riemann_encabulator::spectral_transport::check_transport_resolvent,0,7,root
+Cargo.toml,src/spectral_transport.rs,714,1,740,riemann_encabulator::spectral_transport::transport_resolvent_into,0,1,root
+Cargo.toml,src/spectral_transport.rs,744,1,759,riemann_encabulator::spectral_transport::check_below_spectrum_response,0,3,root
+Cargo.toml,src/spectral_transport.rs,773,1,804,riemann_encabulator::spectral_transport::check_transport_determinants,0,2,root
+Cargo.toml,src/spectral_transport.rs,818,1,853,riemann_encabulator::spectral_transport::normalized_affine_transfer,0,3,root
+Cargo.toml,src/structured_minors.rs,137,1,204,riemann_encabulator::structured_minors::diagonal_cauchy_binet,0,11,root
+Cargo.toml,src/structured_minors.rs,230,1,296,riemann_encabulator::structured_minors::jacobi_split_into,0,7,root
+Cargo.toml,src/survivor.rs,59,1,65,riemann_encabulator::survivor::conservation_terms,0,1405,root
+Cargo.toml,src/survivor.rs,149,1,190,riemann_encabulator::survivor::finite_transfer_budget,0,2788,root
+Cargo.toml,src/sylvester.rs,160,1,195,riemann_encabulator::sylvester::check_polynomial_separation,0,6,root
+Cargo.toml,src/sylvester.rs,201,5,216,SeparatedPencils::check_solution,0,5,root
+Cargo.toml,src/sylvester.rs,222,1,239,riemann_encabulator::sylvester::polynomial_separation_workspace_size,0,9,root
+Cargo.toml,src/sylvester.rs,250,1,333,riemann_encabulator::sylvester::polynomial_separation_into,0,6,root
+Cargo.toml,src/sylvester.rs,423,1,435,riemann_encabulator::sylvester::separation_workspace_size,0,13,root
+Cargo.toml,src/sylvester.rs,488,1,524,riemann_encabulator::sylvester::sylvester_apply_into,0,18,root
+Cargo.toml,src/sylvester.rs,530,1,554,riemann_encabulator::sylvester::sylvester_matrix_into,0,17,root
+Cargo.toml,src/sylvester.rs,558,1,608,riemann_encabulator::sylvester::check_sylvester_kernel_witness,0,13,root
+Cargo.toml,src/sylvester.rs,613,1,635,riemann_encabulator::sylvester::check_separation_certificate,0,6,root
+Cargo.toml,src/sylvester.rs,641,1,695,riemann_encabulator::sylvester::separation_certificate,0,7,root
+Cargo.toml,src/translate2.rs,64,5,66,EqualDiagonalBlock::new,1,113,root
+Cargo.toml,src/translate2.rs,70,5,80,EqualDiagonalBlock::from_matrix,0,111,root
+Cargo.toml,src/translate2.rs,86,5,93,EqualDiagonalBlock::determinant,0,111,root
+Cargo.toml,src/translate2.rs,96,5,104,EqualDiagonalBlock::inertia,0,284,root
+Cargo.toml,src/translate2.rs,107,5,109,EqualDiagonalBlock::is_psd,0,174,root
+Cargo.toml,src/translate2.rs,112,5,117,EqualDiagonalBlock::classify,0,108,root
+Cargo.toml,src/translate2.rs,120,5,123,EqualDiagonalBlock::energy,0,223,root
+Cargo.toml,src/translate2.rs,131,5,146,EqualDiagonalBlock::negative_witness,0,112,root
+Cargo.toml,src/translate2.rs,149,5,151,EqualDiagonalBlock::check_negative_witness,0,130,root
+Cargo.toml,src/transport_budget.rs,23,5,25,VerifiedTransportOperator::original,1,2,root
+Cargo.toml,src/transport_budget.rs,28,5,30,VerifiedTransportOperator::norm_upper,1,1,consumer
+Cargo.toml,src/transport_budget.rs,75,1,93,riemann_encabulator::transport_budget::verify_transport_operator,0,4,consumer root
+Cargo.toml,src/transport_budget.rs,98,1,119,riemann_encabulator::transport_budget::verify_transport_inverse,0,2,root
+Cargo.toml,src/transport_budget.rs,128,1,204,riemann_encabulator::transport_budget::verify_transport_budget,0,7,root
+Cargo.toml,src/tree.rs,43,1,45,riemann_encabulator::tree::validate,0,233400,root
+Cargo.toml,src/tree.rs,145,1,170,riemann_encabulator::tree::value,0,6893,root
+Cargo.toml,src/tree.rs,174,1,182,riemann_encabulator::tree::can_cover,0,14,root
+Cargo.toml,src/tree.rs,186,1,194,riemann_encabulator::tree::has_high_path,0,15,root
+Cargo.toml,src/tree_construct.rs,55,1,88,riemann_encabulator::tree_construct::stopping_cover_into,0,6851,root
+Cargo.toml,src/tree_construct.rs,98,1,149,riemann_encabulator::tree_construct::check_stopping_cover,0,199967,root
+Cargo.toml,src/tree_construct.rs,163,1,175,riemann_encabulator::tree_construct::high_path_into,0,6849,root
+Cargo.toml,src/tree_construct.rs,183,1,200,riemann_encabulator::tree_construct::check_high_path,0,19675,root
+Cargo.toml,src/wide.rs,72,5,76,Rational128::new,0,238403,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-finite-combinatorics profiles-multivariate profiles-validated-real root
+Cargo.toml,src/wide.rs,79,5,81,Rational128::from_i128,1,216610,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-multivariate profiles-validated-real root
+Cargo.toml,src/wide.rs,84,5,86,Rational128::numerator,1,106874,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-validated-real root
+Cargo.toml,src/wide.rs,89,5,91,Rational128::denominator,1,128552,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-validated-real root
+Cargo.toml,src/wide.rs,94,5,107,Rational128::checked_add,0,712712,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-multivariate profiles-validated-real root
+Cargo.toml,src/wide.rs,110,5,118,Rational128::checked_sub,0,209789,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-validated-real root
+Cargo.toml,src/wide.rs,121,5,129,Rational128::checked_mul,0,1053236,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-multivariate profiles-validated-real root
+Cargo.toml,src/wide.rs,132,5,137,Rational128::checked_div,0,85574,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex profiles-validated-real root
+Cargo.toml,src/wide.rs,140,5,145,Rational128::checked_neg,0,20974,companions-mcp-native companions-solver consumer profiles-exact-complex profiles-validated-real root
+Cargo.toml,src/wide.rs,148,5,152,Rational128::try_into_rational,0,3,root
+Cargo.toml,src/wide.rs,194,5,204,Rational128Matrix::new,0,19036,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/wide.rs,207,5,213,Rational128Matrix::rows,1,655168,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/wide.rs,216,5,222,Rational128Matrix::cols,1,694150,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/wide.rs,225,5,235,Rational128Matrix::get,0,516824,companions-discovery-native companions-mcp-native companions-solver consumer profiles-exact-complex root
+Cargo.toml,src/wide.rs,238,5,241,Rational128Matrix::transpose,1,3182,companions-solver root
+Cargo.toml,src/wide.rs,244,5,247,Rational128Matrix::is_symmetric,0,13865,companions-mcp-native consumer profiles-exact-complex root
+Cargo.toml,src/wide.rs,252,5,269,Rational128Matrix::quadratic,0,1749,consumer root

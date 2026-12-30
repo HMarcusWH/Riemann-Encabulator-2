@@ -34,10 +34,11 @@ python3 -B verification/run_production_preview.py
 
 ## Check the proof tools and documentation
 
-After changing a guide, run the navigation and package checks from the repository root. They check tracked Markdown paths, anchors, current-repository links and the files available in the packaged guides. Stage newly added files first so they enter the tracked inventory.
+After changing a guide, run the navigation and package checks from the repository root. They check tracked Markdown paths, anchors, current-repository links and the files available in the packaged guides. Stage new paths first so they enter the tracked inventory. When you add, remove, rename or retitle a document, regenerate the [complete document index](docs/DOCUMENT_INDEX.md) with `python3 -B verification/document_index.py --write`. Include the updated index in your change. The two README pages link directly to the index. Each listed file must be reachable in one more click.
 
 ```sh
 python3 -B verification/preview_preflight.py "$(git rev-parse HEAD)" core
+python3 -B verification/document_index.py
 python3 -B verification/check_markdown_links.py
 python3 -B verification/test_markdown_links.py
 python3 -B verification/test_docs.py

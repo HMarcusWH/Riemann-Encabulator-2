@@ -1,0 +1,46 @@
+[
+  {
+    "n": 257,
+    "source": "synthetic polynomial secant plus identity",
+    "parameters": 514,
+    "dense_entries": 66049,
+    "coordinates_checked": 257,
+    "convolution_bits": 128,
+    "max_radius": "2359915759/42535295865117307932921825928971026432",
+    "wrong_orientation_rejections": 257,
+    "rows_sha256": "1bd3a6a2c3c610a1d4a5e0d163c5c6628faad59292233b247c0cee1a6fba65bb"
+  },
+  {
+    "n": 1025,
+    "source": "synthetic polynomial secant plus identity",
+    "parameters": 2050,
+    "dense_entries": 1050625,
+    "coordinates_checked": 1025,
+    "convolution_bits": 128,
+    "max_radius": "2335716818313/170141183460469231731687303715884105728",
+    "wrong_orientation_rejections": 1025,
+    "rows_sha256": "1aad6fb7bc629bf27a88fae783aad3e06c309a126ffef57b708eaa57ff22cff4"
+  },
+  {
+    "n": 4097,
+    "source": "synthetic polynomial secant plus identity",
+    "parameters": 8194,
+    "dense_entries": 16785409,
+    "coordinates_checked": 4097,
+    "convolution_bits": 128,
+    "max_radius": "298547333672927/85070591730234615865843651857942052864",
+    "wrong_orientation_rejections": 4097,
+    "rows_sha256": "c2e269b441316a18cc11eab9e6a390bb853ecef88752f0a4648d35ce2ec18509"
+  },
+  {
+    "n": 34423,
+    "source": "synthetic polynomial secant plus identity",
+    "parameters": 68846,
+    "dense_entries": 1184942929,
+    "coordinates_checked": 34423,
+    "convolution_bits": 128,
+    "max_radius": "2971535945971751427/170141183460469231731687303715884105728",
+    "wrong_orientation_rejections": 34423,
+    "rows_sha256": "dbab6e9dab1d2dcdea9d302968cbd1c7852e7b061c56e03298ac5041a59a158c"
+  }
+]

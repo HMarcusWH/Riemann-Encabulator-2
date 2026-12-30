@@ -129,5 +129,19 @@ class LeanRegistryTest(unittest.TestCase):
             registry.build_registry(self.root)
 
 
+class PrimarySourceCoverage(unittest.TestCase):
+    def test_exact_primary_contract_pins(self):
+        actual = registry.build_registry(registry.Path(__file__).resolve().parents[1])
+        summary = registry.summarize(actual)
+        self.assertEqual(summary["primary_lean_contracts"], 23)
+        self.assertEqual(summary["contracts_with_all_primary_exact"], 23)
+        self.assertEqual(summary["contracts_with_any_primary_exact"], 23)
+        for key, row in actual["contracts"].items():
+            with self.subTest(contract=key):
+                self.assertEqual(row["primary_missing_exact"], [])
+                self.assertEqual(row["primary_sources"], sorted({a["source_id"] for a in row["lean_anchors"]
+                                                                if a["role"] == "primary"}))
+
+
 if __name__ == "__main__":
     unittest.main()

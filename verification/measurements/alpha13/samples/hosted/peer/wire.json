@@ -1,0 +1,369 @@
+{
+  "competitor": {
+    "cases": {
+      "B07-product-0": {
+        "check_ns": 18501150,
+        "proof_sha256": "bbd8df22a296bb5ac37a55b58516aba6a083ef349f436ec1d6d55af30b221fb0",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "product",
+          "energy": "0",
+          "objective_met": true,
+          "point": [
+            0,
+            7
+          ],
+          "status": "verified",
+          "within": true,
+          "z3_counterexample": "unsat",
+          "zero_products": []
+        },
+        "solve_ns": 6090412
+      },
+      "B07-product-1": {
+        "check_ns": 18640634,
+        "proof_sha256": "41e4a2b6d10d37ba99e0bcf4f0b3810fb89ae88b43523d5dd785046bb25a7979",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "product",
+          "energy": "1",
+          "objective_met": true,
+          "point": [
+            1,
+            0
+          ],
+          "status": "verified",
+          "within": true,
+          "z3_counterexample": "unsat",
+          "zero_products": []
+        },
+        "solve_ns": 6263927
+      },
+      "B07-product-2": {
+        "check_ns": 18037073,
+        "proof_sha256": "9c6d1dd212799d856e32be1419c6c3d6b2e5c8055acff9bfa4979d616f8cb171",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "product",
+          "energy": "4",
+          "objective_met": false,
+          "point": [
+            2,
+            0
+          ],
+          "status": "verified",
+          "within": false,
+          "z3_counterexample": "unsat",
+          "zero_products": []
+        },
+        "solve_ns": 6172545
+      },
+      "B07-product-3": {
+        "check_ns": 18362002,
+        "proof_sha256": "1841bd53f6c47b6d2d6a9b8878d77e837d144b94b7e50cedd45577ce1654e893",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "product",
+          "energy": "1",
+          "objective_met": true,
+          "point": [
+            1,
+            1
+          ],
+          "status": "verified",
+          "within": true,
+          "z3_counterexample": "unsat",
+          "zero_products": []
+        },
+        "solve_ns": 6373813
+      },
+      "B07-sum-0": {
+        "check_ns": 49720955,
+        "proof_sha256": "834cab82ae22dca24932e1d56b1184674f7381e5414bc4f278838dec46d5cd43",
+        "rejected": [
+          "other assembly",
+          "changed bound",
+          "unbound assignment",
+          "unauthorized carrier",
+          "nonadvancing law",
+          "sufficient only",
+          "wrong point",
+          "wrong energy",
+          "substituted comparison",
+          "reversed objective"
+        ],
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "sum",
+          "energy": "0",
+          "objective_met": true,
+          "point": [
+            0,
+            7
+          ],
+          "status": "verified",
+          "within": true,
+          "z3_counterexample": "unsat",
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "solve_ns": 82978091
+      },
+      "B07-sum-1": {
+        "check_ns": 19112548,
+        "proof_sha256": "902969340adc6fd9bf7a0a50074e1bc2e014f532f52538b3fe3c97b971de36d1",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "sum",
+          "energy": "1",
+          "objective_met": true,
+          "point": [
+            1,
+            0
+          ],
+          "status": "verified",
+          "within": true,
+          "z3_counterexample": "unsat",
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "solve_ns": 7122465
+      },
+      "B07-sum-2": {
+        "check_ns": 18975311,
+        "proof_sha256": "49dd2428cdb3bda07fe4b0d9d8fd1d3797ea0d19c2e3dadfbd445545c936ebea",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": true,
+          "assembly": "sum",
+          "energy": "4",
+          "objective_met": false,
+          "point": [
+            2,
+            0
+          ],
+          "status": "verified",
+          "within": false,
+          "z3_counterexample": "unsat",
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "solve_ns": 7171458
+      },
+      "B07-sum-3": {
+        "check_ns": 19743891,
+        "proof_sha256": "bf99bb2838fb0817eb8939ee45dd98efa202aa44facab9c7f7115be080c73611",
+        "review": {
+          "abs_a_at_most": 1,
+          "admissible": false,
+          "assembly": "sum",
+          "energy": "1",
+          "objective_met": false,
+          "point": [
+            1,
+            1
+          ],
+          "status": "verified",
+          "within": true,
+          "z3_counterexample": "unsat",
+          "zero_products": [
+            "ab"
+          ]
+        },
+        "solve_ns": 6414820
+      },
+      "B11-default": {
+        "check_ns": 13922915,
+        "proof_sha256": "e232a02a6f19265dc1e53b63405be9cf34c4e29e2d7649f34be4d79c89587d52",
+        "rejected": [
+          "change_diagonal_to_1",
+          "change_divisor_to_3",
+          "change_slope_to_4",
+          "change_offset_to_-1",
+          "change_start_to_9",
+          "change_stop_to_63",
+          "change_input_base_to_None",
+          "change_weight_base_to_16",
+          "change_problem_to_direct_sum",
+          "change_diagonal_to_True",
+          "forge_inverse",
+          "forge_gain",
+          "forge_alpha",
+          "forge_ratio",
+          "forge_upper",
+          "forge_worst_prefix",
+          "forge_refined_upper",
+          "forge_open",
+          "erase_envelope",
+          "upgrade_claim"
+        ],
+        "review": {
+          "filtered_inverse": true,
+          "start": 8,
+          "status": "bounded",
+          "stop": 64,
+          "upper": "1/72",
+          "worst_case_interval": [
+            "4074955357244034680590377751166775842660299807178127378266636149520097711508045821463179381/521481209941628438084722096232800809229175908778479680162851955034721612739414196782949728256",
+            "36674598215196313029939096927033759330591018644977426508071480545997785961834787454989939741/4693330889474655942762498866095207283062583179006317121465667595312494514654727771046547554304"
+          ]
+        },
+        "solve_ns": 219111433
+      },
+      "B11-later": {
+        "check_ns": 5472133,
+        "proof_sha256": "6cdf3462bcfc5d145bc3b561fc7de8a814aded77e8608449b08400a356c48820",
+        "review": {
+          "filtered_inverse": true,
+          "start": 9,
+          "status": "bounded",
+          "stop": 64,
+          "upper": "1/144",
+          "worst_case_interval": [
+            "2037081272950697987427102526347351822170372478667149859137330642131231641783189065490444405/521481209941628438084722096232800809229175908778479680162851955034721612739414196782949728256",
+            "18333731456556282791469619903658943146181672688378628835907730979497991334311076651235324957/4693330889474655942762498866095207283062583179006317121465667595312494514654727771046547554304"
+          ]
+        },
+        "solve_ns": 25037254
+      },
+      "B11-missing": {
+        "check_ns": 2559706,
+        "proof_sha256": "a1ac306984daf6c622d86485299371da581c6896af05659b10a26bf8cb0a13d6",
+        "review": {
+          "filtered_inverse": true,
+          "reason": "missing_envelope",
+          "status": "open"
+        },
+        "solve_ns": 6910618
+      },
+      "C06-default": {
+        "check_ns": 59682730,
+        "proof_sha256": "c7c593fa381d7e3ce2cf60d5bc33c973fc4d97e353ea29b7f56d1ae2b371d1ff",
+        "rejected": [
+          "changed source",
+          "changed onset",
+          "wrong epsilon",
+          "wrong aperture",
+          "wrong cutoff",
+          "missing parity",
+          "copied parity",
+          "stale moment",
+          "missing event",
+          "dropped extra interval",
+          "wrong sign",
+          "swapped level",
+          "dropped remainder",
+          "claim upgrade"
+        ],
+        "review": {
+          "C1": true,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "finite_joint_bound",
+          "level": 8,
+          "missing_canonical_source": false,
+          "objective_met": true,
+          "q": "969204054663/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "solve_ns": 66250137
+      },
+      "C06-left": {
+        "check_ns": 16040773,
+        "proof_sha256": "e239c73352327a7394fe33fa9e3ae34f688baff8c4d3c1c868b899f38acbde53",
+        "review": {
+          "C1": true,
+          "S5_one_plus_q": false,
+          "S5_q": true,
+          "conclusion": "open",
+          "level": 5,
+          "missing_canonical_source": false,
+          "objective_met": false,
+          "q": "695244777559/500000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "solve_ns": 9502977
+      },
+      "C06-no-hit": {
+        "check_ns": 2603278,
+        "proof_sha256": "4c7df68025b55bc87ea99935d78080d6c688cbd8abc195ed1ffc38150f10f32a",
+        "review": {
+          "conclusion": "no_admissible_level_in_range",
+          "objective_met": false,
+          "status": "verified"
+        },
+        "solve_ns": 2461722
+      },
+      "C06-right": {
+        "check_ns": 58960757,
+        "proof_sha256": "4d76ef2f38ddb90183c94738fd26e18a0eaa537fab333d0f0932de6549cfd634",
+        "review": {
+          "C1": false,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "open",
+          "level": 8,
+          "missing_canonical_source": false,
+          "objective_met": false,
+          "q": "969204054663/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": false
+        },
+        "solve_ns": 28060238
+      },
+      "C06-split": {
+        "check_ns": 2617819286,
+        "proof_sha256": "fec9c0c7c2231580242c6f2f4de01fc247b0eb064fb9e47eb32b0ad7df4b7e28",
+        "review": {
+          "C1": true,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "finite_joint_bound",
+          "level": 28,
+          "missing_canonical_source": false,
+          "objective_met": true,
+          "q": "271897180877/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "solve_ns": 2668623549
+      },
+      "C06-upgrade": {
+        "check_ns": 59225442,
+        "proof_sha256": "5034f08d5cf3d8dedc98d735997d91c6f5f3bd0a2ba5662ffc2aeeba22bfec3d",
+        "review": {
+          "C1": null,
+          "S5_one_plus_q": true,
+          "S5_q": true,
+          "conclusion": "open",
+          "level": 8,
+          "missing_canonical_source": true,
+          "objective_met": false,
+          "q": "969204054663/1000000000000",
+          "source": "synthetic",
+          "status": "verified",
+          "synthetic_C1": true
+        },
+        "solve_ns": 28102527
+      }
+    },
+    "protocol": "2025-11-25",
+    "sdk": "1.29.0",
+    "sessions": 2
+  }
+}

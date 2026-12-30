@@ -1,0 +1,89 @@
+{
+  "csv_sha256": "c4bf0f06187d09c93977398e105bd7a68fb9c68ed8c5882fd531067621519414",
+  "rows": [
+    {
+      "profile": "full",
+      "tool": "lean_recurrence",
+      "mode": "legacy",
+      "input": "example",
+      "stdio_first": "OK",
+      "http_first": "OK",
+      "http_final": "OK",
+      "same_result": "1",
+      "named_output_schema": "0",
+      "stdio_id": "256",
+      "http_id": "267",
+      "request_sha256": "efc75e62b2629bb9d0d2608525ad7566b9110bc03beae1186d9387cff4669725"
+    },
+    {
+      "profile": "full",
+      "tool": "lean_recurrence",
+      "mode": "legacy",
+      "input": "extra_field",
+      "stdio_first": "INVALID_INPUT",
+      "http_first": "INVALID_INPUT",
+      "http_final": "INVALID_INPUT",
+      "same_result": "1",
+      "named_output_schema": "0",
+      "stdio_id": "257",
+      "http_id": "268",
+      "request_sha256": "f829b65477f663f5345730a8bf4da70f1d8f72375911ad37e95372cd0e23aa23"
+    },
+    {
+      "profile": "formal",
+      "tool": "lean_recurrence",
+      "mode": "legacy",
+      "input": "example",
+      "stdio_first": "OK",
+      "http_first": "TOOL_ERROR",
+      "http_final": "OK",
+      "same_result": "1",
+      "named_output_schema": "0",
+      "stdio_id": "37",
+      "http_id": "25",
+      "request_sha256": "efc75e62b2629bb9d0d2608525ad7566b9110bc03beae1186d9387cff4669725"
+    },
+    {
+      "profile": "formal",
+      "tool": "lean_recurrence",
+      "mode": "legacy",
+      "input": "extra_field",
+      "stdio_first": "INVALID_INPUT",
+      "http_first": "INVALID_INPUT",
+      "http_final": "INVALID_INPUT",
+      "same_result": "1",
+      "named_output_schema": "0",
+      "stdio_id": "38",
+      "http_id": "26",
+      "request_sha256": "f829b65477f663f5345730a8bf4da70f1d8f72375911ad37e95372cd0e23aa23"
+    },
+    {
+      "profile": "full",
+      "tool": "lean_recurrence",
+      "mode": "modern",
+      "input": "example",
+      "stdio_first": "OK",
+      "http_first": "OK",
+      "http_final": "OK",
+      "same_result": "1",
+      "named_output_schema": "0",
+      "stdio_id": "172",
+      "http_id": "719",
+      "request_sha256": "efc75e62b2629bb9d0d2608525ad7566b9110bc03beae1186d9387cff4669725"
+    },
+    {
+      "profile": "formal",
+      "tool": "lean_recurrence",
+      "mode": "modern",
+      "input": "example",
+      "stdio_first": "OK",
+      "http_first": "OK",
+      "http_final": "OK",
+      "same_result": "1",
+      "named_output_schema": "0",
+      "stdio_id": "26",
+      "http_id": "625",
+      "request_sha256": "efc75e62b2629bb9d0d2608525ad7566b9110bc03beae1186d9387cff4669725"
+    }
+  ]
+}

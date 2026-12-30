@@ -48,7 +48,7 @@ def instance(nxt, weights, cycles, clauses, product=False, block=False):
 
 def run(compiler, work):
     for name in weighted.MODULES:
-        schur.audit(compiler, work, name, (LEAN / f"{name}.lean").read_text())
+        schur.audit(compiler, work, name, (LEAN / f"{name}.lean").read_text(encoding="utf-8"))
     # Two distinct cycles and a transient branch colliding at state 1.
     graph = ([1, 0, 3, 4, 2, 1], list("abcdef"), [[0, 1], [2, 3, 4]])
     clauses = [clause("a", "b"), clause("c", "d", "e")]

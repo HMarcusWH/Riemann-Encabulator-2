@@ -1,0 +1,27 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "spectral.flow",
+  "op": "inertia",
+  "parameter": "0",
+  "subspace": "full",
+  "path": [
+    [
+      [
+        "-1",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "2"
+      ]
+    ]
+  ],
+  "metric": "identity"
+}

@@ -191,7 +191,7 @@ assert(verifySunflower(family,hits[0]));
 assert(!verifySunflower(family,{...hits[0],source:'different'}));
 ```
 
-The [restriction check](restricted-pairs.mjs) requires matching labels, a complete rational kernel basis and agreement with the rank increment of the stacked maps. The paired-pivot formula is separate. Its local contact and derivative assumptions are supplied. It checks prime, range, ordering and non-overlap and applies the upper weight reciprocal to the prime power. The returned conditional calculation by itself proves no arithmetic supplier. `threeFullShift` checks the prime exponents of two consecutive positive integers below the configured bound.
+The [restriction check](restricted-pairs.mjs) requires matching labels, a complete rational kernel basis and agreement with the rank increment of the stacked maps. The paired-pivot formula is separate. Its local contact and derivative assumptions are supplied. It checks prime, range, ordering and non-overlap and applies the upper weight reciprocal to the prime power. The returned conditional calculation by itself proves no arithmetic supplier. `threeFullShift` checks the prime exponents of two consecutive positive integers below the configured bound. It serves as a finite negative control. Among the 3,720 admissible first values below one billion, none has a 3-full successor. This check gives no information beyond that bound.
 
 The [sunflower checker](sunflower.mjs) accepts up to sixteen distinct sorted sets of up to 64 natural numbers each. Witnesses select increasing source indices, have the requested petal count, and require nonempty, disjoint residuals outside the exact common intersection. Set `uniform` to require equal cardinalities. This is a finite search and checker.
 

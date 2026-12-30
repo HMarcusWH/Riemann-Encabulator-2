@@ -1,0 +1,6860 @@
+{
+  "budget": {
+    "count": 32,
+    "degree_cap": 16,
+    "fit_budget": 32
+  },
+  "comparison": {
+    "both": 50,
+    "both_open": 0,
+    "direct_only": 0,
+    "planner_only": 0
+  },
+  "pairs": [
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "50",
+              "-46",
+              "-5",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 52039900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "50",
+          "-46",
+          "-5",
+          "1"
+        ],
+        "total_with_replay_ns": 97163400,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 14,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "50",
+              "-46",
+              "-5",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 82292600,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "50",
+          "-46",
+          "-5",
+          "1"
+        ],
+        "total_with_replay_ns": 128942000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 14,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "target": "1374789a3cfdb80ccfd38f46"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 13,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "0",
+              "-29",
+              "0",
+              "126",
+              "0",
+              "-181",
+              "0",
+              "90",
+              "0",
+              "-17",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 45835900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "-29",
+          "0",
+          "126",
+          "0",
+          "-181",
+          "0",
+          "90",
+          "0",
+          "-17",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 100377500,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 19,
+          "reserved_direct": 13,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 13,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 13,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "0",
+              "-29",
+              "0",
+              "126",
+              "0",
+              "-181",
+              "0",
+              "90",
+              "0",
+              "-17",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 66183100,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "-29",
+          "0",
+          "126",
+          "0",
+          "-181",
+          "0",
+          "90",
+          "0",
+          "-17",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 126123100,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 19,
+          "reserved_direct": 13,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 13,
+          "target_checks": 2
+        }
+      },
+      "target": "321ecc64d12fee82fbb44f5e"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "15",
+              "-105",
+              "455",
+              "-1365",
+              "3003",
+              "-5005",
+              "6435",
+              "-6435",
+              "5005",
+              "-3003",
+              "1365",
+              "-455",
+              "105",
+              "-15",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 40915600,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "15",
+          "-105",
+          "455",
+          "-1365",
+          "3003",
+          "-5005",
+          "6435",
+          "-6435",
+          "5005",
+          "-3003",
+          "1365",
+          "-455",
+          "105",
+          "-15",
+          "1"
+        ],
+        "total_with_replay_ns": 91877400,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "15",
+              "-105",
+              "455",
+              "-1365",
+              "3003",
+              "-5005",
+              "6435",
+              "-6435",
+              "5005",
+              "-3003",
+              "1365",
+              "-455",
+              "105",
+              "-15",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 79995400,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "15",
+          "-105",
+          "455",
+          "-1365",
+          "3003",
+          "-5005",
+          "6435",
+          "-6435",
+          "5005",
+          "-3003",
+          "1365",
+          "-455",
+          "105",
+          "-15",
+          "1"
+        ],
+        "total_with_replay_ns": 145490800,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "target": "4d3615c508f42288ac57a69f"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "80",
+              "0",
+              "-156",
+              "0",
+              "93",
+              "0",
+              "-18",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 10,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 49872900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "80",
+          "0",
+          "-156",
+          "0",
+          "93",
+          "0",
+          "-18",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 100860500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 22,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 10,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "80",
+              "0",
+              "-156",
+              "0",
+              "93",
+              "0",
+              "-18",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 10,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "degree": 10,
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "lower_degree_dependence"
+        },
+        "search_and_check_ns": 95267200,
+        "selection": "lower_degree_dependence",
+        "status": "verified",
+        "taps": [
+          "0",
+          "80",
+          "0",
+          "-156",
+          "0",
+          "93",
+          "0",
+          "-18",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 149514000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 22,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 10,
+          "target_checks": 1
+        }
+      },
+      "target": "66b3b9e3e81533c3bde0d30a"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 64989400,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 124670300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 89476400,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 145671800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "target": "42a2e127f3648e502f7a23c7"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "16",
+              "0",
+              "-10",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 53750200,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "16",
+          "0",
+          "-10",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 104040700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 10,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "16",
+              "0",
+              "-10",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 87630600,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "0",
+          "16",
+          "0",
+          "-10",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 137553400,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 10,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "target": "0857bb7a45588fc7455b8e61"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "-645120",
+              "836352",
+              "-420224",
+              "108304",
+              "-15680",
+              "1288",
+              "-56",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 9,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 55384500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "-645120",
+          "836352",
+          "-420224",
+          "108304",
+          "-15680",
+          "1288",
+          "-56",
+          "1"
+        ],
+        "total_with_replay_ns": 109699700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 23,
+          "reserved_direct": 9,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 9,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "-645120",
+              "836352",
+              "-420224",
+              "108304",
+              "-15680",
+              "1288",
+              "-56",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 9,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 77731300,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "0",
+          "-645120",
+          "836352",
+          "-420224",
+          "108304",
+          "-15680",
+          "1288",
+          "-56",
+          "1"
+        ],
+        "total_with_replay_ns": 123076000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 23,
+          "reserved_direct": 9,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 9,
+          "target_checks": 1
+        }
+      },
+      "target": "34bef48c458d155034a90e58"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-16",
+              "0",
+              "-8",
+              "0",
+              "-4",
+              "0",
+              "-2",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 11,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 56670200,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-16",
+          "0",
+          "-8",
+          "0",
+          "-4",
+          "0",
+          "-2",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 108856700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 21,
+          "reserved_direct": 11,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 11,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-16",
+              "0",
+              "-8",
+              "0",
+              "-4",
+              "0",
+              "-2",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 11,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 91676100,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-16",
+          "0",
+          "-8",
+          "0",
+          "-4",
+          "0",
+          "-2",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 160712800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 21,
+          "reserved_direct": 11,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 11,
+          "target_checks": 1
+        }
+      },
+      "target": "a67283d436f9c9df56a230ba"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "0",
+              "-42849873690624000",
+              "71092846618214400",
+              "-50510377899786240",
+              "20713454402863104",
+              "-5543553731788800",
+              "1033904237649920",
+              "-139675243868160",
+              "13985569165568",
+              "-1050576384000",
+              "59398127360",
+              "-2513871360",
+              "78393952",
+              "-1747200",
+              "26320",
+              "-240",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 25115700,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "-42849873690624000",
+          "71092846618214400",
+          "-50510377899786240",
+          "20713454402863104",
+          "-5543553731788800",
+          "1033904237649920",
+          "-139675243868160",
+          "13985569165568",
+          "-1050576384000",
+          "59398127360",
+          "-2513871360",
+          "78393952",
+          "-1747200",
+          "26320",
+          "-240",
+          "1"
+        ],
+        "total_with_replay_ns": 75830800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "0",
+              "-42849873690624000",
+              "71092846618214400",
+              "-50510377899786240",
+              "20713454402863104",
+              "-5543553731788800",
+              "1033904237649920",
+              "-139675243868160",
+              "13985569165568",
+              "-1050576384000",
+              "59398127360",
+              "-2513871360",
+              "78393952",
+              "-1747200",
+              "26320",
+              "-240",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 69212700,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "0",
+          "-42849873690624000",
+          "71092846618214400",
+          "-50510377899786240",
+          "20713454402863104",
+          "-5543553731788800",
+          "1033904237649920",
+          "-139675243868160",
+          "13985569165568",
+          "-1050576384000",
+          "59398127360",
+          "-2513871360",
+          "78393952",
+          "-1747200",
+          "26320",
+          "-240",
+          "1"
+        ],
+        "total_with_replay_ns": 124176000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "bbb20608ab8867cd36a74b02"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "17",
+              "-15",
+              "-3",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 49020600,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "17",
+          "-15",
+          "-3",
+          "1"
+        ],
+        "total_with_replay_ns": 101848300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "17",
+              "-15",
+              "-3",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 75958800,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "17",
+          "-15",
+          "-3",
+          "1"
+        ],
+        "total_with_replay_ns": 132536500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "target": "d2da673ca42c8f20d378e34e"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 13,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 56922100,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 115539300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 19,
+          "reserved_direct": 13,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 13,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 13,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 85864500,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 133564000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 19,
+          "reserved_direct": 13,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 13,
+          "target_checks": 1
+        }
+      },
+      "target": "59eb3adc533f75def2e41821"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "-1728",
+              "624",
+              "-52",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 14710400,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1728",
+          "624",
+          "-52",
+          "1"
+        ],
+        "total_with_replay_ns": 70720800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "-1728",
+              "624",
+              "-52",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "degree": 6,
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "lower_degree_dependence"
+        },
+        "search_and_check_ns": 43554800,
+        "selection": "lower_degree_dependence",
+        "status": "verified",
+        "taps": [
+          "-1728",
+          "624",
+          "-52",
+          "1"
+        ],
+        "total_with_replay_ns": 99164600,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "458495d81388f9ede2490cd4"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "1",
+              "0",
+              "-1",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 5,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 46689200,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "1",
+          "0",
+          "-1",
+          "1"
+        ],
+        "total_with_replay_ns": 97161800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 27,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 5,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "1",
+              "0",
+              "-1",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 5,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 68180300,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "1",
+          "0",
+          "-1",
+          "1"
+        ],
+        "total_with_replay_ns": 118495800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 27,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 5,
+          "target_checks": 1
+        }
+      },
+      "target": "7afb1ce08acd30c1cc902fa5"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "5184",
+              "-3240",
+              "630",
+              "-45",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 4275700,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "5184",
+          "-3240",
+          "630",
+          "-45",
+          "1"
+        ],
+        "total_with_replay_ns": 52383000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 10,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "5184",
+              "-3240",
+              "630",
+              "-45",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 26285600,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "5184",
+          "-3240",
+          "630",
+          "-45",
+          "1"
+        ],
+        "total_with_replay_ns": 66243900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 10,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "33a2a565ae5787c33beeb7e8"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "5",
+              "-10",
+              "10",
+              "-5",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 46745400,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "5",
+          "-10",
+          "10",
+          "-5",
+          "1"
+        ],
+        "total_with_replay_ns": 91857900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "5",
+              "-10",
+              "10",
+              "-5",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 72461500,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "5",
+          "-10",
+          "10",
+          "-5",
+          "1"
+        ],
+        "total_with_replay_ns": 119526900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "target": "ee62a0ae78cd2d8a1eb7f623"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 47104000,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 102625400,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0",
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 71932600,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 117889600,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 2
+        }
+      },
+      "target": "d1f7dc91c96c50b715e5c1be"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 15,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 44521600,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 106108000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 17,
+          "reserved_direct": 15,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 15,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "support",
+            "systems": 1,
+            "target_checks": 1
+          }
+        ],
+        "route": "support",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 14,
+          "status": "candidate"
+        },
+        "search_and_check_ns": 48941600,
+        "selection": "compatible_support",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 93282700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 31,
+          "reserved_direct": 15,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 1,
+          "target_checks": 1
+        }
+      },
+      "target": "4439d495135cd7110e23d0fb"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 15,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 53576000,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 93084100,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 17,
+          "reserved_direct": 15,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 15,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "support",
+            "systems": 1,
+            "target_checks": 1
+          }
+        ],
+        "route": "support",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 14,
+          "status": "candidate"
+        },
+        "search_and_check_ns": 51139700,
+        "selection": "compatible_support",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 97215000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 31,
+          "reserved_direct": 15,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 1,
+          "target_checks": 1
+        }
+      },
+      "target": "18ae1d90ccd025d81895b8be"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "0",
+              "-6",
+              "0",
+              "107",
+              "0",
+              "-554",
+              "0",
+              "875",
+              "0",
+              "-570",
+              "0",
+              "169",
+              "0",
+              "-22",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 41818200,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "-6",
+          "0",
+          "107",
+          "0",
+          "-554",
+          "0",
+          "875",
+          "0",
+          "-570",
+          "0",
+          "169",
+          "0",
+          "-22",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 93172800,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "0",
+              "-6",
+              "0",
+              "107",
+              "0",
+              "-554",
+              "0",
+              "875",
+              "0",
+              "-570",
+              "0",
+              "169",
+              "0",
+              "-22",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 74578200,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "0",
+          "-6",
+          "0",
+          "107",
+          "0",
+          "-554",
+          "0",
+          "875",
+          "0",
+          "-570",
+          "0",
+          "169",
+          "0",
+          "-22",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 127356300,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "target": "19843b2b7a716ee984691eff"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "3",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 46507500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "3",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 103227200,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "3",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 76321600,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "3",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 123395900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "target": "10cd849f78044487b58e5945"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-16",
+              "0",
+              "-4",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 7,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 54331600,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-16",
+          "0",
+          "-4",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 97679700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 25,
+          "reserved_direct": 7,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 7,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-16",
+              "0",
+              "-4",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 7,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 64375500,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-16",
+          "0",
+          "-4",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 111508700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 25,
+          "reserved_direct": 7,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 7,
+          "target_checks": 1
+        }
+      },
+      "target": "0f89453852c5012d69ebfade"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-3",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 5,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 49099500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-3",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 96363800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 27,
+          "reserved_direct": 5,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 5,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-3",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 5,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 78873600,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-3",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 132589200,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 27,
+          "reserved_direct": 5,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 5,
+          "target_checks": 1
+        }
+      },
+      "target": "5fa4c5dc63f7bc21e2de7c47"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 9,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "-8",
+              "28",
+              "-56",
+              "70",
+              "-56",
+              "28",
+              "-8",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 28148700,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "-8",
+          "28",
+          "-56",
+          "70",
+          "-56",
+          "28",
+          "-8",
+          "1"
+        ],
+        "total_with_replay_ns": 65586900,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 23,
+          "reserved_direct": 9,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 9,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 9,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "-8",
+              "28",
+              "-56",
+              "70",
+              "-56",
+              "28",
+              "-8",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 54718600,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "1",
+          "-8",
+          "28",
+          "-56",
+          "70",
+          "-56",
+          "28",
+          "-8",
+          "1"
+        ],
+        "total_with_replay_ns": 111279100,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 23,
+          "reserved_direct": 9,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 9,
+          "target_checks": 2
+        }
+      },
+      "target": "2eb00e10435bd61971ccc120"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-255",
+              "-8",
+              "28",
+              "-56",
+              "70",
+              "-56",
+              "28",
+              "-8",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 9,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 46726500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-255",
+          "-8",
+          "28",
+          "-56",
+          "70",
+          "-56",
+          "28",
+          "-8",
+          "1"
+        ],
+        "total_with_replay_ns": 115779200,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 23,
+          "reserved_direct": 9,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 9,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-255",
+              "-8",
+              "28",
+              "-56",
+              "70",
+              "-56",
+              "28",
+              "-8",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 9,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 76595000,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-255",
+          "-8",
+          "28",
+          "-56",
+          "70",
+          "-56",
+          "28",
+          "-8",
+          "1"
+        ],
+        "total_with_replay_ns": 115827000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 23,
+          "reserved_direct": 9,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 9,
+          "target_checks": 1
+        }
+      },
+      "target": "8e4f0066236ba682a64dc4c2"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "279",
+              "-894",
+              "1008",
+              "173",
+              "-2330",
+              "4201",
+              "-4676",
+              "3762",
+              "-2303",
+              "1080",
+              "-377",
+              "92",
+              "-14",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 42114500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "279",
+          "-894",
+          "1008",
+          "173",
+          "-2330",
+          "4201",
+          "-4676",
+          "3762",
+          "-2303",
+          "1080",
+          "-377",
+          "92",
+          "-14",
+          "1"
+        ],
+        "total_with_replay_ns": 92629000,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "279",
+              "-894",
+              "1008",
+              "173",
+              "-2330",
+              "4201",
+              "-4676",
+              "3762",
+              "-2303",
+              "1080",
+              "-377",
+              "92",
+              "-14",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 65431200,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "279",
+          "-894",
+          "1008",
+          "173",
+          "-2330",
+          "4201",
+          "-4676",
+          "3762",
+          "-2303",
+          "1080",
+          "-377",
+          "92",
+          "-14",
+          "1"
+        ],
+        "total_with_replay_ns": 112292600,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "target": "938ff535505a1a7db4e26da2"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 14,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-159",
+              "494",
+              "-858",
+              "1404",
+              "-2093",
+              "2470",
+              "-2353",
+              "1911",
+              "-1313",
+              "715",
+              "-286",
+              "78",
+              "-13",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 32238300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-159",
+          "494",
+          "-858",
+          "1404",
+          "-2093",
+          "2470",
+          "-2353",
+          "1911",
+          "-1313",
+          "715",
+          "-286",
+          "78",
+          "-13",
+          "1"
+        ],
+        "total_with_replay_ns": 79866300,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 18,
+          "reserved_direct": 14,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 14,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 14,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-159",
+              "494",
+              "-858",
+              "1404",
+              "-2093",
+              "2470",
+              "-2353",
+              "1911",
+              "-1313",
+              "715",
+              "-286",
+              "78",
+              "-13",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 47079200,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-159",
+          "494",
+          "-858",
+          "1404",
+          "-2093",
+          "2470",
+          "-2353",
+          "1911",
+          "-1313",
+          "715",
+          "-286",
+          "78",
+          "-13",
+          "1"
+        ],
+        "total_with_replay_ns": 84052900,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 18,
+          "reserved_direct": 14,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 14,
+          "target_checks": 2
+        }
+      },
+      "target": "2bcdaa50206e6d1c467e3fdf"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "1",
+              "-1",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 8,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 41894300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "1",
+          "-1",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 80240400,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 24,
+          "reserved_direct": 8,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 8,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "1",
+              "-1",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 8,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 64031500,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "1",
+          "-1",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 111046300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 24,
+          "reserved_direct": 8,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 8,
+          "target_checks": 1
+        }
+      },
+      "target": "19bf40dd951d269e55e0d8b6"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "0",
+              "1961990553600",
+              "-3044235018240",
+              "1977916981248",
+              "-723975622656",
+              "168244950016",
+              "-26376979200",
+              "2879374784",
+              "-221652288",
+              "11991408",
+              "-446160",
+              "10868",
+              "-156",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 9942900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "1961990553600",
+          "-3044235018240",
+          "1977916981248",
+          "-723975622656",
+          "168244950016",
+          "-26376979200",
+          "2879374784",
+          "-221652288",
+          "11991408",
+          "-446160",
+          "10868",
+          "-156",
+          "1"
+        ],
+        "total_with_replay_ns": 73134700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 14,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "0",
+              "1961990553600",
+              "-3044235018240",
+              "1977916981248",
+              "-723975622656",
+              "168244950016",
+              "-26376979200",
+              "2879374784",
+              "-221652288",
+              "11991408",
+              "-446160",
+              "10868",
+              "-156",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 45669400,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "0",
+          "1961990553600",
+          "-3044235018240",
+          "1977916981248",
+          "-723975622656",
+          "168244950016",
+          "-26376979200",
+          "2879374784",
+          "-221652288",
+          "11991408",
+          "-446160",
+          "10868",
+          "-156",
+          "1"
+        ],
+        "total_with_replay_ns": 85954900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 14,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "28473696a73c94c0f217bc13"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "20736",
+              "-9360",
+              "1288",
+              "-65",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 9462100,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "20736",
+          "-9360",
+          "1288",
+          "-65",
+          "1"
+        ],
+        "total_with_replay_ns": 53688700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "20736",
+              "-9360",
+              "1288",
+              "-65",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "degree": 8,
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "lower_degree_dependence"
+        },
+        "search_and_check_ns": 26299000,
+        "selection": "lower_degree_dependence",
+        "status": "verified",
+        "taps": [
+          "20736",
+          "-9360",
+          "1288",
+          "-65",
+          "1"
+        ],
+        "total_with_replay_ns": 70318100,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "0892d22a8b3b3e7fc2f7245b"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "153",
+              "-657",
+              "1336",
+              "-1476",
+              "741",
+              "271",
+              "-960",
+              "1176",
+              "-993",
+              "609",
+              "-264",
+              "76",
+              "-13",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 36186900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "153",
+          "-657",
+          "1336",
+          "-1476",
+          "741",
+          "271",
+          "-960",
+          "1176",
+          "-993",
+          "609",
+          "-264",
+          "76",
+          "-13",
+          "1"
+        ],
+        "total_with_replay_ns": 91900600,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "153",
+              "-657",
+              "1336",
+              "-1476",
+              "741",
+              "271",
+              "-960",
+              "1176",
+              "-993",
+              "609",
+              "-264",
+              "76",
+              "-13",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 67606200,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "153",
+          "-657",
+          "1336",
+          "-1476",
+          "741",
+          "271",
+          "-960",
+          "1176",
+          "-993",
+          "609",
+          "-264",
+          "76",
+          "-13",
+          "1"
+        ],
+        "total_with_replay_ns": 113871300,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 2
+        }
+      },
+      "target": "0c55fcfbf6bb35276226df5f"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "5184",
+              "-2880",
+              "540",
+              "-40",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 2797000,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "5184",
+          "-2880",
+          "540",
+          "-40",
+          "1"
+        ],
+        "total_with_replay_ns": 54676500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 5,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "5184",
+              "-2880",
+              "540",
+              "-40",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 22251300,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "5184",
+          "-2880",
+          "540",
+          "-40",
+          "1"
+        ],
+        "total_with_replay_ns": 61183900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 5,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "2e9d11f607c9e1b95e90f90a"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "59",
+              "-57",
+              "-3",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 45738300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "59",
+          "-57",
+          "-3",
+          "1"
+        ],
+        "total_with_replay_ns": 91593400,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 16,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "59",
+              "-57",
+              "-3",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "degree": 6,
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "lower_degree_dependence"
+        },
+        "search_and_check_ns": 76012000,
+        "selection": "lower_degree_dependence",
+        "status": "verified",
+        "taps": [
+          "59",
+          "-57",
+          "-3",
+          "1"
+        ],
+        "total_with_replay_ns": 153069300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 16,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "target": "efa530e3a5ce37be4422b13d"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 7,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 38043200,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 70656900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 25,
+          "reserved_direct": 7,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 7,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 7,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 74763100,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 142402900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 25,
+          "reserved_direct": 7,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 7,
+          "target_checks": 1
+        }
+      },
+      "target": "594981e816a4e35bd4e062fc"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "1",
+              "-1",
+              "1",
+              "-1",
+              "1",
+              "0",
+              "-1",
+              "1",
+              "-1",
+              "1",
+              "-1",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 13,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 49177900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "0",
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "-1",
+          "1"
+        ],
+        "total_with_replay_ns": 94296100,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 19,
+          "reserved_direct": 14,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 13,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "1",
+              "-1",
+              "1",
+              "-1",
+              "1",
+              "0",
+              "-1",
+              "1",
+              "-1",
+              "1",
+              "-1",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 13,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 83110900,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "0",
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "-1",
+          "1"
+        ],
+        "total_with_replay_ns": 138857900,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 19,
+          "reserved_direct": 14,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 13,
+          "target_checks": 1
+        }
+      },
+      "target": "62805ec58af2e7664ad13086"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 34863100,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 84877700,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 71730700,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 119596600,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "target": "713e3b2d378f70dfa0c7db1a"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 46345500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 114270200,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 16,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 72478100,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 125583000,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 16,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 16,
+          "target_checks": 2
+        }
+      },
+      "target": "9458451f005cf9a86db5cfa5"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-128",
+              "0",
+              "-64",
+              "0",
+              "-32",
+              "0",
+              "-16",
+              "0",
+              "-8",
+              "0",
+              "-4",
+              "0",
+              "-2",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 50415800,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-128",
+          "0",
+          "-64",
+          "0",
+          "-32",
+          "0",
+          "-16",
+          "0",
+          "-8",
+          "0",
+          "-4",
+          "0",
+          "-2",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 96331500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-128",
+              "0",
+              "-64",
+              "0",
+              "-32",
+              "0",
+              "-16",
+              "0",
+              "-8",
+              "0",
+              "-4",
+              "0",
+              "-2",
+              "0",
+              "-1",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 81086900,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-128",
+          "0",
+          "-64",
+          "0",
+          "-32",
+          "0",
+          "-16",
+          "0",
+          "-8",
+          "0",
+          "-4",
+          "0",
+          "-2",
+          "0",
+          "-1",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 137507600,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "target": "e96ffa13bb60926cd664e823"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 5,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 58540300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 113504000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 27,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 5,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 5,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "degree": 4,
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "lower_degree_dependence"
+        },
+        "search_and_check_ns": 83683100,
+        "selection": "lower_degree_dependence",
+        "status": "verified",
+        "taps": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 127789500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 27,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 5,
+          "target_checks": 1
+        }
+      },
+      "target": "a2244c03734393d9c6d27434"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "1",
+              "-6",
+              "-6",
+              "1",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 40737900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "1",
+          "-6",
+          "-6",
+          "1",
+          "1"
+        ],
+        "total_with_replay_ns": 91924300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 7,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "1",
+              "1",
+              "-6",
+              "-6",
+              "1",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 80728300,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "1",
+          "1",
+          "-6",
+          "-6",
+          "1",
+          "1"
+        ],
+        "total_with_replay_ns": 130616200,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 7,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "target": "8a83452b30a9c0eba5c61002"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-5",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 50784900,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 103660000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-5",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 80154300,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 136115000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "target": "3aeef0bc13d14e62bbd4ac27"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 53145300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 106031300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 69746500,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 122074500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "target": "8b853c9f9336ed8e33f38d80"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 56256800,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 104443700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "2",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 79596900,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "total_with_replay_ns": 143391200,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 1
+        }
+      },
+      "target": "27af1bbbdb827633b390af8e"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "384",
+              "-400",
+              "140",
+              "-20",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 46266300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "384",
+          "-400",
+          "140",
+          "-20",
+          "1"
+        ],
+        "total_with_replay_ns": 92577700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "0",
+              "384",
+              "-400",
+              "140",
+              "-20",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 69446000,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "0",
+          "384",
+          "-400",
+          "140",
+          "-20",
+          "1"
+        ],
+        "total_with_replay_ns": 120390200,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "target": "26a120e6382772a9e4adb2c9"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "44",
+              "-39",
+              "-6",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 68041500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "44",
+          "-39",
+          "-6",
+          "1"
+        ],
+        "total_with_replay_ns": 120433000,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "44",
+              "-39",
+              "-6",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": {
+          "degree": 6,
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "lower_degree_dependence"
+        },
+        "search_and_check_ns": 93133300,
+        "selection": "lower_degree_dependence",
+        "status": "verified",
+        "taps": [
+          "44",
+          "-39",
+          "-6",
+          "1"
+        ],
+        "total_with_replay_ns": 146764400,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 17,
+          "samples_requested": 32,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "target": "04306dec39a72806eb739e6b"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "-16",
+              "120",
+              "-560",
+              "1820",
+              "-4368",
+              "8008",
+              "-11440",
+              "12870",
+              "-11440",
+              "8008",
+              "-4368",
+              "1820",
+              "-560",
+              "120",
+              "-16",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 64192100,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "1",
+          "-16",
+          "120",
+          "-560",
+          "1820",
+          "-4368",
+          "8008",
+          "-11440",
+          "12870",
+          "-11440",
+          "8008",
+          "-4368",
+          "1820",
+          "-560",
+          "120",
+          "-16",
+          "1"
+        ],
+        "total_with_replay_ns": 123214700,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 17,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 17,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "1",
+              "-16",
+              "120",
+              "-560",
+              "1820",
+              "-4368",
+              "8008",
+              "-11440",
+              "12870",
+              "-11440",
+              "8008",
+              "-4368",
+              "1820",
+              "-560",
+              "120",
+              "-16",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 16,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 89848300,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "1",
+          "-16",
+          "120",
+          "-560",
+          "1820",
+          "-4368",
+          "8008",
+          "-11440",
+          "12870",
+          "-11440",
+          "8008",
+          "-4368",
+          "1820",
+          "-560",
+          "120",
+          "-16",
+          "1"
+        ],
+        "total_with_replay_ns": 169279300,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 15,
+          "reserved_direct": 17,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 17,
+          "target_checks": 2
+        }
+      },
+      "target": "042d195bc7ae28a1c5458cea"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 14,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "13",
+              "-78",
+              "286",
+              "-715",
+              "1287",
+              "-1716",
+              "1716",
+              "-1287",
+              "715",
+              "-286",
+              "78",
+              "-13",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 50275300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "13",
+          "-78",
+          "286",
+          "-715",
+          "1287",
+          "-1716",
+          "1716",
+          "-1287",
+          "715",
+          "-286",
+          "78",
+          "-13",
+          "1"
+        ],
+        "total_with_replay_ns": 107044700,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 18,
+          "reserved_direct": 14,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 14,
+          "target_checks": 2
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": false,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 14,
+            "target_checks": 1
+          },
+          {
+            "candidate": [
+              "-1",
+              "13",
+              "-78",
+              "286",
+              "-715",
+              "1287",
+              "-1716",
+              "1716",
+              "-1287",
+              "715",
+              "-286",
+              "78",
+              "-13",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 69387300,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-1",
+          "13",
+          "-78",
+          "286",
+          "-715",
+          "1287",
+          "-1716",
+          "1716",
+          "-1287",
+          "715",
+          "-286",
+          "78",
+          "-13",
+          "1"
+        ],
+        "total_with_replay_ns": 115660400,
+        "work": {
+          "counts_exact": false,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 18,
+          "reserved_direct": 14,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 14,
+          "target_checks": 2
+        }
+      },
+      "target": "04de1e7c99158f35633bcf3b"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "9216",
+              "-4608",
+              "752",
+              "-48",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 5592800,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "9216",
+          "-4608",
+          "752",
+          "-48",
+          "1"
+        ],
+        "total_with_replay_ns": 48227500,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 9,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "9216",
+              "-4608",
+              "752",
+              "-48",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 24829800,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "9216",
+          "-4608",
+          "752",
+          "-48",
+          "1"
+        ],
+        "total_with_replay_ns": 71348800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 9,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "6de27d80cf6eefd2a71d87cb"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "23",
+              "-18",
+              "-6",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 53210700,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "23",
+          "-18",
+          "-6",
+          "1"
+        ],
+        "total_with_replay_ns": 111468400,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 9,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "23",
+              "-18",
+              "-6",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 4,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 77210700,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "23",
+          "-18",
+          "-6",
+          "1"
+        ],
+        "total_with_replay_ns": 121510600,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 28,
+          "reserved_direct": 9,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 4,
+          "target_checks": 1
+        }
+      },
+      "target": "e31ef21e8aa73479a363162d"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "candidate": [
+              "-3",
+              "10",
+              "-15",
+              "10",
+              "-5",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 54502500,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "-3",
+          "10",
+          "-15",
+          "10",
+          "-5",
+          "1"
+        ],
+        "total_with_replay_ns": 107948800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "candidate": [
+              "-3",
+              "10",
+              "-15",
+              "10",
+              "-5",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "route": "hankel",
+            "systems": 6,
+            "target_checks": 1
+          }
+        ],
+        "route": "hankel",
+        "screen": null,
+        "search_and_check_ns": 90959700,
+        "selection": "degree_exceeds_target_or_dimension",
+        "status": "verified",
+        "taps": [
+          "-3",
+          "10",
+          "-15",
+          "10",
+          "-5",
+          "1"
+        ],
+        "total_with_replay_ns": 149394700,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 0,
+          "remaining": 26,
+          "reserved_direct": 6,
+          "samples_requested": 32,
+          "screen_terms": 0,
+          "source_checks": 1,
+          "support_screens": 0,
+          "systems": 6,
+          "target_checks": 1
+        }
+      },
+      "target": "57865335356ad9d7929c092d"
+    },
+    {
+      "direct": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "0",
+              "1428329123020800",
+              "-2322150583173120",
+              "1606274243887104",
+              "-636906005299200",
+              "163554924216320",
+              "-29011643781120",
+              "3688786669568",
+              "-343226083200",
+              "23578343360",
+              "-1193992800",
+              "43995952",
+              "-1146600",
+              "20020",
+              "-210",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": null,
+        "search_and_check_ns": 34911300,
+        "selection": "direct_only",
+        "status": "verified",
+        "taps": [
+          "0",
+          "1428329123020800",
+          "-2322150583173120",
+          "1606274243887104",
+          "-636906005299200",
+          "163554924216320",
+          "-29011643781120",
+          "3688786669568",
+          "-343226083200",
+          "23578343360",
+          "-1193992800",
+          "43995952",
+          "-1146600",
+          "20020",
+          "-210",
+          "1"
+        ],
+        "total_with_replay_ns": 98342800,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 0,
+          "source_checks": 0,
+          "support_screens": 0,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "planner": {
+        "attempts": [
+          {
+            "counts_exact": true,
+            "outcome": "capacity",
+            "route": "hankel",
+            "systems": 0,
+            "target_checks": 0
+          },
+          {
+            "candidate": [
+              "0",
+              "1428329123020800",
+              "-2322150583173120",
+              "1606274243887104",
+              "-636906005299200",
+              "163554924216320",
+              "-29011643781120",
+              "3688786669568",
+              "-343226083200",
+              "23578343360",
+              "-1193992800",
+              "43995952",
+              "-1146600",
+              "20020",
+              "-210",
+              "1"
+            ],
+            "counts_exact": true,
+            "outcome": "verified",
+            "portable_fits": 1,
+            "route": "rational",
+            "systems": 0,
+            "target_checks": 1
+          }
+        ],
+        "route": "rational",
+        "screen": {
+          "powers": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "rows": 15,
+          "status": "independent_support"
+        },
+        "search_and_check_ns": 54564100,
+        "selection": "independent_support",
+        "status": "verified",
+        "taps": [
+          "0",
+          "1428329123020800",
+          "-2322150583173120",
+          "1606274243887104",
+          "-636906005299200",
+          "163554924216320",
+          "-29011643781120",
+          "3688786669568",
+          "-343226083200",
+          "23578343360",
+          "-1193992800",
+          "43995952",
+          "-1146600",
+          "20020",
+          "-210",
+          "1"
+        ],
+        "total_with_replay_ns": 113948300,
+        "work": {
+          "counts_exact": true,
+          "fit_budget": 32,
+          "portable_checks": 1,
+          "portable_fit_budget": 1,
+          "portable_fits": 1,
+          "remaining": 32,
+          "reserved_direct": 16,
+          "samples_requested": 64,
+          "screen_terms": 32,
+          "source_checks": 1,
+          "support_screens": 1,
+          "systems": 0,
+          "target_checks": 1
+        }
+      },
+      "target": "fdcd9a567585eb34f9cd7e4b"
+    }
+  ],
+  "panel_sha256": "f360df4b8d8f236bc190dc3654a69f1e62792c3473eadb7a3a9e4c630cfff89b",
+  "source": {
+    "id": "9cdeeeb393ddcdd0a48b70b8",
+    "model": {
+      "initial": [
+        "-13",
+        "-3",
+        "3",
+        "-1",
+        "-2",
+        "0",
+        "22",
+        "-12",
+        "1",
+        "-5",
+        "-3",
+        "3",
+        "-2",
+        "5"
+      ],
+      "matrix": [
+        [
+          "-6",
+          "1",
+          "-10",
+          "0",
+          "1",
+          "2",
+          "1",
+          "5",
+          "-1",
+          "5",
+          "-2",
+          "0",
+          "2",
+          "3"
+        ],
+        [
+          "-1",
+          "1",
+          "1",
+          "2",
+          "-1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "2",
+          "1",
+          "0",
+          "-1",
+          "1"
+        ],
+        [
+          "-2",
+          "0",
+          "-2",
+          "0",
+          "-1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "2",
+          "-1",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "-1",
+          "0",
+          "2",
+          "3",
+          "-1",
+          "1",
+          "-1",
+          "0",
+          "0",
+          "1",
+          "2",
+          "0",
+          "-2",
+          "0"
+        ],
+        [
+          "-4",
+          "0",
+          "-5",
+          "-1",
+          "1",
+          "1",
+          "0",
+          "3",
+          "-2",
+          "2",
+          "-1",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "-14",
+          "-1",
+          "-19",
+          "-7",
+          "5",
+          "1",
+          "0",
+          "10",
+          "-3",
+          "4",
+          "-7",
+          "0",
+          "5",
+          "-2"
+        ],
+        [
+          "13",
+          "-1",
+          "15",
+          "-3",
+          "1",
+          "-5",
+          "0",
+          "-8",
+          "3",
+          "-11",
+          "1",
+          "0",
+          "-1",
+          "-5"
+        ],
+        [
+          "-7",
+          "1",
+          "-11",
+          "0",
+          "0",
+          "3",
+          "1",
+          "5",
+          "0",
+          "7",
+          "-3",
+          "0",
+          "3",
+          "3"
+        ],
+        [
+          "-3",
+          "0",
+          "-4",
+          "-1",
+          "1",
+          "0",
+          "0",
+          "2",
+          "-1",
+          "1",
+          "-1",
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "1",
+          "-1",
+          "1",
+          "-1",
+          "1",
+          "1",
+          "0",
+          "0",
+          "2",
+          "0",
+          "0",
+          "1",
+          "2"
+        ],
+        [
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "-1",
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "-1",
+          "2",
+          "-1",
+          "-1",
+          "-1",
+          "-1",
+          "-2",
+          "2",
+          "-3",
+          "0",
+          "-1",
+          "0",
+          "-3"
+        ],
+        [
+          "-5",
+          "0",
+          "-2",
+          "4",
+          "-3",
+          "3",
+          "-1",
+          "3",
+          "0",
+          "5",
+          "0",
+          "1",
+          "-1",
+          "2"
+        ],
+        [
+          "5",
+          "0",
+          "7",
+          "0",
+          "1",
+          "-2",
+          "0",
+          "-3",
+          "-1",
+          "-4",
+          "2",
+          "0",
+          "-2",
+          "-1"
+        ]
+      ],
+      "output": [
+        "25",
+        "3",
+        "20",
+        "-5",
+        "5",
+        "-3",
+        "7",
+        "-11",
+        "-7",
+        "-10",
+        "4",
+        "-1",
+        "0",
+        "-1"
+      ]
+    },
+    "taps": [
+      "-1",
+      "0",
+      "7",
+      "0",
+      "-21",
+      "0",
+      "35",
+      "0",
+      "-35",
+      "0",
+      "21",
+      "0",
+      "-7",
+      "0",
+      "1"
+    ],
+    "transform": "support"
+  },
+  "source_sha256": "de36aed2830e20feadc09d3a2f8e206fc54b34a066dba0c4d94c3f10c593119b",
+  "totals": {
+    "direct": {
+      "choices": {
+        "direct_only": 50
+      },
+      "routes": {
+        "hankel": 30,
+        "rational": 20
+      },
+      "search_and_check_ns": 2150448800,
+      "total_with_replay_ns": 4723498100,
+      "upper_bound_rows": 12,
+      "work": {
+        "portable_checks": 50,
+        "portable_fits": 20,
+        "samples_requested": 2240,
+        "screen_terms": 0,
+        "source_checks": 0,
+        "support_screens": 0,
+        "systems": 465,
+        "target_checks": 62
+      }
+    },
+    "planner": {
+      "choices": {
+        "compatible_support": 2,
+        "degree_exceeds_target_or_dimension": 26,
+        "independent_support": 16,
+        "lower_degree_dependence": 6
+      },
+      "routes": {
+        "hankel": 28,
+        "rational": 20,
+        "support": 2
+      },
+      "search_and_check_ns": 3470085100,
+      "total_with_replay_ns": 6065155500,
+      "upper_bound_rows": 12,
+      "work": {
+        "portable_checks": 50,
+        "portable_fits": 20,
+        "samples_requested": 2240,
+        "screen_terms": 768,
+        "source_checks": 50,
+        "support_screens": 24,
+        "systems": 437,
+        "target_checks": 62
+      }
+    }
+  }
+}

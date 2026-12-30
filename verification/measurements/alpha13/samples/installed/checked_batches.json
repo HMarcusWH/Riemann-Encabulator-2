@@ -1,0 +1,258 @@
+{
+  "samples": [
+    {
+      "tool": "exact_arithmetic",
+      "items": 1,
+      "request_bytes": 44,
+      "reply_bytes": 22,
+      "ns": [
+        988837700,
+        881798800,
+        787607800,
+        877481700,
+        810976800
+      ],
+      "median_ns_per_item": 877481700.0
+    },
+    {
+      "tool": "exact_arithmetic_batch",
+      "items": 1,
+      "request_bytes": 56,
+      "reply_bytes": 25,
+      "ns": [
+        993710000,
+        863876500,
+        744039800,
+        884097700,
+        836894700
+      ],
+      "median_ns_per_item": 863876500.0
+    },
+    {
+      "tool": "exact_arithmetic_batch",
+      "items": 8,
+      "request_bytes": 371,
+      "reply_bytes": 67,
+      "ns": [
+        907251500,
+        852520700,
+        754089400,
+        930915600,
+        805528100
+      ],
+      "median_ns_per_item": 106565087.5
+    },
+    {
+      "tool": "exact_arithmetic_batch",
+      "items": 16,
+      "request_bytes": 731,
+      "reply_bytes": 115,
+      "ns": [
+        888968300,
+        841794000,
+        828123400,
+        884391200,
+        810567200
+      ],
+      "median_ns_per_item": 52612125.0
+    },
+    {
+      "tool": "exact_arithmetic_batch",
+      "items": 32,
+      "request_bytes": 1451,
+      "reply_bytes": 211,
+      "ns": [
+        893807900,
+        879937500,
+        922034800,
+        974461100,
+        873812500
+      ],
+      "median_ns_per_item": 27931496.875
+    },
+    {
+      "tool": "exact_arithmetic_batch",
+      "items": 64,
+      "request_bytes": 2891,
+      "reply_bytes": 403,
+      "ns": [
+        869563400,
+        869432800,
+        900338700,
+        1273081800,
+        869248100
+      ],
+      "median_ns_per_item": 13586928.125
+    },
+    {
+      "tool": "exact_arithmetic_batch",
+      "items": 128,
+      "request_bytes": 5771,
+      "reply_bytes": 787,
+      "ns": [
+        889251100,
+        883442500,
+        976324700,
+        1037781100,
+        871134000
+      ],
+      "median_ns_per_item": 6947274.21875
+    },
+    {
+      "tool": "linear_program",
+      "items": 1,
+      "request_bytes": 105,
+      "reply_bytes": 841,
+      "ns": [
+        946803000,
+        821823200,
+        806269700,
+        702863600,
+        722328000
+      ],
+      "median_ns_per_item": 806269700.0
+    },
+    {
+      "tool": "linear_program_batch",
+      "items": 1,
+      "request_bytes": 117,
+      "reply_bytes": 855,
+      "ns": [
+        826913700,
+        769592300,
+        795894100,
+        667783900,
+        720911800
+      ],
+      "median_ns_per_item": 769592300.0
+    },
+    {
+      "tool": "linear_program_batch",
+      "items": 4,
+      "request_bytes": 435,
+      "reply_bytes": 3360,
+      "ns": [
+        843945500,
+        771720400,
+        678806400,
+        681893600,
+        783770200
+      ],
+      "median_ns_per_item": 192930100.0
+    },
+    {
+      "tool": "linear_program_batch",
+      "items": 8,
+      "request_bytes": 859,
+      "reply_bytes": 6700,
+      "ns": [
+        801709100,
+        756407200,
+        795643000,
+        726228000,
+        809989300
+      ],
+      "median_ns_per_item": 99455375.0
+    },
+    {
+      "tool": "psd_budget",
+      "items": 1,
+      "request_bytes": 37,
+      "reply_bytes": 153,
+      "ns": [
+        760681400,
+        631469200,
+        626827400,
+        690916300,
+        699317800
+      ],
+      "median_ns_per_item": 690916300.0
+    },
+    {
+      "tool": "psd_budget_batch",
+      "items": 1,
+      "request_bytes": 58,
+      "reply_bytes": 203,
+      "ns": [
+        777155300,
+        621342300,
+        651531200,
+        714497900,
+        687255100
+      ],
+      "median_ns_per_item": 687255100.0
+    },
+    {
+      "tool": "psd_budget_batch",
+      "items": 8,
+      "request_bytes": 387,
+      "reply_bytes": 658,
+      "ns": [
+        763403800,
+        632943800,
+        640743600,
+        729611700,
+        762790300
+      ],
+      "median_ns_per_item": 91201462.5
+    },
+    {
+      "tool": "psd_budget_batch",
+      "items": 16,
+      "request_bytes": 769,
+      "reply_bytes": 1185,
+      "ns": [
+        638096700,
+        607179400,
+        644997800,
+        736924600,
+        761043600
+      ],
+      "median_ns_per_item": 40312362.5
+    },
+    {
+      "tool": "psd_budget_batch",
+      "items": 32,
+      "request_bytes": 1537,
+      "reply_bytes": 2241,
+      "ns": [
+        629141700,
+        649112100,
+        637516300,
+        727981700,
+        680894200
+      ],
+      "median_ns_per_item": 20284753.125
+    },
+    {
+      "tool": "psd_budget_batch",
+      "items": 64,
+      "request_bytes": 3073,
+      "reply_bytes": 4353,
+      "ns": [
+        674472700,
+        636093000,
+        761203600,
+        718877400,
+        734851400
+      ],
+      "median_ns_per_item": 11232459.375
+    },
+    {
+      "tool": "psd_budget_batch",
+      "items": 128,
+      "request_bytes": 6173,
+      "reply_bytes": 8606,
+      "ns": [
+        722266000,
+        667616000,
+        754795500,
+        730021900,
+        751976100
+      ],
+      "median_ns_per_item": 5703296.09375
+    }
+  ],
+  "python": "3.12.14",
+  "repeats": 5
+}

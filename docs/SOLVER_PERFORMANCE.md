@@ -1,5 +1,13 @@
 # Solver measurements
 
+## Alpha 13 decisions and replay
+
+Start with the [17-question comparison](../verification/measurements/alpha13/RESULTS.md#seventeen-matched-questions) for the measured cost of composing a proof. B07 tests parameter and energy decisions. B11 tests an inverse with a certified infinite tail. C06 requires a single arithmetic window for all the witnesses. The implementations use different proof formats. The report lists each decision, offline disposition and construction and review time separately.
+
+On the [72-case holdout](../verification/measurements/alpha13/samples/installed/holdout.json), adaptive selection decided 45 cases against 36 on the direct route. It needed 12 extra attempts. The [causal suite](../verification/measurements/alpha13/RESULTS.md#causal-search) tests a different question. Here one-way projection and a finite nonseparation witness resolved the original 96 open automatic cases. Six targets were positive and 114 had obstructions. These checks cover the sampled direct sums. A proof of nonseparation on one target says nothing about a different target.
+
+For interface costs, use the [dispatch panel](../verification/measurements/alpha13/RESULTS.md#concurrent-clients). For fixed-precision arithmetic, use the [structured action](../verification/measurements/alpha13/RESULTS.md#synthetic-action). Reproduce both from the [measurement guide](../verification/measurements/alpha13/README.md).
+
 See the [alpha.12 rerun](../verification/measurements/alpha12/README.md) for the installed goal batches, matched holdout and native rank grid.
 
 ## Earlier solver baselines
@@ -75,6 +83,6 @@ Using [the first integrated tree](https://github.com/HMarcusWH/Riemann-Encabulat
 
 On [the original 48 questions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#current-solver-and-transport-clocks), the solver gave 26 positive and 22 negative decisions. Median offline solve and replay on the primary panel took 12.28 ms and 2.26 ms respectively. The parameter control took 15.96 ms and 3.21 ms. The two seeds share the same 24 templates. The replay includes the new proof paths for pivot selection, shears and projected obstructions.
 
-The [installed client test](../companions/solver/tests/end_to_end.py) records native CLI time, MCP solve time and native-free replay time for all 54 methods. Its last line is machine-readable JSON. Each method runs once, so these measurements are integration observations. On the original 52-method panel, the largest compact answer measured 5,703 bytes and the largest compact replay arguments measured 18,846 bytes. They are payload sizes before protocol envelopes. Tool transport enforces complete encoded sizes.
+The [installed client test](../companions/solver/tests/end_to_end.py) records native CLI time, MCP solve time and native-free replay time for all 70 methods. See the [Alpha 13 measurements](../verification/measurements/alpha13/README.md) for the repeated performance runs. Its last line is machine-readable JSON. Each method runs once, so these measurements are integration observations. On the original 52-method panel, the largest compact answer measured 5,703 bytes and the largest compact replay arguments measured 18,846 bytes. They are payload sizes before protocol envelopes. Tool transport enforces complete encoded sizes.
 
 For the larger workloads see the [signed grids and flags](SOLVER_ELLIPTIC.md), [window and moment timings](SOLVER_ZETA.md) and [filtered examples](SOLVER_HOMOLOGICAL.md). In particular, prefix level 7 belongs in the offline workflow. Its independently checked maximum over 98 tests says nothing about a uniform tail estimate.

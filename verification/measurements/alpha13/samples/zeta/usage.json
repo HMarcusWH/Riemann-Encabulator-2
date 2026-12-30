@@ -1,0 +1,164 @@
+{
+  "commit": "9de470d59c23016eeb494f9fd5a1e75b8c78db7f",
+  "final_bytes": 0,
+  "initial_bytes": 0,
+  "machine": "AMD64",
+  "pins": {
+    "encabulator-solver.exe": "14f254d6c43893c806d1b281e77eeafcb9f4f4a44eba843914c7dceb278bd70e",
+    "zeta_campaign.py": "9a14157e81b95359860d34f29a2d5637c571979251d3b23edcb1cd074ee3f7e8"
+  },
+  "processes": {
+    "15320@1798623424.656685": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "17100@1798623438.8561816": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7983104
+    },
+    "18956@1798623424.6024756": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "21364@1798623424.3670285": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5984256
+    },
+    "22156@1798623426.1573143": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 7655424
+    },
+    "24548@1798623424.316896": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 5001216
+    },
+    "25676@1798623425.8113787": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6680576
+    },
+    "26756@1798623440.5299926": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 12779520
+    },
+    "26760@1798623425.4992669": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "27400@1798623424.9105997": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "27592@1798623423.9671147": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "32436@1798623424.2215946": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "33364@1798623438.6340213": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6586368
+    },
+    "33996@1798623425.439838": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "34252@1798623424.0125508": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "36208@1798623423.836478": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6004736
+    },
+    "39124@1798623424.7556674": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "39480@1798623428.090482": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 9838592
+    },
+    "39680@1798623424.51273": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6000640
+    },
+    "39892@1798623423.6093664": {
+      "name": "python.exe",
+      "peak_rss_bytes": 55926784
+    },
+    "41752@1798623438.3499851": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 4038656
+    },
+    "42664@1798623438.3982427": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 4837376
+    },
+    "43636@1798623424.8078868": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "43756@1798623425.672208": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6008832
+    },
+    "44020@1798623425.570206": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6004736
+    },
+    "44800@1798623424.707316": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2834432
+    },
+    "46008@1798623424.172578": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "46356@1798623424.46913": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6000640
+    },
+    "47312@1798623424.271855": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 3747840
+    },
+    "47672@1798623423.5875008": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4857856
+    },
+    "47808@1798623450.6961343": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 31985664
+    },
+    "48332@1798623425.3878176": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "50812@1798623424.1201837": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "50856@1798623425.3340943": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    },
+    "50896@1798623424.4179928": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 6004736
+    },
+    "7656@1798623424.8596392": {
+      "name": "encabulator-solver.exe",
+      "peak_rss_bytes": 2838528
+    }
+  },
+  "python": "3.12.14",
+  "returncode": 0,
+  "sample_interval_ms": 50,
+  "sampled_peak_sum_rss_bytes": 66912256,
+  "sampled_peak_tracked_bytes": 0,
+  "samples": 1433,
+  "seconds": 75.87541020009667,
+  "system": "Windows"
+}

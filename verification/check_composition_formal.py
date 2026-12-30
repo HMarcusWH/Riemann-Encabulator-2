@@ -8,6 +8,7 @@ Never take a compiler, module, filename or tactic from the request or proof.
 
 from functools import lru_cache
 from hashlib import sha256
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,11 @@ import re
 import shutil
 import subprocess
 import tempfile
+
+_spec = importlib.util.spec_from_file_location(
+    "_composition_compiler", Path(__file__).with_name("check_composition_compiler.py"))
+compiler_review = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(compiler_review)
 
 ROOT = Path(__file__).resolve().parents[1] / "companions/boardman/lean"
 VERSION = "4.37.1"
@@ -145,17 +151,13 @@ def _compile(compiler, work, name, source):
     audit = "".join(f"#print axioms {n}\n" for n in decls)
     path = work / (name + ".lean")
     path.write_bytes((source + "\n" + audit).encode())
-    env = dict(os.environ, LEAN_PATH=str(work))
-    env.pop("LEAN_SYSROOT", None)
-    run = subprocess.run(
-        [compiler, "-DwarningAsError=true", "-o", name + ".olean", path.name],
-        cwd=work, env=env, encoding="utf-8", stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT, timeout=120,
-    )
-    if run.returncode:
-        raise ValueError(f"failed Lean check for {name}: {run.stdout[:2048]}")
+    return compiler_review.audit(compiler, work, name, source,
+                                 lambda text: _parse(name, decls, text))
+
+
+def _parse(name, decls, text):
     names, axioms = set(), set()
-    for line in run.stdout.splitlines():
+    for line in text.splitlines():
         m = re.fullmatch(
             r"'([\w.]+)' (?:does not depend on any axioms|depends on axioms: \[(.*?)\])", line
         )
@@ -164,7 +166,9 @@ def _compile(compiler, work, name, source):
         names.add(m[1])
         if m[2]:
             axioms.update(m[2].split(", "))
-    if names != decls.keys() or not axioms <= TRUSTED:
+    if not axioms <= TRUSTED:
+        raise compiler_review.UntrustedAxioms(f"unexpected proof dependencies in {name}")
+    if names != decls.keys():
         raise ValueError(f"unexpected proof dependencies in {name}")
     return len(decls), sum(k == "theorem" for k in decls.values()), tuple(sorted(axioms))
 

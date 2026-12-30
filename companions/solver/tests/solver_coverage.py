@@ -1,10 +1,11 @@
 """Audit the recorded producer and reviewer runs against separate requirements.
 
 The full inventory and dependency graph are independent of the smoke projection.
-Only the latter is small enough to certify minimum support with audit.coverage.
+Keep the 17-item exact smoke problem and independently certify the full six-family minimum.
 """
 
 import itertools
+from hashlib import sha256
 import json
 import subprocess
 import sys
@@ -20,7 +21,7 @@ import check_solver
 if not __debug__:
     raise RuntimeError("Enable assertions for qualification")
 
-FAMILIES = {"boardman", "relation", "homological", "elliptic", "zeta"}
+FAMILIES = {"calculus", "boardman", "relation", "homological", "elliptic", "zeta"}
 COMMON = {
     "verification/check_solver.py",
     "verification/check_linear.py",
@@ -37,6 +38,19 @@ TRUST = {
 OUTCOMES = {"outcome.member", "outcome.separator", "outcome.exact", "outcome.gap"}
 
 
+CALCULUS_HELPERS = {"witness.synchronize": ("witness", "energy", "range", "green", "green_identity", "projection",),
+                   "green.quotient": ("green", "range", "moment", "arithmetic", "energy", "projection", "green_identity",),
+                   "contour.perron": ("contour", "range", "arithmetic",),
+                   "arithmetic.weighted_transfer": ("arithmetic", "range", "energy", "moment",),
+                   "analytic.obstruction": ("obstruction",),
+                   "series.euler_maclaurin": ("series", "range",), "tail.bound": ("series",),
+                   "transform.apply": ("transform", "moment",), "analytic.poles": ("transform",),
+                   "structured.operator": ("operator",),
+                   "spectral.flow": ("operator",), "spectral.pair": ("operator",),
+                   "energy.moment": ("moment", "energy",), "growth.bound": ("moment",),
+                   "energy.literal_window": ("energy",)}
+
+
 def read(path):
     return json.loads(path.read_bytes())
 
@@ -45,6 +59,9 @@ def expected_checkers(family, goal):
     files = COMMON.copy()
     if family != "relation":
         files.add(f"verification/check_solver_{family}.py")
+    if family == "calculus":
+        files.add("companions/solver/data/calculus.json")
+        files.update("verification/check_solver_calculus_"+k+".py" for k in CALCULUS_HELPERS.get(goal,()))
     if goal in ("flag.joint", "spectral.page_ranks"):
         files.add("verification/check_solver_shtuka.py")
     elif family == "homological":
@@ -60,14 +77,7 @@ def expected_checkers(family, goal):
     return files
 
 
-def observe(row, goal, answer, moved):
-    """Call only after actual CLI, installed native MCP and base MCP checks."""
-    assert check_solver.provider(goal) == row
-    if row["id"] in ("flag_joint", "filtered_page_ranks"):
-        assert moved, row["id"]
-    evidence = answer["evidence"]
-    verified, _ = check_solver.check(goal, evidence)
-    assert check_solver.raw(verified) == check_solver.raw(answer["conclusion"])
+def corrupt(row, evidence):
     altered = deepcopy(evidence)
     # Keep the original question and evidence envelope. Break the row binding
     # or remove an actual proof component before running the independent checker.
@@ -77,6 +87,17 @@ def observe(row, goal, answer, moved):
         proof = altered["result"]["proof"]
         assert isinstance(proof, dict) and proof, row["id"]
         del proof[min(proof)]
+    return altered
+
+
+def observe(row, goal, answer, moved):
+    """Call only after actual CLI, installed native MCP and base MCP checks."""
+    assert check_solver.provider(goal) == row
+    assert moved, row["id"]
+    evidence = answer["evidence"]
+    verified, _ = check_solver.check(goal, evidence)
+    assert check_solver.raw(verified) == check_solver.raw(answer["conclusion"])
+    altered = corrupt(row, evidence)
     try:
         check_solver.check(goal, altered)
     except ValueError:
@@ -214,7 +235,36 @@ def audit(binary, rows, observed, producer, reviewer):
     audit_inventory(binary, rows, manifest)
     # Smoke requirements are fixed independently of what the campaign saw.
     wanted = BACKENDS | TRUST | OUTCOMES | {"family." + f for f in FAMILIES}
-    verify_cover(binary, "minimum-smoke", wanted, observed, set(), minimum=True)
+    assert len(wanted) == 18
+    original = read(BASE / "data/catalogue.json")
+    original.update(route_count=54, goal_count=41, routes=original["routes"][:54])
+    # Canonical Alpha 12 catalogue from 312cd70, including all method metadata.
+    assert sha256(check_solver.raw(original)).hexdigest() == "a456015854afb76d22188754a087c764ee0181e6f0498513aff9ed827445bf9e"
+    inherited = {r["id"]:observed[r["id"]] for r in original["routes"]}
+    assert set(inherited) == {key for key,h in observed.items() if "family.calculus" not in h}
+    verify_cover(binary, "minimum-legacy-smoke", wanted-{"family.calculus"}, inherited, set(), minimum=True)
+    verify_cover(binary, "expanded-smoke", wanted, observed, set())
+    # No fixture covers two families. Construct a six-fixture upper witness
+    # independently of the large solver's greedy choice, meeting that lower bound.
+    families = {"family."+f for f in FAMILIES}
+    assert all(len(h & families)==1 for h in observed.values())
+    grouped = {f:{} for f in sorted(families)}
+    for name,h in sorted(observed.items()):
+        family, = h & families
+        grouped[family].setdefault(frozenset(h),name)
+    candidate = ("exact_couple_verify", "fixture_cover", "gap_witness", "integral_transform",
+                 "joint_terminal_flags", "calc_scale_certify")
+    selected = candidate
+    if set.union(*(observed[k] for k in candidate)) != wanted:
+        selected = next(group for group in itertools.product(*(t.values() for t in grouped.values()))
+                        if set.union(*(observed[k] for k in group)) == wanted)
+    assert set.union(*(observed[k] for k in selected)) == wanted
+    assert len(selected) == 6 and all("trust.portable_handoff" in observed[k] for k in selected)
+    print("COVER independent minimum", selected, flush=True)
+    print("COVER observations", check_solver.raw({
+        "selected": selected, "requirements":sorted(wanted),
+        "hits":{k:sorted(h) for k,h in observed.items()}
+    }).decode(), flush=True)
     # A recorded backend invocation alone must not count as an independent
     # replay. Drop each class of observation without deleting the other.
     for label in ("backend.native_mcp", "trust.producer_free_replay"):
@@ -280,6 +330,12 @@ def audit_inventory(binary, rows, manifest):
         {"verification/check_solver_shtuka.py"},
         {"flag_joint", "filtered_page_ranks"},
     )
+    mutation("missing-calculus-verifier", manifest, {"verification/check_solver_calculus.py"},
+             {k for k, r in by_id.items() if r["family"] == "calculus"})
+    mutation("missing-projection", manifest, {"verification/check_solver_calculus_projection.py"},
+             {"calc_witness_synchronize","calc_green_quotient"})
+    mutation("missing-calculus-producer", manifest, {"companions/solver/src/calculus.rs"},
+             {k for k, r in by_id.items() if r["family"] == "calculus"}, replay_only=True)
     # An unexpected cross-family verifier edge must increase the affected set.
     shared = deepcopy(manifest)
     shared["relation_member"].add(verifier)

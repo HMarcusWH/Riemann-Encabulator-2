@@ -1,0 +1,161 @@
+{
+  "attempt": null,
+  "commit": "a70e07e34406b1f9ff907ced9b0d393de193e073",
+  "complete": true,
+  "components": {
+    "contract_sha256": "990c38121eed17ea9f655a76f052ef0cb14608b1c6660a3ba277722a41cc0b95",
+    "current": {
+      "mcp": "0.11.0",
+      "native": "0.5.0",
+      "node": "0.2.0",
+      "proof_sdk": "2.0.0a3",
+      "rust": "2.0.0-alpha.13",
+      "solver": "0.2.0"
+    },
+    "expected": {
+      "calculus_sha256": "3e92f6b38e91c1d74983af4c35b3edbcb1efaf08c66f5165aaf3c1d48c6f857c",
+      "catalogue_sha256": "4154f522873bb0cc308efcf5e646a8a436a090659928f75679508997edad7798",
+      "composition_sha256": "88b6af7f7a3da99d553114738fd6f5dec39b7d3dc3e679511356cba1de0ac3c7",
+      "goals": 57,
+      "roles_sha256": "408c1d9387cde557fcff2303402cdeef54cf065a224b4f35916470815abf1f09",
+      "routes": 70,
+      "solver": "0.2.0",
+      "version": 2
+    },
+    "solver_sha256": "001b3c75a69f938b570788b34065b9b2d034ec584cf11578041e09a20e9f7fc0"
+  },
+  "format": "installed-panels/v1",
+  "machine": "AMD64",
+  "native_sha256": "6136a4e7d5c561d53d7c4eedb95744ccb700e93618a980cdeb246c69f8d05cde",
+  "os": "Windows",
+  "panels": {
+    "checked_batches": {
+      "elapsed_ns": 71828000000,
+      "output_sha256": "30c0898372161b740b1bf6b69c3506637f1f7cf092ba81975c753caf9a4ce3fa",
+      "path": "checked_batches.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/benchmark_checked_batches.py",
+      "source_sha256": "2b102fdb6e04e464fce95d8acb0941008a76babbf973af19bc71c189f823be66",
+      "verified": true
+    },
+    "goal_batches": {
+      "elapsed_ns": 54250000000,
+      "output_sha256": "a1a5c3d7850d6d5952874efda29b961250beca9a311dc8e0dfdcbf1c01f1cb45",
+      "path": "goal_batches.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/benchmark_goal_batches.py",
+      "source_sha256": "f159f364af947cfb9296522289cd79d2762761459016bd81869f0f2235df99e3",
+      "verified": true
+    },
+    "holdout": {
+      "elapsed_ns": 7172000000,
+      "output_sha256": "a0dc17a34fb969b5cdfa9cd552b2229dc89f869f0fda826a53d680edc89f953b",
+      "path": "holdout.json",
+      "returncode": 0,
+      "source": "companions/solver/tests/adaptive_holdout.py",
+      "source_sha256": "a0651b3dd8fae626fdacd541a252dbf923fdc733d2f68bdd97521d3835faaec4",
+      "verified": true
+    },
+    "integrated": {
+      "elapsed_ns": 394688000000,
+      "matched_alpha12": {
+        "blocks_24": "8441a46d88552998fcc157911b2c1cbaf1b2e459f917bec7da7776620737359e",
+        "eight_distinct": "c60ba7b0d848af7d99be05a271c50ab172b0a603b6b4f45db0c7149a59a00e2a",
+        "two_distinct": "87c760435b0e42c47ec41468cbbea94da11094a21e24b7385304df364a8c6932",
+        "wide_rationals": "eb9b700eb15d317b4e3cac2cfa183973f4b2d8bea77e1ee00f8ea91724885a79"
+      },
+      "output_sha256": "9d4eb3daab119431d3010e8ce0eecaaa9512023cfa8c91f00a7d38f4f0db3dfc",
+      "path": "integrated.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/benchmark_integrated.py",
+      "source_sha256": "2d0833f15e6e49d8eb9acc8f8ba84339b39a4089b9b2fdb864689a06331a9c96",
+      "verified": true
+    },
+    "listing-guide": {
+      "elapsed_ns": 4375000000,
+      "output_sha256": "86b6d3d90c7434dd5abc922040c81e77327107ee19852d22074978f126809737",
+      "path": "listing-guide.md",
+      "returncode": 0,
+      "source": "companions/mcp/tests/listing_benchmark.py",
+      "source_sha256": "7f5010ee7b81a4e65e589ddd6894df97ee39d017a81e5f83daca3e7791ff3d09",
+      "verified": true
+    },
+    "listing-typed": {
+      "elapsed_ns": 1062000000,
+      "output_sha256": "c79b46b548bfabc64bf6afd651ce04f6499f2087781fa281cc855cace4f8072a",
+      "path": "listing-typed.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/listing_benchmark.py",
+      "source_sha256": "7f5010ee7b81a4e65e589ddd6894df97ee39d017a81e5f83daca3e7791ff3d09",
+      "verified": true
+    },
+    "listing-unconstrained": {
+      "elapsed_ns": 1109000000,
+      "output_sha256": "fa31c863672a6fedfa4b86977867f24cd257e9d778ed749a89a01b5127c00db5",
+      "path": "listing-unconstrained.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/listing_benchmark.py",
+      "source_sha256": "7f5010ee7b81a4e65e589ddd6894df97ee39d017a81e5f83daca3e7791ff3d09",
+      "verified": true
+    },
+    "recurrence": {
+      "elapsed_ns": 11500000000,
+      "output_sha256": "fdd57ade8b1c3c9a879e92df51c5a6939533bf8f5ddcea4153efc57c4bce7e27",
+      "path": "recurrence.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/recurrence_benchmark.py",
+      "source_sha256": "46163ce39b11917fd86d4fe47e79cd1bf523ad325db433a41abc80cbab194b8b",
+      "verified": true
+    },
+    "recurrence_batch": {
+      "elapsed_ns": 105985000000,
+      "output_sha256": "fc14b59f9bd5b12ed400805757159b432076dd92cce8fbdf12a58f69f263049c",
+      "path": "recurrence_batch.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/benchmark_recurrence_batch.py",
+      "source_sha256": "6e6d045ddf4d7b0e001ad9a1449e01bb50175cee643c02399ac97458946f4905",
+      "verified": true
+    },
+    "retrieval": {
+      "elapsed_ns": 31640000000,
+      "output_sha256": "f8f80791142d94b2231cb28b4504e8684e73f4259dbce580ca01c6247e024ee8",
+      "path": "retrieval.json",
+      "returncode": 0,
+      "source": "verification/measurements/workflows/retrieval.py",
+      "source_sha256": "4e336ea3b9c670275bf2b75e55d64d904f14eef8afc4a60eea789a2937fc06c8",
+      "verified": true
+    },
+    "shtuka": {
+      "elapsed_ns": 57500000000,
+      "output_sha256": "2af8d8f20c23950c8bd405792d1e5c7864679b936d55ff930a3b54b654bd8727",
+      "path": "shtuka.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/benchmark_shtuka.py",
+      "source_sha256": "cd2d745460c825bc09e48d631cee38204cc7a0d7dafeeb1947c055949183c9c8",
+      "verified": true
+    },
+    "stages": {
+      "elapsed_ns": 75422000000,
+      "output_sha256": "e83ec056ad320614570d2afc7ffd1c8b3f595a2009cf358581f0f66d77439a4f",
+      "path": "stages.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/stage_benchmark.py",
+      "source_sha256": "71bb330aea0f2d8e3d5d916142d23129d43da8b22c24284fa90bef53744d1b15",
+      "verified": true
+    },
+    "worker": {
+      "elapsed_ns": 38203000000,
+      "output_sha256": "d135061fe16a23192477c09716a68197fa07f01048b4b9e77579238200a4c86b",
+      "path": "worker.json",
+      "returncode": 0,
+      "source": "companions/mcp/tests/benchmark.py",
+      "source_sha256": "52ac6204676f5ae312743a39ce17c4ef32e1cca27f4e70c28554682a489a5557",
+      "verified": true
+    }
+  },
+  "python": "3.12.14",
+  "rounds": 5,
+  "run": null,
+  "started": "2026-12-30T12:30:55.266534+00:00",
+  "tree": "8331a882d96447ae973fe9233ddb095af6359d93"
+}

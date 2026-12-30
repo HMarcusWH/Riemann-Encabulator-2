@@ -1,0 +1,242 @@
+subpath,binding,kind,calls,returned,threw,boolean_true,boolean_false,direct_call_files
+.,FORMAT,string,0,0,0,0,0,constants.json
+.,LINEAR_CAPABILITIES,object,0,0,0,0,0,constants.json
+.,LINEAR_POLICY,string,0,0,0,0,0,constants.json
+.,LINEAR_RULES,object,0,0,0,0,0,constants.json
+.,MAX_WIRE_BYTES,number,0,0,0,0,0,constants.json
+.,ProofError,class,1,1,0,0,0,extra.mjs
+.,decodeProof,function,28,25,3,0,0,"finite-certificate-proof.test.mjs, linear-policy.test.mjs, linear-program-proof.test.mjs, proof-runtime.test.mjs, schur-stopping-proof.test.mjs, spectral-core.test.mjs"
+.,encodeProof,function,3097,3097,0,0,0,"admission-cli.test.mjs, admission.test.mjs, extra.mjs, filter-bernstein.test.mjs, finite-certificate-proof.test.mjs, lean-adapter.test.mjs, lean-affine-quadratic.test.mjs, lean-gram-checker.test.mjs, lean-linear-program-bounds.test.mjs, lean-linear-program.test.mjs, lean-schur.test.mjs, lean-spectral-core.test.mjs, lean-stopping-tree.test.mjs, lean-sum-of-squares.test.mjs, lean-wide-linear.test.mjs, linear-policy.test.mjs, linear-program-proof.test.mjs, machine.test.mjs, positive-real.test.mjs, proof-runtime.test.mjs, providers.test.mjs, schur-stopping-proof.test.mjs, signed-prefix.test.mjs, sparse-linear.test.mjs, spectral-core.test.mjs, square-proposal.test.mjs"
+.,linearPolicy,function,10,10,0,0,0,"extra.mjs, lean-wide-linear.test.mjs, linear-policy.test.mjs, sparse-linear.test.mjs"
+.,verifyLinearProof,function,15,4,11,0,0,"linear-policy.test.mjs, sparse-linear.test.mjs"
+.,verifyPositiveRealBounds,function,1,1,0,0,0,extra.mjs
+.,verifyPositiveRealOptimum,function,3,3,0,0,0,positive-real.test.mjs
+.,verifyProof,function,73,34,39,0,0,"admission.test.mjs, finite-certificate-proof.test.mjs, linear-policy.test.mjs, linear-program-proof.test.mjs, positive-real.test.mjs, proof-runtime.test.mjs, providers.test.mjs, schur-stopping-proof.test.mjs, spectral-core.test.mjs"
+./exact,MAX_DIMENSION,number,0,0,0,0,0,constants.json
+./exact,MAX_LINEAR_DIMENSION,number,0,0,0,0,0,constants.json
+./exact,MAX_RATIONAL_DIGITS,number,0,0,0,0,0,constants.json
+./exact,ONE,object,0,0,0,0,0,constants.json
+./exact,ProofError,class,1,1,0,0,0,extra.mjs
+./exact,ZERO,object,0,0,0,0,0,constants.json
+./exact,add,function,2,1,1,0,0,"extra.mjs, proof-runtime.test.mjs"
+./exact,array,function,2,1,1,0,0,extra.mjs
+./exact,dimension,function,1,1,0,0,0,extra.mjs
+./exact,dimensionCeiling,function,4,4,0,0,0,"extra.mjs, linear-policy.test.mjs"
+./exact,divide,function,3,1,2,0,0,"extra.mjs, proof-runtime.test.mjs"
+./exact,dot,function,8,3,5,0,0,"exact-dimensions.test.mjs, proof-runtime.test.mjs"
+./exact,equal,function,1,1,0,1,0,extra.mjs
+./exact,explicitGram,function,3,1,2,0,0,"exact-dimensions.test.mjs, extra.mjs"
+./exact,half,function,1,1,0,0,0,extra.mjs
+./exact,matrixVector,function,11,5,6,0,0,"exact-dimensions.test.mjs, extra.mjs"
+./exact,multiply,function,2,2,0,0,0,"extra.mjs, proof-runtime.test.mjs"
+./exact,negate,function,1,1,0,0,0,extra.mjs
+./exact,positive,function,1,1,0,1,0,extra.mjs
+./exact,problem,function,1,1,0,0,0,extra.mjs
+./exact,quadratic,function,3,2,1,0,0,"exact-dimensions.test.mjs, extra.mjs"
+./exact,readMatrix,function,1,1,0,0,0,extra.mjs
+./exact,readRational,function,2,1,1,0,0,extra.mjs
+./exact,readSymmetricMatrix,function,1,1,0,0,0,providers.test.mjs
+./exact,readVector,function,1,1,0,0,0,extra.mjs
+./exact,record,function,2,1,1,0,0,extra.mjs
+./exact,requireThat,function,2,1,1,0,0,extra.mjs
+./exact,restriction,function,5,3,2,0,0,"exact-dimensions.test.mjs, extra.mjs"
+./exact,sameMatrix,function,1,1,0,1,0,extra.mjs
+./exact,sameVector,function,1,1,0,1,0,extra.mjs
+./exact,signedGram,function,3,1,2,0,0,"exact-dimensions.test.mjs, extra.mjs"
+./exact,subtract,function,1,1,0,0,0,extra.mjs
+./exact,vectorAdd,function,5,2,3,0,0,"exact-dimensions.test.mjs, extra.mjs"
+./exact,withDimensionLimit,function,1,1,0,0,0,extra.mjs
+./exact,writeMatrix,function,1,1,0,0,0,extra.mjs
+./exact,writeProblem,function,1,1,0,0,0,extra.mjs
+./exact,writeRational,function,1,1,0,0,0,extra.mjs
+./exact,writeVector,function,1,1,0,0,0,extra.mjs
+./exact,writeWireRational,function,1,1,0,0,0,extra.mjs
+./exact,zero,function,1,1,0,1,0,extra.mjs
+./sparse-linear,sparsePolicy,function,3,3,0,0,0,sparse-linear.test.mjs
+./sparse-linear,verifySparse,function,4,1,3,0,0,sparse-linear.test.mjs
+./planner,certifyLinearInconsistency,function,15,7,8,0,0,"finite-certificate-proof.test.mjs, linear-policy.test.mjs"
+./planner,certifyLinearProgram,function,559,554,5,0,0,"lean-linear-program-bounds.test.mjs, lean-linear-program.test.mjs, linear-program-proof.test.mjs, linear-program-rays.test.mjs, providers.test.mjs"
+./planner,certifySingularSchur,function,13,7,6,0,0,"lean-schur.test.mjs, schur-stopping-proof.test.mjs"
+./planner,certifyStoppingCover,function,1036,20,1016,0,0,schur-stopping-proof.test.mjs
+./planner,certifyStrictHighPath,function,103,51,52,0,0,schur-stopping-proof.test.mjs
+./planner,certifySumOfSquares,function,9,3,6,0,0,finite-certificate-proof.test.mjs
+./planner,planGram,function,17,11,6,0,0,proof-runtime.test.mjs
+./planner,planLinearProgramProof,function,13,9,4,0,0,"extra.mjs, lean-linear-program-bounds.test.mjs, linear-program-proof.test.mjs, providers.test.mjs"
+./planner,planPositiveDefinite,function,1,1,0,0,0,extra.mjs
+./planner,planPositiveRealOptimum,function,5,5,0,0,0,positive-real.test.mjs
+./planner,planProof,function,2868,2752,116,0,0,"admission-cli.test.mjs, admission.test.mjs, finite-certificate-proof.test.mjs, lean-adapter.test.mjs, lean-affine-quadratic.test.mjs, lean-gram-checker.test.mjs, lean-spectral-core.test.mjs, lean-stopping-tree.test.mjs, lean-sum-of-squares.test.mjs, lean-wide-linear.test.mjs, linear-program-proof.test.mjs, proof-runtime.test.mjs, providers.test.mjs, schur-stopping-proof.test.mjs, spectral-core.test.mjs, square-proposal.test.mjs"
+./planner,planQuadratic,function,15,12,3,0,0,"admission.test.mjs, proof-runtime.test.mjs"
+./planner,planSpectralComplementBudget,function,2,1,1,0,0,spectral-core.test.mjs
+./planner,planSpectralCoreShift,function,14,7,7,0,0,spectral-core.test.mjs
+./planner,positiveRealGoal,function,6,6,0,0,0,positive-real.test.mjs
+./planner,supportsPlanningFamily,function,2,2,0,1,1,extra.mjs
+./admission,admitCapturedProof,function,1,1,0,0,0,extra.mjs
+./admission,admitLinearProof,function,1,1,0,0,0,extra.mjs
+./admission,admitPositiveRealBounds,function,31,31,0,0,0,filter-bernstein.test.mjs
+./admission,admitPositiveRealOptimum,function,42,42,0,0,0,"filter-bernstein.test.mjs, positive-real.test.mjs"
+./admission,admitProof,function,2749,2749,0,0,0,"admission.test.mjs, filter-bernstein.test.mjs, finite-certificate-proof.test.mjs, linear-program-proof.test.mjs, machine.test.mjs, positive-real.test.mjs, providers.test.mjs, schur-stopping-proof.test.mjs, square-proposal.test.mjs"
+./admission,captureProofWire,function,2,2,0,0,0,extra.mjs
+./admission,checkScalarImport,function,15,15,0,0,0,"admission.test.mjs, linear-program-proof.test.mjs"
+./admission,encodeCanonicalGoal,function,2892,2892,0,0,0,"admission-cli.test.mjs, admission.test.mjs, finite-certificate-proof.test.mjs, lean-adapter.test.mjs, lean-affine-quadratic.test.mjs, lean-gram-checker.test.mjs, lean-linear-program-bounds.test.mjs, lean-linear-program.test.mjs, lean-schur.test.mjs, lean-spectral-core.test.mjs, lean-stopping-tree.test.mjs, lean-sum-of-squares.test.mjs, lean-wide-linear.test.mjs, linear-program-proof.test.mjs, machine.test.mjs, providers.test.mjs, schur-stopping-proof.test.mjs, square-proposal.test.mjs, typed-target.test.mjs"
+./admission,parseCanonicalGoal,function,4,4,0,0,0,admission.test.mjs
+./admission,positiveRealBoundsPolicy,function,4,4,0,0,0,"extra.mjs, filter-bernstein.test.mjs"
+./admission,positiveRealPolicy,function,12,11,1,0,0,"filter-bernstein.test.mjs, positive-real.test.mjs"
+./admission,prepareCanonicalGoal,function,2,1,1,0,0,admission.test.mjs
+./lean-adapter,generateLeanConsumer,function,62,30,32,0,0,"finite-certificate-proof.test.mjs, lean-adapter.test.mjs, lean-affine-quadratic.test.mjs, lean-gram-checker.test.mjs, lean-linear-program-bounds.test.mjs, lean-linear-program.test.mjs, lean-schur.test.mjs, lean-spectral-core.test.mjs, lean-stopping-tree.test.mjs, lean-sum-of-squares.test.mjs, lean-wide-linear.test.mjs, square-proposal.test.mjs"
+./lean-adapter,generateLeanSignedGramCheckerConsumer,function,4,1,3,0,0,"lean-adapter.test.mjs, lean-gram-checker.test.mjs"
+./lean-adapter,generateLeanSpectralCheckerConsumer,function,2,1,1,0,0,lean-spectral-core.test.mjs
+./machine,MAX_MACHINE_LINE_BYTES,number,0,0,0,0,0,constants.json
+./machine,handleMachineRequest,function,32,32,0,0,0,"machine.test.mjs, typed-target.test.mjs"
+./machine,machineResponses,function,1,1,0,0,0,machine.test.mjs
+./providers,PROVIDER_FORMAT,string,0,0,0,0,0,constants.json
+./providers,replayProviders,function,99,99,0,0,0,providers.test.mjs
+./domains/algebra,addRealRoots,function,14,9,5,0,0,algebra-combination.test.mjs
+./domains/algebra,compareRealRoots,function,31,31,0,0,0,"algebra-combination.test.mjs, domains.test.mjs, eigenvalues.test.mjs"
+./domains/algebra,dividePolynomial,function,1,1,0,0,0,extra.mjs
+./domains/algebra,equalOnCommonDomain,function,3,3,0,2,1,domains.test.mjs
+./domains/algebra,evaluate,function,1,1,0,0,0,extra.mjs
+./domains/algebra,isolateRealRootMultiplicities,function,1,1,0,0,0,extra.mjs
+./domains/algebra,isolateRealRoots,function,11,9,2,0,0,domains.test.mjs
+./domains/algebra,monic,function,1,1,0,0,0,extra.mjs
+./domains/algebra,multiplyPolynomials,function,1,1,0,0,0,extra.mjs
+./domains/algebra,multiplyRealRoots,function,16,12,4,0,0,algebra-combination.test.mjs
+./domains/algebra,readPolynomial,function,1,1,0,0,0,extra.mjs
+./domains/algebra,signAtRealRoot,function,3,3,0,0,0,domains.test.mjs
+./domains/algebra,simplifyRationalFunction,function,2,1,1,0,0,domains.test.mjs
+./domains/algebra,transformRealRoot,function,1,1,0,0,0,domains.test.mjs
+./domains/algebra,trim,function,1,1,0,0,0,extra.mjs
+./domains/algebra,verifyPolynomialFactorization,function,5,4,1,3,1,"domains.test.mjs, factor.test.mjs"
+./domains/algebra,verifyRealRoot,function,28,27,1,27,0,"algebra-combination.test.mjs, domains.test.mjs, eigenvalues.test.mjs"
+./domains/certificates,verifyConvexQuadraticMinimum,function,222,221,1,215,6,"domains.test.mjs, quadratic-program.test.mjs"
+./domains/certificates,verifyLinearProgram,function,1457,1457,0,858,599,"domains.test.mjs, linear-program-rays.test.mjs, linear-program.test.mjs"
+./domains/certificates,verifyMaximumFlow,function,126,126,0,124,2,"domains.test.mjs, maximum-flow.test.mjs"
+./domains/certificates,verifyPolynomialBound,function,3,3,0,2,1,domains.test.mjs
+./domains/certificates,verifySumOfSquares,function,3,3,0,1,2,domains.test.mjs
+./domains/covariance,checkAdaptiveMinimum,function,4,1,3,0,0,covariance.test.mjs
+./domains/covariance,planAdaptiveMinimum,function,4,1,3,0,0,covariance.test.mjs
+./domains/covariance,weightedGram,function,1,1,0,0,0,covariance.test.mjs
+./domains/displacement,bitCorrection,function,32,31,1,0,0,displacement.test.mjs
+./domains/displacement,bitPolynomial,function,1,1,0,0,0,displacement.test.mjs
+./domains/displacement,canCancelSlot,function,5,4,1,2,2,displacement.test.mjs
+./domains/displacement,factorDisplacement,function,5,3,2,0,0,displacement.test.mjs
+./domains/displacement,splitSignal,function,2,1,1,0,0,displacement.test.mjs
+./domains/displacement,verifyBitCorrection,function,35,35,0,30,5,displacement.test.mjs
+./domains/displacement,verifyDisplacement,function,2,2,0,1,1,displacement.test.mjs
+./domains/displacement,verifyRefinement,function,29,28,1,28,0,displacement.test.mjs
+./domains/displacement,verifySplitSignal,function,2,2,0,1,1,displacement.test.mjs
+./domains/eigenvalues,isolateSymmetricEigenvalues,function,7,4,3,0,0,eigenvalues.test.mjs
+./domains/eigenvalues,symmetricCharacteristicPolynomial,function,6,2,4,0,0,eigenvalues.test.mjs
+./domains/expressions,compareRationalExpressions,function,52,52,0,0,0,expressions.test.mjs
+./domains/expressions,normalizeRationalExpression,function,5,1,4,0,0,expressions.test.mjs
+./domains/factor,factorPolynomial,function,9,5,4,0,0,factor.test.mjs
+./domains/factor,solveTriangularRational,function,7,2,5,0,0,factor.test.mjs
+./domains/factor,verifyTriangularRationalPoint,function,4,3,1,2,1,factor.test.mjs
+./domains/filter-bernstein,checkBernstein,function,1,1,0,0,0,extra.mjs
+./domains/filter-bernstein,checkContactBounds,function,1,1,0,0,0,extra.mjs
+./domains/finite,conditionDistribution,function,2,1,1,0,0,absorption.test.mjs
+./domains/finite,contractTensors,function,60,55,5,0,0,"finite.test.mjs, shared-labels.test.mjs, tensors.test.mjs"
+./domains/finite,convexHull,function,928,926,2,0,0,geometry.test.mjs
+./domains/finite,expectation,function,2,1,1,0,0,finite.test.mjs
+./domains/finite,finiteMoments,function,1,1,0,0,0,absorption.test.mjs
+./domains/finite,inCircle,function,7,6,1,0,0,geometry.test.mjs
+./domains/finite,jointMarginals,function,3,2,1,0,0,absorption.test.mjs
+./domains/finite,markovAbsorption,function,15,11,4,0,0,absorption.test.mjs
+./domains/finite,markovStep,function,2,2,0,0,0,"finite.test.mjs, markov.test.mjs"
+./domains/finite,planarOrientation,function,1,1,0,0,0,finite.test.mjs
+./domains/finite,polygonContainment,function,3,3,0,0,0,finite.test.mjs
+./domains/finite,rationalBetti,function,3,2,1,0,0,finite.test.mjs
+./domains/finite,segmentIntersection,function,274,274,0,0,0,geometry.test.mjs
+./domains/finite,segmentsIntersect,function,259,259,0,182,77,"finite.test.mjs, geometry.test.mjs"
+./domains/finite,verifyAffineContraction,function,2,2,0,1,1,finite.test.mjs
+./domains/finite,verifyAffineTrajectory,function,2,2,0,1,1,finite.test.mjs
+./domains/finite,verifyBipartiteMatching,function,522,517,5,514,3,"finite.test.mjs, graph-construction.test.mjs"
+./domains/finite,verifyConvexHull,function,932,932,0,925,7,geometry.test.mjs
+./domains/finite,verifyMarkovAbsorption,function,3,3,0,1,2,absorption.test.mjs
+./domains/finite,verifyMarkovConvergence,function,33,25,8,9,16,markov.test.mjs
+./domains/finite,verifyStationaryDistribution,function,16,5,11,3,2,markov.test.mjs
+./domains/finite,verifyUndirectedConnectivity,function,1028,1028,0,1026,2,"finite.test.mjs, graph-construction.test.mjs"
+./domains/finite,verifyUniqueStationaryDistribution,function,7,6,1,4,2,markov.test.mjs
+./domains/graph-construction,constructBipartiteMatching,function,541,539,2,0,0,"graph-construction.test.mjs, shared-labels.test.mjs"
+./domains/graph-construction,constructUndirectedConnectivity,function,1029,1026,3,0,0,graph-construction.test.mjs
+./domains/height-ledger,classifyPrimeRoles,function,3,1,2,0,0,height-ledger.test.mjs
+./domains/height-ledger,verifyHeightLedger,function,5,2,3,0,0,height-ledger.test.mjs
+./domains/homology,classifyRationalCycle,function,6,5,1,0,0,homology.test.mjs
+./domains/homology,constructRationalHomologyBasis,function,344,343,1,0,0,homology.test.mjs
+./domains/homology,simplicialChainComplex,function,354,346,8,0,0,homology.test.mjs
+./domains/homology,verifyRationalHomologyBasis,function,347,346,1,343,3,homology.test.mjs
+./domains/ideal,constructGroebnerBasis,function,13,10,3,0,0,buchberger.test.mjs
+./domains/ideal,verifyGroebnerBasis,function,30,23,7,14,9,"buchberger.test.mjs, ideal.test.mjs"
+./domains/ideal,verifyIdealMembership,function,28,11,17,4,7,ideal.test.mjs
+./domains/ideal,verifySemialgebraicBound,function,24,14,10,6,8,semialgebraic.test.mjs
+./domains/inequality-lift,planInequalityLift,function,6,6,0,0,0,"extra.mjs, inequality-lift.test.mjs"
+./domains/inequality-lift,verifyInequalityLift,function,8,6,2,1,5,"extra.mjs, inequality-lift.test.mjs"
+./domains/joint-rounding,evaluateTwoChains,function,1,1,0,0,0,joint-rounding.test.mjs
+./domains/joint-rounding,planJointRounding,function,2,2,0,0,0,joint-rounding.test.mjs
+./domains/joint-rounding,verifyCommonLaw,function,4,3,1,1,2,joint-rounding.test.mjs
+./domains/joint-rounding,verifyJointRounding,function,10,4,6,0,0,joint-rounding.test.mjs
+./domains/joint-rounding,verifySharedPair,function,2,2,0,1,1,joint-rounding.test.mjs
+./domains/linear-program,planLinearProgram,function,1151,1142,9,0,0,"linear-program-rays.test.mjs, linear-program.test.mjs"
+./domains/lyapunov,verifyQuadraticLyapunov,function,20,17,3,4,13,lyapunov.test.mjs
+./domains/maximum-flow,constructMaximumFlow,function,136,124,12,0,0,maximum-flow.test.mjs
+./domains/operators,addOperators,function,7,6,1,0,0,"displacement.test.mjs, operators.test.mjs"
+./domains/operators,adjointOperator,function,17,3,14,0,0,operators.test.mjs
+./domains/operators,applyOperator,function,13,9,4,0,0,"operators.test.mjs, signed-prefix.test.mjs"
+./domains/operators,composeOperators,function,11,9,2,0,0,"displacement.test.mjs, operators.test.mjs"
+./domains/operators,verifyGramReconstruction,function,6,5,1,3,2,operators.test.mjs
+./domains/operators,verifyOperatorAdjoint,function,8,8,0,2,6,operators.test.mjs
+./domains/operators,verifyOperatorReconstruction,function,12,10,2,5,5,"operators.test.mjs, signed-correlation.test.mjs"
+./domains/ordered-transform,placedCost,function,4,3,1,0,0,ordered-transform.test.mjs
+./domains/ordered-transform,planOrderedTransform,function,2,1,1,0,0,ordered-transform.test.mjs
+./domains/ordered-transform,verifyCostBracket,function,9,9,0,1,8,ordered-transform.test.mjs
+./domains/ordered-transform,verifyOrderedTransform,function,9,9,0,1,8,ordered-transform.test.mjs
+./domains/pinned-source,readPinnedSource,function,1,1,0,0,0,extra.mjs
+./domains/positive-real,FILTER_CEILINGS,object,0,0,0,0,0,constants.json
+./domains/positive-real,boundPositiveRealFilter,function,2,2,0,0,0,positive-real.test.mjs
+./domains/positive-real,checkPositiveRealFilter,function,11,5,6,0,0,positive-real.test.mjs
+./domains/positive-real,evaluateBounds,function,1,1,0,0,0,extra.mjs
+./domains/positive-real,evaluatePositiveReal,function,1,1,0,0,0,extra.mjs
+./domains/positive-real,filterArithmetic,function,1,1,0,0,0,extra.mjs
+./domains/positive-real,readPositiveRealProblem,function,1,1,0,0,0,extra.mjs
+./domains/quadratic-program,planConvexQuadraticMinimum,function,224,222,2,0,0,quadratic-program.test.mjs
+./domains/restricted-pairs,pairedGains,function,6,3,3,0,0,restricted-pairs.test.mjs
+./domains/restricted-pairs,restrictedAction,function,8,3,5,0,0,restricted-pairs.test.mjs
+./domains/restricted-pairs,threeFullShift,function,7445,7442,3,0,7442,"extra.mjs, public-surface.test.mjs, restricted-pairs.test.mjs"
+./domains/restricted-pairs,verifyPairedGains,function,2,2,0,1,1,restricted-pairs.test.mjs
+./domains/shared-labels,projectSharedLabel,function,4,3,1,0,0,"extra.mjs, shared-labels.test.mjs"
+./domains/shared-labels,swapInvariant,function,81,81,0,33,48,shared-labels.test.mjs
+./domains/shared-labels,verifyActiveSlots,function,24,24,0,22,2,shared-labels.test.mjs
+./domains/shared-labels,verifySharedProjection,function,2,2,0,1,1,"extra.mjs, shared-labels.test.mjs"
+./domains/shortest-paths,constructShortestPath,function,6572,6567,5,0,0,shortest-paths.test.mjs
+./domains/shortest-paths,verifyShortestPath,function,6572,6572,0,6564,8,shortest-paths.test.mjs
+./domains/signed-correlation,aggregateSignedCorrelation,function,4,2,2,0,0,signed-correlation.test.mjs
+./domains/signed-correlation,gramTiles,function,1,1,0,0,0,signed-correlation.test.mjs
+./domains/signed-prefix,signedPrefixProblem,function,4,3,1,0,0,signed-prefix.test.mjs
+./domains/signed-prefix,signedPrefixTransform,function,7,4,3,0,0,signed-prefix.test.mjs
+./domains/source-analytic,enclosePinnedSourceIntegral,function,1,1,0,0,0,extra.mjs
+./domains/source-analytic,verifyPinnedSourceIntegral,function,1,1,0,1,0,extra.mjs
+./domains/source,enclosePinnedSourceIntegral,function,60,49,11,0,0,source-analytic.test.mjs
+./domains/source,integratePinnedPolynomial,function,5,1,4,0,0,source.test.mjs
+./domains/source,verifyPinnedPolynomialIntegral,function,2,2,0,1,1,source.test.mjs
+./domains/source,verifyPinnedSourceIntegral,function,4,4,0,1,3,source-analytic.test.mjs
+./domains/spanning-trees,constructMinimumSpanningForest,function,85,82,3,0,0,spanning-trees.test.mjs
+./domains/spanning-trees,constructMinimumSpanningTree,function,89,86,3,0,0,spanning-trees.test.mjs
+./domains/spanning-trees,verifyMinimumSpanningForest,function,2199,2194,5,167,2027,spanning-trees.test.mjs
+./domains/spanning-trees,verifyMinimumSpanningTree,function,2114,2109,5,50,2059,spanning-trees.test.mjs
+./domains/sunflower,findSunflowers,function,4,3,1,0,0,sunflower.test.mjs
+./domains/sunflower,verifySunflower,function,5,5,0,1,4,sunflower.test.mjs
+./domains/tensors,applyTensorMode,function,10,8,2,0,0,tensors.test.mjs
+./domains/tensors,flattenTensor,function,5,4,1,0,0,tensors.test.mjs
+./domains/tensors,permuteTensorAxes,function,87,86,1,0,0,"shared-labels.test.mjs, tensors.test.mjs"
+./domains/tensors,reshapeTensor,function,5,3,2,0,0,tensors.test.mjs
+./domains/tensors,verifyTensorCPDecomposition,function,12,9,3,5,4,"ordered-transform.test.mjs, tensors.test.mjs"
+./domains/tensors,verifyTensorRankLowerBound,function,9,7,2,4,3,"ordered-transform.test.mjs, tensors.test.mjs"
+./domains/typed-target,buildTypedGoal,function,24,13,11,0,0,typed-target.test.mjs
+./domains/typed-target,inspectGoal,function,11,11,0,0,0,typed-target.test.mjs
+./domains/typed-target,prepareTypedGoal,function,1,1,0,0,0,extra.mjs
+./domains/weighted-graphs,graphWork,function,1,1,0,0,0,extra.mjs
+./domains/weighted-graphs,readWeightedGraph,function,1,1,0,0,0,extra.mjs
+./domains/weighted-graphs,vertex,function,2,1,1,0,0,extra.mjs
+./domains/word-compression,evaluateWordSum,function,260,210,50,0,0,word-compression.test.mjs
+./domains/word-compression,verifyWordSum,function,102,76,26,62,14,word-compression.test.mjs
+./domains/word-stream,readStream,function,1,1,0,0,0,extra.mjs
+./domains/word-stream,streamLayout,function,1,1,0,0,0,extra.mjs

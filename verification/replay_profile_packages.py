@@ -28,7 +28,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
-RELEASE = ROOT / "verification/release-packages-alpha12.json"
+RELEASE = ROOT / "verification/release-packages-alpha13.json"
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"
@@ -162,6 +162,15 @@ def stage(archive, vendor, identity, commit):
     return crate
 
 
+def readme_programs(name, text):
+    programs = re.findall(r"^`{3}rust\n(.*?)^`{3}$", text, re.S | re.M)
+    expected = 2 if name == FAMILY + "-validated-real" else 1
+    require(len(programs) == len(set(programs)) == expected and
+            all("fn main()" in source for source in programs),
+            f"expected {expected} distinct runnable Rust examples in {name}")
+    return programs
+
+
 def replay_packaged_examples(consumer, vendor, version, members, env):
     """Run each profile and mathematical library README against the unpacked candidate."""
     examples = consumer / "examples"
@@ -171,11 +180,12 @@ def replay_packaged_examples(consumer, vendor, version, members, env):
         if manifest.parent == ROOT or manifest == VERIFIER:
             continue
         readme = vendor / f"{name}-{version}" / "README.md"
-        programs = re.findall(r"^`{3}rust\n(.*?)^`{3}$", readme.read_text(encoding="utf-8"), re.S | re.M)
-        require(len(programs) == 1, f"expected one runnable Rust example in {name}")
-        example = name.removeprefix(FAMILY + "-").replace("-", "_")
-        (examples / (example + ".rs")).write_text(programs[0], encoding="utf-8")
-        run(["cargo", "+" + MSRV, "run", "--offline", "--locked", "--example", example], consumer, env)
+        programs = readme_programs(name, readme.read_text(encoding="utf-8"))
+        stem = name.removeprefix(FAMILY + "-").replace("-", "_")
+        for index, source in enumerate(programs, 1):
+            example = stem if index == 1 else f"{stem}_{index}"
+            (examples / (example + ".rs")).write_text(source, encoding="utf-8")
+            run(["cargo", "+" + MSRV, "run", "--offline", "--locked", "--example", example], consumer, env)
         print(f"Packaged README passed for {name}", flush=True)
 
 
@@ -225,7 +235,8 @@ def check_consumer_pins(version, root=ROOT):
     mcp_components = (*PROFILES, "analytic-core", *COMPANIONS.values())
     for path, names in [
         ("companions/discovery/native/Cargo.lock", [FAMILY, FAMILY + "-finite-combinatorics"]),
-        ("companions/solver/Cargo.lock", [FAMILY, FAMILY + "-arbitrary-precision"]),
+        ("companions/solver/Cargo.lock", [FAMILY, FAMILY + "-arbitrary-precision",
+                                         FAMILY + "-exact-complex", FAMILY + "-validated-real"]),
         ("companions/mcp/native/Cargo.lock", [FAMILY] + [FAMILY + "-" + slug for slug in mcp_components]),
         ("verification/native_analytic_reference/Cargo.lock", [FAMILY, FAMILY + "-validated-real"]),
     ]:

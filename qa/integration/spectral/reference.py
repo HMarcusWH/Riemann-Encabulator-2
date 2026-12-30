@@ -2,7 +2,7 @@
 from collections import Counter
 from fractions import Fraction as Q
 from hashlib import sha256
-from math import isqrt
+from math import comb, isqrt
 from pathlib import Path
 import json
 import runpy
@@ -16,19 +16,51 @@ import check_proof_v1 as oracle
 import replay_zeta23 as z
 
 
+def centered_window(bounds, n, width, recursive):
+    """Enclose each finite difference via doubled midpoints and absolute radii."""
+    def energy(start):
+        samples = bounds[start-1:start+width]
+        z.require(len(samples) == width+1 and all(lo <= hi for lo, hi in samples), 'invalid window')
+        centers = [lo+hi for lo, hi in samples]
+        radii = [hi-lo for lo, hi in samples]
+        lower = upper = 0
+        for degree in range(width+1):
+            if recursive:
+                midpoint, radius = centers[0], radii[0]
+                centers = [x-y for x, y in zip(centers, centers[1:])]
+                radii = [x+y for x, y in zip(radii, radii[1:])]
+            else:
+                midpoint = sum((-1)**j*comb(degree, j)*centers[j] for j in range(degree+1))
+                radius = sum(comb(degree, j)*radii[j] for j in range(degree+1))
+            lower += comb(width, degree)*max(0, abs(midpoint)-radius)**2
+            upper += comb(width, degree)*(abs(midpoint)+radius)**2
+        z.require(lower % 4 == upper % 4 == 0, 'nonintegral squared endpoint')
+        return lower//4, upper//4
+
+    left, right = energy(n), energy(n+1)
+    lo = (width+1)*left[0] - width*right[1]
+    hi = (width+1)*left[1] - width*right[0]
+    return [n, width, 'pass' if lo >= 0 else 'fail' if hi < 0 else 'unknown', lo, hi]
+
+
 def windows():
     folder = ROOT / 'research/theorems/spectral'
     data = (folder / 'bounds.json').read_bytes()
     z.require(sha256(data).hexdigest() == 'b1400f0eff6a3ef29e540d232f37f68cc6b5b04d1fc3f5ae22ff218691aad92a',
               'changed spectral input')
     bounds = json.loads(data)['bounds']
-    actual = runpy.run_path(str(folder / 'run.py'))['actual']
+    # The pinned research script imports Unix resource at module scope.
+    # Preserve it byte-for-byte. Unix runs both formulations of both methods.
+    actual = runpy.run_path(str(folder / 'run.py'))['actual'] if sys.platform != 'win32' else None
     rows = []
     raw = []
     for n in range(1, 241):
         width = isqrt(n)
-        row = actual(bounds, n, width, True)
-        z.require(row == actual(bounds, n, width, False), 'finite differences disagree')
+        row = centered_window(bounds, n, width, False)
+        z.require(row == centered_window(bounds, n, width, True), 'midpoint and radius differences disagree')
+        if actual is not None:
+            z.require(row == actual(bounds, n, width, True) == actual(bounds, n, width, False),
+                      'centered and endpoint differences disagree')
         rows.append(row)
         # An alternative finite statistic. It does not repair negative width tests.
         v = bounds[n-1:n+width+1]

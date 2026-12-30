@@ -1,11 +1,13 @@
 """Rebuild check-only examples from the installed contracts and a matching native solver.
 
-Only computational siblings are generated. Never weaken a submitted formal request.
+The roots are computational. Keep mandatory formal children of lag_tail
+and integral_moment_lift intact. Never weaken a submitted formal request.
 Use --check in CI to compare the examples, then replay each as a separate base client.
 """
 import argparse
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 
@@ -17,19 +19,24 @@ EX = ROOT/"companions/solver/examples"
 DEFAULT = ROOT/"companions/mcp/src/encabulator_mcp/reviews.json"
 
 
-def examples(binary):
+def examples(binary, lean=None):
     native = c.backend(binary.resolve(strict=True))
     for file in [EX/"composition.json", *sorted((EX/"composition").glob("*.json"))]:
-        q = c.read(file)
+        inline = EX/"inline"/file.name
+        q = c.read(inline if inline.is_file() else file)
         kind = q["objects"][q["subject"]]["kind"]
         if q["objective"].get("formal"):
             # A distinct computational question supplied for checker testing only.
             q["objective"]["formal"] = False
-        out = c.solve(q, native)
+        child = kind in ("lag_tail", "integral_moment_lift")
+        if child and not lean:
+            raise ValueError(f"{kind} requires --lean or ENCABULATOR_LEAN to check its formal premise")
+        runtime = lean if child else None
+        out = c.solve(q, native, lean=runtime)
         if out["status"] != "checked":
             raise ValueError(f"{kind} computational example incomplete")
         proof = out["proof"]
-        receipt = c.v.check(q, proof)
+        receipt = c.v.check(q, proof, lean=runtime)
         if receipt["formal"] or receipt != out["verification"]:
             raise ValueError("unexpected review")
         yield kind, dict(arguments=dict(request=q, action="check", proof=proof),
@@ -41,8 +48,9 @@ if __name__ == "__main__":
     parser.add_argument("solver", type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--out", type=Path, default=DEFAULT)
+    parser.add_argument("--lean", default=os.environ.get("ENCABULATOR_LEAN"))
     args = parser.parse_args()
-    rows = dict(examples(args.solver))
+    rows = dict(examples(args.solver, args.lean))
     if rows.keys() != c.v.REGISTRY["contracts"].keys():
         raise ValueError("missing composition fixtures")
     raw = c.v.raw(rows)

@@ -1,0 +1,712 @@
+{
+  "pin": "312cd70ce7b1c7e50c802fd6eb198ad41b45606b",
+  "solver_sha256": "30f8b94162304270774048c239138471211b917cc7a314da7ebb3a5e16c665d6",
+  "cases": {
+    "sum": {
+      "question": {
+        "format": "encabulator/composition-request-v1",
+        "objects": {
+          "family": {
+            "kind": "parametric",
+            "ring": "Z",
+            "index": "N",
+            "grading": "cochain",
+            "assembly": "sum",
+            "filtration": "tail",
+            "target": "ordinary_cohomology",
+            "variables": [
+              "a",
+              "b"
+            ],
+            "law": {
+              "type": "shift",
+              "successor": [
+                1,
+                0
+              ],
+              "weights": [
+                "a",
+                "b"
+              ],
+              "q": [
+                2,
+                2
+              ],
+              "d": [
+                1,
+                1
+              ],
+              "block": "pivot"
+            }
+          }
+        },
+        "subject": "family",
+        "objective": {
+          "predicate": "discover_conditions",
+          "scope": "specified_integral_family",
+          "quantifiers": [
+            "for_all_parameters",
+            "for_all_levels"
+          ],
+          "required_rule": null,
+          "allowed_assumptions": [],
+          "formal": false
+        },
+        "policy": {
+          "version": 1,
+          "allowed_operations": [
+            "derive_conditions_v1"
+          ],
+          "allow_experimental": false
+        },
+        "limits": {
+          "max_nodes": 16,
+          "max_depth": 8,
+          "max_attempts": 32,
+          "construct_work": 10000000,
+          "replay_work": 100000,
+          "max_bits": 65536,
+          "max_request_bytes": 262144,
+          "max_result_bytes": 524288
+        }
+      },
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "certificate": {
+            "cycles": [
+              [
+                0,
+                1
+              ]
+            ],
+            "pivot_formula": [
+              {
+                "terms": [
+                  [
+                    1,
+                    [
+                      "a",
+                      "b"
+                    ]
+                  ]
+                ],
+                "test": "zero"
+              }
+            ],
+            "residual": null
+          },
+          "equivalence": true,
+          "family_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9",
+          "formula": [
+            {
+              "terms": [
+                [
+                  1,
+                  [
+                    "a",
+                    "b"
+                  ]
+                ]
+              ],
+              "test": "zero"
+            }
+          ],
+          "law": "shift",
+          "obligations": [],
+          "refuting": {
+            "a": 1,
+            "b": 1
+          },
+          "satisfying": {
+            "a": 0,
+            "b": 0
+          },
+          "status": "certified",
+          "target": "ordinary_cohomology",
+          "variables": [
+            "a",
+            "b"
+          ]
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": true,
+        "proof_sha256": "f6ba3e0057ea4eb8b96ecd71045b8416f86bb9efb7b27f1a10e014d942e52d2c",
+        "request_sha256": "71f90d3d38e9ec39a6ecca41240f1d3083e42121c652299d14457e846ed82d76",
+        "rule": "derive_conditions_v1",
+        "scope": "specified_integral_family",
+        "status": "verified"
+      },
+      "at_1_1": {
+        "instance": {
+          "assignment": {
+            "a": 1,
+            "b": 1
+          },
+          "family_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9",
+          "obligations": [],
+          "status": "refuted",
+          "target": "ordinary_cohomology"
+        },
+        "verification": {
+          "assumptions": [],
+          "conclusion": {
+            "certificate": {
+              "cycles": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "pivot_formula": [
+                {
+                  "terms": [
+                    [
+                      1,
+                      [
+                        "a",
+                        "b"
+                      ]
+                    ]
+                  ],
+                  "test": "zero"
+                }
+              ],
+              "residual": null
+            },
+            "equivalence": true,
+            "family_sha256": "7d7c6e1b23013eaa75f8879de4056ff94ac6493ab99a4b281d941875538882c9",
+            "formula": [
+              {
+                "terms": [
+                  [
+                    1,
+                    [
+                      "a",
+                      "b"
+                    ]
+                  ]
+                ],
+                "test": "zero"
+              }
+            ],
+            "law": "shift",
+            "obligations": [],
+            "refuting": {
+              "a": 1,
+              "b": 1
+            },
+            "satisfying": {
+              "a": 0,
+              "b": 0
+            },
+            "status": "certified",
+            "target": "ordinary_cohomology",
+            "variables": [
+              "a",
+              "b"
+            ]
+          },
+          "formal": false,
+          "format": "encabulator/composition-check-v1",
+          "objective_met": true,
+          "proof_sha256": "f6ba3e0057ea4eb8b96ecd71045b8416f86bb9efb7b27f1a10e014d942e52d2c",
+          "request_sha256": "71f90d3d38e9ec39a6ecca41240f1d3083e42121c652299d14457e846ed82d76",
+          "rule": "derive_conditions_v1",
+          "scope": "specified_integral_family",
+          "status": "verified"
+        }
+      },
+      "against_other_question": "changed request, scope, checker or selected plan"
+    },
+    "product": {
+      "question": {
+        "format": "encabulator/composition-request-v1",
+        "objects": {
+          "family": {
+            "kind": "parametric",
+            "ring": "Z",
+            "index": "N",
+            "grading": "cochain",
+            "assembly": "product",
+            "filtration": "tail",
+            "target": "ordinary_cohomology",
+            "variables": [
+              "a",
+              "b"
+            ],
+            "law": {
+              "type": "shift",
+              "successor": [
+                1,
+                0
+              ],
+              "weights": [
+                "a",
+                "b"
+              ],
+              "q": [
+                2,
+                2
+              ],
+              "d": [
+                1,
+                1
+              ],
+              "block": "pivot"
+            }
+          }
+        },
+        "subject": "family",
+        "objective": {
+          "predicate": "discover_conditions",
+          "scope": "specified_integral_family",
+          "quantifiers": [
+            "for_all_parameters",
+            "for_all_levels"
+          ],
+          "required_rule": null,
+          "allowed_assumptions": [],
+          "formal": false
+        },
+        "policy": {
+          "version": 1,
+          "allowed_operations": [
+            "derive_conditions_v1"
+          ],
+          "allow_experimental": false
+        },
+        "limits": {
+          "max_nodes": 16,
+          "max_depth": 8,
+          "max_attempts": 32,
+          "construct_work": 10000000,
+          "replay_work": 100000,
+          "max_bits": 65536,
+          "max_request_bytes": 262144,
+          "max_result_bytes": 524288
+        }
+      },
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "certificate": {
+            "cycles": [
+              [
+                0,
+                1
+              ]
+            ],
+            "pivot_formula": [],
+            "residual": null
+          },
+          "equivalence": true,
+          "family_sha256": "c2d77b9e4a83748909ae58f774f9eca63753eeab4bf735891e60a2b40d9c362f",
+          "formula": [],
+          "law": "shift",
+          "obligations": [],
+          "refuting": null,
+          "satisfying": {
+            "a": 0,
+            "b": 0
+          },
+          "status": "certified",
+          "target": "ordinary_cohomology",
+          "variables": [
+            "a",
+            "b"
+          ]
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": true,
+        "proof_sha256": "05b2da2a0e40ce4218e5e5a45386ff030c9da0ea317d0b772a02a419407acd28",
+        "request_sha256": "87c3076c437ba0f2d30995b0eeb301837876cb390f0b758b3d96abf987773566",
+        "rule": "derive_conditions_v1",
+        "scope": "specified_integral_family",
+        "status": "verified"
+      },
+      "at_1_1": {
+        "instance": {
+          "assignment": {
+            "a": 1,
+            "b": 1
+          },
+          "family_sha256": "c2d77b9e4a83748909ae58f774f9eca63753eeab4bf735891e60a2b40d9c362f",
+          "obligations": [],
+          "status": "satisfied",
+          "target": "ordinary_cohomology"
+        },
+        "verification": {
+          "assumptions": [],
+          "conclusion": {
+            "certificate": {
+              "cycles": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "pivot_formula": [],
+              "residual": null
+            },
+            "equivalence": true,
+            "family_sha256": "c2d77b9e4a83748909ae58f774f9eca63753eeab4bf735891e60a2b40d9c362f",
+            "formula": [],
+            "law": "shift",
+            "obligations": [],
+            "refuting": null,
+            "satisfying": {
+              "a": 0,
+              "b": 0
+            },
+            "status": "certified",
+            "target": "ordinary_cohomology",
+            "variables": [
+              "a",
+              "b"
+            ]
+          },
+          "formal": false,
+          "format": "encabulator/composition-check-v1",
+          "objective_met": true,
+          "proof_sha256": "05b2da2a0e40ce4218e5e5a45386ff030c9da0ea317d0b772a02a419407acd28",
+          "request_sha256": "87c3076c437ba0f2d30995b0eeb301837876cb390f0b758b3d96abf987773566",
+          "rule": "derive_conditions_v1",
+          "scope": "specified_integral_family",
+          "status": "verified"
+        }
+      },
+      "against_other_question": "changed request, scope, checker or selected plan"
+    },
+    "integral_schur": {
+      "question": {
+        "format": "encabulator/composition-request-v1",
+        "objects": {
+          "subject": {
+            "kind": "integral_schur",
+            "ring": "Z",
+            "weights": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "differentials": [
+              [
+                [
+                  "1",
+                  "1"
+                ],
+                [
+                  "1",
+                  "3"
+                ]
+              ]
+            ],
+            "degree": 0,
+            "pivot": {
+              "rows": [
+                0
+              ],
+              "columns": [
+                0
+              ]
+            },
+            "rhs": [
+              "0",
+              "1"
+            ],
+            "index": {
+              "assembly": "direct_sum",
+              "linear": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "absolute": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        "subject": "subject",
+        "objective": {
+          "predicate": "strict_filtered_compression",
+          "scope": "integral_filtered_complex",
+          "quantifiers": [
+            "all_integer_indices",
+            "all_filtration_levels"
+          ],
+          "required_rule": "integral_schur_v1",
+          "allowed_assumptions": [],
+          "formal": false
+        },
+        "policy": {
+          "version": 1,
+          "allowed_operations": [
+            "integral_response_v1",
+            "filtered_contraction_v1",
+            "indexed_transport_v1"
+          ],
+          "allow_experimental": false
+        },
+        "limits": {
+          "max_nodes": 16,
+          "max_depth": 8,
+          "max_attempts": 24,
+          "construct_work": 10000000,
+          "replay_work": 100000,
+          "max_bits": 65536,
+          "max_request_bytes": 262144,
+          "max_result_bytes": 524288
+        }
+      },
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "cancelled": 1,
+          "direction": "isomorphism",
+          "image_member": false,
+          "reduced": {
+            "differentials": [
+              [
+                [
+                  "2"
+                ]
+              ]
+            ],
+            "index": {
+              "absolute": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "assembly": "direct_sum",
+              "linear": [
+                [
+                  1
+                ],
+                [
+                  1
+                ]
+              ]
+            },
+            "weights": [
+              [
+                0
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "smith_diagonal": [
+            "1",
+            "2"
+          ],
+          "transport": [
+            "exact_couple",
+            "pages",
+            "RE_infinity",
+            "W"
+          ],
+          "type": "filtered_integral_equivalence"
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": true,
+        "proof_sha256": "5e6013389156f650265510badf3ba00e70f166a113f11de9ba6d57dfa9f4894e",
+        "request_sha256": "45b4716e9b2236ff0314acdc8d4836271418871056bcf22e203dde583ee92177",
+        "rule": "integral_schur_v1",
+        "scope": "integral_filtered_complex",
+        "status": "verified"
+      },
+      "against_other_question": "changed request, scope, checker or selected plan"
+    },
+    "repaired_rhs": {
+      "question": {
+        "format": "encabulator/composition-request-v1",
+        "objects": {
+          "subject": {
+            "kind": "integral_schur",
+            "ring": "Z",
+            "weights": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "differentials": [
+              [
+                [
+                  "1",
+                  "1"
+                ],
+                [
+                  "1",
+                  "3"
+                ]
+              ]
+            ],
+            "degree": 0,
+            "pivot": {
+              "rows": [
+                0
+              ],
+              "columns": [
+                0
+              ]
+            },
+            "rhs": [
+              "0",
+              "2"
+            ],
+            "index": {
+              "assembly": "direct_sum",
+              "linear": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "absolute": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        "subject": "subject",
+        "objective": {
+          "predicate": "strict_filtered_compression",
+          "scope": "integral_filtered_complex",
+          "quantifiers": [
+            "all_integer_indices",
+            "all_filtration_levels"
+          ],
+          "required_rule": "integral_schur_v1",
+          "allowed_assumptions": [],
+          "formal": false
+        },
+        "policy": {
+          "version": 1,
+          "allowed_operations": [
+            "integral_response_v1",
+            "filtered_contraction_v1",
+            "indexed_transport_v1"
+          ],
+          "allow_experimental": false
+        },
+        "limits": {
+          "max_nodes": 16,
+          "max_depth": 8,
+          "max_attempts": 24,
+          "construct_work": 10000000,
+          "replay_work": 100000,
+          "max_bits": 65536,
+          "max_request_bytes": 262144,
+          "max_result_bytes": 524288
+        }
+      },
+      "review": {
+        "assumptions": [],
+        "conclusion": {
+          "cancelled": 1,
+          "direction": "isomorphism",
+          "image_member": true,
+          "reduced": {
+            "differentials": [
+              [
+                [
+                  "2"
+                ]
+              ]
+            ],
+            "index": {
+              "absolute": [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              "assembly": "direct_sum",
+              "linear": [
+                [
+                  1
+                ],
+                [
+                  1
+                ]
+              ]
+            },
+            "weights": [
+              [
+                0
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "smith_diagonal": [
+            "1",
+            "2"
+          ],
+          "transport": [
+            "exact_couple",
+            "pages",
+            "RE_infinity",
+            "W"
+          ],
+          "type": "filtered_integral_equivalence"
+        },
+        "formal": false,
+        "format": "encabulator/composition-check-v1",
+        "objective_met": true,
+        "proof_sha256": "ac33772e5bd2ddd37dbaf37b10eccfd4b24720ce6c23822f92bb0dd513562a3c",
+        "request_sha256": "7e9e9a9668df49ca9373ec041aaedfc016cd06da7a641ea7646f2d01cc61b1c2",
+        "rule": "integral_schur_v1",
+        "scope": "integral_filtered_complex",
+        "status": "verified"
+      },
+      "against_other_question": "changed request, scope, checker or selected plan"
+    }
+  }
+}

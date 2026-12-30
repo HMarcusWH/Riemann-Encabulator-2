@@ -264,6 +264,19 @@ def run(cli, folder):
                 require(auto["witness"]["selected"]==dict(rows=list(range(n)),columns=list(range(n))),"rank seven")
         block[0]=[2*k for k in block[0]]
         require(not solve(problem([[n,0,0]],[block]))["conclusion"]["compression"],"nonunit")
+    # Guide boundary cases. A trailing zero band still consumes the work budget.
+    for p, bands, bits, accepted in ((42, 1, 1, True), (42, 2, 1, False), (43, 1, 1, False),
+                                     (16, 7, 1, True), (17, 7, 1, False),
+                                     (42, 1, 41, True), (42, 1, 42, False)):
+        matrix = [[int(i == j) for j in range(p)] for i in range(p)]
+        if bits > 1:
+            matrix[0][-1] = 2 ** (bits - 1)
+        zeros = [[0] * p for _ in range(p)]
+        q = problem([[p, 0, 0]], [matrix] + [zeros] * (bands - 1))
+        if accepted:
+            require(solve(q)["witness"]["det"] == ["1"], "boundary determinant")
+        else:
+            invoke("solve", q, invalid=True)
     print("Causal grid", dict(grid))
     print("Causal CLI", dict(counts))
 

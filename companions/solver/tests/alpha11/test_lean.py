@@ -16,7 +16,7 @@ def audit(lean):
     compiler = sc["formal"]._compiler(lean)
     with tempfile.TemporaryDirectory() as work:
         for name in MODULES:
-            source = (ROOT / f"companions/boardman/lean/{name}.lean").read_text()
+            source = (ROOT / f"companions/boardman/lean/{name}.lean").read_text(encoding="utf-8")
             declarations, theorems, axioms = sc["audit"](compiler, Path(work), name, source)
             print(name, declarations, theorems, axioms, flush=True)
 

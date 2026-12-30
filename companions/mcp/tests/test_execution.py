@@ -147,7 +147,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
     async def test_narrow_checks_use_only_advertised_calls(self):
         profile = "solver-composition"
         names = registry.advertised(profile)
-        report = {"profile": {"advertised": len(names), "name": profile}, "ready": True,
+        report = {"profile": {"advertised": len(names), "name": profile}, "ready": True, "backends": {"native": True},
                   "available_tools": names, "unavailable": {}}
         calls = []
         reviews = []
@@ -186,8 +186,13 @@ class Execution(unittest.IsolatedAsyncioTestCase):
                     self.assertCountEqual(calls, names)
                     self.assertEqual([x["action"] for x in tower], ["solve", "check"])
                     self.assertEqual(tower[1], dict(tower[0], action="check", evidence={"probe": True}))
-                    self.assertEqual(reviews, ["composition_solve"])
-                    self.assertEqual(result["reviewed_actions"], ["composition_solve.check.rational_panels"])
+                    from encabulator_mcp.solver_composition import REGISTRY
+                    contracts = set(json.loads(REGISTRY.read_bytes())["contracts"])
+                    omitted = set(result["unavailable_reviews"])
+                    self.assertLessEqual(omitted, {"lag_tail","integral_moment_lift"})
+                    self.assertEqual(len(reviews), len(contracts - omitted))
+                    self.assertEqual(result["reviewed_actions"], sorted(
+                        "composition_solve.check." + kind for kind in contracts - omitted))
                 else:
                     self.assertFalse(tower)
                     self.assertFalse(reviews)
@@ -226,7 +231,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         probes = {name: {"value": name} for name in names}
         with patch.object(cli, "PROBES", probes), patch.object(cli, "catalogue", return_value=probes), \
                 patch.object(cli, "example", return_value={}), \
-                patch.object(cli, "runtime", return_value={"unavailable": {}}), \
+                patch.object(cli, "runtime", return_value={"unavailable": {}, "backends": {"native": True}}), \
                 patch.object(worker, "execute", execute), redirect_stdout(out):
             async with asyncio.timeout(5):
                 await cli.check(full=True)
@@ -258,7 +263,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(out.getvalue())["passed"], names)
 
     async def test_available_check_runs_only_ready_tools_in_the_profile(self):
-        report = {"profile": {"advertised": 3, "name": "formal"}, "ready": False,
+        report = {"profile": {"advertised": 3, "name": "formal"}, "ready": False, "backends": {"native": True},
                   "available_tools": ["engine_status", "verify_proof"],
                   "unavailable": {"plan_proof": "Node.js 22+"}}
         calls = []

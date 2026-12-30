@@ -1,0 +1,842 @@
+{
+  "revision": "1127cd6f7ec7c8b79dc8d4414ee34604a1d9a613",
+  "tree": "96afe3b954025ad639a4f92bb3cd45ed9cd83d4f",
+  "python": "3.12.14",
+  "pydantic": "2.14.4",
+  "package": "0.11.0",
+  "imports": "installed",
+  "native_probe_requested": true,
+  "sdist_sha256": "a7c6401bf1503a6d7bc526e9f1637ac6d03b8e3f0d26af3520f7fb7c40553715",
+  "wheel": {
+    "package_files": 532,
+    "wheel_sha256": "e43062dd2ed63debaa82be01fb707ab6eaf316e055ad94e5cc56a4c5c40ea380",
+    "payload_sha256": "09c1ea1deee18c1df230efbb70612a666a71e1cccb88bb1395e8d9fa861f1a35",
+    "checkout_byte_match": true
+  },
+  "components": {
+    "contract_sha256": "990c38121eed17ea9f655a76f052ef0cb14608b1c6660a3ba277722a41cc0b95",
+    "current": {
+      "rust": "2.0.0-alpha.13",
+      "mcp": "0.11.0",
+      "native": "0.5.0",
+      "solver": "0.2.0",
+      "proof_sdk": "2.0.0a3",
+      "node": "0.2.0"
+    },
+    "expected": {
+      "version": 2,
+      "solver": "0.2.0",
+      "goals": 57,
+      "routes": 70,
+      "catalogue_sha256": "4154f522873bb0cc308efcf5e646a8a436a090659928f75679508997edad7798",
+      "calculus_sha256": "3e92f6b38e91c1d74983af4c35b3edbcb1efaf08c66f5165aaf3c1d48c6f857c",
+      "composition_sha256": "88b6af7f7a3da99d553114738fd6f5dec39b7d3dc3e679511356cba1de0ac3c7",
+      "roles_sha256": "408c1d9387cde557fcff2303402cdeef54cf065a224b4f35916470815abf1f09"
+    }
+  },
+  "schema_sha256": {
+    "inputSchema": "14a4fc5be0b8957cc4f7cecf20c05e6b4b655226741f7bb91b4e5c849034bd6e",
+    "outputSchema": "d6694af7ade1ff77ba1ba7c14fd67e9b1360b87a45d7b45ef7a101e2dbd3fa28"
+  },
+  "native_sha256": "6136a4e7d5c561d53d7c4eedb95744ccb700e93618a980cdeb246c69f8d05cde",
+  "tools": {
+    "distinct": 160,
+    "memberships": 280,
+    "common": [
+      "case_adapters",
+      "case_propose",
+      "case_replay",
+      "case_summary",
+      "convert_convention",
+      "engine_status"
+    ],
+    "top_level_extra_field_rejections": 160,
+    "explicit_output_unions": [
+      "admit_proof",
+      "affine_matrix_bound",
+      "analysis_graph_batch",
+      "analytical_examples",
+      "arbitrary_arithmetic",
+      "arbitrary_ratio",
+      "build_goal",
+      "case_adapters",
+      "case_propose",
+      "case_replay",
+      "case_summary",
+      "check_analysis_graph",
+      "check_quotient",
+      "check_recurrence",
+      "check_strategy",
+      "complex_arithmetic",
+      "complex_gram",
+      "complex_inertia",
+      "complex_laplace",
+      "complex_pick",
+      "complex_poles",
+      "complex_solve",
+      "compose_analysis",
+      "composition_plan",
+      "composition_solve",
+      "convert_convention",
+      "core_atoms",
+      "core_characteristic",
+      "core_contracts",
+      "core_cookbook",
+      "core_dirichlet",
+      "core_eigenvalue",
+      "core_gram",
+      "core_hermite",
+      "core_hyperbola",
+      "core_inertia",
+      "core_integral",
+      "core_jensen",
+      "core_kernel_energy",
+      "core_laguerre",
+      "core_laplace",
+      "core_laurent",
+      "core_linear",
+      "core_moment_jet",
+      "core_moments",
+      "core_pick",
+      "core_polynomial",
+      "core_rank_check",
+      "core_replay",
+      "core_residual",
+      "core_schur",
+      "core_shift",
+      "core_sparse_frequency",
+      "core_tree",
+      "core_weighted_gram",
+      "core_witness_check",
+      "discover_quotient",
+      "discover_recurrence",
+      "distinguish_models",
+      "domain_call",
+      "domain_catalog",
+      "eigenvalue_bracket",
+      "engine_status",
+      "exact_arithmetic",
+      "exact_arithmetic_batch",
+      "exact_interval",
+      "exact_matrix",
+      "exact_polynomial",
+      "finite_mobius",
+      "finite_sphere",
+      "finite_threshold",
+      "fit_recurrence",
+      "forecast_recurrence",
+      "gaussian_weights",
+      "goal_plan",
+      "goal_solve",
+      "graph_stack",
+      "hidden_rank",
+      "historical_capability",
+      "lattice_hermite",
+      "lattice_homology",
+      "lattice_module",
+      "lattice_smith",
+      "law_min_support",
+      "lean_export",
+      "lean_receipts",
+      "lean_recurrence",
+      "lean_replay",
+      "linear_affine_support",
+      "linear_block_quotient",
+      "linear_check",
+      "linear_conflict",
+      "linear_exactness",
+      "linear_exclude",
+      "linear_gap",
+      "linear_kernel",
+      "linear_lll",
+      "linear_program",
+      "linear_program_batch",
+      "linear_rank",
+      "linear_reduce",
+      "linear_smith",
+      "linear_solve",
+      "linear_support",
+      "linked_review",
+      "multivariate_polynomial",
+      "multivariate_residue",
+      "multivariate_roots",
+      "multivariate_weight",
+      "native_analytic_batch",
+      "native_conjecture",
+      "native_filter",
+      "native_law_bank",
+      "native_observable",
+      "native_orbit",
+      "native_plan_recurrence",
+      "native_plan_recurrence_batch",
+      "native_recurrence_study",
+      "native_transfer",
+      "parametric_solve",
+      "plan_proof",
+      "polynomial_factor",
+      "polynomial_gcd",
+      "polynomial_resultant",
+      "positive_real_filter",
+      "prefix_continuations",
+      "prove_analysis",
+      "psd_budget",
+      "psd_budget_batch",
+      "recheck_theorem",
+      "replay_stability",
+      "replay_strategy",
+      "replay_study",
+      "rule90_intersection",
+      "rule90_spectrum",
+      "screened_recurrence",
+      "search_strategy",
+      "show_goal",
+      "shtuka",
+      "signed_comb",
+      "signed_mobius_sums",
+      "signed_sum",
+      "solve_strategy",
+      "spectral_tail_rank",
+      "stability_certificate",
+      "stern_moments",
+      "study_records",
+      "threshold_determinant",
+      "trace_rank",
+      "trace_rank_bound",
+      "validated_dynamics",
+      "validated_integral",
+      "validated_interval",
+      "validated_positive_definite",
+      "validated_rectangle",
+      "validated_system",
+      "verify_analysis",
+      "verify_native",
+      "verify_proof",
+      "verify_sparse_linear"
+    ],
+    "generic_output_count": 0,
+    "batch": [
+      "case_replay",
+      "goal_solve",
+      "shtuka"
+    ],
+    "backend_counts": {
+      "Node.js 22+": 6,
+      "base": 61,
+      "native": 74,
+      "composition planner": 1,
+      "composition producer": 1,
+      "reference": 1,
+      "native solver": 2,
+      "research": 4,
+      "source": 1,
+      "lean": 2,
+      "SymPy or python-flint": 4,
+      "NumPy and SciPy": 1,
+      "study tables": 1,
+      "ENCABULATOR_VERIFIER": 1
+    },
+    "enum_occurrences": {
+      "direct_or_optional": 310,
+      "nested_or_repeated": 62
+    },
+    "enum_sites": 70,
+    "fallbacks": 56,
+    "failure_codes": [
+      "ARITHMETIC_CAPACITY_EXCEEDED",
+      "BUSY",
+      "CERTIFICATE_REJECTED",
+      "INVALID_INPUT",
+      "RESOURCE_LIMIT",
+      "RUNTIME_UNAVAILABLE",
+      "TIMEOUT",
+      "TOOL_ERROR"
+    ],
+    "offline_readers": [
+      "case_propose",
+      "case_replay",
+      "check_analysis_graph",
+      "check_recurrence",
+      "compose_analysis",
+      "composition_plan",
+      "composition_solve",
+      "discover_recurrence",
+      "fit_recurrence",
+      "goal_plan",
+      "goal_solve",
+      "linear_check",
+      "linear_exactness",
+      "linear_gap",
+      "linear_solve",
+      "plan_proof",
+      "prove_analysis",
+      "psd_budget",
+      "signed_comb",
+      "verify_analysis",
+      "verify_proof"
+    ]
+  },
+  "protocols": [
+    "2026-07-28",
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "limits": {
+    "MESSAGE_LIMIT": 262144,
+    "REQUEST_LIMIT": 262144,
+    "RESULT_LIMIT": 524288,
+    "DETAIL_LIMIT": 393216,
+    "CLIENT_RESERVE": 1024,
+    "parallel_workers": 2,
+    "batch_max": 8,
+    "deadlines": {
+      "engine_status": 25,
+      "goal_plan": 25,
+      "goal_solve": 25,
+      "case_replay": 90,
+      "composition_plan": 25,
+      "composition_solve": 90,
+      "linked_review": 180,
+      "shtuka": 180,
+      "replay_study": 420
+    },
+    "inline_caps": {
+      "energy.prefix": {
+        "n": 5
+      },
+      "energy.signed_window": {
+        "level": 8
+      },
+      "relation.member": {
+        "rank.rows count": 128
+      }
+    },
+    "goal_plan": {
+      "construct_work": 10000000,
+      "replay_work": 100000,
+      "max_bits": 65536,
+      "max_attempts": 32
+    },
+    "composition_plan": {
+      "max_nodes": 16,
+      "max_depth": 16,
+      "max_attempts": 32,
+      "construct_work": 10000000,
+      "replay_work": 100000,
+      "max_bits": 65536,
+      "max_request_bytes": 262144,
+      "max_result_bytes": 524288
+    }
+  },
+  "workflows": {
+    "links": {
+      "adapters": {
+        "total": 100,
+        "referenced": 100,
+        "missing": []
+      },
+      "methods": {
+        "total": 70,
+        "referenced": 70,
+        "missing": []
+      },
+      "compositions": {
+        "total": 42,
+        "referenced": 42,
+        "missing": []
+      },
+      "analysis_inferences": {
+        "total": 9,
+        "referenced": 9,
+        "missing": []
+      },
+      "analysis_leaves": {
+        "total": 20,
+        "referenced": 20,
+        "missing": []
+      },
+      "domains": {
+        "total": 37,
+        "referenced": 37,
+        "missing": []
+      },
+      "core": {
+        "total": 85,
+        "referenced": 85,
+        "missing": []
+      },
+      "case_inferences": {
+        "total": 14,
+        "referenced": 14,
+        "missing": []
+      },
+      "kits": {
+        "total": 7,
+        "referenced": 7,
+        "missing": []
+      }
+    },
+    "states": {
+      "ready": 94,
+      "offline": 2
+    },
+    "stage_protocols": {
+      "goal": [
+        "goal_plan",
+        "goal_solve",
+        "case_replay"
+      ],
+      "composition": [
+        "composition_plan",
+        "composition_solve",
+        "composition_solve"
+      ],
+      "analysis": [
+        "prove_analysis",
+        "verify_analysis"
+      ],
+      "graph": [
+        "compose_analysis",
+        "check_analysis_graph"
+      ],
+      "case": [
+        "case_adapters",
+        "case_propose",
+        "case_replay"
+      ]
+    },
+    "staged_routes": 73,
+    "branches": {
+      "W17": [
+        "rational_decision",
+        "integral_decision",
+        "linked"
+      ]
+    },
+    "journeys": 11,
+    "sequence_aliases": 11,
+    "navigation_roles": {
+      "schedule": 38
+    },
+    "preservation": [
+      "source",
+      "scope",
+      "objective",
+      "quantifiers",
+      "allowed_assumptions",
+      "expected_parents",
+      "limits",
+      "required_evidence"
+    ],
+    "composition_rules": 49
+  },
+  "profiles": {
+    "full": {
+      "tool_count": 157,
+      "prompts": [
+        "resume_investigation",
+        "review_solver",
+        "first_calculation",
+        "audit_proof",
+        "discover_law",
+        "challenge_pairwise"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 157,
+        "solver/v1/{kind}": 57
+      },
+      "guide_resolutions": {
+        "tool": 190,
+        "solver": 86,
+        "adapter": 102,
+        "domain": 38,
+        "graph": 12,
+        "analysis": 21,
+        "read": 157,
+        "shtuka": 50
+      },
+      "workflows": {
+        "ready": 55,
+        "partial": 5,
+        "other_profile": 36
+      },
+      "stages": {
+        "same_profile": 60,
+        "handoff": 9,
+        "branches": 3
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 6,
+        "expected_rpc_refusal": 16,
+        "resources/list": 1,
+        "resources/read": 332,
+        "completion/complete": 38,
+        "resources/templates/list": 1
+      }
+    },
+    "solver-composition": {
+      "tool_count": 12,
+      "prompts": [
+        "resume_investigation",
+        "review_solver",
+        "first_calculation",
+        "compare_assemblies",
+        "compress_integral"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://composition/v1",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 12,
+        "solver/v1/{kind}": 57
+      },
+      "guide_resolutions": {
+        "solver": 86,
+        "adapter": 102,
+        "composition": 67,
+        "tool": 13,
+        "condition": 16,
+        "linked": 1,
+        "read": 12,
+        "review": 42,
+        "shtuka": 50
+      },
+      "workflows": {
+        "other_profile": 42,
+        "ready": 50,
+        "offline": 2,
+        "partial": 2
+      },
+      "stages": {
+        "same_profile": 89,
+        "branches": 3
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 5,
+        "expected_rpc_refusal": 304,
+        "resources/list": 1,
+        "resources/read": 188,
+        "completion/complete": 27,
+        "resources/templates/list": 1
+      }
+    },
+    "solver": {
+      "tool_count": 9,
+      "prompts": [
+        "resume_investigation",
+        "review_solver",
+        "first_calculation"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 9,
+        "solver/v1/{kind}": 57
+      },
+      "guide_resolutions": {
+        "solver": 86,
+        "adapter": 102,
+        "tool": 10,
+        "read": 9,
+        "shtuka": 50
+      },
+      "workflows": {
+        "other_profile": 78,
+        "ready": 18
+      },
+      "stages": {
+        "same_profile": 34,
+        "handoff": 6,
+        "branches": 3
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 3,
+        "expected_rpc_refusal": 309,
+        "resources/list": 1,
+        "resources/read": 184,
+        "completion/complete": 26,
+        "resources/templates/list": 1
+      }
+    },
+    "linear": {
+      "tool_count": 27,
+      "prompts": [
+        "resume_investigation",
+        "first_calculation"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 27
+      },
+      "guide_resolutions": {
+        "tool": 33,
+        "adapter": 102,
+        "read": 27
+      },
+      "workflows": {
+        "other_profile": 88,
+        "ready": 8
+      },
+      "stages": {
+        "same_profile": 6,
+        "branches": 3,
+        "handoff": 2
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 2,
+        "expected_rpc_refusal": 273,
+        "resources/list": 1,
+        "resources/read": 145,
+        "completion/complete": 14,
+        "resources/templates/list": 1
+      }
+    },
+    "laws": {
+      "tool_count": 30,
+      "prompts": [
+        "resume_investigation",
+        "discover_law",
+        "first_calculation"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 30
+      },
+      "guide_resolutions": {
+        "tool": 34,
+        "adapter": 102,
+        "read": 30
+      },
+      "workflows": {
+        "other_profile": 89,
+        "ready": 6,
+        "partial": 1
+      },
+      "stages": {
+        "branches": 3,
+        "same_profile": 6,
+        "handoff": 3
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 3,
+        "expected_rpc_refusal": 268,
+        "resources/list": 1,
+        "resources/read": 148,
+        "completion/complete": 18,
+        "resources/templates/list": 1
+      }
+    },
+    "analysis": {
+      "tool_count": 27,
+      "prompts": [
+        "resume_investigation",
+        "first_calculation"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 27
+      },
+      "guide_resolutions": {
+        "tool": 29,
+        "adapter": 102,
+        "graph": 10,
+        "analysis": 21,
+        "read": 27
+      },
+      "workflows": {
+        "other_profile": 90,
+        "ready": 6
+      },
+      "stages": {
+        "branches": 3,
+        "same_profile": 7,
+        "handoff": 2
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 2,
+        "expected_rpc_refusal": 273,
+        "resources/list": 1,
+        "resources/read": 145,
+        "completion/complete": 20,
+        "resources/templates/list": 1
+      }
+    },
+    "formal": {
+      "tool_count": 18,
+      "prompts": [
+        "resume_investigation",
+        "audit_proof",
+        "first_calculation"
+      ],
+      "static_resources": [
+        "encabulator://capabilities",
+        "encabulator://catalog",
+        "encabulator://guide",
+        "encabulator://kits/archive",
+        "encabulator://kits/finite",
+        "encabulator://kits/graphs",
+        "encabulator://kits/overlap",
+        "encabulator://kits/shtuka",
+        "encabulator://kits/spectral",
+        "encabulator://kits/stability",
+        "encabulator://workflows"
+      ],
+      "template_entries": {
+        "workflows/{id}": 107,
+        "examples/{name}": 18
+      },
+      "guide_resolutions": {
+        "adapter": 102,
+        "tool": 19,
+        "read": 18
+      },
+      "workflows": {
+        "other_profile": 91,
+        "ready": 3,
+        "partial": 2
+      },
+      "stages": {
+        "branches": 3,
+        "handoff": 2,
+        "same_profile": 4
+      },
+      "service_dispatch": {
+        "tools/list": 1,
+        "prompts/list": 1,
+        "prompts/get": 3,
+        "expected_rpc_refusal": 292,
+        "resources/list": 1,
+        "resources/read": 136,
+        "completion/complete": 17,
+        "resources/templates/list": 1
+      }
+    }
+  },
+  "totals": {
+    "service_dispatch": {
+      "tools/list": 7,
+      "prompts/list": 7,
+      "prompts/get": 24,
+      "expected_rpc_refusal": 1735,
+      "resources/list": 7,
+      "resources/read": 1278,
+      "completion/complete": 160,
+      "resources/templates/list": 7
+    },
+    "workflows": {
+      "ready": 146,
+      "partial": 10,
+      "other_profile": 514,
+      "offline": 2
+    },
+    "guide_resolutions": {
+      "tool": 328,
+      "solver": 258,
+      "adapter": 714,
+      "domain": 38,
+      "graph": 22,
+      "analysis": 42,
+      "read": 280,
+      "shtuka": 150,
+      "composition": 67,
+      "condition": 16,
+      "linked": 1,
+      "review": 42
+    },
+    "stages": {
+      "same_profile": 206,
+      "handoff": 24,
+      "branches": 21
+    }
+  }
+}

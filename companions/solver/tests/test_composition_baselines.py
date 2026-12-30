@@ -9,6 +9,7 @@ from copy import deepcopy
 from hashlib import sha256
 import importlib.util
 import io
+import csv
 import json
 import os
 import runpy
@@ -165,16 +166,24 @@ def environment_manifest(revision, enabled, source):
     return expected
 
 
+def calculus_routes():
+    with (ROOT/"qa/calculus/variants.csv").open(newline="",encoding="utf-8") as file:
+        variants = list(csv.DictReader(file))
+    methods = list(dict.fromkeys((r["kind"],r["route"],r["scope"]) for r in variants))
+    assert len(variants)==62 and len(methods)==16
+    return [dict(goal=k,id=r,family="calculus",scope=s,adapter=k.replace(".","_")) for k,r,s in methods]
+
+
 def probe_manifest(api, revision, enabled, source, historical):
     expected = environment_manifest(revision, enabled, source)
     current = api.case_adapters()
     entries = {item["adapter"]: item for item in current["adapters"]}
     assert len(entries) == current["count"] == len(current["adapters"])
-    assert current["count"] == expected["count"] + (0 if historical else 4)
+    assert current["count"] == expected["count"] + (0 if historical else 20)
     if not historical:
         assert set(entries) - {x["adapter"] for x in expected["adapters"]} == {
             "flag_joint", "spectral_page_ranks", "trace_recurrence", "shtuka"
-        }
+        } | {row["adapter"] for row in calculus_routes()}
     for entry in expected["adapters"]:
         name = entry["adapter"]
         actual = deepcopy(entries[name])
@@ -233,6 +242,8 @@ def evaluate(revision, checkout, historical):
         dict(goal="spectral.page_ranks", id="filtered_page_ranks", family="homological",
              scope="finite_page_ranks", adapter="spectral_page_ranks"),
     ]
+    if not historical:
+        additions.extend(calculus_routes())
     assert rows == inventory["solver"] + additions
     expected_direct = inventory["direct"] + ([] if historical else ["trace_recurrence"])
     assert sorted(get_args(Adapter)) == sorted(expected_direct)
@@ -283,7 +294,8 @@ def archived_proofs():
                     raise AssertionError("altered archive metadata was accepted")
             # Exercise the algebra under the live pin too. A changed historical
             # identity alone must not account for a rejected arithmetic control.
-            current = dict(proof, checker_sha256=verifier.checker_identity(kind))
+            current = dict(proof, registry_sha256=verifier.digest(verifier.REGISTRY),
+                           checker_sha256=verifier.checker_identity(kind))
             question, altered = campaign["mutate"](verifier, request, current, "arithmetic")
             try:
                 verifier.check(question, altered)

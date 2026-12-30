@@ -150,11 +150,11 @@ dependencies = [
 
 [[package]]
 name = "riemann-encabulator-2"
-version = "2.0.0-alpha.12"
+version = "2.0.0-alpha.13"
 
 [[package]]
 name = "riemann-encabulator-2-arbitrary-precision"
-version = "2.0.0-alpha.12"
+version = "2.0.0-alpha.13"
 dependencies = [
  "num-bigint",
  "num-integer",
@@ -163,8 +163,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "riemann-encabulator-2-exact-complex"
+version = "2.0.0-alpha.13"
+dependencies = [
+ "riemann-encabulator-2",
+]
+
+[[package]]
 name = "riemann-encabulator-2-solver"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "enc-boardman",
  "num-bigint",
@@ -172,9 +179,18 @@ dependencies = [
  "num-traits",
  "riemann-encabulator-2",
  "riemann-encabulator-2-arbitrary-precision",
+ "riemann-encabulator-2-exact-complex",
+ "riemann-encabulator-2-validated-real",
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "riemann-encabulator-2-validated-real"
+version = "2.0.0-alpha.13"
+dependencies = [
+ "riemann-encabulator-2",
 ]
 
 [[package]]

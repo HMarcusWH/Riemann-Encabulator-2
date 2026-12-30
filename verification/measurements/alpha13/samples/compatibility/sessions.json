@@ -1,0 +1,599 @@
+{
+  "results": [
+    {
+      "workflow": "W71",
+      "kind": "window_energy",
+      "request_sha256": "24deeb9fdf1fe1feb3577b627ca2ce4880c74a763f1978c0b725fb64110323be",
+      "proof_sha256": "5f2c785c860873701bd4775ac098320ace3a36ee2e655f705e59060be0ad8d59",
+      "verification_sha256": "48213cc004805576d2fc13eb0db5d8ce66f9366c797fa5bbf6521fee5820cc26",
+      "objective_met": true,
+      "work": {
+        "attempts": 5,
+        "construct": 11943,
+        "replay": 11943,
+        "nodes": 5,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 113
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 7808,
+          "worker_limit": 262144,
+          "legacy_bytes": 7883,
+          "modern_bytes": 7996,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 254148,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "49421914b822c9fd08f2ba4ef54e5dcc7529434f77f265bceb76d64575f1db21"
+        }
+      },
+      "solve_seconds": 0.8063245001249015,
+      "check_seconds": 0.6664727998431772
+    },
+    {
+      "workflow": "W72",
+      "kind": "paired_source",
+      "request_sha256": "94bcfb8f49b124d4abeb6afeb19693542d285239d18baa7bb005c7279b001586",
+      "proof_sha256": "d5fbe28e090b85fab1c0db0a1f650b11a133ea60b804d4039e99db4644664256",
+      "verification_sha256": "a23c0793bc0685cfc4dc1f281745611796135e656dc2748c5a50f2356fc8ad92",
+      "objective_met": true,
+      "work": {
+        "attempts": 9,
+        "construct": 15136,
+        "replay": 15136,
+        "nodes": 9,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 366
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 23810,
+          "worker_limit": 262144,
+          "legacy_bytes": 23885,
+          "modern_bytes": 23998,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 238146,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "2e5791e3947569b89c565dcb049b8638eeed3184cf6566a7b59ee9a2655db64f"
+        }
+      },
+      "solve_seconds": 0.8886368998792022,
+      "check_seconds": 0.6001484000589699
+    },
+    {
+      "workflow": "W73",
+      "kind": "green_budget",
+      "request_sha256": "0bb993b3d8d67551621246675d5eedc0e9c18002559c92684e16edb4d57ef244",
+      "proof_sha256": "57f4f669d7abb6ee5a8a93c6921e631c44b27fd2cbe0a626a77552774ebc026b",
+      "verification_sha256": "c31380d19f223c4344d9baa417c21fc3f54f00d81d387a5150edd5af73e85ba7",
+      "objective_met": true,
+      "work": {
+        "attempts": 10,
+        "construct": 90799,
+        "replay": 90799,
+        "nodes": 10,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 276
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 18009,
+          "worker_limit": 262144,
+          "legacy_bytes": 18084,
+          "modern_bytes": 18197,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 243947,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "59cd97efe1392e9a41a1db812a0f0a8c1dba19aa4ededb75ff98d594cca0f64a"
+        }
+      },
+      "solve_seconds": 1.352029399946332,
+      "check_seconds": 0.782912699971348
+    },
+    {
+      "workflow": "W74",
+      "kind": "strip_transfer",
+      "request_sha256": "2aa8283df92eaaeaa7b0d2e7cb1fec17cf29fe70d8024215081818d162cc6a20",
+      "proof_sha256": "250791b39ba7ec2fc7285e9c75423f970f8ca898b6c2eb25480b8c952eed46f1",
+      "verification_sha256": "58ff6fa083543bd0127b0f525613a75674bc0b5abfa348c82e60fadd5fc9e4fd",
+      "objective_met": true,
+      "work": {
+        "attempts": 11,
+        "construct": 7417,
+        "replay": 7417,
+        "nodes": 11,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 346
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 22556,
+          "worker_limit": 262144,
+          "legacy_bytes": 22631,
+          "modern_bytes": 22744,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 239400,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "9f94f4b1cfcee3a761b1934c31ad7d2e29e169fef5ad6cc9dfa9407211bf3e44"
+        }
+      },
+      "solve_seconds": 0.9084727000445127,
+      "check_seconds": 0.6967311000917107
+    },
+    {
+      "workflow": "W75",
+      "kind": "pole_obstruction",
+      "request_sha256": "d8135981a4c9dbaaf0e1e8ad26e00e53683e48f708ef11a7f361d81aa1f81b41",
+      "proof_sha256": "0bf80bacb15de7b9063d0efa22d0797dcba97f9a9e7d965fd9136e3e7f023e5f",
+      "verification_sha256": "d92d2adbd44776304e5da3f08d4402b2dee2df617a0dd1bdf2b231b89a027d46",
+      "objective_met": true,
+      "work": {
+        "attempts": 9,
+        "construct": 2940,
+        "replay": 2940,
+        "nodes": 9,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 208
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 13746,
+          "worker_limit": 262144,
+          "legacy_bytes": 13821,
+          "modern_bytes": 13934,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 248210,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "c9d1f22122cc53599c164ffba7e7798fbd2e9e0d2f0ed65456464e9a9f27c2be"
+        }
+      },
+      "solve_seconds": 0.966041199862957,
+      "check_seconds": 0.7886986001394689
+    },
+    {
+      "workflow": "W76",
+      "kind": "common_window",
+      "request_sha256": "f711c5c1fbe9f19b1fc471db929b874a5fda1f7765264c78b2635ba0ca1a5423",
+      "proof_sha256": "75db1423ca9940a76b718348c2028628736c2551efe7ac5f312f441696c20f45",
+      "verification_sha256": "ef3cefb801b5651fe950f26504b16af6868934ff52778ad90e695a342369a312",
+      "objective_met": true,
+      "work": {
+        "attempts": 16,
+        "construct": 84169,
+        "replay": 84169,
+        "nodes": 16,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 411
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 26883,
+          "worker_limit": 262144,
+          "legacy_bytes": 26958,
+          "modern_bytes": 27071,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 235073,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "8af15688930ecb8ef1ee16021370940846ba10e6cd3ccd5403409b37d76bac77"
+        }
+      },
+      "solve_seconds": 1.5277404999360442,
+      "check_seconds": 0.8686027999501675
+    },
+    {
+      "workflow": "W77",
+      "kind": "moment_border",
+      "request_sha256": "7575da277b2e35839a0c7576cedd8ae21c07b29310657f244434a131d82c9b76",
+      "proof_sha256": "9d5455e19addb6b0f75aee66f70825b5f8d5d84041be819ad7b6dd92ac75c4fe",
+      "verification_sha256": "78dc215ce70315d9db171460421390e0406ae080b6c3f3a7fd6944bf48cbf420",
+      "objective_met": true,
+      "work": {
+        "attempts": 15,
+        "construct": 7129,
+        "replay": 7129,
+        "nodes": 15,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 272
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 18000,
+          "worker_limit": 262144,
+          "legacy_bytes": 18075,
+          "modern_bytes": 18188,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 243956,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "5bb96ac8d0351c166d92177f98b3f2eba1ed5b5c0346652c37569c0e4f753a4d"
+        }
+      },
+      "solve_seconds": 1.0055613000877202,
+      "check_seconds": 0.6902255997993052
+    },
+    {
+      "workflow": "W78",
+      "kind": "contact_crossing",
+      "request_sha256": "1465012591f2c7f031074dcf57b5ec104ae53ab547acdd2bd30ab13b440d2ab7",
+      "proof_sha256": "618985259e0b06b6a3e0306f8f3909f8ab706d1671a58a2ea05cb01422c8d293",
+      "verification_sha256": "4aa94eb4af77880518cb352851c740cb1589be8dff891cf21ff529a72d6af956",
+      "objective_met": true,
+      "work": {
+        "attempts": 7,
+        "construct": 2827,
+        "replay": 2827,
+        "nodes": 7,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 121
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 8244,
+          "worker_limit": 262144,
+          "legacy_bytes": 8319,
+          "modern_bytes": 8432,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 253712,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "88d455503bc92409bdf318e4685040888515fc9420d3ebb7e51f25743bec78a7"
+        }
+      },
+      "solve_seconds": 0.6889878001529723,
+      "check_seconds": 0.6744370998349041
+    },
+    {
+      "workflow": "W79",
+      "kind": "moment_extremum",
+      "request_sha256": "049cdfb204d06878f8ad6b76bd270bf325741df0e3fd3d33f20d3b2574399e72",
+      "proof_sha256": "eabe08cae12236e309de9a0a7f076d52f934ce241f8f92d8fb8c0cf89d6ac4ef",
+      "verification_sha256": "f1899fe66ca7e512f2e68d8357d6653a30114d7b2a8908b695fc5c8f57296ce1",
+      "objective_met": true,
+      "work": {
+        "attempts": 8,
+        "construct": 3913,
+        "replay": 3913,
+        "nodes": 8,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 139
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 9495,
+          "worker_limit": 262144,
+          "legacy_bytes": 9570,
+          "modern_bytes": 9683,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 252461,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "8762d896fd49b2119e17c336cc5cdcf7d17ea96633a6abe8565e4a370d17f777"
+        }
+      },
+      "solve_seconds": 0.6845637999940664,
+      "check_seconds": 0.571818099822849
+    },
+    {
+      "workflow": "W80",
+      "kind": "confluent_transform",
+      "request_sha256": "28a663d2325b0abcb05b0cc5ef7ad10d028c89a5f89774eb6061423c8950264e",
+      "proof_sha256": "be97940d4afcb3c3d6a1ae88814540d1dc2771edfdad85330a11beefb2cfcff1",
+      "verification_sha256": "a7223867ec69c3dc8c6cab7a56466da04640e30cb46ee1a4b576decb648444aa",
+      "objective_met": true,
+      "work": {
+        "attempts": 8,
+        "construct": 4171,
+        "replay": 4171,
+        "nodes": 8,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 147
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 9898,
+          "worker_limit": 262144,
+          "legacy_bytes": 9973,
+          "modern_bytes": 10086,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 252058,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "4fb8fb7e875f6769fde32cfa22ee0756aff1d407e38c5c6d4e4875f81ef0b2ef"
+        }
+      },
+      "solve_seconds": 0.9017078999895602,
+      "check_seconds": 0.7479584999382496
+    },
+    {
+      "workflow": "W81",
+      "kind": "pick_parity",
+      "request_sha256": "69d6cb0443fdd953e65718f7dc292fe81c19a5f69f613b9ee55b7a21f3b6e38d",
+      "proof_sha256": "4c6b702f8f75a20fd002698228b38cecce488d9d936f3e29c7e0fe5a95e513b6",
+      "verification_sha256": "396a5bb0218ca9560a4fcc8aaecb7e8c4274bcd903388554e2dbf1679fb67a2a",
+      "objective_met": true,
+      "work": {
+        "attempts": 11,
+        "construct": 22497,
+        "replay": 22497,
+        "nodes": 11,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 324
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 21181,
+          "worker_limit": 262144,
+          "legacy_bytes": 21256,
+          "modern_bytes": 21369,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 240775,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "e2069a7ebfc90a1e736183fc44cb6268c084fea4a06f2a269f3a262322830bf7"
+        }
+      },
+      "solve_seconds": 0.8531730000395328,
+      "check_seconds": 0.6634712000377476
+    },
+    {
+      "workflow": "W82",
+      "kind": "moment_annihilator",
+      "request_sha256": "7e09ec247bb1b443806ad58cba362621184a0b2082bfba249cd43bf51dcfd7f6",
+      "proof_sha256": "44c84fdbba256d56755e94be4fbc5e4e2736d82778cccad967e4915b41c2a101",
+      "verification_sha256": "24f873c35517cb7cd92e8b0dbe47ef92126e431bce39dc43b27ded98f70e0b20",
+      "objective_met": true,
+      "work": {
+        "attempts": 15,
+        "construct": 8448,
+        "replay": 8448,
+        "nodes": 15,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 288
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 18968,
+          "worker_limit": 262144,
+          "legacy_bytes": 19043,
+          "modern_bytes": 19156,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 242988,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "1dbb88094513223c03e380446901764f33c6fea5a71e78d67cfc50e0c63072b8"
+        }
+      },
+      "solve_seconds": 0.7387063000351191,
+      "check_seconds": 0.5752858999185264
+    },
+    {
+      "workflow": "W83",
+      "kind": "parameter_energy",
+      "request_sha256": "d86bf5b1d59617949a58169c46aae4c9e2e40a5be4a2a1e8b5a151cd40fb0c8b",
+      "proof_sha256": "d7be84aa39b4992907084b26a4264bd41b47e7d3e7410aa9e7c1052fc433268b",
+      "verification_sha256": "b19381fa06b406816822abdbb67fa4fe0a723a8a56590f8403a160795546fffb",
+      "objective_met": true,
+      "work": {
+        "attempts": 8,
+        "construct": 252744,
+        "replay": 27744,
+        "nodes": 7,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 115
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 8160,
+          "worker_limit": 262144,
+          "legacy_bytes": 8235,
+          "modern_bytes": 8348,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 253796,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "8dbe8a014ed9f80bd2e4d99a88ee55da23aa084ad13751c77ce6aae23df7c60b"
+        }
+      },
+      "solve_seconds": 0.9056065999902785,
+      "check_seconds": 0.7084474000148475
+    },
+    {
+      "workflow": "W84",
+      "kind": "uniform_inertia",
+      "request_sha256": "509d6a193dfbc1071afa7bc6a6cdaf3287088c48f1d0e841ca7d20d6e8629db1",
+      "proof_sha256": "60dd4648d5af61adbd8a37709151bee7730f75b51d4b70c0cbd6e1c84622986c",
+      "verification_sha256": "2b41f3cecf38a1492e48e3b749a97b5a70c913cfed2d6463502647b64c586f30",
+      "objective_met": true,
+      "work": {
+        "attempts": 9,
+        "construct": 3090,
+        "replay": 3090,
+        "nodes": 9,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 149
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 10049,
+          "worker_limit": 262144,
+          "legacy_bytes": 10124,
+          "modern_bytes": 10237,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 251907,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "89c84a53d9afb8a3093cc571cb1e017f5223960044cbcd502d17e334ee35b32c"
+        }
+      },
+      "solve_seconds": 0.6638817999046296,
+      "check_seconds": 0.5166376999113709
+    },
+    {
+      "workflow": "W85",
+      "kind": "orbit_tail_sum",
+      "request_sha256": "6c67ce913b7c3888a8095afcc47664d0168976b24d81f75c429d85f1a824b846",
+      "proof_sha256": "486e9b9b2068c809a57b3cb93f53262e42d2f3ee218db28527705d0164fdab09",
+      "verification_sha256": "2b571abc6317d510541864b9c855d37115bc6edb5f25a6a6b5ab219e17bd387e",
+      "objective_met": true,
+      "work": {
+        "attempts": 8,
+        "construct": 12011,
+        "replay": 12011,
+        "nodes": 8,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 127
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 8721,
+          "worker_limit": 262144,
+          "legacy_bytes": 8796,
+          "modern_bytes": 8909,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 253235,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "b7a2113f39dd050e1d3ca7aef52d5c70c04fe709d86e77c1eeaceec4e5e6c377"
+        }
+      },
+      "solve_seconds": 0.7583091999404132,
+      "check_seconds": 0.5714159999042749
+    },
+    {
+      "workflow": "W86",
+      "kind": "centered_observations",
+      "request_sha256": "559462e82fb46ee94104282ae41cc99e9d68aeb4edd749ed39f5fbce89caae96",
+      "proof_sha256": "d84af83bc31472fa4e77cb5e0963373bcf8ff38c63e727d20226b00e3a7fd556",
+      "verification_sha256": "5bdc2dd82509dd8d49345e377b9646a83520ed0f7bb394176a062396939fadc7",
+      "objective_met": true,
+      "work": {
+        "attempts": 10,
+        "construct": 12729,
+        "replay": 12729,
+        "nodes": 10,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 175
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 11784,
+          "worker_limit": 262144,
+          "legacy_bytes": 11859,
+          "modern_bytes": 11972,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 250172,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "22ba19a8c85d2e5a9d256ee5acc0d02acd9b58d7f14e604178cff8d795ed95f1"
+        }
+      },
+      "solve_seconds": 0.8956545998807997,
+      "check_seconds": 0.5870088001247495
+    },
+    {
+      "workflow": "W87",
+      "kind": "lag_tail",
+      "request_sha256": "a923a5465a7b8bb9747e1fda98a1aa53701dd0af1bb5a7488c7953610f84d9f9",
+      "proof_sha256": "4c0c7a4cb3ef9bac6071bdcd3489e26728e1faa0300c312dea37bb1f717ed5f9",
+      "verification_sha256": "1964bc25afb9894141194672b83af399d0a78fb317124364176dd0df89c7dae0",
+      "objective_met": true,
+      "work": {
+        "attempts": 10,
+        "construct": 255766,
+        "replay": 30766,
+        "nodes": 10,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 202
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 13491,
+          "worker_limit": 262144,
+          "legacy_bytes": 13566,
+          "modern_bytes": 13679,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 248465,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "354f99dcad68eb06d22c9c8991497a8813a20325886595fc6881ecc1b047baec"
+        }
+      },
+      "solve_seconds": 2.328860100125894,
+      "check_seconds": 1.9834617001470178
+    },
+    {
+      "workflow": "W88",
+      "kind": "integral_moment_lift",
+      "request_sha256": "b6648476cdc5a5bed7e5869df1c4e687530874b07816419a909300b758e783cf",
+      "proof_sha256": "8edee2957a4effa757dacc5f864d3ba00ad3c5b78a4b6c3772afd7a2ffdb6599",
+      "verification_sha256": "91bf1a7f6411600a6f79a937ea6717590b3b9dcc3b78fa9160287009c1a1aff2",
+      "objective_met": true,
+      "work": {
+        "attempts": 9,
+        "construct": 252804,
+        "replay": 27804,
+        "nodes": 9,
+        "billing": "sum_with_reserved_children",
+        "structural_replay": 140
+      },
+      "delivery": {
+        "status": "inline",
+        "transport": {
+          "tool": "composition_solve",
+          "worker_bytes": 9891,
+          "worker_limit": 262144,
+          "legacy_bytes": 9966,
+          "modern_bytes": 10079,
+          "message_limit": 262144,
+          "reserve_bytes": 1024,
+          "max_extra_bytes": 252065,
+          "route": "python -IB companions/discovery/composition.py solve --request REQUEST.json --out NEW_DIR --solver /installed/encabulator-solver",
+          "replay_sha256": "c6b7b5b3cda4c45e7b29029c6e9daac1ecc2c9874d47957131fe4c3cf554c2c6"
+        }
+      },
+      "solve_seconds": 1.98352269991301,
+      "check_seconds": 1.6492580000776798
+    }
+  ],
+  "failures": []
+}

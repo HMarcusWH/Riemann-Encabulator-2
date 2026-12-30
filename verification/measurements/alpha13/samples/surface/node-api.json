@@ -1,0 +1,376 @@
+{
+  "inventory": {
+    "": {
+      "FORMAT": "string",
+      "LINEAR_CAPABILITIES": "object",
+      "LINEAR_POLICY": "string",
+      "LINEAR_RULES": "object",
+      "MAX_WIRE_BYTES": "number",
+      "ProofError": "class",
+      "decodeProof": "function",
+      "encodeProof": "function",
+      "linearPolicy": "function",
+      "verifyLinearProof": "function",
+      "verifyPositiveRealBounds": "function",
+      "verifyPositiveRealOptimum": "function",
+      "verifyProof": "function"
+    },
+    "/exact": {
+      "MAX_DIMENSION": "number",
+      "MAX_LINEAR_DIMENSION": "number",
+      "MAX_RATIONAL_DIGITS": "number",
+      "ONE": "object",
+      "ProofError": "class",
+      "ZERO": "object",
+      "add": "function",
+      "array": "function",
+      "dimension": "function",
+      "dimensionCeiling": "function",
+      "divide": "function",
+      "dot": "function",
+      "equal": "function",
+      "explicitGram": "function",
+      "half": "function",
+      "matrixVector": "function",
+      "multiply": "function",
+      "negate": "function",
+      "positive": "function",
+      "problem": "function",
+      "quadratic": "function",
+      "readMatrix": "function",
+      "readRational": "function",
+      "readSymmetricMatrix": "function",
+      "readVector": "function",
+      "record": "function",
+      "requireThat": "function",
+      "restriction": "function",
+      "sameMatrix": "function",
+      "sameVector": "function",
+      "signedGram": "function",
+      "subtract": "function",
+      "vectorAdd": "function",
+      "withDimensionLimit": "function",
+      "writeMatrix": "function",
+      "writeProblem": "function",
+      "writeRational": "function",
+      "writeVector": "function",
+      "writeWireRational": "function",
+      "zero": "function"
+    },
+    "/sparse-linear": {
+      "sparsePolicy": "function",
+      "verifySparse": "function"
+    },
+    "/planner": {
+      "certifyLinearInconsistency": "function",
+      "certifyLinearProgram": "function",
+      "certifySingularSchur": "function",
+      "certifyStoppingCover": "function",
+      "certifyStrictHighPath": "function",
+      "certifySumOfSquares": "function",
+      "planGram": "function",
+      "planLinearProgramProof": "function",
+      "planPositiveDefinite": "function",
+      "planPositiveRealOptimum": "function",
+      "planProof": "function",
+      "planQuadratic": "function",
+      "planSpectralComplementBudget": "function",
+      "planSpectralCoreShift": "function",
+      "positiveRealGoal": "function",
+      "supportsPlanningFamily": "function"
+    },
+    "/admission": {
+      "admitCapturedProof": "function",
+      "admitLinearProof": "function",
+      "admitPositiveRealBounds": "function",
+      "admitPositiveRealOptimum": "function",
+      "admitProof": "function",
+      "captureProofWire": "function",
+      "checkScalarImport": "function",
+      "encodeCanonicalGoal": "function",
+      "parseCanonicalGoal": "function",
+      "positiveRealBoundsPolicy": "function",
+      "positiveRealPolicy": "function",
+      "prepareCanonicalGoal": "function"
+    },
+    "/lean-adapter": {
+      "generateLeanConsumer": "function",
+      "generateLeanSignedGramCheckerConsumer": "function",
+      "generateLeanSpectralCheckerConsumer": "function"
+    },
+    "/machine": {
+      "MAX_MACHINE_LINE_BYTES": "number",
+      "handleMachineRequest": "function",
+      "machineResponses": "function"
+    },
+    "/providers": {
+      "PROVIDER_FORMAT": "string",
+      "replayProviders": "function"
+    },
+    "/domains/algebra": {
+      "addRealRoots": "function",
+      "compareRealRoots": "function",
+      "dividePolynomial": "function",
+      "equalOnCommonDomain": "function",
+      "evaluate": "function",
+      "isolateRealRootMultiplicities": "function",
+      "isolateRealRoots": "function",
+      "monic": "function",
+      "multiplyPolynomials": "function",
+      "multiplyRealRoots": "function",
+      "readPolynomial": "function",
+      "signAtRealRoot": "function",
+      "simplifyRationalFunction": "function",
+      "transformRealRoot": "function",
+      "trim": "function",
+      "verifyPolynomialFactorization": "function",
+      "verifyRealRoot": "function"
+    },
+    "/domains/certificates": {
+      "verifyConvexQuadraticMinimum": "function",
+      "verifyLinearProgram": "function",
+      "verifyMaximumFlow": "function",
+      "verifyPolynomialBound": "function",
+      "verifySumOfSquares": "function"
+    },
+    "/domains/covariance": {
+      "checkAdaptiveMinimum": "function",
+      "planAdaptiveMinimum": "function",
+      "weightedGram": "function"
+    },
+    "/domains/displacement": {
+      "bitCorrection": "function",
+      "bitPolynomial": "function",
+      "canCancelSlot": "function",
+      "factorDisplacement": "function",
+      "splitSignal": "function",
+      "verifyBitCorrection": "function",
+      "verifyDisplacement": "function",
+      "verifyRefinement": "function",
+      "verifySplitSignal": "function"
+    },
+    "/domains/eigenvalues": {
+      "isolateSymmetricEigenvalues": "function",
+      "symmetricCharacteristicPolynomial": "function"
+    },
+    "/domains/expressions": {
+      "compareRationalExpressions": "function",
+      "normalizeRationalExpression": "function"
+    },
+    "/domains/factor": {
+      "factorPolynomial": "function",
+      "solveTriangularRational": "function",
+      "verifyTriangularRationalPoint": "function"
+    },
+    "/domains/filter-bernstein": {
+      "checkBernstein": "function",
+      "checkContactBounds": "function"
+    },
+    "/domains/finite": {
+      "conditionDistribution": "function",
+      "contractTensors": "function",
+      "convexHull": "function",
+      "expectation": "function",
+      "finiteMoments": "function",
+      "inCircle": "function",
+      "jointMarginals": "function",
+      "markovAbsorption": "function",
+      "markovStep": "function",
+      "planarOrientation": "function",
+      "polygonContainment": "function",
+      "rationalBetti": "function",
+      "segmentIntersection": "function",
+      "segmentsIntersect": "function",
+      "verifyAffineContraction": "function",
+      "verifyAffineTrajectory": "function",
+      "verifyBipartiteMatching": "function",
+      "verifyConvexHull": "function",
+      "verifyMarkovAbsorption": "function",
+      "verifyMarkovConvergence": "function",
+      "verifyStationaryDistribution": "function",
+      "verifyUndirectedConnectivity": "function",
+      "verifyUniqueStationaryDistribution": "function"
+    },
+    "/domains/graph-construction": {
+      "constructBipartiteMatching": "function",
+      "constructUndirectedConnectivity": "function"
+    },
+    "/domains/height-ledger": {
+      "classifyPrimeRoles": "function",
+      "verifyHeightLedger": "function"
+    },
+    "/domains/homology": {
+      "classifyRationalCycle": "function",
+      "constructRationalHomologyBasis": "function",
+      "simplicialChainComplex": "function",
+      "verifyRationalHomologyBasis": "function"
+    },
+    "/domains/ideal": {
+      "constructGroebnerBasis": "function",
+      "verifyGroebnerBasis": "function",
+      "verifyIdealMembership": "function",
+      "verifySemialgebraicBound": "function"
+    },
+    "/domains/inequality-lift": {
+      "planInequalityLift": "function",
+      "verifyInequalityLift": "function"
+    },
+    "/domains/joint-rounding": {
+      "evaluateTwoChains": "function",
+      "planJointRounding": "function",
+      "verifyCommonLaw": "function",
+      "verifyJointRounding": "function",
+      "verifySharedPair": "function"
+    },
+    "/domains/linear-program": {
+      "planLinearProgram": "function"
+    },
+    "/domains/lyapunov": {
+      "verifyQuadraticLyapunov": "function"
+    },
+    "/domains/maximum-flow": {
+      "constructMaximumFlow": "function"
+    },
+    "/domains/operators": {
+      "addOperators": "function",
+      "adjointOperator": "function",
+      "applyOperator": "function",
+      "composeOperators": "function",
+      "verifyGramReconstruction": "function",
+      "verifyOperatorAdjoint": "function",
+      "verifyOperatorReconstruction": "function"
+    },
+    "/domains/ordered-transform": {
+      "placedCost": "function",
+      "planOrderedTransform": "function",
+      "verifyCostBracket": "function",
+      "verifyOrderedTransform": "function"
+    },
+    "/domains/pinned-source": {
+      "readPinnedSource": "function"
+    },
+    "/domains/positive-real": {
+      "FILTER_CEILINGS": "object",
+      "boundPositiveRealFilter": "function",
+      "checkPositiveRealFilter": "function",
+      "evaluateBounds": "function",
+      "evaluatePositiveReal": "function",
+      "filterArithmetic": "function",
+      "readPositiveRealProblem": "function"
+    },
+    "/domains/quadratic-program": {
+      "planConvexQuadraticMinimum": "function"
+    },
+    "/domains/restricted-pairs": {
+      "pairedGains": "function",
+      "restrictedAction": "function",
+      "threeFullShift": "function",
+      "verifyPairedGains": "function"
+    },
+    "/domains/shared-labels": {
+      "projectSharedLabel": "function",
+      "swapInvariant": "function",
+      "verifyActiveSlots": "function",
+      "verifySharedProjection": "function"
+    },
+    "/domains/shortest-paths": {
+      "constructShortestPath": "function",
+      "verifyShortestPath": "function"
+    },
+    "/domains/signed-correlation": {
+      "aggregateSignedCorrelation": "function",
+      "gramTiles": "function"
+    },
+    "/domains/signed-prefix": {
+      "signedPrefixProblem": "function",
+      "signedPrefixTransform": "function"
+    },
+    "/domains/source-analytic": {
+      "enclosePinnedSourceIntegral": "function",
+      "verifyPinnedSourceIntegral": "function"
+    },
+    "/domains/source": {
+      "enclosePinnedSourceIntegral": "function",
+      "integratePinnedPolynomial": "function",
+      "verifyPinnedPolynomialIntegral": "function",
+      "verifyPinnedSourceIntegral": "function"
+    },
+    "/domains/spanning-trees": {
+      "constructMinimumSpanningForest": "function",
+      "constructMinimumSpanningTree": "function",
+      "verifyMinimumSpanningForest": "function",
+      "verifyMinimumSpanningTree": "function"
+    },
+    "/domains/sunflower": {
+      "findSunflowers": "function",
+      "verifySunflower": "function"
+    },
+    "/domains/tensors": {
+      "applyTensorMode": "function",
+      "flattenTensor": "function",
+      "permuteTensorAxes": "function",
+      "reshapeTensor": "function",
+      "verifyTensorCPDecomposition": "function",
+      "verifyTensorRankLowerBound": "function"
+    },
+    "/domains/typed-target": {
+      "buildTypedGoal": "function",
+      "inspectGoal": "function",
+      "prepareTypedGoal": "function"
+    },
+    "/domains/weighted-graphs": {
+      "graphWork": "function",
+      "readWeightedGraph": "function",
+      "vertex": "function"
+    },
+    "/domains/word-compression": {
+      "evaluateWordSum": "function",
+      "verifyWordSum": "function"
+    },
+    "/domains/word-stream": {
+      "readStream": "function",
+      "streamLayout": "function"
+    }
+  },
+  "testpaths": [
+    "/domains/absorption.test",
+    "/domains/algebra-combination.test",
+    "/domains/buchberger.test",
+    "/domains/covariance.test",
+    "/domains/displacement.test",
+    "/domains/domains.test",
+    "/domains/eigenvalues.test",
+    "/domains/expressions.test",
+    "/domains/factor.test",
+    "/domains/filter-bernstein.test",
+    "/domains/finite.test",
+    "/domains/geometry.test",
+    "/domains/graph-construction.test",
+    "/domains/height-ledger.test",
+    "/domains/homology.test",
+    "/domains/ideal.test",
+    "/domains/inequality-lift.test",
+    "/domains/joint-rounding.test",
+    "/domains/linear-program-rays.test",
+    "/domains/linear-program.test",
+    "/domains/lyapunov.test",
+    "/domains/markov.test",
+    "/domains/maximum-flow.test",
+    "/domains/operators.test",
+    "/domains/ordered-transform.test",
+    "/domains/positive-real.test",
+    "/domains/quadratic-program.test",
+    "/domains/restricted-pairs.test",
+    "/domains/semialgebraic.test",
+    "/domains/shared-labels.test",
+    "/domains/shortest-paths.test",
+    "/domains/signed-correlation.test",
+    "/domains/signed-prefix.test",
+    "/domains/source-analytic.test",
+    "/domains/source.test",
+    "/domains/spanning-trees.test",
+    "/domains/sunflower.test",
+    "/domains/tensors.test",
+    "/domains/word-compression.test"
+  ]
+}

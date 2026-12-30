@@ -1,4 +1,12 @@
-# Documentation review · 28 December 2026
+# Documentation review
+
+## Alpha 13 and MCP 0.11.0
+
+The [project README](../README.md) opens with the purpose, a runnable Python example and the main installation choices. The [documentation home](../docs/README.md) separates first examples, procedures, reference and explanations. This follows [GitHub’s README guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) and the [Diátaxis framework](https://diataxis.fr/).
+
+The [document index](../docs/DOCUMENT_INDEX.md) sorts tracked material by topic and shows paths next to titles. Both entry pages must link directly to that index. The [navigation checker](check_markdown_links.py) verifies the rendered inventory, current links, fragments and package boundaries. [Regression cases](test_markdown_links.py) exercise missing links, changed titles, hidden examples and paths with punctuation. See [the update procedure](../CONTRIBUTING.md#check-the-proof-tools-and-documentation).
+
+## Review of 28 December 2026
 
 ## Alpha.10 and MCP 0.8.0
 
@@ -9,7 +17,7 @@ The scan flagged 78 pages containing alpha.9 or MCP 0.7.0. Those matches include
 | Reader | Problem found | Check in the updated guide |
 | --- | --- | --- |
 | New researcher | Seventeen links preceded the first section and the first shell example began at line 130. | [Run the first command](../README.md#try-a-result-in-one-command). Check both sharp bounds and the rejected mutations before following the research lineage. |
-| Returning researcher | The release changes appeared before the example of method reuse. | [Change the starting state](../README.md#what-changes-when-you-reuse-a-method). A valid old law can lose minimality. Follow the [solver example](../docs/SOLVER.md#start-with-one-shared-unknown) to distinguish a decision from a required witness. |
+| Returning researcher | The release changes appeared before the example of method reuse. | [Change the starting state](../docs/DISCOVERY_EXAMPLES.md#what-changes-when-you-reuse-a-method). A valid old law can lose minimality. Follow the [solver example](../docs/SOLVER.md#start-with-one-shared-unknown) to distinguish a decision from a required witness. |
 | MCP user | Instructions used a profile and an executable before explaining installation. A previous installer omitted the new solver. | [Select full or base](../companions/mcp/README.md), connect the client and inspect `engine_status`. Confirm the profile before trying a composed goal. |
 | Rust consumer | Registry readers receive twelve separate pages. A working link could still install an earlier verifier. | [Check all twelve pages](test_docs.py) against the manifests and the pinned guide tree, including exact-version commands and imports. Check archive contents separately. |
 | Reviewer | A historical predecessor and an older audit format appeared in release instructions. | Use the [selected epoch](epochs/production-selection.json) for scope and [archive guide](../docs/RUST_CRATE_PREPARATION.md) for package evidence. Distinguish the [48 requests](measurements/pr64/README.md#replay-the-48-proofs) from the [48 Rust calls](measurements/pr64-rust/RESULTS.md). |

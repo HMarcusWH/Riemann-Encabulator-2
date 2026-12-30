@@ -89,18 +89,27 @@ def mutations(q, proof, files):
             rejects(review.check, altered, rebound, files)
 
 
-def roundtrip(tmp, solver, lean):
+def roundtrip(tmp, solver, lean, out=None):
+    if not __debug__:
+        raise RuntimeError("Enable assertions for qualification")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from interface_observations import Observations
+    observations = Observations("registry", 49)
     index = invoke("contracts")
     assert index == review.contracts()
     routes = index["routes"]
     assert {review.identity(row) for row in routes} == {review.identity(r) for r in v.REGISTRY["rules"]}
-    assert len(routes) == 31
+    assert len(routes) == 49
+    assert len({r["kind"] for r in routes}) == 42
+    assert len({r["rule"] for r in routes}) == 46
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     exported = set()
     for i, contract in enumerate(routes):
         q = question(contract)
         path, dest = put(tmp / f"{i}.json", q), tmp / str(i)
-        flags = ["--lean", lean] if q["objective"].get("formal") else []
+        formal = q["objective"].get("formal", False)
+        child = contract["kind"] in ("lag_tail", "integral_moment_lift")
+        flags = ["--lean", lean] if formal or child else []
         expected = invoke("expect", "--request", path, "--rule", contract["rule"],
                           "--strategy", contract["strategy"])
         expected_path = put(tmp / f"{i}.expected", expected)
@@ -109,14 +118,18 @@ def roundtrip(tmp, solver, lean):
         proof = c.read(dest/"proof.json")
         files = documents(dest)
         manifest = files["handoff"]
-        assert manifest["contract"] == contract and manifest["formal"] == bool(flags)
+        assert manifest["contract"] == contract and manifest["formal"] is formal
         assert manifest["hints"] == [contract["strategy"]] and files["expectation"] == expected
         check = ["check", "--request", path, "--proof", dest/"proof.json", "--expect", expected_path,
                  "--handoff", dest/"handoff.json"]
         assert invoke(*check, *flags) == receipt
         if flags:
             rejects(invoke, *check)
-            rejects(review.check, q, dict(proof, formal_receipt=None), files)
+            if formal:
+                rejects(review.check, q, dict(proof, formal_receipt=None), files)
+            else:
+                assert receipt["formal"] is False and child
+                rejects(review.check, q, proof, files)
         elif contract["strategy"] in ("joint", "whole_limit", "crossing"):
             mutations(q, proof, files)
         if contract["case_eligible"]:
@@ -158,8 +171,14 @@ def roundtrip(tmp, solver, lean):
             changed["nodes"][-1]["objective"]["allowed_assumptions"] = ["unchecked"]
             put(dest/"case-request.json", changed)
             rejects(invoke, *check)
+        observations.record("/".join(review.identity(contract)), "plan_then_review",
+                            "forced_identity_or_explicit_missing_premise", q, receipt,
+                            contract_sha256=v.digest(contract), proof_sha256=v.digest(proof),
+                            objective_met=receipt["objective_met"], formal=formal, formal_child=child,
+                            case_export=contract["case_eligible"])
         print("PASS", *review.identity(contract), flush=True)
     assert exported == review.CASES and len(exported) == 6
+    observations.finish(out)
     print(f"PASS {len(routes)} original proofs, {len(exported)} scoped research-case projections")
 
 
@@ -175,6 +194,12 @@ def negative():
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("solver")
+    parser.add_argument("lean")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work:
-        roundtrip(Path(work), *sys.argv[1:])
+        roundtrip(Path(work), args.solver, args.lean, args.out)
     negative()

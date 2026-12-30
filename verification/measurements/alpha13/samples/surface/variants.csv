@@ -1,0 +1,99 @@
+tool,variant,case,success,tool_error,receipt_sha256,elapsed_ms,note
+native_recurrence_study,01,enum,1,0,ded265cc6c1cc93e976e5d15c85ed6147edf340645a3765e47705d24df55f9f4,1646.7,"8 models, 32 terms each"
+native_law_bank,01,snapshot,1,0,075e0c9f11a9dcfd160ad80ba66b1c91587e05f27c86b14d96cef91d92823eb3,1247.233,8 laws matched
+native_recurrence_study,02,enum,1,0,dd8cd9666bff2ecb30e4ea062fe58ebebbfc547670df5962217602db9ae6f4c9,1103.758,"8 models, 32 terms each"
+native_law_bank,02,snapshot,1,0,8568ca5cbc4a320927c1c4c71ae5b5798b5dab398eafa4bee6c0c522799e63bd,986.818,8 laws matched
+native_recurrence_study,03,enum,1,0,f64adf1a7c605f03856369da44a4d7baf72e857b300765de4ae3b9c5c8c7140b,960.4,"8 models, 32 terms each"
+native_law_bank,03,snapshot,1,0,41de232bcaab96510e1a92f9b0dc2a90e00fa5b280b5a30f447c26a0b4f3852b,1261.002,8 laws matched
+native_recurrence_study,04,enum,1,0,5a4d034bba518501f1dc65708fafee174d08aec4ad848847dc73b9b2d8543c1e,1364.035,"8 models, 32 terms each"
+native_law_bank,04,snapshot,1,0,16de7cd4e43efda8972fc43222dad39e6e7000ef101adc036531a79ec0867843,1060.449,8 laws matched
+native_recurrence_study,05,enum,1,0,7255f12cf662802cd4ef9aee0a0f9876a1f5f211be1024fefb440bdf4b8dce63,1153.098,"8 models, 32 terms each"
+native_law_bank,05,snapshot,1,0,29cfb4fac11fefc19db750e6c601146cbddbdc841b3b5da6decd528b21a7c318,996.317,8 laws matched
+native_recurrence_study,06,enum,1,0,0ae43219884a77962b9b25bc6d31607ef0a94388601d35579df301ae220b49c9,952.356,"8 models, 32 terms each"
+native_law_bank,06,snapshot,1,0,ba2e15d4b1f5c092d68a6fe6ad4926eebf1728d58079b5f8d84ac571dcd8a408,1110.542,8 laws matched
+native_recurrence_study,07,enum,1,0,f75b068d0f68dffa32f960ff9c268bd51de6045575fa087e50dfb49b18b74630,1160.546,"8 models, 32 terms each"
+native_law_bank,07,snapshot,1,0,00683a68581c095adbf19b6ee3f22bf410e49464dc06670817dac41fbe7500cd,1072.495,8 laws matched
+native_recurrence_study,08,enum,1,0,a8583a822648e6c1fcf81accdfdc57299508025a7eae3592cebefafb891c178c,1066.756,"8 models, 32 terms each"
+native_law_bank,08,snapshot,1,0,bd212489201cf783101b624992c1339bac6438786d9d0cb3a3be27cd8d35b982,1038.64,8 laws matched
+native_recurrence_study,09,enum,1,0,ab2833b489ee0ba0837fc825fdf47c4a27a46995a3d5f9c4f369019453d5f4a6,1023.834,"8 models, 32 terms each"
+native_law_bank,09,snapshot,1,0,30344568c1590ec6d30f4afbb0fd193d514a4533e257d71fc00721fa595b13df,1029.037,8 laws matched
+native_recurrence_study,10,enum,1,0,b99db4435c088acc99f1c87e6fef1aa5fe0b91867a8fed0debb422d7ecb7a0ff,966.495,"8 models, 32 terms each"
+native_law_bank,10,snapshot,1,0,0f0d789c3a9f0eb04501e291e49f9c8430e04852dc9c96714f0b9df7c5926061,1110.076,8 laws matched
+native_recurrence_study,final,enum,1,0,30eb37ce37ca1265fc7cceefa2f431b32cb39a01983dd677d79d1767eea5d2c3,1063.957,"50 models, 32 terms each"
+native_law_bank,final,snapshot,1,0,c072977126dae6e1db6db98241665d690bebf749361f8a9585d732f69634c869,938.19,50 laws matched
+native_transfer,filter,enum,1,0,7298dd9ec1f4b78bd4af975a19f03efbebd7444ef145274151da66586204ecb5,1241.619,minimal law reproduces reference
+native_transfer,support,enum,1,0,bcf87dd8c838a1c631ca4ea7185e31fe79debcc9f430ecc3e0314be53fe2e675,989.741,minimal law reproduces reference
+study_records,cases,enum,1,0,8d3b29ad096e77cf2ae17c71f922deb9de9ea0b9d283e3c250e1afcba55e2ed6,1187.608,row 0 of 144
+study_records,cases,last,1,0,acafdb9a701f06326e059418ce863dcb09bc98fa698071ae78f3b94d9c78994a,923.913,row 143 of 144
+study_records,orders,enum,1,0,04e7f3bcf0b5230553b8e3e6ec73b25ecbcf59db873bd47c50284183a968d41c,1011.888,row 0 of 144
+study_records,orders,last,1,0,c5dc97e7999528e13e03225da63f0e3ce3660e86580e35ba267572f4113aa4a2,981.051,row 143 of 144
+study_records,shtuka,enum,1,0,9aed279f77c838a9908b14aee5ff6bc7203538822ea2c71c35e8c3ad52df7916,1151.739,row 0 of 9
+study_records,shtuka,last,1,0,2bcccd017201f09c57531ac72f08766eddf199b2a822eaa0acaf625693be0504,908.347,row 8 of 9
+study_records,judgments,enum,1,0,ff8427fbb0a7a06689654159ba54a0a5405abdac62a486d0146994e28afd1d95,881.665,row 0 of 384
+study_records,judgments,last,1,0,3eeb0af06042acb43865b1100c89b150a2c81eafd4154833ae6d4e7063ae90c5,913.136,row 383 of 384
+study_records,outcomes,enum,1,0,8d584e67b1f0647c345845bf22383a56f816de1633d9486b41334b4956f9a91e,980.053,row 0 of 384
+study_records,outcomes,last,1,0,b893df2c2708d34718fb4d87b7b4f81d07b32da0a9b73dd1700c4365d125b87e,922.988,row 383 of 384
+study_records,counterexamples,enum,1,0,3c22eb819ef19387bf7eb75af690fb3440850f585119eec51f66f5db59f1712e,884.063,row 0 of 39
+study_records,counterexamples,last,1,0,72bab621e8606d0af668e78629891043e0fbccd055d6d9683125f985e12aecbe,992.072,row 38 of 39
+study_records,theorem-transfers,enum,1,0,232bb1ad2c68f5d73babbcc8227bf6ed3742581ff2ff737eb882acf8f010ee8f,1035.987,row 0 of 4
+study_records,theorem-transfers,last,1,0,f6cc306d8335156f689b741ac8d51017e6abd6f9d32e509f8adf7ff192cd927f,1014.521,row 3 of 4
+study_records,dependencies,enum,1,0,57263ec9349012d94a4e645358fc73fa87049a6939dd5f41115562f03681d46b,1008.759,row 0 of 1048
+study_records,dependencies,last,1,0,9f6651abaa011c9927c27b351e037f9ccb178e625f4080489c3a1eba90565c7e,1004.84,row 1047 of 1048
+study_records,theorem-graph,enum,1,0,65b0943ac03b53caba44b94bd70450efb143dc2e3d73004775cd833b89d2ab3a,972.352,row 0 of 1207
+study_records,theorem-graph,last,1,0,d2702b40a617030760d15c3aed7af334f942c48d7cae0db9fb3dda4e318645df,873.565,row 1206 of 1207
+study_records,spectral-claims,enum,1,0,ad634366709f20ded19b5707ab9b547c78689ac0bc3809b47998a0b91fc6f164,1071.168,row 0 of 17
+study_records,spectral-claims,last,1,0,ff3dc543a4163ec5474f549d95df3cf7ad6d5474c5b30ff570fe63e767613526,870.621,row 16 of 17
+study_records,predictions,enum,1,0,2180a12520f1b1e68510b9105c5bcb756ce1072b7c0f108b746cf150e79c54e0,917.21,row 0 of 355
+study_records,predictions,last,1,0,12491ceed2cb18083b1c6bff727186daf996b32156e79708dc87ae719a2868a7,882.011,row 354 of 355
+study_records,mutations,enum,1,0,e9d00e2b3baa8291bc4b3cc729a5e2b4272a5e121383b49dfd7163b6d8f95175,819.592,row 0 of 811
+study_records,mutations,last,1,0,5ec9c921d4c2bec8af09066f4b8dfd62118d83a0be9bd3202561ffa26e912f09,789.392,row 810 of 811
+study_records,followup,enum,1,0,0e78367e920304f8f5d3427c7e8ecceffc79a836fe2560e7bb2105083b8c80ef,803.748,row 0 of 50
+study_records,followup,last,1,0,a50a3dbb77acb0be6280350ffa3fb4641eb7878fd2ec9e819530f42a94a91c1a,761.02,row 49 of 50
+study_records,bm,enum,1,0,36f6e66bcd9e405bfe01fc8e17524a6e3e18ee6456c4143a1a5ea34c96ff6588,794.202,row 0 of 46
+study_records,bm,last,1,0,3ae7e258fd23f4104921103ce8aa1556b2cf1bb97a4b2ec7ebcedf45df8b6885,773.442,row 45 of 46
+study_records,controls,enum,1,0,7b3a57ffae388dd0ccd804599228321b9f0effb9d32ab28e45034c8edc9669a4,818.974,row 0 of 20
+study_records,controls,last,1,0,3e61095cc53af2c785e3b796539646178b2749e057d03efe1406e687f8f7f1c2,821.733,row 19 of 20
+study_records,growth,enum,1,0,ded831973d311620b0299a8c2e49c8b761bdb26dcb3c195d62bd410e529d9811,766.903,row 0 of 44
+study_records,growth,last,1,0,0d99cee7ebe4f4247fbf766762fe0bcb3d96beed8efad2b836660b3a2042069c,782.144,row 43 of 44
+study_records,decisions,enum,1,0,531361b9b6b7b09955b7649925aaa4059aa2e16462576f4773ec29ed3fb7c48b,924.649,row 0 of 3520
+study_records,decisions,last,1,0,87df38c8b8b9b2a5c1df84d0e46bffda66a8559d20b9e3f240828727d3087d9e,889.314,row 3519 of 3520
+study_records,transfers,enum,1,0,ff430310d3e599935d347fff0aaf0c80c80362d84b135ea4f2c81df32b0d61d7,836.888,row 0 of 91
+study_records,transfers,last,1,0,d1280536b3f0ebf5bd373caead297307247e862639fd18fc42a72fea3ff5a2a7,835.324,row 90 of 91
+study_records,earned,enum,1,0,8de6ebcd1cca2fc77bb895126e3b92cebd802797738975fcee8e723a691c87a1,810.792,row 0 of 370
+study_records,earned,last,1,0,1e12fa0f9f64f963ee2117f47beec89ff2e06c91353df12485c215c8ee503614,829.041,row 369 of 370
+study_records,cellular,enum,1,0,4fba4a1f004e9bde3203ece005056efce6e11d6c8bfc105247fa2ea6d6acc2d4,837.419,row 0 of 768
+study_records,cellular,last,1,0,c3d87239dd556718543ddaeb0898b03ae1329fd82b248fa86dd621ecf7a61b62,760.493,row 767 of 768
+study_records,short,enum,1,0,9ba86344ef10cdaa9d421c3d1db4d63e78b8fce2c43e24ee58bc190b6d47fccc,795.158,row 0 of 250
+study_records,short,last,1,0,5daa97fd17e5b17ff2ba96e95cf9b326132de3ddaec5e03f311bcce8a9d425fe,828.305,row 249 of 250
+study_records,polynomial,enum,1,0,de943fef85a6ff0ff642f1fd88448be5026824a6070304fa15a60efede1a317b,868.953,row 0 of 428
+study_records,polynomial,last,1,0,28e27c40d4237c33a4e31fab9600cc2059925983342cee04eef571129260db88,834.016,row 427 of 428
+study_records,universal,enum,1,0,adfc0c7cced172c9d3d5adb1b5c3ce717a1a0fbd66b7d6befe573f164101f8d6,868.992,row 0 of 200
+study_records,universal,last,1,0,117126cdd1503f5bc306d7d47982435c7682afff5173cc590b1a2b411bb7927c,815.522,row 199 of 200
+study_records,dense,enum,1,0,6b0a14fb73e4ed1c03bc4e6301fd8b47aaa335bdd2f0859d45d72f5332a3f9f8,840.451,row 0 of 9
+study_records,dense,last,1,0,9334ddc3379abff961bf9d69d6d6f05ebf8a4d20198bf90bbe91e6b10cadc312,897.823,row 8 of 9
+study_records,learning,enum,1,0,cee39de5366a3234830a0b45f79ed7ff27aa029d58e9706869d57daeb12cef77,856.074,row 0 of 9
+study_records,learning,last,1,0,947c2d23c3b375289669cf003264e00b7d06f7161539a8ca75e6489333fc81f5,889.333,row 8 of 9
+study_records,overlap,enum,1,0,660498640d35b57ae7e6b1aded7b08da7616d9f5c20a5a8beb3e123941568bb0,824.942,row 0 of 92
+study_records,overlap,last,1,0,ab1d065497d112aaa4a2b5b006c1685079a28f4c2ddba8b85819f16d883f2757,739.197,row 91 of 92
+study_records,graphs,enum,1,0,a26e3c8f65475c678fa328283a696212fa4f74c23cd0e05807bab31ebec2a30b,928.194,row 0 of 3
+study_records,graphs,last,1,0,9b9655fb0fa5f251845f9a29931730a538dcdcb088cc189e0b50ddbd839ad4a4,917.462,row 2 of 3
+study_records,integration,enum,1,0,eb589ff3449e7cdbc900af89eb18e01a954c24500d3bea5716458f1f4f1c48ea,856.97,row 0 of 41
+study_records,integration,last,1,0,692dbba3590ccc5718cba33bd382984a9e747b7f28f0e63e06f82a73f02b77a1,953.344,row 40 of 41
+study_records,obstructions,enum,1,0,40a06e8bc3fa99c982157fa22c1a1d259794dd5247b1387f1ec38ac4e3147b8d,905.372,row 0 of 22
+study_records,obstructions,last,1,0,96aedc782e9b411235fd91af62016e5ef98a66e8b869f954a36263dff06201f8,840.866,row 21 of 22
+polynomial_factor,irreducible,enum,1,0,58bdd536291274f729a544541fcb24b0c74130e1e5ad5a30312c19ca1945b5a8,964.797,exponents 2 and 3
+polynomial_factor,squarefree,enum,1,0,544a0f4d9e7b92613b6aa6ca029dcdb5dd3c1f1fecea5902db7fda63e67aa637,901.156,exponents 2 and 3
+stability_certificate,anchored,enum,1,0,7b303b07e7850947fb33ba5b6bf4d8e1c81741d3b594c170338e30f1e70bcc7d,857.196,72/35
+stability_certificate,anchored,all-lengths,1,0,e9354a3cddafb8f053066f2b0ba0e32ecea79bbde754eac8dc4c150c69a8cfc7,864.72,2
+stability_certificate,best,enum,1,0,2c9eeb90805f4a157c002bee813070d49947903ad3673867e934638dcbedf904,698.739,36/35
+stability_certificate,best,all-lengths,1,0,728ae912be32cf576521547b3ea79379f93e0dbdc5453b6ca15835edcf26a010,851.96,1
+replay_stability,anchored,enum,1,0,fe3e82f0df61165774be74d6cdff5d4a4e09685a60d20c136a49cfd06d005a83,3448.547,72/35
+replay_stability,anchored,all-lengths,1,0,80210d70093d260f3105bbae851b6c3a1235f31bc233b5cc6a3d5aa7af98427c,1201.864,2
+replay_stability,best,enum,1,0,0241922b98f0f9fad66cd946c1b7cb902f1ce1b5779024ed888d3fe7f545841d,2978.79,36/35
+replay_stability,best,all-lengths,1,0,a41da9ba890f2db4a6442df0f0c23fc11ba4ed0d6f10cf3bf7de477b67c5a7bc,1159.409,1
+native_recurrence_study,invalid,negative,1,1,8a8f0933f8c5274109f83cc1da37725eca0909c02749be4197f25492401d2683,749.967,expected rejection
+native_transfer,invalid,negative,1,1,444bf5d9329b181054cefc72275ad87748389f9fb60e5aa101be145d4769acab,804.149,expected rejection
+study_records,invalid,negative,1,1,82465e3349104c4655bf3e66b7f7ae531bb2cc6f54f05cb4ee9c3ff83ba13cd2,948.786,expected rejection
+polynomial_factor,invalid,negative,1,1,c004cfbcf0924024262d8efd9ba9c99ab88366808d5049bb92a8a831b8108f46,806.639,expected rejection
+stability_certificate,invalid,negative,1,1,b46ef782744fc095debde71581e6855a63a418955cfc23a2366aa758b74362cb,863.236,expected rejection
+replay_stability,invalid,negative,1,1,d715bc2e2dfa19a544495f003a47f9272ab0146accda9ae74c76a044a23087e8,710.334,expected rejection

@@ -1,0 +1,42 @@
+{
+  "format": "encabulator/discovery-evaluation-v1",
+  "method": "deterministic_no_model",
+  "search_source_sha256": "9d4b6bc73062fcf0aa7a6d0bead28fa96a6ef15ebed2b02553987ba5118d1646",
+  "registry_sha256": "dabcd46eceb9d6fd1f65393ff989060b45c15b4ad7ab4c53a8ac4e60a4b1e92f",
+  "guide_bytes": {
+    "max": 3528,
+    "median": 2241.5
+  },
+  "splits": {
+    "development": {
+      "sha256": "3239a487922b38347794509a19d4d5fbdbebd913d2260a6753ab5a7690724a98",
+      "routable": 28,
+      "controls": 4,
+      "first": 28,
+      "top3": 28,
+      "abstained": 4,
+      "stops": 4,
+      "search_max_bytes": 973
+    },
+    "held-out": {
+      "sha256": "29b0267b11d73524d802edc25d6a2af68de3e5a953fe6be47c102f60cca4ed3a",
+      "routable": 71,
+      "controls": 10,
+      "first": 68,
+      "top3": 71,
+      "abstained": 10,
+      "stops": 10,
+      "search_max_bytes": 1036
+    },
+    "alpha11": {
+      "sha256": "0227e597ab4984846711340bd6bbb2c3ea142cf07ae74123779afe82abb86a0c",
+      "routable": 7,
+      "controls": 0,
+      "first": 7,
+      "top3": 7,
+      "abstained": 0,
+      "stops": 0,
+      "search_max_bytes": 820
+    }
+  }
+}

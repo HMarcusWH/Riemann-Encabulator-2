@@ -12,8 +12,16 @@ EXAMPLES = {"shtuka": {"action": "catalogue", "operation": "discover_conditions"
 
 @shared_import
 def _checker():
-    from .research_math import _engine
-    return _engine().load_module("_shtuka_checker", ROOT / "verification/check_shtuka.py")
+    # Loading the research-case planner here costs an extra import of every
+    # adapter, even for one finite check. Keep sharing confined to this batch.
+    import importlib.util
+    path = ROOT / "verification/check_shtuka.py"
+    spec = importlib.util.spec_from_file_location("_shtuka_checker", path)
+    if not spec or not spec.loader or not path.is_file():
+        raise ToolFailure(Code.UNAVAILABLE, "Missing independent shtuka checker")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def identities():

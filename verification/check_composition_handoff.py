@@ -39,10 +39,12 @@ def route(row):
     return deepcopy(dict(
         kind=kind, rule=row["rule"], strategy=row["strategy"], theorem=row.get("theorem"),
         **contract, allowed_assumptions=[], requires=row["requires"], slots=slots,
-        producer="encabulator-solver compose-solve" if row["engine"] == "rust" else "composition.py pilot",
+        producer=("encabulator-solver compose-solve" if row["engine"] == "rust" else
+                  "composition.py calculus" if kind in v.CALCULUS else "composition.py pilot"),
         reviewer="check_composition.check", provider=row["checker"], limits=v.CAPS,
         case_eligible=identity(row) in CASES,
-        fallback=dict(computational="original_request_and_proof",
+        fallback=dict(computational=("original_request_proof_and_lean" if kind in ("lag_tail","integral_moment_lift")
+                                    else "original_request_and_proof"),
                       formal="original_request_proof_and_lean" if kind in v.LINEAR or kind in
                       ("filtered_family", "causal_complex", "integral_schur", "parametric", "contracted_convergence")
                       else "unavailable")))
@@ -125,6 +127,10 @@ def documents(req, proof, receipt):
     size = len(v.raw(proof))
     measurements = dict(proof_bytes=size, request_bytes=len(v.raw(req)), nodes=len(nodes),
                         depth=choice["depth"], structural_replay=len(nodes) + size // 64)
+    if subject["kind"] in v.CALCULUS:
+        attempts = choice["estimate"]["min_attempts"]
+        measurements.update(aggregate_nodes=attempts-int(subject["kind"]=="parameter_energy"),
+                            reserved_attempts=attempts)
     manifest = dict(
         format="encabulator/composition-handoff-v1",
         request_sha256=v.digest(req), subject_sha256=v.digest(subject), source_sha256=v.digest(source),
@@ -140,7 +146,7 @@ def documents(req, proof, receipt):
         grading=source.get("grading") if isinstance(source, dict) else None, degree=subject.get("degree"),
         limits=req["limits"], measurements=measurements, nodes=nodes,
         hints=req["policy"].get("preferred_strategies", []),
-        replay="original_request_proof_and_lean" if receipt["formal"] else "original_request_and_proof",
+        replay="original_request_proof_and_lean" if receipt["formal"] else contract["fallback"]["computational"],
         case_projection={name: v.digest(obj) for name, obj in case.items()})
     return deepcopy(dict(handoff=manifest, expectation=expectation, verification=receipt, **case))
 

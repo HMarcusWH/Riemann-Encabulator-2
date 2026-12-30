@@ -77,3 +77,48 @@ fn target_pin_sum_and_budget_mismatches_fail() {
     assert_eq!(verify(7, q(4, 1), &pin, &pin), Err(Error::ResourceLimit));
     assert_eq!(verify(2, q(17, 1), &pin, &pin), Err(Error::ResourceLimit));
 }
+
+#[test]
+fn cancel_before_cross_products_and_classify_unrepresentable_endpoints() {
+    let x = q(2835, 256);
+    let sum = q(92311616995117182948130877, 90738031080962661580800000);
+    let pin = record(6, x, sum);
+    let answer = replay_euler_maclaurin(6, x, &pin, &pin).unwrap();
+    assert_eq!(answer.partial_sum, sum);
+    assert_eq!(
+        answer.bernoulli,
+        [q(-109, 256), q(19259, 196608), q(490827, 16777216)]
+    );
+    assert_eq!(
+        answer.remainder.endpoints(),
+        (
+            q(-2845513002940104704, 596110080229535817446484375),
+            q(10092417231355904, 3406343315597347528265625)
+        )
+    );
+    assert_eq!(
+        answer.zeta.endpoints(),
+        (
+            q(
+                56327427915307839186789057650200854371,
+                55367191486346910881090702192640000000
+            ),
+            q(
+                40233877388317861408036766231807447513,
+                39547993918819222057921930137600000000
+            )
+        )
+    );
+
+    let x = q(1793, 256);
+    let outside = record(6, x, q(5584183099672241, 5489031744000000));
+    assert_eq!(
+        replay_euler_maclaurin(6, x, &outside, &outside),
+        Err(Error::EndpointOutOfRange)
+    );
+    let wrong = record(6, x, Q::ZERO);
+    assert_eq!(
+        replay_euler_maclaurin(6, x, &wrong, &wrong),
+        Err(Error::InvalidEvidence)
+    );
+}

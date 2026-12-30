@@ -235,6 +235,12 @@ def objective(record, node, goal, request, canonical, recurrence_checker):
     if request["conclusion"].get("unconditional") is True and record.get("dependency_provenance"):
         reasons.append("unresolved source obligations or external hypotheses")
     actual = dict(record["conclusion"])
+    if actual.get("assessment") in ("conditional", "unresolved"):
+        wanted = request["conclusion"]
+        if wanted.get("assessment") != actual["assessment"]:
+            reasons.append("the requested conclusion omits the qualification")
+        if actual["assessment"] == "conditional" and canonical(wanted.get("obligations")) != canonical(actual.get("obligations")):
+            reasons.append("the stated hypotheses must be requested explicitly")
     details = {}
     if "minimal" in request["conclusion"] and node["adapter"] == "recurrence_route":
         try:
@@ -243,6 +249,8 @@ def objective(record, node, goal, request, canonical, recurrence_checker):
         except ValueError as exc:
             reasons.append(str(exc))
     for k, v in request["conclusion"].items():
-        if k not in actual or canonical(actual[k]) != canonical(v):
+        unknown = (actual.get("type") == "spectral.flow" and actual.get("op") == "bracket"
+                   and k in ("existence", "unique") and actual.get(k) is None)
+        if unknown or k not in actual or canonical(actual[k]) != canonical(v):
             reasons.append("unmet conclusion field " + k)
     return dict(status="unmet" if reasons else "met", reasons=reasons, **details)

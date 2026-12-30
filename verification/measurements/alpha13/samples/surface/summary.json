@@ -1,0 +1,20 @@
+{
+  "node": {
+    "values_checked": 13,
+    "callable_bindings": 228,
+    "added_call_bindings": 52,
+    "with_return": 228,
+    "calls": 50433,
+    "thrown_calls": 1720,
+    "with_throw_or_boolean_false": 146,
+    "runtime_subpaths": 45,
+    "wildcard_test_subpaths": 39,
+    "test_files_with_calls": 64
+  },
+  "python": {
+    "root_exports": 25,
+    "total_bindings": 40,
+    "with_return": 40,
+    "with_exception": 15
+  }
+}

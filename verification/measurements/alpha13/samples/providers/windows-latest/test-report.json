@@ -1,0 +1,4599 @@
+{
+  "attempt": "1",
+  "commit": "b0967cb31cab29e46c426cbcd339a216653a367a",
+  "counts": {
+    "complete": 349,
+    "partial": 1,
+    "skipped": 175
+  },
+  "discovered": "32a668093390a0b82db880ab41bc749f7fab9ed5738a75d5d6664c0114bc442b",
+  "host": "Windows",
+  "included": "32a668093390a0b82db880ab41bc749f7fab9ed5738a75d5d6664c0114bc442b",
+  "machine": "AMD64",
+  "platform": "win32",
+  "python": "3.11.9",
+  "records": {
+    "test_affine_support_mcp.AffineSupportMCP.test_bounded_high_nullity_continuation": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_affine_support_mcp.AffineSupportMCP.test_bounded_high_nullity_continuation",
+          "reason": "native affine support"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_affine_support_mcp.AffineSupportMCP.test_roundtrip": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_affine_support_mcp.AffineSupportMCP.test_roundtrip",
+          "reason": "native affine support"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_acceptance_identities": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_acceptance_identities",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_checker_never_imports_a_proposer": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_checker_never_imports_a_proposer",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_every_encoder2_argument": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_every_encoder2_argument",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_examples_and_reply_budget": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_examples_and_reply_budget",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_gcd_resultant_and_discriminant": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_gcd_resultant_and_discriminant",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_multivariate_certificates_and_replay": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_multivariate_certificates_and_replay",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_parametric_family_and_strata": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_parametric_family_and_strata",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.Algebra.test_refusals_are_typed": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_algebra.Algebra.test_refusals_are_typed",
+          "reason": "needs python-flint or SymPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_algebra.StoredReplies.test_flint_replies_replay_without_any_proposer": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_analysis_guides.AnalyticalGuides.test_adapter_claims_have_registered_checkers_and_edges": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 22
+    },
+    "test_analysis_guides.AnalyticalGuides.test_all_implications_and_negative_controls": {
+      "failures": [],
+      "seconds": 11.531,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_analysis_guides.AnalyticalGuides.test_every_leaf_replays_the_same_goal": {
+      "failures": [],
+      "seconds": 0.141,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 20
+    },
+    "test_analysis_guides.AnalyticalGuides.test_examples_are_bound_to_advertised_tools": {
+      "failures": [],
+      "seconds": 0.109,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 46
+    },
+    "test_analysis_guides.AnalyticalGuides.test_replay_each_linked_method_at_its_original_scope": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_analysis_guides.AnalyticalGuides.test_replay_each_linked_method_at_its_original_scope",
+          "reason": "requires native solver"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_analysis_guides.AnalyticalGuides.test_witness_and_interval_examples": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_analysis_guides.AnalyticalGuides.test_witness_and_interval_examples",
+          "reason": "requires native arithmetic"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_analytic.AnalyticalTools.test_all_supported_profiles": {
+      "failures": [],
+      "seconds": 0.079,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 20
+    },
+    "test_analytic.AnalyticalTools.test_batch_and_negative_controls": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 6
+    },
+    "test_analytic.AnalyticalTools.test_conditional_and_interval_tools": {
+      "failures": [],
+      "seconds": 0.906,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_analytic.AnalyticalTools.test_examples_are_strict_wire_calls": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 19
+    },
+    "test_analytic.AnalyticalTools.test_preconditions_are_invalid_input": {
+      "failures": [],
+      "seconds": 0.438,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_analytic.AnalyticalTools.test_ranks_and_signed_gaps": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_calculus_workflows.Completions.test_complete_by_prefix": {
+      "failures": [],
+      "seconds": 0.234,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_calculus_workflows.LinkedReview.test_prefix_replay_and_strict_pairs": {
+      "failures": [],
+      "seconds": 4.516,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 3
+    },
+    "test_calculus_workflows.LinkedReview.test_registry_rejects_misdirection": {
+      "failures": [],
+      "seconds": 0.093,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_calculus_workflows.LinkedReview.test_selector_uses_exact_installed_contract": {
+      "failures": [],
+      "seconds": 0.578,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 18
+    },
+    "test_case_applications.CrossChecks.test_application_operands_and_metrics": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_case_applications.CrossChecks.test_application_operands_and_metrics",
+          "reason": "native producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_case_applications.CrossChecks.test_finite_literal_full_overlap_and_mutations": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_case_applications.CrossChecks.test_finite_literal_full_overlap_and_mutations",
+          "reason": "native producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_case_applications.CrossChecks.test_local_claims_show_conditions_and_deny_promotion": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_case_applications.CrossChecks.test_local_claims_show_conditions_and_deny_promotion",
+          "reason": "native producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_case_applications.CrossChecks.test_taylor_bands_are_the_checked_parent": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_case_applications.CrossChecks.test_taylor_bands_are_the_checked_parent",
+          "reason": "native producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_case_applications.CrossChecks.test_word_order_and_rational_rescaling": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_case_applications.CrossChecks.test_word_order_and_rational_rescaling",
+          "reason": "native producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_case_applications.Portable.test_exact_lookup_and_review_without_producer": {
+      "failures": [],
+      "seconds": 0.625,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 50
+    },
+    "test_case_applications.Portable.test_review_never_starts_a_producer": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_applications.Portable.test_study_scope": {
+      "failures": [],
+      "seconds": 3.39,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_applications.Portable.test_trace_parent_identity": {
+      "failures": [],
+      "seconds": 0.141,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_applications.Portable.test_trace_scopes_memory_and_exact_target": {
+      "failures": [],
+      "seconds": 0.141,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_convention_conversion_on_noncommuting_operators": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_counterexample_fulfils_refutation_objective": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_from_saved_inline_request_to_another_reviewer": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_gain_requires_same_model_and_an_actual_cap": {
+      "failures": [],
+      "seconds": 0.25,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_hints_and_scheduling": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_inference_is_checked_and_independently_bound": {
+      "failures": [],
+      "seconds": 0.109,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_handoff.Handoff.test_scopes_and_minimality": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_producers.Offline.test_effort_distinguishes_search_from_verification": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_producers.Offline.test_open_invalid_and_unavailable": {
+      "failures": [],
+      "seconds": 0.109,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_producers.Offline.test_oversized_worker_handoff": {
+      "failures": [],
+      "seconds": 0.984,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_producers.Offline.test_round_trip": {
+      "failures": [],
+      "seconds": 1.907,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 18
+    },
+    "test_case_producers.Offline.test_seed_provenance_in_cache": {
+      "failures": [],
+      "seconds": 0.203,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_producers.Offline.test_stage_bounds": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_incomplete_translate_dictionary_remains_inconclusive": {
+      "failures": [],
+      "seconds": 0.094,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_inventory": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_large_valid_flag_problem_stays_open": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_native": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 2
+    },
+    "test_case_proposals.Proposals.test_open_recurrence_has_no_certificate": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_portable": {
+      "failures": [],
+      "seconds": 1.343,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 18
+    },
+    "test_case_proposals.Proposals.test_search_limit_and_negative_lift_are_distinct": {
+      "failures": [],
+      "seconds": 0.063,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_worker_rechecks_an_independent_goal": {
+      "failures": [],
+      "seconds": 0.734,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_case_proposals.Proposals.test_wrong_seed_or_mode_cannot_change_the_goal": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 3
+    },
+    "test_checked_batches.CheckedBatches.test_arithmetic_and_failure": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_checked_batches.CheckedBatches.test_checked_lp_batch": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_checked_batches.CheckedBatches.test_one_fallback_only": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_checked_batches.CheckedBatches.test_only_advertised_schemas_built": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_checked_batches.CheckedBatches.test_timeout_applies_to_entire_batch": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_checked_batches.CheckedBatches.test_types_and_cardinality": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_clients.ClientTests.test_http_client": {
+      "failures": [],
+      "seconds": 2.203,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_clients.ClientTests.test_modern_stdio_recovery": {
+      "failures": [],
+      "seconds": 0.812,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_clients.ClientTests.test_stdio_client": {
+      "failures": [],
+      "seconds": 21.235,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_clients.ClientTests.test_stdio_schur_proof_to_native_free_http_reviewer": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_clients.ClientTests.test_stdio_schur_proof_to_native_free_http_reviewer",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_conditional_graph": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_examples_are_wire_calls": {
+      "failures": [],
+      "seconds": 0.063,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 9
+    },
+    "test_composition.CompositionTests.test_filter_bounds_even_for_equal_endpoints": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_noncommuting_products_and_chronological_slots": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_quotient_routes_and_stale_evidence": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_refined_weil_and_portable_child": {
+      "failures": [],
+      "seconds": 0.328,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_scope_and_ordered_batch": {
+      "failures": [],
+      "seconds": 0.125,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_strategy_scheduler_and_reuse": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_composition.CompositionTests.test_stream_and_retained_records": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.AffineMatrixBound.test_example_is_positive_over_the_family": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.AffineMatrixBound.test_remainder_controls": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.AffineMatrixBound.test_source_claim_stays_an_assumption": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.LinearConflict.test_consistent_rows": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.LinearConflict.test_detail_and_smallest": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.LinearConflict.test_example_returns_the_unique_protected_repair": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_conflict_affine.LinearConflict.test_invalid_problems_are_refused_before_search": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_contracts.Contracts.test_all_references": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_contracts.Contracts.test_all_references",
+          "reason": "reference suite not installed"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_contracts.Contracts.test_full_check_rejects_semantic_failures": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_contracts.Contracts.test_incomplete_engine_sources": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_contracts.Contracts.test_index": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_contracts.Contracts.test_inventory": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_contracts.Contracts.test_missing": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_contracts.Contracts.test_polynomial_option_matches_readiness": {
+      "failures": [],
+      "seconds": 0.156,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_contracts.Contracts.test_table_reads_are_separate_from_replay": {
+      "failures": [],
+      "seconds": 0.156,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_core_ops.CoreSchemas.test_examples_and_bounds": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 35
+    },
+    "test_core_ops.FiniteCore.test_arithmetic": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_arithmetic",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_compiled_cookbook": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_compiled_cookbook",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_every_example": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_every_example",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_frequency_product_preserves_cancellations_and_duplicate_order": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_frequency_product_preserves_cancellations_and_duplicate_order",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_laurent_output_is_reusable_without_losing_precision": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_laurent_output_is_reusable_without_losing_precision",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_linear_certificates": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_linear_certificates",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_metrics_and_pencils": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_metrics_and_pencils",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_native_request_budget": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_native_request_budget",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_polynomials_and_jets": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_polynomials_and_jets",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_reject_invalid_native_requests": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_reject_invalid_native_requests",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_schur_branches": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_schur_branches",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_series_and_polynomials": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_series_and_polynomials",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_signed_forms_and_trees": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_signed_forms_and_trees",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_core_ops.FiniteCore.test_sparse_keys_and_measures": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_core_ops.FiniteCore.test_sparse_keys_and_measures",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_bad_inputs": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_every_inline_strategy_family": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 8
+    },
+    "test_discovery.DiscoveryTests.test_examples_are_executable": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 7
+    },
+    "test_discovery.DiscoveryTests.test_fast_fit_agrees_with_independent_hankel_reduction": {
+      "failures": [],
+      "seconds": 0.172,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_filter_binds_an_independent_goal": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_hidden_mode_requires_a_fresh_check": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_samples_do_not_establish_a_model": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_short_law_stops_before_unneeded_high_powers": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_discovery.DiscoveryTests.test_wide_seed_preserves_model_verification": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_distinguish_models.DistinguishModels.test_example_chooses_q5": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_distinguish_models.DistinguishModels.test_minimax_over_models": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_distinguish_models.DistinguishModels.test_missing_seed_is_refused": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_distinguish_models.DistinguishModels.test_observation_reopens_the_model_class": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_domains.DomainCatalog.test_examples_are_strict_wire_arguments": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 37
+    },
+    "test_domains.DomainCatalog.test_reject_unsafe_inputs_before_launch": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 11
+    },
+    "test_domains.DomainOperations.test_all_domain_examples": {
+      "failures": [],
+      "seconds": 2.375,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 37
+    },
+    "test_domains.DomainOperations.test_bounds_and_conditional_claims_remain_distinct": {
+      "failures": [],
+      "seconds": 0.125,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_domains.DomainOperations.test_exact_polynomials_and_graph_replay": {
+      "failures": [],
+      "seconds": 0.656,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_domains.DomainOperations.test_filter_meters_and_streamed_replay": {
+      "failures": [],
+      "seconds": 0.469,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_domains.DomainOperations.test_helpers_enforce_their_callers_preconditions": {
+      "failures": [],
+      "seconds": 0.765,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_domains.DomainOperations.test_immutable_text_inputs": {
+      "failures": [],
+      "seconds": 0.235,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_domains.DomainOperations.test_manifest_matches_packaged_exports": {
+      "failures": [],
+      "seconds": 0.125,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 149
+    },
+    "test_exact.ExactTools.test_examples": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 7
+    },
+    "test_exact.ExactTools.test_intervals": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_exact.ExactTools.test_linear_witnesses": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_exact.ExactTools.test_matrices": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_exact.ExactTools.test_polynomials": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_exact.ExactTools.test_rationals": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_exact.ExactTools.test_signed_cells": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_exact.ExactTools.test_threshold": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_available_check_runs_only_ready_tools_in_the_profile": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_cancel_during_spawn_reaps_before_cleanup": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_cancel_while_draining_a_large_reply": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_catalogue_probe_is_shared_without_blocking_ping": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 2
+    },
+    "test_execution.Execution.test_concurrent_checks_keep_inventory_order": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_failed_probe_awaits_sibling_cleanup_and_emits_no_report": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_invalid_requests_spawn_nothing": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_narrow_checks_use_only_advertised_calls": {
+      "failures": [],
+      "seconds": 9.844,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_probe_comparisons_include_nested_types": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_pure_checkers_do_not_inherit_configured_producers": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_execution.Execution.test_runtime_groups_cover_the_catalogue_once": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.Execution.test_worker_malformed_output_is_terminal": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 6
+    },
+    "test_execution.LazyWorkers.test_exact_does_not_import_unrelated_groups": {
+      "failures": [],
+      "seconds": 0.203,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.LazyWorkers.test_group_allowlist_and_dependency_isolation": {
+      "failures": [],
+      "seconds": 0.344,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_execution.LazyWorkers.test_sibling_failure_during_startup_allows_loop_shutdown": {
+      "failures": [],
+      "seconds": 0.297,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.Applicability.test_advice_is_bounded_and_does_not_invoke_another_tool": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.Applicability.test_all_small_symmetric_three_by_three_against_closed_form": {
+      "failures": [],
+      "seconds": 0.156,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.Applicability.test_invalid_input_after_an_oversized_entry": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.Applicability.test_inventory_and_closed_dispatch": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.Applicability.test_legacy_and_unknown_errors_never_trigger_from_text": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.Applicability.test_malformed_native_envelopes_never_advertise_reductions": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 9
+    },
+    "test_fallbacks.Applicability.test_no_route_when_budget_or_request_space_is_insufficient": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.WorkerErrors.test_capacity_stages_and_exact_followups": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_fallbacks.WorkerErrors.test_capacity_stages_and_exact_followups",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_fallbacks.WorkerErrors.test_exact_capacity_is_terminal_and_distinct_from_zero_division": {
+      "failures": [],
+      "seconds": 0.672,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.WorkerErrors.test_validation_resources_and_missing_backends": {
+      "failures": [],
+      "seconds": 1.171,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_fallbacks.WorkerErrors.test_zero_minors_invalid_premises_and_real_pivot_recovery": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_fallbacks.WorkerErrors.test_zero_minors_invalid_premises_and_real_pivot_recovery",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_changed_goal_and_wrong_law": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_closed_arguments": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_consumer_and_checker_exports": {
+      "failures": [],
+      "seconds": 0.781,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_real_kernel": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_formal.Formal.test_real_kernel",
+          "reason": "Supply the pinned Lean compiler"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_receipt_inventory_and_hashes": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_reject_changed_source_and_missing_compiler": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_reject_unknown_axioms_and_incomplete_audits": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.Formal.test_repository_inputs": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.PrivateInstall.test_download_rejects_bad_digest": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.PrivateInstall.test_extract_only_compiler_runtime_and_resolve_aliases": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.PrivateInstall.test_platforms": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_formal.PrivateInstall.test_rejects_archive_traversal": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_goal_batches.Batches.test_disabled_provider": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_goal_batches.Batches.test_exactness_routes_and_corrupt_evidence": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_goal_batches.Batches.test_exactness_routes_and_corrupt_evidence",
+          "reason": "requires native solver"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_goal_batches.Batches.test_replay_is_producer_free_and_per_item": {
+      "failures": [],
+      "seconds": 0.437,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_goal_batches.Batches.test_schemas_and_bounds": {
+      "failures": [],
+      "seconds": 0.156,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_discovery_matches_the_active_guide": {
+      "failures": [],
+      "seconds": 2.5,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_examples_are_real_requests": {
+      "failures": [],
+      "seconds": 1.094,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_formal_guide_tracks_compiler_and_producer_independently": {
+      "failures": [],
+      "seconds": 0.437,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 2
+    },
+    "test_guidance.Guidance.test_no_hidden_or_path_lookups": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_proposal_limit_has_no_checked_delivery_to_recover": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_solver_guides_replay_without_native_construction": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [
+        {
+          "id": "test_guidance.Guidance.test_solver_guides_replay_without_native_construction",
+          "reason": "requires native solver for initial construction"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_tool_only_composition_review": {
+      "failures": [],
+      "seconds": 0.328,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_tool_only_single_goal_review": {
+      "failures": [],
+      "seconds": 0.312,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_guidance.Guidance.test_unpinned_exactness_fallback": {
+      "failures": [],
+      "seconds": 0.641,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_ic_mcp.InteractingBlocks.test_automatic_block_and_shear_in_one_proof": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_ic_mcp.InteractingBlocks.test_automatic_block_and_shear_in_one_proof",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_ic_mcp.InteractingBlocks.test_completion_and_sum": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_ic_mcp.InteractingBlocks.test_completion_and_sum",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_ic_mcp.InteractingBlocks.test_formal_recovery_does_not_weaken_the_question": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_ic_mcp.InteractingBlocks.test_formal_recovery_does_not_weaken_the_question",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_ic_mcp.InteractingBlocks.test_integral_tower": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_ic_mcp.InteractingBlocks.test_integral_tower",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_ic_mcp.InteractingBlocks.test_quotient_and_nonsplit_extension": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_ic_mcp.InteractingBlocks.test_quotient_and_nonsplit_extension",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_install_manifest.Doctor.test_changed_dependency_for_each_kind": {
+      "failures": [],
+      "seconds": 0.14,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 3
+    },
+    "test_install_manifest.Doctor.test_drift_after_the_manifest": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_install_manifest.Doctor.test_equivalent_reinstall_for_each_kind": {
+      "failures": [],
+      "seconds": 0.14,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 3
+    },
+    "test_install_manifest.Doctor.test_executable_rule_and_probe_changes": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_install_manifest.Doctor.test_kind_difference_is_reported": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_install_manifest.Doctor.test_read_only_cli": {
+      "failures": [],
+      "seconds": 0.297,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_bad_manifest": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_installer.InstallTests.test_bundle_integrity": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_codex_rechecks_before_add_and_keeps_tested_installation": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_failed_install_can_retry_and_cleanup_does_not_follow_links": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_installer.InstallTests.test_failed_install_can_retry_and_cleanup_does_not_follow_links",
+          "reason": "descriptor-relative cleanup"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_failed_install_keeps_prior_and_replacement_directories": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_full_snippets_keep_arguments_separate_and_set_codex_timeout": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_missing_lean_uses_private_verified_release": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_node_fallback_is_hash_pinned_and_rechecked": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_installer.InstallTests.test_node_fallback_is_hash_pinned_and_rechecked",
+          "reason": "Linux runtime"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_node_probe_skips_home_dependent_shim": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_installer.InstallTests.test_node_probe_skips_home_dependent_shim",
+          "reason": "Linux runtime"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_private_rust_fallback_after_probe_timeout": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_public_archive": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_reject_traversal": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_installer.InstallTests.test_revision_and_single_archive_root": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_rust_bootstrap_rejects_mismatched_download_before_running": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_rust_probes_never_auto_install": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_skip_external_elan_proxy": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_installer.InstallTests.test_skip_external_elan_proxy",
+          "reason": "Linux runtime"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_installer.InstallTests.test_snapshot_preserves_top_level_engine_modules": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_law_min_support.LawMinSupport.test_example_is_the_sparse_degree_three_law": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_law_min_support.LawMinSupport.test_integer_winner_is_rechecked_natively": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_law_min_support.LawMinSupport.test_integer_winner_is_rechecked_natively",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_law_min_support.LawMinSupport.test_invalid_model": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_law_min_support.LawMinSupport.test_negative_search_and_detail": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_law_min_support.LawMinSupport.test_rational_and_integer_optima_differ": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_laws.HistoricalPolicyTests.test_exact_frozen_decisions": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.HistoricalPolicyTests.test_exact_frozen_decisions",
+          "reason": "installed accumulation worker and research checkout required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.HistoricalPolicyTests.test_historical_first_match_can_be_nonminimal": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.HistoricalPolicyTests.test_historical_first_match_can_be_nonminimal",
+          "reason": "installed accumulation worker and research checkout required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.HistoricalPolicyTests.test_width_stop_remains_open": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.HistoricalPolicyTests.test_width_stop_remains_open",
+          "reason": "installed accumulation worker and research checkout required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.LawSchemaTests.test_all_archived_prefixes_pass_independent_admission": {
+      "failures": [],
+      "seconds": 0.359,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_laws.LawSchemaTests.test_examples_are_strict_wire_arguments": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 10
+    },
+    "test_laws.LawSchemaTests.test_malformed_requests_are_refused": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 8
+    },
+    "test_laws.NativeLawTests.test_analytic_operations_and_row_level_refusals": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_analytic_operations_and_row_level_refusals",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_checked_arithmetic_and_input_failures": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_checked_arithmetic_and_input_failures",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_filter_and_transfer": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_filter_and_transfer",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_orbit_validity_and_minimality_are_separate": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_orbit_validity_and_minimality_are_separate",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_reduction_and_proof_scopes": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_reduction_and_proof_scopes",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_replay_every_generation_and_transfer_to_held_out_model": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_replay_every_generation_and_transfer_to_held_out_model",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_saved_laws_fallback_support_and_failed_prediction": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_saved_laws_fallback_support_and_failed_prediction",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_laws.NativeLawTests.test_snapshot_revalidation_and_corruption": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_laws.NativeLawTests.test_snapshot_revalidation_and_corruption",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.BlockQuotient.test_declined_compressions_and_refusals": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.BlockQuotient.test_declined_compressions_and_refusals",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.BlockQuotient.test_first_example_and_its_controls": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.BlockQuotient.test_first_example_and_its_controls",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.BlockQuotient.test_odd_nine_sum_system": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.BlockQuotient.test_odd_nine_sum_system",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.BlockQuotient.test_signed_weights": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.BlockQuotient.test_signed_weights",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_campaign22_minimum_support_with_exhaustion": {
+      "failures": [],
+      "seconds": 0.844,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 3
+    },
+    "test_linear.Exact.test_exact_result_survives_a_failed_admission": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Exact.test_exact_result_survives_a_failed_admission",
+          "reason": "needs SciPy HiGHS"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_exclusion_agrees_with_linear_support": {
+      "failures": [],
+      "seconds": 0.375,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_exclusion_deadline_equality": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 2
+    },
+    "test_linear.Exact.test_exclusion_replay_limit_is_a_refusal": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_exclusion_route": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_exclusion_stops_cooperatively": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_forged_minimum_is_rejected_in_every_replay_path": {
+      "failures": [],
+      "seconds": 1.125,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 12
+    },
+    "test_linear.Exact.test_linear_failures_reach_the_client_typed": {
+      "failures": [],
+      "seconds": 0.234,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_lp_statuses_are_exact": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Exact.test_lp_statuses_are_exact",
+          "reason": "needs SciPy HiGHS"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_programs_with_hundreds_of_columns": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Exact.test_programs_with_hundreds_of_columns",
+          "reason": "needs SciPy HiGHS"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_shared_certificate_grammar": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 39
+    },
+    "test_linear.Exact.test_small_support_and_refusal": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Exact.test_span_records": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_detail_certificates_replay_and_bind_their_inputs": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_detail_certificates_replay_and_bind_their_inputs",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_examples_and_reply_budget": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_examples_and_reply_budget",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_independent_python_checker_agrees": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_independent_python_checker_agrees",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_kernel_dimension_boundaries_and_original_input_replay": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_kernel_dimension_boundaries_and_original_input_replay",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_pilot_fixtures_reproduce_the_research_numbers": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_pilot_fixtures_reproduce_the_research_numbers",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_prime_fields_smith_and_solve": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_prime_fields_smith_and_solve",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Linear.test_refusals_are_typed": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Linear.test_refusals_are_typed",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Reduce.test_negatives_and_operand_rules": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Reduce.test_negatives_and_operand_rules",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Reduce.test_split_window_and_budget": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Reduce.test_split_window_and_budget",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear.Reduce.test_two_row_and_graph_examples": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear.Reduce.test_two_row_and_graph_examples",
+          "reason": "needs the native executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.Faults.test_abort_spares_a_replaced_stage": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.Faults.test_abort_spares_a_replaced_stage",
+          "reason": "symlinks, permissions and directory handles are POSIX checks"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.Faults.test_changed_missing_extra_and_truncated_files": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_linear_export.Faults.test_disk_full_and_interrupted_manifest": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.Faults.test_failing_subprocess_timeout_and_empty_output": {
+      "failures": [],
+      "seconds": 1.063,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 2
+    },
+    "test_linear_export.Faults.test_malformed_and_duplicate_json": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.Faults.test_post_commit_durability_failure_is_distinguished": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.Faults.test_size_limits": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.NativeExport.test_atomic_cli_overwrite": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.NativeExport.test_atomic_cli_overwrite",
+          "reason": "ENCABULATOR_LINEAR names the encabulator-linear binary"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.NativeExport.test_failed_native_run_publishes_nothing": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.NativeExport.test_failed_native_run_publishes_nothing",
+          "reason": "ENCABULATOR_LINEAR names the encabulator-linear binary"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.NativeExport.test_gap_bundle_replays_twice": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.NativeExport.test_gap_bundle_replays_twice",
+          "reason": "ENCABULATOR_LINEAR names the encabulator-linear binary"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.OfflineRoute.test_dense_size_is_exact_with_irregular_entries": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.OfflineRoute.test_exclusion_bundle_is_compact_and_moves": {
+      "failures": [],
+      "seconds": 0.343,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.OfflineRoute.test_program_bundle_carries_the_proof_packet": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.OfflineRoute.test_program_bundle_carries_the_proof_packet",
+          "reason": "needs SciPy HiGHS"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.OfflineRoute.test_sparse_export_replays_independent_goal_without_a_dense_matrix": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.OfflineRoute.test_sparse_export_replays_independent_goal_without_a_dense_matrix",
+          "reason": "needs SciPy HiGHS"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.OfflineRoute.test_support_bundle_moves_and_refuses_edits": {
+      "failures": [],
+      "seconds": 0.578,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.OptimizedPython.test_checks_survive_optimization": {
+      "failures": [],
+      "seconds": 0.954,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.Publication.test_existing_destinations_are_refused": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.Publication.test_existing_destinations_are_refused",
+          "reason": "symlinks, permissions and directory handles are POSIX checks"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.Publication.test_fresh_bundle": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.Publication.test_fresh_bundle",
+          "reason": "symlinks, permissions and directory handles are POSIX checks"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.Publication.test_race_has_exactly_one_winner": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.Publication.test_rename_never_replaces": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.Publication.test_unsafe_paths": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.Publication.test_unsafe_paths",
+          "reason": "symlinks, permissions and directory handles are POSIX checks"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_export.ReplaceFile.test_old_file_survives_a_failed_check": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_export.ReplaceFile.test_refuses_directories_and_symlinks": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_export.ReplaceFile.test_refuses_directories_and_symlinks",
+          "reason": "symlinks, permissions and directory handles are POSIX checks"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.Composition.test_affine_continuation_reuses_reduction": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_fallbacks.Composition.test_affine_continuation_reuses_reduction",
+          "reason": "native affine proposer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.Composition.test_law_disagreement_is_terminal": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.PortableReplay.test_eligible_order": {
+      "failures": [],
+      "seconds": 0.094,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.PortableReplay.test_exactness_and_aliases": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.PortableReplay.test_integral_transforms_do_not_truncate": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.PortableReplay.test_missing_native_and_rejections": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.PortableReplay.test_native_round_trips": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_fallbacks.PortableReplay.test_native_round_trips",
+          "reason": "native round trip"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.PortableReplay.test_no_shadow_operands_or_duplicate_sparse_values": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.RationalLP.test_admission_survives_offline_export": {
+      "failures": [],
+      "seconds": 0.985,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.RationalLP.test_generated_lp_certificates": {
+      "failures": [],
+      "seconds": 0.109,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.RationalLP.test_infeasibility_evidence_is_replayed": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 7
+    },
+    "test_linear_fallbacks.RationalLP.test_sparse_admission_is_opt_in_and_independent": {
+      "failures": [],
+      "seconds": 0.219,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_fallbacks.RationalLP.test_statuses_without_highs": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 6
+    },
+    "test_linear_options.LinearOptions.test_cli": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_options.LinearOptions.test_cli",
+          "reason": "needs encabulator-linear"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_options.LinearOptions.test_wire": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_linear_options.LinearOptions.test_wire",
+          "reason": "needs encabulator-mcp-native"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_linear_research.ResearchLinear.test_exactness_routes": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_research.ResearchLinear.test_rejection_does_not_retry": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_linear_research.ResearchLinear.test_sparse_policy_and_goal": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_case_proposal_outcomes_through_service": {
+      "failures": [],
+      "seconds": 1.969,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 8
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_every_schema_is_well_formed": {
+      "failures": [],
+      "seconds": 2.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_examples_and_actual_success": {
+      "failures": [],
+      "seconds": 37.938,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 160
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_failures_and_a_missing_backend": {
+      "failures": [],
+      "seconds": 0.984,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_malformed_responses_are_refused": {
+      "failures": [],
+      "seconds": 0.688,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 11
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_offline_proposal_and_objective_status": {
+      "failures": [],
+      "seconds": 0.25,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_omission": {
+      "failures": [],
+      "seconds": 0.39,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.OutputSchemas.test_partial_success_and_open_obligations": {
+      "failures": [],
+      "seconds": 0.235,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.Profiles.test_current_guides_match_advertised_inventory": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.Profiles.test_each_profile_keeps_its_checker": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.Profiles.test_full_is_the_stable_default_and_opt_in_tools_are_separate": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.Profiles.test_profile_is_server_owned_and_probes_forced_provider": {
+      "failures": [],
+      "seconds": 0.531,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.Profiles.test_profiles_filter_tools_resources_and_calls_consistently": {
+      "failures": [],
+      "seconds": 3.531,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_outputs_and_profiles.Profiles.test_prompt_calls_are_advertised_and_have_runnable_examples": {
+      "failures": [],
+      "seconds": 9.625,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 35
+    },
+    "test_outputs_and_profiles.Profiles.test_unknown_profile": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_box_inclusion_and_trajectory_are_distinct": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_box_inclusion_and_trajectory_are_distinct",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_complex_shared_factor": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_complex_shared_factor",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_exact_complex_linear_algebra": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_exact_complex_linear_algebra",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_extra_validated_profiles": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_extra_validated_profiles",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_finite_profiles": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_finite_profiles",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_gaussian_pairs": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_gaussian_pairs",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_homology_and_module": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_homology_and_module",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_independent_lattice_replay": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_independent_lattice_replay",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_interval_enclosures": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_interval_enclosures",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_laplace_basis_scaling": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_laplace_basis_scaling",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_large_numbers_and_ratio": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_large_numbers_and_ratio",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_modular_family_against_exhaustive_enumeration": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_modular_family_against_exhaustive_enumeration",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_normal_forms_and_integral_systems": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_normal_forms_and_integral_systems",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_profile_rejections": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_profile_rejections",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_ratio_search_scope": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_ratio_search_scope",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_smith_solution_at_full_modulus": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_smith_solution_at_full_modulus",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_sparse_and_residue": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_sparse_and_residue",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_sparse_operations_and_multiplicity": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_sparse_operations_and_multiplicity",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileResults.test_spectral_forms_and_poles": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_profiles.ProfileResults.test_spectral_forms_and_poles",
+          "reason": "set ENCABULATOR_NATIVE for native tests"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_profiles.ProfileSchemas.test_examples": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 26
+    },
+    "test_profiles.ProfileSchemas.test_reject_inexact_and_excess_input": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 8
+    },
+    "test_profiles.ProfileSchemas.test_returned_vectors_must_satisfy_original_rows": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.NodeProofs.test_all_planner_families": {
+      "failures": [],
+      "seconds": 1.515,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 13
+    },
+    "test_proofs.NodeProofs.test_failed_search_has_no_proof": {
+      "failures": [],
+      "seconds": 0.125,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.NodeProofs.test_native_complement_opt_in": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_proofs.NodeProofs.test_native_complement_opt_in",
+          "reason": "requires a trusted Rust executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_proofs.NodeProofs.test_typed_construction_and_admission": {
+      "failures": [],
+      "seconds": 0.688,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_complement_policy_is_narrow_and_canonical": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_exact_replay_and_rejection": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_invalid_wire": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_proofs.Proofs.test_linear_policy_version_two": {
+      "failures": [],
+      "seconds": 0.578,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_native_bound_receipt": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_proofs.Proofs.test_native_bound_receipt",
+          "reason": "requires a trusted Rust executable"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_native_receipt_binding": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_no_ambient_verifier": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_proofs.Proofs.test_relative_path_does_not_find_node": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_accept_fields_and_weights": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_protocol.ProtocolTests.test_auth_and_routes": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_completion_and_resources": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_duplicate_stdio_cancel_keeps_cleanup_and_other_results": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_http_disconnect_cancels_only_its_request": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_http_metadata_rejection_before_dispatch": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_no_cross_request_negotiation": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_optional_queue_cancellation_order_overflow_and_drain": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_parallel_limit_and_cancellation": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_strict_envelope_and_resynchronization": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_protocol.ProtocolTests.test_worker_deadline_and_recovery": {
+      "failures": [],
+      "seconds": 0.234,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_check_bound_to_parents_scope_and_proof": {
+      "failures": [],
+      "seconds": 0.079,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_check_only_dependency_loss_is_scoped": {
+      "failures": [],
+      "seconds": 0.125,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_readings.Readings.test_examples_all_readers": {
+      "failures": [],
+      "seconds": 0.375,
+      "skipped": [
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='goal_plan')",
+          "reason": "optional runtime absent"
+        },
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='goal_solve')",
+          "reason": "optional runtime absent"
+        },
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='composition_plan')",
+          "reason": "optional runtime absent"
+        },
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='composition_solve')",
+          "reason": "optional runtime absent"
+        },
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='linear_solve')",
+          "reason": "optional runtime absent"
+        },
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='linear_exactness')",
+          "reason": "optional runtime absent"
+        },
+        {
+          "id": "test_readings.Readings.test_examples_all_readers (tool='linear_gap')",
+          "reason": "optional runtime absent"
+        }
+      ],
+      "status": "partial",
+      "subtests": 14
+    },
+    "test_readings.Readings.test_failures_have_no_mathematical_verdict": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_false_membership_four_objectives": {
+      "failures": [],
+      "seconds": 0.172,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_inline_solve_and_replay_offline_delivery_and_formal_open": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_readings.Readings.test_inline_solve_and_replay_offline_delivery_and_formal_open",
+          "reason": "needs a native composition producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_kernel_check_never_implies_a_case_bridge": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_linear_detail_gap_and_missing_proof": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_readings.Readings.test_linear_detail_gap_and_missing_proof",
+          "reason": "needs native linear construction"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_polarity_proposal_obstruction_and_inconclusive_bound": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_read_guides_and_operand_matrix": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_readings.Readings.test_scoped_graph_from_isolated_worker": {
+      "failures": [],
+      "seconds": 2.218,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_readings.Readings.test_three_views_and_cli": {
+      "failures": [],
+      "seconds": 0.313,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.Recovery.test_all_domain_signatures_are_server_owned": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.Recovery.test_block_budget_and_nonzero_diagonal_after_a_swap": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.Recovery.test_each_registered_route_has_a_working_unchanged_example": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 56
+    },
+    "test_recovery.Recovery.test_every_command_and_failure_code_has_a_procedure": {
+      "failures": [],
+      "seconds": 0.313,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 1280
+    },
+    "test_recovery.Recovery.test_gram_symmetry_preserves_exact_values_and_work": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.Recovery.test_invalid_or_unrepresentable_transforms_have_no_advice": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 27
+    },
+    "test_recovery.Recovery.test_profile_fractions_reduce_before_portable_validation": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 15
+    },
+    "test_recovery.Recovery.test_proof_binding_and_opt_ins": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.Recovery.test_realification_interpolation_and_interval_transforms": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.WorkerRoutes.test_input_and_domain_limits_are_distinct": {
+      "failures": [],
+      "seconds": 1.187,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.WorkerRoutes.test_node_resource_limit_is_terminal": {
+      "failures": [],
+      "seconds": 0.375,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.WorkerRoutes.test_real_missing_backends_and_terminal_paths": {
+      "failures": [],
+      "seconds": 8.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_recovery.WorkerRoutes.test_typed_native_errors_and_portable_results": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recovery.WorkerRoutes.test_typed_native_errors_and_portable_results",
+          "reason": "requires built native engine"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_archived_two_step_transfer": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_archived_two_step_transfer",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_auto_reserves_direct_and_keeps_short_prefix_transfers": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_auto_reserves_direct_and_keeps_short_prefix_transfers",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_batch_admits_once_replays_every_target_and_counts_controls": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_batch_admits_once_replays_every_target_and_counts_controls",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_batch_misses_do_not_influence_siblings_and_oldest_are_trimmed": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_batch_misses_do_not_influence_siblings_and_oldest_are_trimmed",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_batch_open_and_upper_bound_counts": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_batch_open_and_upper_bound_counts",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_batch_rejects_bad_source_snapshot_and_candidate_even_in_auto": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_batch_rejects_bad_source_snapshot_and_candidate_even_in_auto",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_exact_handoff_limit_includes_the_digest": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_exact_handoff_limit_includes_the_digest",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_forged_method_or_changed_source_never_admitted": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_forged_method_or_changed_source_never_admitted",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_history_can_reorder_but_cannot_exclude": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_history_can_reorder_but_cannot_exclude",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_insufficient_information_is_open": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_insufficient_information_is_open",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_move_planner_answer_and_reuse_method_on_changed_question": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_move_planner_answer_and_reuse_method_on_changed_question",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_nonminimal_law_and_history_on_the_exact_input": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_nonminimal_law_and_history_on_the_exact_input",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_overflow_gets_one_independent_portable_fit": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_overflow_gets_one_independent_portable_fit",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_overflow_reuses_only_the_search_prefix": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_overflow_reuses_only_the_search_prefix",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_paired_ablation_keeps_the_same_budget": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_paired_ablation_keeps_the_same_budget",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_protect_direct_budget": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_protect_direct_budget",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_same_goal_retry_and_explicit_change_of_degree_cap": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_same_goal_retry_and_explicit_change_of_degree_cap",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_service_schema_and_case_replay": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_service_schema_and_case_replay",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_short_prefix_changes_the_next_solve_and_replays": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_short_prefix_changes_the_next_solve_and_replays",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_skip_incompatible_or_recover_from_failed_transfer": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_skip_incompatible_or_recover_from_failed_transfer",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_support_screen_on_fresh_targets": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_support_screen_on_fresh_targets",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.PlannedTransfer.test_two_state_orbits_against_trace_and_determinant": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_recurrence_planner.PlannedTransfer.test_two_state_orbits_against_trace_and_determinant",
+          "reason": "native executable required"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_recurrence_planner.Schema.test_batch_is_bounded_and_one_scope_only": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 6
+    },
+    "test_recurrence_planner.Schema.test_strict_scope_and_bounds": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 6
+    },
+    "test_recurrence_planner.Schema.test_triangular_necessary_condition": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.Discovery.test_all_profiles_prompts_resources_and_completions": {
+      "failures": [],
+      "seconds": 0.922,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 7
+    },
+    "test_release_contracts.Discovery.test_every_command_with_bad_input_and_external_engines_removed": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_release_contracts.Discovery.test_every_command_with_bad_input_and_external_engines_removed",
+          "reason": "full installation gate"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_release_contracts.Discovery.test_no_accidental_legacy_dispatch": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.ShtukaContracts.test_action_schema_single_and_batch": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.ShtukaContracts.test_formal_scope_does_not_override_rejection": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.ShtukaContracts.test_operation_scope_and_single_probe": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.ShtukaContracts.test_recovery_keeps_the_required_proof": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.ShtukaContracts.test_review_never_probes_producers": {
+      "failures": [],
+      "seconds": 0.344,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_release_contracts.ShtukaContracts.test_selector_guide_uses_the_actual_candidate_family": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research.Research.test_case_summary_checks_manifest_metadata": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 7
+    },
+    "test_research.Research.test_case_summary_is_inventory_only": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research.Research.test_examples_are_real_queries_and_json": {
+      "failures": [],
+      "seconds": 0.093,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 8
+    },
+    "test_research.Research.test_graph": {
+      "failures": [],
+      "seconds": 0.219,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research.Research.test_integer_prefix": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research.Research.test_lookup": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research.Research.test_rejections": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 14
+    },
+    "test_research.Research.test_replay": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_research.Research.test_replay",
+          "reason": "numerical proposer requires NumPy and SciPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_research.Research.test_replay_without_resource": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_research.Research.test_replay_without_resource",
+          "reason": "requires NumPy and SciPy"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_research.Research.test_rule90": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research.Research.test_spectral": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_case_fixtures.Regenerate.test_fixtures_regenerate_identically": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_research_case_fixtures.Regenerate.test_fixtures_regenerate_identically",
+          "reason": "needs SciPy and a source checkout"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_assumptions_and_expected_claim": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_coverage_and_signed_reconstruction": {
+      "failures": [],
+      "seconds": 0.906,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_generator_access_tracks_active_profile_independently_of_replay": {
+      "failures": [],
+      "seconds": 0.922,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_inventory": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_linear_separator": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_lp_parent_and_portable_child": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_missing_optional_backend": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_missing_proposer_does_not_disable_replay": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_native_missing_only_blocks_proposals": {
+      "failures": [],
+      "seconds": 0.187,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_no_paths_commands_or_user_controlled_materialization": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_oversize_and_work_limits": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_signed_lift_requires_the_reconstruction_and_independent_edge": {
+      "failures": [],
+      "seconds": 1.625,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_truncated_lift_cost_is_only_a_bound": {
+      "failures": [],
+      "seconds": 2.484,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_types_and_dependency_order": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_research_math.Inline.test_worker": {
+      "failures": [],
+      "seconds": 0.563,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_schur_mcp.IntegralCompression.test_admission_limits_and_unproved_scope": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_schur_mcp.IntegralCompression.test_admission_limits_and_unproved_scope",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_schur_mcp.IntegralCompression.test_assembly_and_original_question_binding": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_schur_mcp.IntegralCompression.test_assembly_and_original_question_binding",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_schur_mcp.IntegralCompression.test_installed_example_and_nonmember": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_schur_mcp.IntegralCompression.test_installed_example_and_nonmember",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_schur_mcp.IntegralCompression.test_integral_torsion_survives_without_strict_compression": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_schur_mcp.IntegralCompression.test_integral_torsion_survives_without_strict_compression",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_schur_mcp.IntegralCompression.test_resealed_changes_and_inference_edges": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_schur_mcp.IntegralCompression.test_resealed_changes_and_inference_edges",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_all_page_sources_and_differential_scaling": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_all_page_sources_and_differential_scaling",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_cross_engine_obligations_and_mutations": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_cross_engine_obligations_and_mutations",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_distinct_witnesses_and_vacuity": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_distinct_witnesses_and_vacuity",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_empty_reduction_has_no_tower_obligation": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_empty_reduction_has_no_tower_obligation",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_installed_formal_composition_handoffs": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_installed_formal_composition_handoffs",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_reuse_proposals_never_verdicts": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_reuse_proposals_never_verdicts",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.EndToEnd.test_two_installed_servers_every_operation": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka.EndToEnd.test_two_installed_servers_every_operation",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka.Portable.test_inventory_and_profiles": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_shtuka.Portable.test_rank_limit_covers_pivot_normalization": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_active_lifts_and_adaptive_production": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_active_lifts_and_adaptive_production",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_charge_paths_and_changed_relation": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_charge_paths_and_changed_relation",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_compatibility_probe": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_compatibility_probe",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_heterogeneous_delivery_and_retry": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_heterogeneous_delivery_and_retry",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_installed_join_and_substitution": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_installed_join_and_substitution",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_loss_noise_and_minimum": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_loss_noise_and_minimum",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_new_objectives_source_binding_and_ties": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_new_objectives_source_binding_and_ties",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_partial_coverage_and_capacity": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_partial_coverage_and_capacity",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_scale_and_basis": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_scale_and_basis",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_shtuka_integrated.Integrated.test_translation_proofs": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_shtuka_integrated.Integrated.test_translation_proofs",
+          "reason": "needs the matching release worker"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_inline_caps_apply_before_opening_a_checker": {
+      "failures": [],
+      "seconds": 0.032,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_inventory": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_joint_rule_with_refreshed_parent_edges": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_solver.Solver.test_joint_rule_with_refreshed_parent_edges",
+          "reason": "requires native solver"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_negotiation_precedes_construction": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_solver.Solver.test_negotiation_precedes_construction",
+          "reason": "needs a matching native bridge"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_old_native_and_untrusted_producer": {
+      "failures": [],
+      "seconds": 0.094,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_rank_is_checked_even_if_original_solution_is_valid": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_real_batch_too_large_for_subsequent_inline_replay": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_solver.Solver.test_real_batch_too_large_for_subsequent_inline_replay",
+          "reason": "requires native solver"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_refreshed_digests_cannot_change_a_labelled_witness": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver.Solver.test_seven_requests": {
+      "failures": [],
+      "seconds": 0.156,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 7
+    },
+    "test_solver.Solver.test_summary_requires_independent_replay": {
+      "failures": [],
+      "seconds": 0.047,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Contracts.test_delivery_counts_next_request_and_backend_wrappers": {
+      "failures": [],
+      "seconds": 0.094,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Contracts.test_disabled_capabilities_and_checker_isolation": {
+      "failures": [],
+      "seconds": 0.265,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Contracts.test_exact_opt_in": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Contracts.test_missing_checker_dependency_is_not_reported_ready": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Contracts.test_preflight_happens_before_dispatch": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 8
+    },
+    "test_solver_composition.Contracts.test_stale_worker_with_matching_registry": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Contracts.test_unavailable_leaf_is_not_an_open_search": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_solver_composition.Installed.test_conditions_and_budget_policy": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_solver_composition.Installed.test_conditions_and_budget_policy",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_solver_composition.Installed.test_installed_contracts_and_checker_dependencies": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_solver_composition.Installed.test_installed_contracts_and_checker_dependencies",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_solver_composition.Installed.test_original_request_producer_and_native_free_review": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_solver_composition.Installed.test_original_request_producer_and_native_free_review",
+          "reason": "requires matching installed producer"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.AllReplays.test_every_suite_in_isolated_workers": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.AllReplays.test_every_suite_in_isolated_workers",
+          "reason": "opt-in full replay"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.Boundaries.test_examples_are_strict_and_do_not_need_a_checkout_to_list": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 4
+    },
+    "test_studies.Boundaries.test_limit_stop_rejection_and_miss_are_distinct": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_studies.Boundaries.test_no_external_file_or_program_arguments": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 5
+    },
+    "test_studies.Boundaries.test_output_truncation_counts_characters": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_studies.Boundaries.test_refuse_nonexecutable_worker": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.Boundaries.test_refuse_nonexecutable_worker",
+          "reason": "POSIX executable bit"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.Boundaries.test_reject_out_of_bounds_before_launch": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 9
+    },
+    "test_studies.Boundaries.test_sha_fallback_checks_corruption": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.Boundaries.test_sha_fallback_checks_corruption",
+          "reason": "POSIX shasum"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.FullCheckout.test_all_record_formats_and_page_boundaries": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.FullCheckout.test_all_record_formats_and_page_boundaries",
+          "reason": "requires installed research source"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.FullCheckout.test_evidence_and_review_scopes": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.FullCheckout.test_evidence_and_review_scopes",
+          "reason": "requires installed research source"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.FullCheckout.test_independent_judgments": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.FullCheckout.test_independent_judgments",
+          "reason": "requires installed research source"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_studies.FullCheckout.test_screened_prediction_and_rejection_are_not_certificates": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [
+        {
+          "id": "test_studies.FullCheckout.test_screened_prediction_and_rejection_are_not_certificates",
+          "reason": "requires installed research source"
+        }
+      ],
+      "status": "skipped",
+      "subtests": 0
+    },
+    "test_transport_framing.Framing.test_compact_delivery_keeps_both_digests_when_headroom_details_will_not_fit": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_transport_framing.Framing.test_composition_never_splits_a_proof": {
+      "failures": [],
+      "seconds": 0.078,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_transport_framing.Framing.test_exact_metadata_and_both_transport_boundaries": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_transport_framing.Framing.test_goal_replay_offline_preserves_the_original_answer": {
+      "failures": [],
+      "seconds": 0.156,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_transport_framing.Framing.test_legacy_rejects_all_modern_selectors": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 3
+    },
+    "test_transport_framing.Framing.test_metadata_invalid_or_too_large": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_transport_framing.Framing.test_worker_limit_is_separate_and_templates_match_actual_calls": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_transport_framing.HostParity.test_stdio_and_http": {
+      "failures": [],
+      "seconds": 7.329,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_w68_identity.W68.test_profile_and_legacy_default": {
+      "failures": [],
+      "seconds": 0.0,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_w68_identity.W68.test_selected_support": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.ResourceLifetime.test_cancelled_reader_leaves_other_readers_and_no_stale_result": {
+      "failures": [],
+      "seconds": 0.015,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.ResourceLifetime.test_completed_and_unknown_workflows_release_their_probes": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.Workflows.test_every_profile": {
+      "failures": [],
+      "seconds": 0.657,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.Workflows.test_find_stored_proof_without_a_producer": {
+      "failures": [],
+      "seconds": 0.062,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.Workflows.test_focused_calls_do_not_probe_unrelated_engines": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.Workflows.test_intent": {
+      "failures": [],
+      "seconds": 5.437,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.Workflows.test_links": {
+      "failures": [],
+      "seconds": 0.031,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    },
+    "test_workflows.Workflows.test_reject_stale_edges": {
+      "failures": [],
+      "seconds": 0.016,
+      "skipped": [],
+      "status": "complete",
+      "subtests": 0
+    }
+  },
+  "shard": "joined",
+  "success": true,
+  "total": 525
+}

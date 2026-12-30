@@ -1,0 +1,30 @@
+{
+  "commit": "215f4d70a0a963cdceb6f88993ef6b58f5b84b2e",
+  "final_bytes": 42597831,
+  "initial_bytes": 0,
+  "machine": "AMD64",
+  "pins": {
+    "action.json": "5a791f902243854902cf3524b7f9fdb3a78f7c58b7ba8f78c6f344ed5ed84831",
+    "question.json": "a7cd763005c4e248b96b19c106f15cdf99a4229e22a78def6ddf29aa32a10c15",
+    "weil_blocks.py": "2ad3d303509697b10bc849f68b97dbb925bf511a750afac2c0bcc61ba8449208",
+    "weil_contract.py": "61bf35ebc0d6f901adb7ca9cf18d1fdad55a2374327706a024cb430baa5a6a61"
+  },
+  "processes": {
+    "29660@1798628599.662004": {
+      "name": "python.exe",
+      "peak_rss_bytes": 4853760
+    },
+    "9040@1798628599.6969965": {
+      "name": "python.exe",
+      "peak_rss_bytes": 189902848
+    }
+  },
+  "python": "3.12.14",
+  "returncode": 0,
+  "sample_interval_ms": 50,
+  "sampled_peak_sum_rss_bytes": 194756608,
+  "sampled_peak_tracked_bytes": 42597831,
+  "samples": 86,
+  "seconds": 4.7192055999767035,
+  "system": "Windows"
+}

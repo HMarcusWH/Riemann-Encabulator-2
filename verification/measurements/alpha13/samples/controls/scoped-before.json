@@ -1,0 +1,14 @@
+{
+  "claim_sha256": "7b23f009bfec6a0c7aa28f79d6557f3d0fc533659c480b2a19ff29112ad28b17",
+  "isolated_environment": "437d58061e1d147e56ac0b4bb9bca0ff6a5b997426c1c276d007bd3c201028e2",
+  "local_environment": "8ae937f8e71f430d292edd116778f6721fef0c081db74c90ee3be8f2cbe557e8",
+  "package": "0.10.0",
+  "platform": "Windows",
+  "python": "3.12.14",
+  "readers": {
+    "concise": "baseline rejected in both readers",
+    "full": "baseline rejected in both readers",
+    "reference": "baseline rejected in both readers"
+  },
+  "rejected": []
+}

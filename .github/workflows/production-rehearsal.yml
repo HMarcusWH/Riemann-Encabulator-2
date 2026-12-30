@@ -2,6 +2,7 @@ name: Bounded-core P24 rehearsal
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -31,7 +32,7 @@ jobs:
             runner: ubuntu-latest
             python: python3
           - host: macos
-            runner: macos-15-intel
+            runner: macos-15
             python: python3
           - host: windows
             runner: windows-latest
@@ -50,6 +51,15 @@ jobs:
           persist-credentials: false
       - name: Install pinned stable compiler
         run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Require native Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = arm64
+          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
+          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Install Linux inspection and portability compilers
         if: runner.os == 'Linux'
         run: |
@@ -93,4 +103,29 @@ jobs:
         with:
           name: p24-rehearsal-summary-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/rehearsal-summary.json
+          if-no-files-found: error
+
+  accepted:
+    name: Validate production-rehearsal
+    needs: [preflight, host, reconcile]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("preflight host reconcile".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-production-rehearsal-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

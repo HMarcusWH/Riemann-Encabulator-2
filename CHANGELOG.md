@@ -1,5 +1,19 @@
 # Changelog
 
+[Alpha 13 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#compatible-components) · [Measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/README.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
+
+## 2.0.0-alpha.13 and MCP 0.11.0
+
+- The solver now exposes 70 methods for 57 goal kinds. [Certified calculus](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_CALCULUS.md) introduces 16 families and 62 operations with independent replay, including continuous energy, finite spectral actions, contour hypotheses, summation, tails and Green bounds.
+- Eighteen [compositions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md#calculus-compositions) bring the subject count to 42. The common-window calculation can share cells. A lag-sensitive tail bound tightens both B11 comparison cases. The six-moment example certifies an attainable interval of width 1/777.
+- The [validated-real and arbitrary-precision profiles](docs/API.md#finite-windows-and-structured-actions-in-alpha13) expose bounded scale and power calculations, prime modes and structured vector actions. Euler–Maclaurin replay cancels before the final addition and distinguishes out-of-range endpoints.
+- Automatic causal compression now tests a polynomial projection and a finite nonseparation witness. On the fixed 120 direct sums it separates 6 positive answers from 114 obstructions.
+- MCP adds W71–W88, J09–J11, precise result schemas and an opt-in two-call queue. W68 now reviews the selected support. Negotiation keys and native mismatches fail before dispatch. The [Python SDK](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/python-sdk/README.md#review-alpha-13-solver-evidence) can independently review calculus and composition evidence.
+- The linear CLI binds the requested field, mode and reduction parameter. The JavaScript helper API checks exact dimensions, including both vector lengths. Test and internal wildcard subpaths have been removed.
+- [Lean provenance](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) now records exact source references for all 23 primary-linked contracts. A source receipt alone does not establish implementation correctness.
+
+### Previous releases
+
 [Alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/verification/measurements/alpha12/README.md) · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
 
 The [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) pairs twelve Rust packages with MCP 0.8.0. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)

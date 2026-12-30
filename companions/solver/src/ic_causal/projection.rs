@@ -3,7 +3,7 @@ use super::*;
 
 // Since d(0) is ±1, a polynomial quotient has a unique prefix of length
 // deg(f)-deg(d)+1. Multiplying back checks every omitted coefficient too.
-fn divide(f: &Polynomial, d: &Polynomial) -> Option<Polynomial> {
+pub(super) fn divide(f: &Polynomial, d: &Polynomial) -> Option<Polynomial> {
     let count = f.0.len().saturating_sub(d.0.len() - 1);
     let q = f.quotient(d, count).ok()?;
     if q.0.iter().any(|a| a.bits() > 512) {

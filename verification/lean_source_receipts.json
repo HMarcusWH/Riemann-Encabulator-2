@@ -1879,6 +1879,203 @@
           ]
         }
       ]
+    },
+    {
+      "id": "alpha13-primary",
+      "receipt_path": "verification/source_audits/alpha13/axioms.txt",
+      "receipt_sha256": "77f3ea4bc5883106947aceb609ed08fb63e5b435d2a86fe5a128de06d08028f0",
+      "audit_path": "verification/source_audits/alpha13/Audit.lean",
+      "audit_sha256": "aadce0f3cca491f28dcc6b710f3605f1b016c3af87ce2d80bffd22f7eedc1c59",
+      "documentation_path": "verification/source_audits/alpha13/README.md",
+      "lean_version": "4.33.0-rc2",
+      "lean_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+      "mathlib_commit": "51e6992efd06126df61a496bebf8f49482a4e129",
+      "trust_modes": [
+        "default",
+        "trust-zero"
+      ],
+      "declarations": [
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.posDef_of_shifted_factor",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/FiniteCertificateSoundness.lean",
+            "blob_sha1": "85ff4116044517fa16079b2eb07c25f130f3fbc5"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound4.ArithmeticFrontier.FiniteCertificateSoundness.quad",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound4/ArithmeticFrontier/FiniteCertificateSoundness.lean",
+            "blob_sha1": "85ff4116044517fa16079b2eb07c25f130f3fbc5"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.canCover",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.hasHighPath",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.value_le_iff_cover",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.StoppingAlgebra.Observations.lt_value_iff_highPath",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/StoppingAlgebra.lean",
+            "blob_sha1": "8cdd39daf327bf7b7e1f04df09d9c5e0c59710d2"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.cross",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteWeightedGram.lean",
+            "blob_sha1": "83dd162d601c02f73a245543f9f8a98c6c0d1d32"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.determinant_nonneg",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteWeightedGram.lean",
+            "blob_sha1": "83dd162d601c02f73a245543f9f8a98c6c0d1d32"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.energy",
+          "kind": "definition",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteWeightedGram.lean",
+            "blob_sha1": "83dd162d601c02f73a245543f9f8a98c6c0d1d32"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.ordered_minors",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteWeightedGram.lean",
+            "blob_sha1": "83dd162d601c02f73a245543f9f8a98c6c0d1d32"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "Zeta23.OPICARound6.PrimeFactorPaths.FiniteWeightedGram.signed_energy",
+          "kind": "theorem",
+          "source": {
+            "repo": "HMarcusWH/zeta-23-lean",
+            "commit": "d649f57310bb05a306d3d488ba019e4ab45b0b20",
+            "path": "Zeta23/OPICARound6/PrimeFactorPaths/FiniteWeightedGram.lean",
+            "blob_sha1": "83dd162d601c02f73a245543f9f8a98c6c0d1d32"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
     }
   ]
 }

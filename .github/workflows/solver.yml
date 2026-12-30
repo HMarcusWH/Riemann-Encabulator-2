@@ -2,9 +2,13 @@ name: Solver construction and independent replay
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: solver-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -31,9 +35,132 @@ jobs:
               --archive "$campaign/results/$name.proofs.jsonl" --lean "$lean" --out "$RUNNER_TEMP/$name"
             cmp "$campaign/results/$name.measurements.json" "$RUNNER_TEMP/$name/measurements.json"
           done
+
+  calculus:
+    name: Finite calculus and independent handoffs
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CARGO_BUILD_JOBS: "2"
+      LEAN_NUM_THREADS: "2"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Validate stored measurements and detect altered reports
+        run: |
+          python -IBS verification/measurements/alpha13/verify_results.py
+          python -IBS verification/measurements/alpha13/test_results.py
+      - name: Install pinned compilers, the sdist wheel and matching native providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/calculus"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/calculus-build"
+          echo "CARGO_TARGET_DIR=$CARGO_TARGET_DIR" >> "$GITHUB_ENV"
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+          cargo +1.100.1 build --locked --release --manifest-path companions/solver/Cargo.toml
+          cargo +1.100.1 build --locked --release --manifest-path companions/mcp/native/Cargo.toml
+          for mf in companions/{solver,boardman}/Cargo.toml; do
+            cargo +1.100.1 fmt --manifest-path "$mf" --check
+            cargo +1.100.1 clippy --locked --manifest-path "$mf" --all-targets -- -D warnings
+          done
+          python -m pip install build 'jsonschema>=4.23,<5'
+          python -m build --outdir "$RUNNER_TEMP/wheel"
+          python -m pip install "$RUNNER_TEMP"/wheel/*.whl
+          echo "ENCABULATOR_NATIVE=$CARGO_TARGET_DIR/release/encabulator-mcp-native" >> "$GITHUB_ENV"
+          echo "ENCABULATOR_LINEAR=$CARGO_TARGET_DIR/release/encabulator-linear" >> "$GITHUB_ENV"
+          echo "ENCABULATOR_SOLVER=$CARGO_TARGET_DIR/release/encabulator-solver" >> "$GITHUB_ENV"
+          lean="$(python -IB companions/mcp/formal_setup.py "$RUNNER_TEMP/lean")"
+          echo "ENCABULATOR_LEAN=$lean" >> "$GITHUB_ENV"
+      - name: Require 372 variant controls, 108 composition controls and real finite windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/calculus"
+          t=companions/solver/tests
+          cli="$ENCABULATOR_SOLVER"
+          python -IB "$t/calculus_campaign.py" "$cli" --full --lean "$ENCABULATOR_LEAN" --out "$d/offline"
+      - name: Recompute both finite action objectives and the ordered block review
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/calculus"
+          t=companions/solver/tests
+          m=verification/measurements/alpha13
+          python -IB -m venv "$RUNNER_TEMP/operator"
+          op="$RUNNER_TEMP/operator/bin/python"
+          "$op" -IB -m pip install --only-binary=:all: python-flint==0.9.0 psutil==7.2.2
+          cargo +1.100.1 build --locked --release --example weil_kernel --example secant_benchmark \
+            --manifest-path profiles/arbitrary-precision/Cargo.toml
+          bin="$CARGO_TARGET_DIR/release/examples"
+          "$op" -IB "$t/weil_controls.py" "$bin/weil_kernel" --extended
+          "$op" -IB "$t/weil_blocks.py" "$bin/weil_kernel"
+          "$op" -IB "$m/structured.py" "$bin/secant_benchmark" --samples 20 --out "$d/structured"
+          RUSTUP_TOOLCHAIN=1.100.1 "$op" -IBS "$m/allocations.py" --out "$d/heap.json"
+          "$op" -IB "$m/window.py" --kernel "$bin/weil_kernel" --solver "$ENCABULATOR_SOLVER" --out "$d/window"
+      - name: Fetch the separate S5 source lock and archived reports
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: HMarcusWH/zeta-23-lean
+          ref: f2df1d937f1da73bd216174cf21344da90aeea81
+          persist-credentials: false
+          path: .s5-source
+          sparse-checkout: |
+            Zeta23
+            research/S5Transfer
+            research/RHRC
+            research/round8-native-20261214
+      - name: Compare S5 archived declarations and regenerate finite evidence
+        working-directory: .s5-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f2df1d937f1da73bd216174cf21344da90aeea81
+          d="$RUNNER_TEMP/calculus/s5-source"
+          src=research/S5Transfer
+          mkdir "$d"
+          git rev-parse HEAD 'HEAD^{tree}' > "$d/revision.txt"
+          echo "c38115fdc383afc8af2319b6d79e26235d93d5e260a1d3c03fb570d937cad44f  $src/sources.json" | sha256sum -c -
+          python -IBS "$src/test_build.py"
+          python -IBS "$src/verify_receipt.py" | tee "$d/archived-lean.txt"
+          python -IBS "$src/build.py" replay | tee "$d/replay.txt"
+          python -IBS "$src/build.py" reconstruct | tee "$d/reconstruction.txt"
+          sha256sum "$src/sources.json" "$src"/replay/evidence/*.json > "$d/identities.txt"
+      - name: Exercise installed workers and review without native construction
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/calculus"
+          export ENCABULATOR_SOURCE="$GITHUB_WORKSPACE"
+          python -IB companions/mcp/tests/lean_indices.py --out "$d/orbits.json"
+          python -IB companions/mcp/tests/calculus_session.py --out "$d/sessions.json"
+          python -IB -m unittest discover -s companions/mcp/tests -p test_calculus_workflows.py -v
+          git rev-parse HEAD 'HEAD^{tree}' > "$d/revision.txt"
+          sha256sum "$ENCABULATOR_SOLVER" "$ENCABULATOR_NATIVE" "$RUNNER_TEMP"/wheel/*.whl > "$d/binaries.txt"
+          (
+            cd "$d"
+            for record in orbits.json sessions.json offline/{variants,compositions}.jsonl \
+              offline/semantic.json structured/summary.json heap.json window/index.json \
+              window/replay.json s5-source/reconstruction.txt revision.txt binaries.txt; do
+              test -s "$record"
+            done
+            find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+            sha256sum --quiet -c SHA256SUMS
+          )
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: calculus-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/calculus
+          if-no-files-found: error
+
   solver:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
@@ -86,6 +213,8 @@ jobs:
           set -euo pipefail
           export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
           export ENCABULATOR_LEAN="$(cat "$RUNNER_TEMP/compiler")"
+          python -IB verification/test_composition_compiler.py --lean "$ENCABULATOR_LEAN" \
+            --out "$RUNNER_TEMP/lean-diagnostics" --mcp
           python -IB companions/solver/tests/test_lean.py "$ENCABULATOR_LEAN" | tee "$RUNNER_TEMP/solver-lean.log"
           python -IB verification/integration_manifest.py --suite --self-test \
             --rust-log solver/release "$RUNNER_TEMP/solver-rust.log" \
@@ -113,6 +242,7 @@ jobs:
             ${{ runner.temp }}/solver-rust.log
             ${{ runner.temp }}/boardman-rust.log
             ${{ runner.temp }}/solver-lean.log
+            ${{ runner.temp }}/lean-diagnostics/
           if-no-files-found: error
       - name: Review alpha.11 source proofs on a second installation
         run: |
@@ -133,9 +263,9 @@ jobs:
           python -IBS companions/solver/tests/alpha11/test_installed.py \
             --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \
             --native "$CARGO_TARGET_DIR/release/encabulator-mcp-native" --out "$RUNNER_TEMP/alpha11-streams"
-          python -IBS verification/measurements/alpha11/sdk.py --offline \
+          python -IBS verification/measurements/alpha13/sdk.py --offline \
             --out "$RUNNER_TEMP/solver-sdk.zip" --python "$reviewer" --lean "$lean"
-          python -IBS verification/measurements/alpha11/coverage.py --check
+          python -IBS verification/measurements/alpha13/legacy_coverage.py --check
           python -IBS verification/measurements/alpha11/history.py "$cli"
           python -IBS companions/solver/tests/alpha11/test_lean.py "$lean"
           python -IBS companions/solver/tests/alpha11/test_sources.py "$cli" "$lean"
@@ -173,7 +303,7 @@ jobs:
           python -IB "$pilot"
           python -IBS verification/measurements/workflows/qualify.py --self-test
           python -IBS verification/measurements/workflows/RE2_budget_probe.py .
-          python -IB companions/mcp/build_review_examples.py "$cli" --check
+          python -IB companions/mcp/build_review_examples.py "$cli" --lean "$lean" --check
           python -IB "$tests/test_ic_replay.py" "$cli"
           python -IB "$tests/completion_campaign.py" "$cli" > "$RUNNER_TEMP/completion.json"
           python -IB "$tests/composition_campaign.py" "$cli" > "$RUNNER_TEMP/composition-campaign.json"
@@ -214,4 +344,29 @@ jobs:
           path: |
             ${{ runner.temp }}/solver-sdk.zip
             ${{ runner.temp }}/solver-sdk.zip.sha256
+          if-no-files-found: error
+
+  accepted:
+    name: Validate solver
+    needs: [archive, calculus, solver]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("archive calculus solver".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-solver-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

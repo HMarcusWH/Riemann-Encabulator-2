@@ -55,7 +55,7 @@ class ReleaseGate(unittest.TestCase):
         self.inspection = {"version": publisher.VERSION, "publicationAuthorized": False, "commit": self.commit,
                            "tree": self.tree, "summarySha256": digest(self.summary_path),
                            "releaseManifestSha256": digest(RELEASE), "order": rows}
-        self.dry_run = {"format": "encabulator-alpha12-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
+        self.dry_run = {"format": "encabulator-alpha13-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
         core = next(row for row in rows if row["name"] == publisher.CORE)
         self.review = {"kind": "production-hosted-technical-reconciliation",
                        "provider_run": run_context(456, 3, 789, self.verifier),
@@ -70,7 +70,7 @@ class ReleaseGate(unittest.TestCase):
         self.validate_candidate = Mock()
 
     def gate(self, command=publisher.gate, tip=None):
-        (self.bundle / "alpha12-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
+        (self.bundle / "alpha13-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         (self.args.evidence / "integration/integration.json").write_text(json.dumps(self.receipt))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY,
@@ -98,7 +98,7 @@ class ReleaseGate(unittest.TestCase):
         path = self.args.evidence / "summary.md"
         rows = [dict(row, registryReadmeSha256=digest(publisher.PACKAGES[row["name"]] / "CRATE.md"))
                 for row in self.inspection["order"]]
-        with patch.dict(publisher.os.environ, GITHUB_STEP_SUMMARY=str(path)):
+        with patch.object(publisher.os, "environ", dict(publisher.os.environ, GITHUB_STEP_SUMMARY=str(path))):
             publisher.record_pages(dict(self.inspection, order=rows))
         summary = path.read_text()
         self.assertIn(self.commit, summary)
@@ -226,7 +226,7 @@ class ReleaseGate(unittest.TestCase):
 
         with patch.object(publisher, "PACKAGES", selected), patch.object(publisher, "archives", return_value=rows), \
                 patch.object(publisher, "indexed", side_effect=[True, False, True]) as indexed, \
-                patch.dict(publisher.os.environ, {"CARGO_REGISTRY_TOKEN": "fixture"}), \
+                patch.object(publisher.os, "environ", dict(publisher.os.environ, CARGO_REGISTRY_TOKEN="fixture")), \
                 patch.object(publisher.subprocess, "run", side_effect=simulate) as run, patch("builtins.print"):
             publisher.publish(self.args.evidence)
         self.assertEqual([call.args for call in indexed.call_args_list],

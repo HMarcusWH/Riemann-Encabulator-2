@@ -1,10 +1,10 @@
 # Arbitrary-precision integers and rationals
 
-**Rust 2.0.0-alpha.12** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
 
-Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.12/riemann_encabulator_arbitrary_precision/).
+After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.13/riemann_encabulator_arbitrary_precision/).
 
 Use this profile when an exact calculation exceeds the finite core's integer range. You choose the magnitude budget. Operands and intermediate results must fit it. The library stores integers and reduced rationals on the heap using Rust's Num crates. Switching to this profile is explicit. The [`linear` module](#certify-linear-algebra) certifies rank, kernels, solutions, relative kernel gaps, batch reductions, block quotients, Smith normal forms and LLL bases of large sparse rational matrices.
 
@@ -17,7 +17,7 @@ The [alpha.9 comparison](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob
 For a sibling application, put `riemann-encabulator-2-arbitrary-precision = { path = "../Riemann-Encabulator-2/profiles/arbitrary-precision" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_arbitrary_precision`.
 
 ```toml
-riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.12"
+riemann-encabulator-2-arbitrary-precision = "=2.0.0-alpha.13"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -73,7 +73,7 @@ The `linear` module answers linear algebra questions about large sparse rational
 | LLL-reduced lattice basis, with a unimodular transform | `lll_reduce` | `check_lll` |
 | Whether JS = 0, with the work done: index entries read, products formed, the largest live accumulator and the widest value | — | `product_work` |
 
-Batch reductions, block quotients and `product_work` first shipped in alpha.8. That release also added affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#added-in-alpha8) lists their entry points.
+Batch reductions, block quotients and `product_work` first shipped in alpha.8. That release also added affine minimum support, compact exactness and growing windows. The [API reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#added-in-alpha8) lists their entry points.
 
 Build a `SparseMatrix` from `(row, column, value)` triples sorted by row and then column, or with `from_dense`. `parse_rational` reads exact entries such as `-3/5`, so a caller needs no other crate. The module's Rustdoc example certifies a rank and a gap and then replays both. It runs with `cargo test --doc`.
 
@@ -85,9 +85,21 @@ Every call takes a `Budget` of elementary operations. A call refuses with `Linea
 
 The MCP server's `encabulator-linear` command and `linear_*` tools use this module on `encabulator/sparse-matrix-v1` files. [Certified linear and polynomial algebra](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md) describes the file format, the certificates and the independent Python checker.
 
+## Evaluate a structured matrix
+
+`secant::action(d, psi, v, bits, max_bits, work)` computes the action of an integer diagonal and a divided-difference matrix. For i ≠ j, the entry is `(psi[i]−psi[j])/(i−j)`. Two linearly padded products replace a dense matrix. The result gives one center and radius per coordinate in units of `2^(−bits)`. `secant::review` replays the calculation with the original vectors and limits. A successful action does not establish a lower bound for all vectors.
+
+`prime_modes::sum(events, k, work)` streams the zero mode and k positive modes on a grid with 116 fractional bits. Each event supplies cosine, sine and two weights. The caller must bound the initial errors by one grid unit and establish the source of each event. The kernel checks the admitted mass and pair count and propagates the rotation and multiplication errors. `prime_modes::review` checks every sum, radius and work count. Keep normalization by π in the source adapter.
+
+For a reproducible example, run the following from the checked-out package directory after fetching the locked dependencies. The [large-window review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/ALPHA13.md#what-level-307-establishes) regenerates the source through a different arithmetic implementation.
+
+```sh
+cargo +1.100.1 run --offline --locked --release --example secant_benchmark -- --rows
+```
+
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```sh
 cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked

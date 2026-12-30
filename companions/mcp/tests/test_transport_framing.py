@@ -88,6 +88,12 @@ class Framing(unittest.TestCase):
         self.assertEqual(oversized["error"]["data"]["requested_bytes"], 200_000)
         self.assertLess(len(limits.encode(oversized)), 512)
 
+    def test_legacy_rejects_all_modern_selectors(self):
+        for key, value in ((limits.VERSION, limits.MODERN), (limits.CAPABILITIES_KEY, {}),
+                           (limits.PREFIX + "clientInfo", {"name": "test", "version": "1"})):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                limits.client_call(TOOL, CALL, modern=False, metadata={key: value})
+
     def test_exact_metadata_and_both_transport_boundaries(self):
         ident = "☃" * 800 + '"\\'
         for modern in (False, True):

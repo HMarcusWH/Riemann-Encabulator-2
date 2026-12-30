@@ -58,11 +58,35 @@ def configure():
     os.environ["PATH"] = str(node.parent) + os.pathsep + os.environ.get("PATH", "")
 
 
-def solver_available():
+def native_identity():
+    """Compare the complete advertised protocol against installed data, including schemas."""
+    from hashlib import sha256
     from .bridge import native
+    from .registry import ROOT
+    data = ROOT / "companions/solver/data"
+
+    def pin(obj):
+        raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+        return sha256(raw).hexdigest()
+
+    table = json.loads((data / "catalogue.json").read_bytes())
+    spec = json.loads((data / "calculus.json").read_bytes())
+    expected = dict(version=2, native="0.5.0",
+                    modules=["core_ops", "laws", "linear", "profiles", "solver", "composition", "shtuka"],
+                    solver=dict(version=2, solver="0.2.0", routes=table["route_count"], goals=table["goal_count"],
+                                catalogue_sha256=pin(table), calculus_sha256=pin(spec),
+                                composition_sha256=pin(json.loads((data / "composition.json").read_bytes())),
+                                roles_sha256=pin(json.loads((data / "calculus_roles.json").read_bytes()))))
+    observed = native("runtime", "capabilities", {}, timeout=3)
+    if pin(observed) != pin(expected):
+        raise ValueError("ENCABULATOR_NATIVE version, catalogue or calculus schema mismatch")
+    return expected
+
+
+def solver_available():
     try:
-        cap = native("solver", "capabilities", {}, timeout=2)
-        return cap == {"version":1,"routes":54,"goals":41} and all(type(x) is int for x in cap.values())
+        native_identity()
+        return True
     except (ValueError, KeyError, TypeError, OSError):
         return False
 
@@ -103,8 +127,8 @@ def available(required=None):
         from . import studies
         return any(studies.readable_collections().values())
 
-    probes = {"base": lambda: True, "native solver": lambda: check("native") and solver_available(),
-              "native": lambda: binary("NATIVE"), "reference": lambda: binary("REFERENCE"),
+    probes = {"base": lambda: True, "native solver": lambda: check("native"),
+              "native": lambda: binary("NATIVE") and solver_available(), "reference": lambda: binary("REFERENCE"),
               "Node.js 22+": node, "ENCABULATOR_VERIFIER": lambda: binary("VERIFIER"),
               "NumPy and SciPy": lambda: all(find_spec(m) is not None for m in ("numpy", "scipy")),
               "source": source, "SymPy or python-flint": lambda: polynomial_provider()[0] is not None,

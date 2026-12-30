@@ -1,0 +1,75 @@
+{
+  "format": "encabulator/composition-request-v1",
+  "subject": "problem",
+  "objects": {
+    "problem": {
+      "kind": "moment_annihilator",
+      "version": 1,
+      "data": {
+        "nodes": [
+          "1",
+          "2",
+          "4"
+        ],
+        "masses": [
+          "1",
+          "2",
+          "1"
+        ],
+        "axis": 0,
+        "model": "atomic_moments",
+        "panels": [
+          "H",
+          "J"
+        ],
+        "holdouts": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "target": {
+        "field": "rank",
+        "relation": "eq",
+        "value": "3"
+      }
+    }
+  },
+  "objective": {
+    "predicate": "shared_law_and_rank",
+    "scope": "finite_tensor_and_named_measure",
+    "quantifiers": [
+      "one_measure",
+      "one_dictionary",
+      "all_panels"
+    ],
+    "required_rule": "moment_annihilator_v1",
+    "formal": false,
+    "allowed_assumptions": []
+  },
+  "policy": {
+    "version": 2,
+    "allowed_operations": [
+      "a13_annihilator",
+      "a13_cp_bounds",
+      "a13_joint_rows",
+      "a13_moment_gram",
+      "a13_relation_batch",
+      "calc_energy_moment",
+      "calc_spectral_flow",
+      "moment_annihilator_v1"
+    ],
+    "allow_experimental": false
+  },
+  "limits": {
+    "max_nodes": 16,
+    "max_depth": 16,
+    "max_attempts": 32,
+    "max_bits": 65536,
+    "construct_work": 10000000,
+    "replay_work": 100000,
+    "max_request_bytes": 262144,
+    "max_result_bytes": 524288
+  }
+}

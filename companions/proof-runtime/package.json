@@ -1,6 +1,6 @@
 {
   "name": "@riemann-encabulator/proof-runtime",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -12,6 +12,8 @@
     "./exact": "./exact.mjs",
     "./sparse-linear": "./sparse-linear.mjs",
     "./planner": "./planner.mjs",
+    "./domains/internal/*": null,
+    "./domains/*.test": null,
     "./domains/*": "./domains/*.mjs",
     "./admission": "./admission.mjs",
     "./lean-adapter": "./lean-adapter.mjs",

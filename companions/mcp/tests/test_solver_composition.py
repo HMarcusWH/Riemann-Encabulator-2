@@ -253,7 +253,7 @@ class Installed(unittest.TestCase):
                         estimate = alternative["estimate"]
                         self.assertEqual(set(estimate), {"min_attempts", "goal_bytes", "min_replay_work"})
                         self.assertTrue(all(type(n) is int and n >= 0 for n in estimate.values()))
-                    if request["objective"].get("formal"):
+                    if request["objective"].get("formal") or kind in ("lag_tail", "integral_moment_lift"):
                         self.call(producer, SOLVE, dict(request=request), Code.UNAVAILABLE)
                         self.assertEqual(cp._load(cp.CHECKER).checker_identity(kind), source.checker_identity(kind))
                         continue

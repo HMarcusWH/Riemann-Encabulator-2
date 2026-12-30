@@ -130,7 +130,8 @@ async def execute(name, arguments, *, profile="full"):
     env = {k: os.environ[k] for k in allowed if k in os.environ}
     # Pure reviewers operate on supplied evidence and the installed checkers.
     # Keep even operator-configured producer binaries out of their environments.
-    reviewer = name in {"linked_review", "case_replay", "verify_proof", "verify_sparse_linear"} or (
+    reviewer = name in {"linked_review", "case_replay", "verify_proof", "verify_sparse_linear",
+                        "check_analysis_graph"} or (
         name == "composition_solve" and isinstance(arguments, dict) and arguments.get("action") == "check")
     if name == "shtuka":
         items = arguments.get("batch", [arguments]) if isinstance(arguments, dict) else []
@@ -145,19 +146,32 @@ async def execute(name, arguments, *, profile="full"):
         question = arguments.get("request")
         objective = question.get("objective") if isinstance(question,dict) else None
         proof = arguments.get("proof")
+        objects = question.get("objects") if isinstance(question, dict) else None
+        key = question.get("subject") if isinstance(question, dict) else None
+        subject = objects.get(key) if isinstance(objects, dict) and isinstance(key, str) else None
+        child = (isinstance(subject, dict) and isinstance(objective, dict)
+                 and (subject.get("kind"), objective.get("required_rule")) in
+                 (("lag_tail","lag_tail_v1"), ("integral_moment_lift","integral_moment_lift_v1")))
+        link = arguments.get("question")
         if ((name=="shtuka" and any(isinstance(item,dict) and (
                 item.get("action")=="review" or
                 (item.get("action")=="evaluate" and isinstance(item.get("evidence"),dict)
                  and item["evidence"].get("format")=="encabulator/shtuka-composition-v1"))
                 for item in items))
-                or (name=="composition_solve" and isinstance(objective,dict) and objective.get("formal") is True)
-                or (name=="linked_review" and isinstance(proof,dict)
-                    and (proof.get("format")=="encabulator/composition-proof-v1"
-                         or (isinstance(arguments.get("question"),dict)
-                             and arguments["question"].get("journey")=="J05")))):
+                or (name=="composition_solve" and isinstance(objective,dict)
+                    and (objective.get("formal") is True or child))
+                or (name=="linked_review" and isinstance(proof,dict) and isinstance(link,dict)
+                    and link.get("format")=="encabulator/linked-question-v2"
+                    and (link.get("journey")=="J05" or (link.get("journey")=="J06"
+                         and proof.get("format")=="encabulator/composition-proof-v1")))):
             env["ENCABULATOR_LEAN"] = os.environ["ENCABULATOR_LEAN"]
     if not reviewer:
         env.update({k: os.environ[k] for k in KEYS if k in os.environ})
+    # The operator may lower the budget of a configured Lean worker. Keep
+    # diagnostic output directories private to offline replay.
+    if "ENCABULATOR_LEAN" in env and name in {"composition_solve", "linked_review", "shtuka"}:
+        if "ENCABULATOR_LEAN_WORK_BYTES" in os.environ:
+            env["ENCABULATOR_LEAN_WORK_BYTES"] = os.environ["ENCABULATOR_LEAN_WORK_BYTES"]
     try:
         env.update(option_values(group_for(name)))
     except ValueError as error:

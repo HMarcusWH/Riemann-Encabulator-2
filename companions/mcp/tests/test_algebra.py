@@ -34,6 +34,40 @@ def proposers():
 
 
 class StoredReplies(unittest.TestCase):
+    def test_coprime_certification_covers_each_unordered_pair(self):
+        checker = algebra.checker()
+        document = json.loads((ROOT / "qa/integration/polynomial/replies.json").read_bytes())
+        reply = next(x for x in document["replies"] if x["operation"] == "squarefree")
+        first, second, third = reply["coprimeCertificates"]
+        for records in ([], [first, second], [first, first, third],
+                        [first, second, dict(first, pair=[1, 0])],
+                        [first, second, dict(third, pair=[1, 1])],
+                        [first, second, dict(third, pair=[-2, -1])],
+                        [first, second, dict(third, pair=[True, 2])],
+                        [first, second, dict(third, pair=[0, 3])],
+                        [first, second, dict(third, pair=[1])],
+                        [first, second, dict(third, certificate=None)],
+                        [first, second, dict(third, certificate=[{}])],
+                        [first, second, dict(third, certificate=[{"variable": "?"}])]):
+            with self.subTest(records=records), self.assertRaises(checker.PolynomialError):
+                checker.replay(dict(reply, coprimeCertificates=records))
+        malformed = copy.deepcopy(reply)
+        del malformed["factors"][0]["certificate"]
+        with self.assertRaises(checker.PolynomialError):
+            checker.replay(malformed)
+        repeated = copy.deepcopy(reply)
+        points = next(x["certificate"] for x in repeated["coprimeCertificates"] if x["certificate"])
+        points.extend(points[:1])
+        with self.assertRaises(checker.PolynomialError):
+            checker.replay(repeated)
+        reordered = [third, dict(first, pair=[1, 0]), second]
+        self.assertIn("pairwise coprime", checker.replay(dict(reply, coprimeCertificates=reordered)))
+        partial = dict(reply, coprime="unchecked", complete=False)
+        del partial["coprimeCertificates"]
+        self.assertNotIn("pairwise coprime", checker.replay(partial))
+        with self.assertRaises(checker.PolynomialError):
+            checker.replay(dict(partial, complete=True))
+
     def test_flint_replies_replay_without_any_proposer(self):
         script = ("import runpy, sys\n"
                   "sys.modules['sympy'] = sys.modules['flint'] = None\n"

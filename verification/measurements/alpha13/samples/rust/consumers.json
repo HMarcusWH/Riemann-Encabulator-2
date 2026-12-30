@@ -1,0 +1,47 @@
+[
+  [
+    "singular=false, n=1, setup=98.9µs, solve=18.1µs, replay=10.2µs, repeated=18.1µs",
+    "singular=false, n=16, setup=13.6µs, solve=30.7µs, replay=12.1µs, repeated=286.7µs",
+    "singular=false, n=64, setup=15.2µs, solve=136.7µs, replay=51.2µs, repeated=970.2µs",
+    "singular=true, n=1, setup=79.5µs, solve=3µs, replay=1.7µs, repeated=19.2µs",
+    "singular=true, n=16, setup=14.2µs, solve=40.5µs, replay=13.5µs, repeated=257µs",
+    "singular=true, n=64, setup=12.8µs, solve=109.3µs, replay=42.1µs, repeated=750.5µs",
+    "test measure_prepared_complex ... ok"
+  ],
+  [
+    "singular=false, n=1, setup=65.2µs, solve=9.2µs, replay=5.8µs, repeated=15µs",
+    "singular=false, n=16, setup=27.8µs, solve=28.2µs, replay=10.2µs, repeated=153.9µs",
+    "singular=false, n=64, setup=9.3µs, solve=92.2µs, replay=37.4µs, repeated=716.9µs",
+    "singular=true, n=1, setup=28.8µs, solve=2.7µs, replay=1.6µs, repeated=14.4µs",
+    "singular=true, n=16, setup=14.1µs, solve=28.3µs, replay=12.6µs, repeated=238.5µs",
+    "singular=true, n=64, setup=14.7µs, solve=108.4µs, replay=47.6µs, repeated=978.9µs",
+    "test measure_prepared_complex ... ok"
+  ],
+  [
+    "singular=false, n=1, setup=64.6µs, solve=11.5µs, replay=6.2µs, repeated=17.7µs",
+    "singular=false, n=16, setup=19.9µs, solve=33.4µs, replay=12.4µs, repeated=257.8µs",
+    "singular=false, n=64, setup=14.5µs, solve=145.2µs, replay=46.2µs, repeated=1.0735ms",
+    "singular=true, n=1, setup=29.7µs, solve=2.7µs, replay=1.3µs, repeated=17.8µs",
+    "singular=true, n=16, setup=16.2µs, solve=36.1µs, replay=13.7µs, repeated=286.1µs",
+    "singular=true, n=64, setup=15.9µs, solve=132.8µs, replay=57.6µs, repeated=1.1907ms",
+    "test measure_prepared_complex ... ok"
+  ],
+  [
+    "singular=false, n=1, setup=61.9µs, solve=11.4µs, replay=6.6µs, repeated=18.2µs",
+    "singular=false, n=16, setup=14µs, solve=32.2µs, replay=11.9µs, repeated=238.7µs",
+    "singular=false, n=64, setup=12.9µs, solve=137.5µs, replay=43µs, repeated=883.9µs",
+    "singular=true, n=1, setup=28.3µs, solve=2µs, replay=1µs, repeated=12.8µs",
+    "singular=true, n=16, setup=13.9µs, solve=21.4µs, replay=10.4µs, repeated=225µs",
+    "singular=true, n=64, setup=16.1µs, solve=132.9µs, replay=58.7µs, repeated=1.1873ms",
+    "test measure_prepared_complex ... ok"
+  ],
+  [
+    "singular=false, n=1, setup=65µs, solve=10.6µs, replay=5.9µs, repeated=18.6µs",
+    "singular=false, n=16, setup=19.5µs, solve=36.2µs, replay=13.1µs, repeated=267.3µs",
+    "singular=false, n=64, setup=17.1µs, solve=137.6µs, replay=47.3µs, repeated=1.1634ms",
+    "singular=true, n=1, setup=29.9µs, solve=2.9µs, replay=1.7µs, repeated=15.4µs",
+    "singular=true, n=16, setup=14.3µs, solve=28.5µs, replay=12.9µs, repeated=241µs",
+    "singular=true, n=64, setup=14.4µs, solve=101.3µs, replay=54.8µs, repeated=1.1431ms",
+    "test measure_prepared_complex ... ok"
+  ]
+]

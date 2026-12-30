@@ -1,6 +1,6 @@
 //! Certified exact linear algebra on sparse-matrix-v1 files.
 //!
-//! Every command builds a certificate, replays it with the independent
+//! Each producer builds a certificate, replays it with the independent
 //! checker, optionally writes it to a file, and prints one JSON summary line.
 //! `check` replays a stored certificate against the input files.
 #![forbid(unsafe_code)]
@@ -24,7 +24,8 @@ const USAGE: &str = "usage:
   encabulator-linear block-quotient J S BLOCKS [--representative V] [--charged-columns C]
   encabulator-linear check CERTIFICATE INPUT... [--old-columns COLUMNS]
                      [--representative V] [--charged-columns C]
-options for every command: --out CERTIFICATE  --budget WORK
+All commands accept --budget WORK. Only producers accept --out CERTIFICATE.
+Check uses the stored field and LLL delta. It accepts no overrides.
 MATRIX, J, S and T are encabulator/sparse-matrix-v1 JSON files. For reduce,
 the columns of S are relations and the columns of T are targets in the same
 row space; check takes S then T for a reduce certificate. The shared route
@@ -78,7 +79,11 @@ fn parse(mut raw: std::env::Args) -> Result<Args, String> {
         route: None,
         budget: DEFAULT_BUDGET,
     };
+    let mut seen = std::collections::BTreeSet::new();
     while let Some(word) = raw.next() {
+        if word.starts_with("--") && !seen.insert(word.clone()) {
+            return Err(format!("duplicate option {word}"));
+        }
         let mut value = |name: &str| raw.next().ok_or(format!("{name} needs a value"));
         match word.as_str() {
             "--modulus" => {
@@ -269,16 +274,11 @@ fn run(a: &Args) -> Result<Value, Problem> {
     } else {
         a.command.as_str()
     };
-    if matches!(command, "reduce" | "exactness" | "block_quotient")
-        && (a.modulus.is_some() || a.delta.is_some())
-    {
-        return Err(Problem::invalid(
-            "this command works over Q and takes neither --modulus nor --delta",
-        ));
-    }
     if a.command == "check" {
-        if a.route.is_some() {
-            return Err(Problem::invalid("check takes no --route"));
+        if a.route.is_some() || a.out.is_some() || a.modulus.is_some() || a.delta.is_some() {
+            return Err(Problem::invalid(
+                "check takes no --route, --out, --modulus or --delta",
+            ));
         }
         let (certificate, files) = a
             .positional
@@ -290,13 +290,6 @@ fn run(a: &Args) -> Result<Value, Problem> {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        if matches!(kind.as_str(), "reduce" | "exactness" | "block_quotient")
-            && (a.modulus.is_some() || a.delta.is_some())
-        {
-            return Err(Problem::invalid(
-                "this certificate takes neither --modulus nor --delta",
-            ));
-        }
         let inputs = inputs_for(&kind, files, a)?;
         let replay = linear::check(&cert, &inputs, a.budget)?;
         return Ok(json!({

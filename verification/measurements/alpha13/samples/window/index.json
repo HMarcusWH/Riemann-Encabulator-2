@@ -1,0 +1,46 @@
+{
+  "attempt": null,
+  "commit": "215f4d70a0a963cdceb6f88993ef6b58f5b84b2e",
+  "complete": true,
+  "flint": "0.9.0",
+  "format": "window-campaign/v1",
+  "manifest_sha256": "8a9617bfb6ea8fb5947e7baec9f407b2b42daa3f0bb41548c0b40de53c66e434",
+  "phases": {
+    "complete_spectral_positivity": {
+      "result_sha256": "dcd8c3c9922066f6649f9580f5095b1aef41c2aa59f64dd7039ad8e2e7696465",
+      "success": true,
+      "usage_sha256": "986027c31f8dbb3a6531d1a95a55cea78381d7d6cab55cc8b6f847d69ad9b389"
+    },
+    "export": {
+      "result_sha256": "790f3d182abdae3f5f6a913ab39e95920930684ec74e4b5ee6041d68a7e12adf",
+      "success": true,
+      "usage_sha256": "950ae21e86e861d8d4dead4b8176cb7b59933f0606ae1e344cb1823d8b7bd3a5"
+    },
+    "finite_action": {
+      "result_sha256": "10af2e8390db8a65e9c57caa3c9d4dc24bf49c93f1fc3e0be7154020b10d3b3a",
+      "success": true,
+      "usage_sha256": "c5028596c8bd73b952e7a3f62565a3c825958fca4b560f29d717d4d1d8801384"
+    },
+    "replay": {
+      "result_sha256": "7020c6dadeb9ce02042c311feb5babaa99531d7a32f9f917c206cbe64385b869",
+      "success": true,
+      "usage_sha256": "da5b2d4036186aa61890e93629d617d7e5ecd0a825befc5917fac0ec2ec1ec60"
+    },
+    "source": {
+      "result_sha256": "99949d54daef51c0f88f01b9634a43507a2ce7917570d1ce6e74f73bf4e3ce8d",
+      "success": true,
+      "usage_sha256": "23b8447dcc7115bd4b29db2a97b96cc39ccc66a4d88fa32a4424b7f223a47d41"
+    },
+    "window-build": {
+      "result_sha256": "4a090c096fc7a50e9684073a30110ae9628552a805be7bd346cdab65bd2ccde2",
+      "success": true,
+      "usage_sha256": "a358c0a7702212428d330360938946e7a4098b7a32be569c6dba0e744b7fc127"
+    }
+  },
+  "proof_sha256": "5a791f902243854902cf3524b7f9fdb3a78f7c58b7ba8f78c6f344ed5ed84831",
+  "psutil": "7.2.2",
+  "run": null,
+  "smoke": false,
+  "started": "2026-12-30T11:02:49.439993+00:00",
+  "tree": "427851a29067f7d91c7995860cb847de3758d298"
+}

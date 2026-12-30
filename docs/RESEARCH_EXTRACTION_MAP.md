@@ -1,5 +1,13 @@
 # Research extraction map
 
+[Alpha 13](ALPHA13.md) connects [16 finite calculus families](SOLVER_CALCULUS.md) to [18 new compositions](SOLVER_COMPOSITION.md#calculus-compositions). Three examples trace the change from an external calculation to a supported result.
+
+| Question | Mathematical input | Implemented check and remaining boundary |
+| --- | --- | --- |
+| B07 parameter energy | A condition on a family and a bound on its energy | [Compose both claims](../companions/solver/examples/composition/parameter_energy.json) on the same parameter domain. Keep the assumptions of the input condition. |
+| B11 lag tail | The filtered inverse and a finite prefix of coefficient bounds | [Bound the remainder](../verification/measurements/alpha13/RESULTS.md#b11-and-the-uniform-tail) on both sides. A Lean child supplies the inverse. The quantitative parent uses rational replay. |
+| C06 common window | Full and positive-part energies, the same cutoff and a projected residual | [Compare 24 levels](../verification/measurements/alpha13/RESULTS.md#c06-and-the-green-horizon). The separate [canonical action](../verification/measurements/alpha13/RESULTS.md#canonical-level-307) still needs a positivity certificate on both complete slices. |
+
 [Alpha.12](ALPHA12.md) connects finite shtuka calculations to condition discovery, Boardman checks and Schur compression. Alpha.11 connected [the integral source](ALPHA11.md) to a typed convergence request. The [joint-lift implementation](../companions/solver/src/lifts/mod.rs) uses one signed vector for every panel. In [the installed J05 example](../companions/solver/tests/alpha11/test_installed.py), a common coefficient feeds a finite split comparison. Quotient comparison, overlap and global vanishing remain open. J06 carries both source and residual to one target, and J07 links signed LP feasibility to normalized support. [Implementation and replay scope](ALPHA11-IMPLEMENTATION.md).
 
 The [finite solver](SOLVER.md) turns three research streams into checked goals. Follow [signed frames and terminal flags](SOLVER_ELLIPTIC.md) from their source functions, [common witnesses and finite energy](SOLVER_ZETA.md) from the pinned Zeta snapshots, and [based complexes and filtered products](SOLVER_HOMOLOGICAL.md) from the parity and exactness examples. Each guide separates the executable claim from its remaining comparison or uniformity obligations.
@@ -46,7 +54,7 @@ The [three-case replay](RESEARCH_METHODS.md#check-a-transfer-in-the-current-chec
 
 ## Finite relation and descent checks
 
-The [solver catalogue](../companions/solver/data/catalogue.json) groups 54 methods by goal and replay scope. Use the [elliptic and symbol equations](SOLVER_ELLIPTIC.md) for a shared coefficient vector or a separator, the [homological examples](SOLVER_HOMOLOGICAL.md) for based complexes and filtered targets, the [Zeta workflow](SOLVER_ZETA.md) for common witnesses, arithmetic ancestry and finite energy checks, and [Boardman](BOARDMAN.md) for exact couples, limit obstructions and recurrence transfer.
+The [solver catalogue](../companions/solver/data/catalogue.json) groups 70 methods by goal and replay scope. [Certified calculus](SOLVER_CALCULUS.md) adds continuous windows, finite spectral operators, transforms, arithmetic transfers and checked tails. Use [composition](SOLVER_COMPOSITION.md#calculus-compositions) to fix the inputs shared between them. Use the [elliptic and symbol equations](SOLVER_ELLIPTIC.md) for a shared coefficient vector or a separator, the [homological examples](SOLVER_HOMOLOGICAL.md) for based complexes and filtered targets, the [Zeta workflow](SOLVER_ZETA.md) for common witnesses, arithmetic ancestry and finite energy checks, and [Boardman](BOARDMAN.md) for exact couples, limit obstructions and recurrence transfer.
 
 [Issue 52](ISSUE-52.md) maps each research operation to its finite input, checker, adverse control, resource limits and outstanding mathematical premises. Start with the two-row obstruction and its enlargement. For the [affine controls](../companions/mcp/LINEAR.md#charged-affine-support), preserve the charged set. For the [sparse wire pilot](../companions/proof-verifier/SPARSE.md), keep the goal and policy independent.
 

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RE2 Alpha 13 proposed solver request for scale.certify/window within MCP caps",
+  "description": "First-route projection subset. Also reject float tokens and duplicate keys before decoding. Require precision_bits <= max_bits. This schema does not attest a result.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "encabulator/solver-goal-v1"
+        },
+        "kind": {
+          "const": "scale.certify"
+        },
+        "op": {
+          "const": "window"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "precision_bits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        }
+      },
+      "required": [
+        "format",
+        "kind",
+        "op",
+        "level",
+        "n",
+        "precision_bits"
+      ]
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "finite_scale"
+        },
+        "conclusion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "scale.certify"
+            },
+            "op": {
+              "const": "window"
+            },
+            "cutoff": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "contained": {
+              "type": "boolean"
+            },
+            "aperture_ok": {
+              "type": "boolean"
+            },
+            "green_ok": {
+              "type": "boolean"
+            },
+            "dimension": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "raw_cutoff": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Y": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "X": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "minProperties": 1
+        },
+        "allowed_assumptions": {
+          "const": []
+        }
+      },
+      "required": [
+        "scope",
+        "conclusion",
+        "allowed_assumptions"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "direct",
+        "auto"
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "construct_work": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "replay_work": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "max_bits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      },
+      "required": [
+        "construct_work",
+        "replay_work",
+        "max_bits",
+        "max_attempts"
+      ]
+    }
+  },
+  "required": [
+    "goal",
+    "objective",
+    "mode",
+    "limits"
+  ]
+}

@@ -1,7 +1,9 @@
 name: Finite core production preview
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, production/finite-core, codex/2.0-qualification-and-math]
 concurrency:
@@ -24,7 +26,7 @@ jobs:
       - name: Check triggers, reports, replay batching and archive transport
         working-directory: verification
         run: |
-          python3 -B -m unittest test_policy test_docs test_workflow_paths test_portable_instances \
+          python3 -B -m unittest test_policy test_docs test_workflow_paths test_ci_acceptance test_portable_instances \
             test_benchmark_report test_graph test_evidence test_qualification_support
   lean-registry-preview:
     name: Lean source evidence registry
@@ -51,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-latest, windows-latest, macos-15-intel]
+        host: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.host }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -59,6 +61,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Require native Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = arm64
+          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
+          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Host and staged external consumer replay
         run: >-
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} -B verification/run_production_preview.py
@@ -71,7 +82,7 @@ jobs:
           python3 -B verification/check_markdown_links.py
           cargo +1.100.1 fmt --all -- --check
           # The core's sources are frozen by the release scope; two lints added after Rust 1.85 stay allowed.
-          cargo +1.100.1 clippy --offline --locked --all-targets -- -D warnings -A clippy::manual_div_ceil -A clippy::needless_range_loop
+          cargo +1.100.1 clippy --offline --locked --all-targets -- -D warnings
           RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --offline --locked --no-deps
           rustup toolchain install 1.85.0 --profile minimal
           cargo +1.85.0 test --offline --locked --all-targets
@@ -246,6 +257,8 @@ jobs:
           tar -xzf "$package_dir/$archive" -C "$package_dir"
           cd "$package_dir/package"
           node --test
+          cp "$GITHUB_WORKSPACE/verification/measurements/alpha13/dimensions.mjs" ./dimensions.mjs
+          node dimensions.mjs after "$package_dir/$archive"
           node --input-type=module -e 'import { admitProof } from "@riemann-encabulator/proof-runtime/admission"; import { generateLeanConsumer } from "@riemann-encabulator/proof-runtime/lean-adapter"; if (typeof admitProof !== "function" || typeof generateLeanConsumer !== "function") process.exit(1);'
   compiler-preview:
     name: Finite core compiler preview
@@ -279,4 +292,29 @@ jobs:
         with:
           name: finite-core-preview-compiler-${{ github.run_id }}-${{ github.run_attempt }}
           path: target/production-compiler-preview.json
+          if-no-files-found: error
+
+  accepted:
+    name: Validate production-preview
+    needs: [preflight, lean-registry-preview, preview, companion-preview, proof-runtime-preview, compiler-preview]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("preflight lean-registry-preview preview companion-preview proof-runtime-preview compiler-preview".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-production-preview-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

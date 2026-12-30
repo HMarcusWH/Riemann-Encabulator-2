@@ -1,0 +1,13 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "arithmetic.weighted_transfer",
+  "op": "sum",
+  "weight": "Lambda",
+  "support": "prime_powers",
+  "character": "trivial",
+  "domain": [
+    "1",
+    "4"
+  ],
+  "endpoints": "closed"
+}

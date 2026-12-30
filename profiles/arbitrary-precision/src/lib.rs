@@ -13,6 +13,8 @@ use num_traits::Zero;
 pub mod divided_power;
 pub mod linear;
 mod metered;
+pub mod prime_modes;
+pub mod ramp;
 pub mod ratio;
 
 pub use metered::{MeteredArithmetic, MeteredArithmeticError};
@@ -339,3 +341,4 @@ mod tests {
         );
     }
 }
+pub mod secant;

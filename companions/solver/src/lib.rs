@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+pub mod calculus;
 pub mod client;
 pub mod elliptic;
 pub mod flags;
