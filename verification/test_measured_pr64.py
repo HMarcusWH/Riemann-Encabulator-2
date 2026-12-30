@@ -51,6 +51,23 @@ class Measurements(unittest.TestCase):
                                        encoding="utf-8")
         self.assertEqual(text, (folder / "RESULTS.md").read_text(encoding="utf-8"))
 
+    def test_current_catalogue_is_all_or_nothing(self):
+        module = runpy.run_path(str(HERE / "solver.py"))
+        catalogue = json.loads((ROOT / "companions/solver/data/catalogue.json").read_bytes())
+        report = read("solver")
+        report["method_catalogue_sha256"] = module["digest"](catalogue)
+        with self.assertRaisesRegex(ValueError, "catalogue identity"):
+            module["check"](report)
+        report["composition"]["environment"]["revision"] = "a" * 40
+        ids = {row["route"] for row in report["methods"]}
+        for row in catalogue["routes"]:
+            if row["id"] not in ids:
+                report["methods"].append(dict(report["methods"][0], route=row["id"]))
+        module["check"](report)
+        report["methods"].pop()
+        with self.assertRaisesRegex(ValueError, "methods"):
+            module["check"](report)
+
     def test_inventory_depends_on_revision(self):
         check = runpy.run_path(str(HERE / "solver.py"))["check"]
         report = read("solver")

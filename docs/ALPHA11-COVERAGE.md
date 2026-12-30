@@ -1,5 +1,7 @@
 # Composition coverage
 
+These 24 subjects and 31 strategies predate Alpha 13. See the [complete composition guide](SOLVER_COMPOSITION.md) for all 42 subjects and 49 strategies, including the new calculus routes.
+
 The installed `solver-composition` profile exposes all rows for planning, construction and independent arithmetic review. The planner needs its provider. Review can run without the producer. A formal request also needs the pinned Lean compiler and an applicable translator. A dash means no instance claim at that level. Unsupported formal requests stay open or report an unavailable provider.
 
 | Subject and predicate | Rule and strategy | Producer | Assembly | Target | Lean positive | Lean negative | Scope |

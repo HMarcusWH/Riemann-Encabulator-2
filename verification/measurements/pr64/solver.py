@@ -63,15 +63,26 @@ def check(report):
     solver = ROOT / "companions/solver"
     frozen = read(solver / "tests/composition_baselines/4d2b484/inventory.json")
     original = {m["id"] for m in frozen["solver"]}
+    flags = original | {"flag_joint", "filtered_page_ranks"}
     current = set(read(solver / "data/expected.json"))
-    need(len(original) == 52 and len(current) == 54 and
-         current == original | {"flag_joint", "filtered_page_ranks"}, "method inventory")
+    catalogue = read(solver / "data/catalogue.json")
+    routes = catalogue["routes"]
+    calculus = {r["id"] for r in routes if r["family"] == "calculus" and r["phase"] == "A13"}
+    need(len(original) == 52 and len(flags) == 54 and len(calculus) == 16 and
+         len(current) == len(routes) == catalogue["route_count"] == 70 and
+         current == {r["id"] for r in routes} == flags | calculus, "method inventory")
     revision = report["composition"]["environment"]["revision"]
     historical = revision in {
         "218f24fc949f421376c631931d7b3d8cd486a3a7",
         "694bffb8a6d5a306c66a2c114a19982b545a2e49",
     }
-    expected = original if historical else current
+    # The unversioned post-flag format covers 54 routes. A fresh report
+    # commits to the whole catalogue. A truncated current panel must fail.
+    expected = original if historical else flags
+    if "method_catalogue_sha256" in report:
+        need(not historical and report["method_catalogue_sha256"] == digest(catalogue),
+             "method catalogue identity")
+        expected = current
     need(len(methods) == len(expected) and {r["route"] for r in methods} == expected, "methods")
     for item in methods:
         need(all(item[key] > 0 for key in ("answer_bytes", "replay_bytes", "solve_ms", "cli_ms", "replay_ms")),
@@ -144,6 +155,7 @@ def check(report):
 
 def collect(folder):
     data = {k: read(folder / (k + ".json")) for k in ("primary", "control", "rust", "methods", "composition")}
+    data["method_catalogue_sha256"] = digest(read(ROOT / "companions/solver/data/catalogue.json"))
     data["primary_transport"] = read(folder / "wire.json")
     data["control_transport"] = read(folder / "wire-b.json")
     baseline = read(HERE / "results/solver.json")
