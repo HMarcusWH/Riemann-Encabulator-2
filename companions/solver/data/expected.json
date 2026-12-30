@@ -96,6 +96,15 @@
   "calc_energy_moment": {
     "moment": "3"
   },
+  "calc_green_quotient": {
+    "value": "0",
+    "right_derivatives": [
+      "0",
+      "0",
+      "0",
+      "1"
+    ]
+  },
   "calc_growth_bound": {
     "verdict": true,
     "margin": "1"
@@ -139,6 +148,12 @@
       "1"
     ],
     "error": "0"
+  },
+  "calc_witness_synchronize": {
+    "hit": 6,
+    "checks": [
+      6
+    ]
   },
   "compatible_pool": {
     "decided": true,

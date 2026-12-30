@@ -5,6 +5,7 @@
   "contour.perron": "V48",
   "energy.literal_window": "V08",
   "energy.moment": "V12",
+  "green.quotient": "V44",
   "growth.bound": "V16",
   "scale.certify": "V05",
   "series.euler_maclaurin": "V51",
@@ -12,5 +13,6 @@
   "spectral.pair": "V27",
   "structured.operator": "V18",
   "tail.bound": "V54",
-  "transform.apply": "V28"
+  "transform.apply": "V28",
+  "witness.synchronize": "V58"
 }

@@ -873,7 +873,9 @@ def evidence_scope(record, node, evidence, results, parents, assumptions):
     record["evidence_level"] = level
 
 
-CALCULUS_HELPERS = {"contour.perron": ("contour", "range", "arithmetic",),
+CALCULUS_HELPERS = {"witness.synchronize": ("witness", "energy", "range", "green", "green_identity",),
+                   "green.quotient": ("green", "range", "moment", "arithmetic",),
+                   "contour.perron": ("contour", "range", "arithmetic",),
                    "arithmetic.weighted_transfer": ("arithmetic", "range", "energy", "moment",),
                    "analytic.obstruction": ("obstruction",),
                    "series.euler_maclaurin": ("series", "range",), "tail.bound": ("series",),

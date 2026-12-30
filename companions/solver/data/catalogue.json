@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 55,
-  "route_count": 68,
+  "goal_count": 57,
+  "route_count": 70,
   "routes": [
     {
       "phase": "P02",
@@ -851,6 +851,19 @@
     },
     {
       "phase": "A13",
+      "goal": "green.quotient",
+      "id": "calc_green_quotient",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed green.quotient input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "quotient bound with explicit outstanding obligations",
+      "negative_control": "wrong sign in exponential",
+      "scope": "quotient_bound",
+      "adapter": "green_quotient",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
       "goal": "contour.perron",
       "id": "calc_contour_perron",
       "carrier": "Exact rationals and directed enclosures",
@@ -886,6 +899,19 @@
       "negative_control": "drop first term",
       "scope": "tail_bound",
       "adapter": "tail_bound",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "witness.synchronize",
+      "id": "calc_witness_synchronize",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed witness.synchronize input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "synchronized window with explicit outstanding obligations",
+      "negative_control": "use non-strict comparison",
+      "scope": "synchronized_window",
+      "adapter": "witness_synchronize",
       "family": "calculus"
     }
   ]

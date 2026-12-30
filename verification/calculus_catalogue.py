@@ -53,8 +53,7 @@ def generate():
     assert len({(v["kind"], v["op"]) for v in variants}) == len(variants) == 62
     for v in variants:
         key, kind, op = v["id"], v["kind"], v["op"]
-        if key not in fixtures:
-            continue
+        assert key in fixtures, ("missing calculus fixture", key)
         fixture = fixtures[key]
         fields = v["required_inputs"].split(", ")
         assert set(fields) == set(fixture["input"]), (key, fields)
@@ -77,7 +76,7 @@ def generate():
                              negative_control=v["proof_mutation"], scope=v["scope"], adapter=route[5:],
                              family="calculus"))
             yield SOLVER / "examples/calculus" / (route + ".json"), example
-    assert len(registry) == len(canonical) == len(rows) - 54
+    assert len(registry) == len(canonical) == len(rows) - 54 == 16
     assert len(fixtures) == sum(len(k["variants"]) for k in registry.values())
     providers.update(routes=rows, route_count=len(rows), goal_count=len({r["goal"] for r in rows}))
     yield DATA / "catalogue.json", providers

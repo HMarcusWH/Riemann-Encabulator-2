@@ -188,7 +188,9 @@ def scale(g, ledger):
 
 
 PROVIDERS = {"scale.certify": scale}
-MODULES = {"contour.perron": "contour",
+MODULES = {"witness.synchronize": "witness",
+           "green.quotient": "green",
+           "contour.perron": "contour",
            "arithmetic.weighted_transfer": "arithmetic",
            "analytic.obstruction": "obstruction",
            "series.euler_maclaurin": "series", "tail.bound": "series",

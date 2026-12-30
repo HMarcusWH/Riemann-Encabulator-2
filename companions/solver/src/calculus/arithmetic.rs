@@ -1,6 +1,6 @@
 //! Prime and prime-power measures. The named source is a formal affine
 //! expression until its real logarithmic derivative is independently enclosed.
-use super::range::{add, enc, ln, mul, parse, pt, scale, sub, I};
+use super::range::{add, enc, ln, parse, pt, scale, sub, I};
 use super::*;
 
 const WEIGHT: &str = "Lambda(nu)*(1-Legendre(nu,d))";
@@ -226,7 +226,7 @@ fn rate(g: &V, m: &mut Meter) -> Res<Evaluation> {
         v.0.abs().min(v.1.abs())
     };
     let upper = v.0.abs().max(v.1.abs());
-    let cube = mul(pt(int(1)), (lower.pow(3), upper.pow(3)));
+    let cube = (lower.pow(3), upper.pow(3));
     inequality["rhs"] = json!(rhs.to_string());
     inequality["lhs_enclosure"] = enc(&cube);
     inequality["holds"] = if cube.1 <= rhs {

@@ -67,6 +67,9 @@ pub(super) fn pair(e: &Enclosure) -> V {
 }
 pub(super) fn integrate(v: &V, m: &mut Meter) -> Res<ramp::Energy> {
     let (a, b) = window(v)?;
+    integrate_on(a, b, m)
+}
+pub(super) fn integrate_on(a: usize, b: usize, m: &mut Meter) -> Res<ramp::Energy> {
     m.charge(b)?;
     let e =
         ramp::integrate(a as u64, b as u64, events(b), m.max_bits, m.remaining()).map_err(|e| {

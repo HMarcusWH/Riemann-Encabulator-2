@@ -13,6 +13,7 @@ use std::sync::OnceLock;
 mod arithmetic;
 mod contour;
 mod energy;
+mod green;
 mod matrix;
 mod moment;
 mod obstruction;
@@ -22,6 +23,7 @@ mod range;
 mod scale;
 mod series;
 mod transform;
+mod witness;
 
 pub fn contracts() -> &'static V {
     static DATA: OnceLock<V> = OnceLock::new();
@@ -165,6 +167,8 @@ fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
         "analytic.obstruction" => obstruction::evaluate(g, m)?,
         "arithmetic.weighted_transfer" => arithmetic::evaluate(g, m)?,
         "contour.perron" => contour::evaluate(g, m)?,
+        "green.quotient" => green::evaluate(g, m)?,
+        "witness.synchronize" => witness::evaluate(g, m)?,
         _ => return Err("unknown calculus kind".into()),
     };
     c["type"] = g["kind"].clone();

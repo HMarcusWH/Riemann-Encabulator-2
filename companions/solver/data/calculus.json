@@ -2406,6 +2406,233 @@
         ]
       }
     },
+    "green.quotient": {
+      "scope": "quotient_bound",
+      "route": "calc_green_quotient",
+      "variants": {
+        "kernel": {
+          "id": "V44",
+          "inputs": [
+            "order",
+            "argument",
+            "precision_bits"
+          ],
+          "outputs": [
+            "value",
+            "error"
+          ]
+        },
+        "project": {
+          "id": "V45",
+          "inputs": [
+            "source",
+            "order",
+            "horizon",
+            "background",
+            "residual"
+          ],
+          "outputs": [
+            "upper",
+            "error"
+          ]
+        },
+        "split": {
+          "id": "V46",
+          "inputs": [
+            "source",
+            "order",
+            "horizon",
+            "cutoff",
+            "divisors"
+          ],
+          "outputs": [
+            "local",
+            "short",
+            "long",
+            "error"
+          ]
+        },
+        "transport": {
+          "id": "V47",
+          "inputs": [
+            "source",
+            "order",
+            "horizon",
+            "split",
+            "costs",
+            "background"
+          ],
+          "outputs": [
+            "long_upper",
+            "obligations"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "order",
+              "argument",
+              "precision_bits"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "green.quotient"
+              },
+              "op": {
+                "const": "kernel"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "argument": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "precision_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "order",
+              "horizon",
+              "background",
+              "residual"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "green.quotient"
+              },
+              "op": {
+                "const": "project"
+              },
+              "source": {
+                "type": "object"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "horizon": {
+                "type": "array"
+              },
+              "background": {
+                "type": "object"
+              },
+              "residual": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "order",
+              "horizon",
+              "cutoff",
+              "divisors"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "green.quotient"
+              },
+              "op": {
+                "const": "split"
+              },
+              "source": {
+                "type": "object"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "horizon": {
+                "type": "array"
+              },
+              "cutoff": {
+                "type": "integer"
+              },
+              "divisors": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "source",
+              "order",
+              "horizon",
+              "split",
+              "costs",
+              "background"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "green.quotient"
+              },
+              "op": {
+                "const": "transport"
+              },
+              "source": {
+                "type": "object"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "horizon": {
+                "type": "array"
+              },
+              "split": {
+                "type": "object"
+              },
+              "costs": {
+                "type": "object"
+              },
+              "background": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
     "contour.perron": {
       "scope": "contour_bound",
       "route": "calc_contour_perron",
@@ -2940,6 +3167,288 @@
               },
               "coefficients": {
                 "type": "array"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "witness.synchronize": {
+      "scope": "synchronized_window",
+      "route": "calc_witness_synchronize",
+      "variants": {
+        "finite": {
+          "id": "V58",
+          "inputs": [
+            "selection",
+            "scale",
+            "parents",
+            "predicates"
+          ],
+          "outputs": [
+            "hit",
+            "checks"
+          ]
+        },
+        "progression": {
+          "id": "V59",
+          "inputs": [
+            "origin",
+            "stride",
+            "thresholds",
+            "suppliers"
+          ],
+          "outputs": [
+            "hit",
+            "checks"
+          ]
+        },
+        "c1": {
+          "id": "V60",
+          "inputs": [
+            "scale",
+            "energy",
+            "pair",
+            "delta",
+            "n",
+            "parents"
+          ],
+          "outputs": [
+            "checks",
+            "margins",
+            "open_obligations"
+          ]
+        },
+        "s5": {
+          "id": "V61",
+          "inputs": [
+            "scale",
+            "quotient",
+            "epsilon",
+            "predicates",
+            "parents"
+          ],
+          "outputs": [
+            "checks",
+            "open_obligations"
+          ]
+        },
+        "combined": {
+          "id": "V62",
+          "inputs": [
+            "scale",
+            "selection",
+            "c1",
+            "s5",
+            "parents"
+          ],
+          "outputs": [
+            "hit",
+            "checks",
+            "open_obligations"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "selection",
+              "scale",
+              "parents",
+              "predicates"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "witness.synchronize"
+              },
+              "op": {
+                "const": "finite"
+              },
+              "selection": {
+                "type": "object"
+              },
+              "scale": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "parents": {
+                "type": "object"
+              },
+              "predicates": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "origin",
+              "stride",
+              "thresholds",
+              "suppliers"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "witness.synchronize"
+              },
+              "op": {
+                "const": "progression"
+              },
+              "origin": {
+                "type": "integer"
+              },
+              "stride": {
+                "type": "integer"
+              },
+              "thresholds": {
+                "type": "array"
+              },
+              "suppliers": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "scale",
+              "energy",
+              "pair",
+              "delta",
+              "n",
+              "parents"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "witness.synchronize"
+              },
+              "op": {
+                "const": "c1"
+              },
+              "scale": {
+                "type": "object"
+              },
+              "energy": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "pair": {
+                "type": "object"
+              },
+              "delta": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "parents": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "scale",
+              "quotient",
+              "epsilon",
+              "predicates",
+              "parents"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "witness.synchronize"
+              },
+              "op": {
+                "const": "s5"
+              },
+              "scale": {
+                "type": "object"
+              },
+              "quotient": {
+                "type": "object"
+              },
+              "epsilon": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "predicates": {
+                "type": "array"
+              },
+              "parents": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "scale",
+              "selection",
+              "c1",
+              "s5",
+              "parents"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "witness.synchronize"
+              },
+              "op": {
+                "const": "combined"
+              },
+              "scale": {
+                "type": "object"
+              },
+              "selection": {
+                "type": "object"
+              },
+              "c1": {
+                "type": "object"
+              },
+              "s5": {
+                "type": "object"
+              },
+              "parents": {
+                "type": "object"
               }
             },
             "additionalProperties": false

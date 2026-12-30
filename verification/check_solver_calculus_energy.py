@@ -126,6 +126,11 @@ def integrate(window, ledger):
     require(type(r) is int and 2 <= r <= 400 and ledger.bits >= 768)
     y, x = r*r, r**3
     require(window == dict(level=r, Y=y, X=x))
+    return integrate_on(y,x,ledger)
+
+
+def integrate_on(y,x,ledger):
+    require(1<=y<x<2**26 and ledger.bits>=768)
     ledger.charge(x+2048)
     c, b, count, first, cells = T+gamma(), 0, 0, 0, 0
     last, lu = y, ln(y)
