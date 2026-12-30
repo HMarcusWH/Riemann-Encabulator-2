@@ -16,6 +16,10 @@ mod matrix;
 mod smith;
 use matrix::Mat;
 
+// The composition normalizer and raw parser must admit the same ranks.
+pub(crate) const MAX_GROUP: usize = 128;
+const MAX_TOTAL: usize = 256;
+
 type R<T> = Result<T, String>;
 fn need(test: bool, why: &str) -> R<()> {
     if test {
@@ -94,7 +98,7 @@ impl Problem {
             .iter()
             .map(|v| {
                 let a = array(v)?;
-                need(a.len() <= 32, "group too large")?;
+                need(a.len() <= MAX_GROUP, "group too large")?;
                 a.iter()
                     .map(|w| {
                         w.as_i64()
@@ -105,7 +109,7 @@ impl Problem {
             })
             .collect::<R<Vec<_>>>()?;
         let total = weights.iter().map(Vec::len).sum::<usize>();
-        need(total <= 128, "complex too large")?;
+        need(total <= MAX_TOTAL, "complex too large")?;
         b.charge(
             1 + total
                 + weights

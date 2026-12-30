@@ -421,7 +421,23 @@ fn search(input: &V, prior: Option<&V>, adaptive: bool) -> Res<V> {
                 missing.insert(reason);
             }
             Err(e) if e == "budget" || e == "max_attempts" => {
-                s.trace.push(json!({"rule":a.rule,"strategy":a.strategy,"event":"interrupted","missing":[e]}));
+                let mut event = json!({"rule":a.rule,"strategy":a.strategy,
+                    "event":"interrupted","missing":[e]});
+                if e == "budget"
+                    && (s.req.kind == "integral_schur"
+                        || (s.req.kind == "contracted_convergence"
+                            && s.req.subject["source"]["kind"] == "integral_schur"))
+                {
+                    let limit = if s.replay.work_refused {
+                        "replay_work"
+                    } else if s.build.work_refused {
+                        "construct_work"
+                    } else {
+                        "max_bits"
+                    };
+                    event["limit"] = json!(limit);
+                }
+                s.trace.push(event);
                 missing.insert(e);
                 break;
             }

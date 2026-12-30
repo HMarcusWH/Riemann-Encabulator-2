@@ -116,8 +116,8 @@ def levels(s):
     need(
         type(w) is list
         and 2 <= len(w) <= 16
-        and all(type(r) is list and len(r) <= 32 for r in w)
-        and sum(map(len, w)) <= 128,
+        and all(type(r) is list and len(r) <= 128 for r in w)
+        and sum(map(len, w)) <= 256,
         "unsupported cochain size",
     )
     keys = [w]

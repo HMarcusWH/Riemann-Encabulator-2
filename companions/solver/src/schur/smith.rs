@@ -10,6 +10,10 @@ fn with_budget<T>(
 ) -> R<T> {
     let mut budget = lin::Budget::new(b.remaining() as u64);
     let r = f(&mut budget);
+    // A reservation can fail before the linear backend spends any work.
+    if matches!(&r, Err(lin::LinearError::WorkLimit)) {
+        b.work_refused = true;
+    }
     b.charge(budget.used() as usize)?;
     r.map_err(|e| match e {
         lin::LinearError::WorkLimit | lin::LinearError::Capacity => "budget".into(),

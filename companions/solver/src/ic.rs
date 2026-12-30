@@ -109,7 +109,12 @@ pub(crate) fn prepare(s: &V) -> Res<Prepared<'_>> {
         Some("integral_tower") => Ok(Prepared::Tower(tower(s)?)),
         Some("k_calculation") => Ok(Prepared::Coordinates(coordinates::parse(s)?)),
         Some("graded_adapter") => Ok(Prepared::Graded(external::parse(s)?)),
-        _ => Err("unknown integral subject".into()),
+        _ => Err(format!(
+            "unknown integral subject: expected a direct object with kind in [{}]. \
+             For integral_schur use compose-solve --request with an \
+             encabulator/composition-request-v1 document (objects, subject, objective, policy, limits).",
+            KINDS.join(", ")
+        )),
     }
 }
 
