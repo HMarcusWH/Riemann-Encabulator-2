@@ -4,12 +4,12 @@ The current candidate is [d24974c1](https://github.com/HMarcusWH/Riemann-Encabul
 
 - [Candidate inputs](release-control/candidate.json) bind the new commit and tree. The reconstructed proposal digest is `7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f`.
 - [Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837597030) must complete before the independent archive replay and research dispatch. The MCP campaign runs separately.
-- [Scope draft](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837596891) is specific to the new candidate. The original approval and receipts apply only to 8db83659.
+- [Scope draft](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52837596891) is specific to the new candidate. [Technical authorization](release-control/SCOPE_AUTHORIZATION.md) and [approval inputs](release-control/scope-authorization.json) bind this candidate. The workflow rechecks the proposal against Git before dispatch.
 - Publication, tagging and public uploads remain disabled. Independent E6 review remains pending.
 
 ## Archived review for 8db83659
 
-The following record and its linked release inputs describe the previous candidate only.
+See the [original record and files](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/2be411fda5b1c4803889917784ecd177181b03da/RELEASE_CONTROL.md) for historical receipts. Current branch files supersede the relative links below.
 
 # Rust 2.0.0-alpha.13 and MCP 0.11.0
 
