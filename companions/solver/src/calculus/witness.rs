@@ -107,13 +107,26 @@ fn c1(g: &V, window: &V, e: &V, positive: &V, m: &mut Meter) -> Res<(V, V)> {
     let t = (&delta / int(12)).min(frac(1, 8));
     let mut proof = json!({"Y":y,"cutoff":k,"t":t.to_string(),"delta_minus_3t":(&delta-int(3)*t).to_string(),
         "tolerance":bounds(&tol.0,&tol.1),"positive":positive,"full":e});
-    exact(pair, &["kind", "cutoff", "even", "odd", "metric", "level"])?;
+    let rank_one = pair["kind"] == "synthetic_rank_one";
+    let shift = if rank_one {
+        exact(
+            pair,
+            &[
+                "kind", "cutoff", "even", "odd", "metric", "level", "shift", "rho",
+            ],
+        )?;
+        need(q(&pair["rho"])? >= int(0), "negative rank-one weight")?;
+        q(&pair["shift"])?
+    } else {
+        exact(pair, &["kind", "cutoff", "even", "odd", "metric", "level"])?;
+        int(1)
+    };
     need(
         pair["level"] == window["level"] && pair["cutoff"] == k && pair["metric"] == "euclidean",
         "source mismatch",
     )?;
     let mut margins = json!({"even":null,"odd":null,"common":null});
-    let supplied = pair["kind"] == "synthetic_identity";
+    let supplied = rank_one || pair["kind"] == "synthetic_identity";
     need(
         supplied || pair["kind"] == "canonical_unproved",
         "unregistered source",
@@ -121,9 +134,9 @@ fn c1(g: &V, window: &V, e: &V, positive: &V, m: &mut Meter) -> Res<(V, V)> {
     for (name, expected) in [("even", "moment_4"), ("odd", "moments_3_5")] {
         let v = &pair[name];
         need(*v == expected || v.is_null(), "changed parity slice")?;
-        checks[name] = json!(supplied && *v == expected && k > 2);
+        checks[name] = json!(supplied && *v == expected && k > 2 && &shift + &tol.0 >= int(0));
         if checks[name] == true {
-            margins[name] = json!((int(1) + &tol.0).to_string())
+            margins[name] = json!((&shift + &tol.0).to_string())
         }
     }
     // The rank-one even constraint is detected at 1. The odd minor on

@@ -90,9 +90,12 @@ def c1(g,window,e,p,l):
     l.charge(16*(a+b)+128)
     tol = ratio(pl,y,a,b,False),ratio(ph,y,a,b,True)
     t = min(d/12,Q(1,8))
-    shape(z,"level cutoff kind even odd metric")
+    extra = z["kind"]=="synthetic_rank_one"
+    shape(z,"level cutoff kind even odd metric"+(" shift rho" if extra else ""))
+    shift = l.q(z["shift"]) if extra else Q(1)
+    need(not extra or l.q(z["rho"])>=0)
     need(nat(z["level"])==window["level"] and nat(z["cutoff"])==k and z["metric"]=="euclidean")
-    supplied = z["kind"]=="synthetic_identity"
+    supplied = extra or z["kind"]=="synthetic_identity"
     need(supplied or z["kind"]=="canonical_unproved")
     checks = dict(aperture=low>=n+2,ratio=ph**b<=Q(y**a,n**b))
     margin = dict(common=None)
@@ -101,11 +104,11 @@ def c1(g,window,e,p,l):
     rank = 1**3*2**5-1**5*2**3
     for side,name in [("even","moment_4"),("odd","moments_3_5")]:
         need(z[side] in (name,None))
-        checks[side] = supplied and z[side]==name and k>2
-        margin[side] = str(1+tol[0]) if checks[side] else None
+        checks[side] = supplied and z[side]==name and k>2 and shift>=-tol[0]
+        margin[side] = str(shift+tol[0]) if checks[side] else None
     opened = []
     if checks["even"] and checks["odd"]:
-        margin["common"] = str(1+tol[0])
+        margin["common"] = str(shift+tol[0])
     else:
         opened.append("complete_physical_slices")
     if supplied:

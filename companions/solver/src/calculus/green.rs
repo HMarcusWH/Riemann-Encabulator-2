@@ -129,7 +129,7 @@ fn transport(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
         "enclosed",
     )
 }
-fn mobius(limit: usize) -> Vec<i32> {
+pub(super) fn mobius(limit: usize) -> Vec<i32> {
     let mut mu = vec![0; limit + 1];
     mu[1] = 1;
     for k in 1..=limit {
@@ -198,6 +198,9 @@ fn split(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
 }
 pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let j = count(&g["order"], 1, 16)?;
+    if g["source"]["kind"] == "literalG-v1" {
+        return cubic(g, j, m);
+    }
     match text(&g["op"])? {
         "kernel" => kernel(g, j, m),
         "split" => split(g, j, m),
@@ -217,7 +220,7 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
     }
 }
 
-fn root(x: &Q, up: bool) -> Q {
+pub(super) fn root(x: &Q, up: bool) -> Q {
     let t = Z::one() << 96usize;
     let n = (x * int(&t * &t)).floor().to_integer().sqrt();
     let v = frac(n, t.clone());
@@ -310,6 +313,9 @@ pub(super) fn quotient(window: &V, energy: &V, method: &str, m: &mut Meter) -> R
         "undecided divisor cutoff",
     )?;
     let mu = mobius(cap);
+    if method == "projected_cells" {
+        return projection::project(window, energy, &lx, &a, &b, lo, cap, m);
+    }
     let (short, details) = match method {
         "direct_cells" => direct(lo, x, cap, &mu, m)?,
         "finite_bernoulli" => finite_tail(y, x, lo, cap, &mu, m)?,
@@ -328,4 +334,83 @@ pub(super) fn quotient(window: &V, energy: &V, method: &str, m: &mut Meter) -> R
         "local_background":"(x*(log(x)-1-gamma)-H_A(x))/sqrt(x)","H_through":lo,
         "order":1,"degree_cap":2,"strict_left":true,"long_background":"local-short"});
     Ok((local + short, proof))
+}
+
+// A composition can request the actual arithmetic field. Reconstruct the
+// parents even on a standalone call; no incoming full-energy scalar is trusted.
+fn cubic(g: &V, j: usize, m: &mut Meter) -> Res<Evaluation> {
+    let s = &g["source"];
+    let window = &s["window"];
+    exact(s, &["kind", "window"])?;
+    need(
+        j == 1 && g["horizon"] == *window,
+        "order-one common horizon",
+    )?;
+    let (_, x) = energy::window(window)?;
+    if g["op"] == "split" {
+        let t = ln(&int(x))?;
+        let (a, b) = (int(x) / t.1.pow(2), int(x) / t.0.pow(2));
+        let cap = cutoff(&a, 1);
+        need(
+            t.0 >= int(4)
+                && a >= int(2)
+                && a.floor() == b.floor()
+                && cap == cutoff(&b, 1)
+                && g["cutoff"] == cap
+                && g["divisors"] == "all",
+            "wrong divisor or horizon",
+        )?;
+        m.charge(x * 16)?;
+        need(x <= 100000, "divisor enumeration range")?;
+        let mu = mobius(x);
+        let mut check = vec![0i32; x + 1];
+        for (d, v) in mu.iter().enumerate().skip(1) {
+            for k in (d..=x).step_by(d) {
+                check[k] += v
+            }
+        }
+        // (mu*1)*Lambda=Lambda and 1*Lambda=log at each integer.
+        need(
+            check[1] == 1 && check[2..].iter().all(|v| *v == 0),
+            "Mobius identity",
+        )?;
+        return answer(
+            json!({"local":"Lambda","short":"m<=M","long":"m>M","error":"0","M":cap,"floor_A":a.floor().to_integer().to_usize().unwrap()}),
+            json!({"mu":digest(&json!(&mu[1..])),"through":x,"left":"strict","identity":"mu*1=unit"}),
+            "exact",
+        );
+    }
+    let project = g["op"] == "project";
+    let args = if project { &g["residual"] } else { &g["split"] };
+    exact(args, &["method", "energy", "full"])?;
+    need(
+        args["energy"] == "full"
+            && g["background"]
+                == if project {
+                    "local_centered"
+                } else {
+                    "local-short"
+                },
+        "source background or measure",
+    )?;
+    let full = energy::pair(&energy::integrate(window, m)?.full);
+    need(full == args["full"], "wrong or partial energy")?;
+    let (total, w) = quotient(window, &full, text(&args["method"])?, m)?;
+    if project {
+        answer(
+            json!({"upper":w["local"],"error":"0","short":w["short"],"complete":total.to_string(),"optimal":false}),
+            w,
+            "enclosed",
+        )
+    } else {
+        need(
+            g["costs"] == json!({"local":w["local"],"short":w["short"]}),
+            "field budgets differ",
+        )?;
+        answer(
+            json!({"long_upper":total.to_string(),"obligations":[],"optimal":false}),
+            w,
+            "enclosed",
+        )
+    }
 }

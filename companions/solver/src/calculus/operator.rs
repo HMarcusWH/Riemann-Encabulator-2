@@ -73,6 +73,23 @@ fn action(g: &V, m: &mut Meter) -> Res<Evaluation> {
     m.charge(n * 8)?;
     let (d, psi) = parameters(&g["operator"], n)?;
     let v = vector(&g["vector"], n)?;
+    if n > 128 {
+        let rho = &psi[1] - &psi[0];
+        if psi.windows(2).all(|w| &w[1] - &w[0] == rho) {
+            m.charge(n * 4)?;
+            let sum = v.iter().cloned().sum::<Q>();
+            let y: Vec<Q> = v
+                .iter()
+                .zip(&d)
+                .map(|(x, a)| (a - &rho) * x + &rho * &sum)
+                .collect();
+            return answer(
+                json!({"value":vec_json(&y),"residual":"0"}),
+                json!({"slope":rho.to_string(),"sum":sum.to_string(),"multiplication":"affine"}),
+                "exact",
+            );
+        }
+    }
     if n <= 128 {
         m.charge(n * n * 2)?;
         let mut first = vec![Q::zero(); n];
@@ -160,9 +177,16 @@ fn compress(g: &V, m: &mut Meter) -> Res<Evaluation> {
 }
 fn certify(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let s = &g["operator"];
-    let n = dim(&s["d"], m)?;
-    let (d, psi) = parameters(s, n)?;
-    let a = dense(&d, &psi);
+    let a = if let Some(value) = s.get("matrix") {
+        exact(s, &["matrix"])?;
+        let n = dim(value, m)?;
+        matrix(value, n)?
+    } else {
+        let n = dim(&s["d"], m)?;
+        let (d, psi) = parameters(s, n)?;
+        dense(&d, &psi)
+    };
+    let n = a.len();
     let b = basis(&g["subspace"], n)?;
     let costs = &g["costs"];
     exact(costs, &["source", "compression", "action", "truncation"])?;

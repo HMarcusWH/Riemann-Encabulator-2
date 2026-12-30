@@ -76,6 +76,9 @@ fn direction(a: &Mat, rows: &V, trial: &V, odd: bool) -> Res<V> {
 }
 pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
     let s = &g["source"];
+    if s["kind"] == "synthetic_rank_one" {
+        return rank_one(g, s, m);
+    }
     exact(s, &["kind", "matrix", "level", "cutoff"])?;
     need(s["kind"] == "synthetic", "unsupported canonical source")?;
     let n = dim(&s["matrix"], m)?;
@@ -138,8 +141,22 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
     )?;
     let (lo, hi) = interval(&g["tolerance"])?;
     need(!lo.is_negative(), "nonnegative tolerance required")?;
-    let l = lower(&a, &e)? + &lo;
-    let r = lower(&a, &o)? + &lo;
+    // Exact congruence can certify a unit margin even when a crude
+    // ambient row-sum bound loses all positivity on a small image.
+    let mut image_lower = |b: &Mat| -> Res<Q> {
+        let v = lower(&a, b)?;
+        if space == "image" && v < int(1) {
+            m.charge(b.len() * b.len() * (n + b.len()))?;
+            let mut shifted = congruence(&a, b);
+            add(&mut shifted, &(-int(1)), &congruence(&eye(n), b));
+            if inertia(shifted)[1] == 0 {
+                return Ok(int(1));
+            }
+        }
+        Ok(v)
+    };
+    let l = image_lower(&e)? + &lo;
+    let r = image_lower(&o)? + &lo;
     w["tolerance_upper"] = json!(hi.to_string());
     w["ranks"] = json!([e.len(), o.len()]);
     let lower = l.clone().min(r.clone());
@@ -152,5 +169,84 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
         } else {
             "exact"
         },
+    )
+}
+
+// Algebraic compression of c I + rho 11^T. No projected dense matrix is
+// necessary: the rank-one term is nonnegative on every physical kernel.
+fn rank_one(g: &V, s: &V, m: &mut Meter) -> Res<Evaluation> {
+    exact(s, &["kind", "level", "cutoff", "shift", "rho"])?;
+    let r = count(&s["level"], 2, 400)?;
+    let k = count(&s["cutoff"], 3, 20000)?;
+    let (a, b) = range::ln(&int(r * r))?;
+    need(
+        a.pow(4).ceil() == int(k) && b.pow(4).ceil() == int(k),
+        "stale aperture or cutoff",
+    )?;
+    let shift = q(&s["shift"])?;
+    let rho = q(&s["rho"])?;
+    need(!rho.is_negative(), "rank-one sign")?;
+    let n = 2 * k + 1;
+    m.charge(256 + n)?;
+    let mut w = json!({"source":digest(s),"kernel_ranks":[1,2],"odd_minor":24,"ambient":n,"reflection":"reversal",
+        "identity":"c*norm_squared+rho*sum_squared"});
+    if g["op"] == "project" {
+        need(
+            g["basis"] == "centered"
+                && g["metric"] == "identity"
+                && g["slices"] == "physical"
+                && g["reflection"] == "reversal",
+            "projection convention",
+        )?;
+        return answer(
+            json!({"even":{"dimension":k,"moments":[4]},"odd":{"dimension":k-2,"moments":[3,5]},"residual":"0"}),
+            w,
+            "exact",
+        );
+    }
+    need(g["scale"] == json!({"level":r,"cutoff":k}), "source scale")?;
+    if g["op"] == "transport" {
+        need(
+            g["maps"] == json!({"even":"physical_even","odd":"physical_odd"})
+                && g["error"] == json!({"padding":"0","complement":"0","truncation":"0"}),
+            "trial mapping or error",
+        )?;
+        exact(&g["trials"], &["even", "odd"])?;
+        m.charge(n * 16)?;
+        let mut out = json!({"costs":g["error"]});
+        for (key, odd, orders) in [("even", false, &[4][..]), ("odd", true, &[3, 5][..])] {
+            let v = vector(&g["trials"][key], n)?;
+            let norm = dot(&v, &v);
+            let sum = v.iter().cloned().sum::<Q>();
+            need(
+                norm.is_positive()
+                    && parity(&v, odd)
+                    && orders.iter().all(|p| {
+                        v.iter()
+                            .enumerate()
+                            .map(|(i, x)| x * int(i as i64 - k as i64).pow(*p))
+                            .sum::<Q>()
+                            .is_zero()
+                    }),
+                "trial not in physical kernel",
+            )?;
+            out[key] = json!({"norm_squared":norm.to_string(),"form":(&shift*&norm+&rho*sum.pow(2)).to_string(),"sum":sum.to_string()});
+        }
+        return answer(out, w, "exact");
+    }
+    need(
+        g["even"] == "physical_even" && g["odd"] == "physical_odd",
+        "both channels required",
+    )?;
+    let (l, h) = interval(&g["tolerance"])?;
+    need(!l.is_negative(), "negative tolerance")?;
+    let value = &l + &shift;
+    w["tolerance_upper"] = json!(h.to_string());
+    let sign = !value.is_negative();
+    answer(
+        json!({"even_margin":value.to_string(),"odd_margin":value.to_string(),"common_margin":value.to_string(),
+        "both":sign,"space":"physical","source_kind":s["kind"]}),
+        w,
+        if sign { "exact" } else { "unresolved" },
     )
 }

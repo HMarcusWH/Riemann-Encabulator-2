@@ -9,7 +9,7 @@ use num_integer::Integer;
 use num_traits::{One, Zero};
 
 const P: usize = 192;
-const LOG_ERROR: usize = 65_536;
+pub const LOG_ERROR: usize = 65_536;
 const DEPTH: usize = 18;
 
 /// Closed integer endpoints in units of one quadrillionth.
@@ -54,16 +54,33 @@ fn partial(a: u64, b: u64, n: usize) -> Z {
     }
     total << 1
 }
-struct Logs {
+/// Reusable table of directed integer logarithms on a 192-bit grid.
+pub struct Logs {
     bin: Vec<Z>,
     unit: Z,
 }
+impl Default for Logs {
+    fn default() -> Self { Self::new() }
+}
 impl Logs {
-    fn new() -> Self {
+    /// Allocate the fixed reduction table once per stream.
+    pub fn new() -> Self {
         Self {
             bin: (256..=512).map(|a| partial(a, 256, 66)).collect(),
             unit: Z::one() << P,
         }
+    }
+    /// Enclose ln(x) in units of 2^-192. The same domain as the
+    /// integer event stream makes the absolute rounding allowance uniform.
+    pub fn integer(&self, x: u64) -> Result<(Z,Z), Error> {
+        if !(1..1<<26).contains(&x) {return Err(Error::Domain)}
+        let l=self.at(x,0);
+        let h=&l+LOG_ERROR;
+        Ok((l,h))
+    }
+    /// Recompute both endpoints at the original argument.
+    pub fn review_integer(&self,x:u64, endpoints:&(Z,Z))->Result<(),Error>{
+        if self.integer(x)?==*endpoints {Ok(())}else{Err(Error::Mismatch)}
     }
     fn at(&self, x: u64, shift: usize) -> Z {
         let exponent = x.ilog2() as usize;

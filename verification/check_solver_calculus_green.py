@@ -139,6 +139,8 @@ def evaluate(g,l):
     j,op = g["order"],g["op"]
     need(type(j) is int and 1<=j<=16)
     r = l.helper("range")
+    if g.get("source",{}).get("kind")=="literalG-v1":
+        return cubic(g,l,j,r)
     if op=="kernel":
         return kernel(g,l,j,r)
     if op=="split":
@@ -218,6 +220,8 @@ def quotient(window,full,method,l):
     need(low>=4 and a>=2 and int(a)==int(b))
     lo,cap = int(a),cutoff(a,1)
     need(cap**4<=a**3<=b**3<(cap+1)**4)
+    if method=="projected_cells":
+        return l.helper("projection").project(window,full,a,b,low,high,lo,cap,l)
     if method=="direct_cells":
         short,proof = direct(lo,x,cap,l,r)
     else:
@@ -232,3 +236,37 @@ def quotient(window,full,method,l):
              floor_A=lo,A=l.dyadic(a,b,96),local_background="(x*(log(x)-1-gamma)-H_A(x))/sqrt(x)",
              H_through=lo,order=1,degree_cap=2,strict_left=True,long_background="local-short")
     return local+short,w
+
+
+def cubic(g,l,j,r):
+    s = g["source"]
+    shape(s,"kind window")
+    window = s["window"]
+    n,x = window["level"],window["X"]
+    need(type(n) is int and 2<=n<=400 and window==dict(level=n,Y=n*n,X=n**3)
+         and j==1 and g["horizon"]==window)
+    if g["op"]=="split":
+        low,high = l.log(Q(x),128)
+        a,b = x/high**2,x/low**2
+        cap = cutoff(a,1)
+        need(low>=4 and a>=2 and int(a)==int(b) and cap**4<=a**3<=b**3<(cap+1)**4)
+        need(type(g["cutoff"]) is int and g["cutoff"]==cap and g["divisors"]=="all")
+        l.charge(x*16)
+        need(x<=100000)
+        # Factoring the individual integers is independent of the forward
+        # Dirichlet inverse sieve. Inclusion-exclusion gives sum(mu)=0 on
+        # every non-empty set of primes.
+        mu = [mobius(i) for i in range(1,x+1)]
+        c = dict(local="Lambda",short="m<=M",long="m>M",error="0",M=cap,floor_A=int(a))
+        return c,dict(mu=l.digest(mu),through=x,left="strict",identity="mu*1=unit"),"exact"
+    project_mode = g["op"]=="project"
+    args = g["residual" if project_mode else "split"]
+    shape(args,"method energy full")
+    need(args["energy"]=="full" and g["background"]==("local_centered" if project_mode else "local-short"))
+    full = l.helper("energy").integrate(window,l)[0]["full"]
+    need(full==args["full"])
+    total,w = quotient(window,full,args["method"],l)
+    if project_mode:
+        return dict(upper=w["local"],error="0",short=w["short"],complete=str(total),optimal=False),w,"enclosed"
+    need(g["costs"]==dict(local=w["local"],short=w["short"]))
+    return dict(long_upper=str(total),obligations=[],optimal=False),w,"enclosed"

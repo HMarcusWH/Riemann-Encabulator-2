@@ -370,6 +370,29 @@ pub(super) fn growth(g: &V, m: &mut Meter) -> Res<Evaluation> {
         "envelope" => {
             let (a, b) = interval(&g["window"])?;
             let t = q(&g["exponents"])?;
+            if g["model"] == "strip_envelope" {
+                // Retain the quantified constant. A finite sample of G
+                // cannot instantiate the uniform strip coefficient.
+                need(
+                    a >= int(2)
+                        && a < b
+                        && t > int(1) / int(2)
+                        && t < int(1)
+                        && g["side"] == "positive"
+                        && g["bounds"] == "exists_C(beta,sigma)",
+                    "strip envelope, coefficient or onset",
+                )?;
+                let power = int(2) * &t - int(1);
+                let assumption = json!({"name":"absolute_strip_envelope","sigma":g["exponents"],
+                    "constant":g["bounds"],"onset":"2"});
+                return answer(
+                    json!({"side":"positive","upper":{"quantity":"integral_positive_G_squared_dx/x^2",
+                    "coefficient":"C(beta,sigma)^2","primitive":"x^p/p","p":power.to_string(),
+                    "endpoints":g["window"]},"obligations":[assumption]}),
+                    json!({"integrand_power":(power-int(1)).to_string(),"numeric_constant":false}),
+                    "conditional",
+                );
+            }
             let c = q(&g["bounds"])?;
             need(
                 a.is_positive() && !t.is_negative() && !c.is_negative(),

@@ -36,7 +36,8 @@ def natural(n, lo, hi):
 
 
 def q(s):
-    require(type(s) is str and 0 < len(s) <= 2050, "bounded rational required")
+    require(type(s) is str and 0 < len(s) <= 2050 and all(c in "-/0123456789" for c in s),
+            "bounded rational required")
     x = Q(s)
     require(str(x) == s, "coefficient is not reduced")
     return x

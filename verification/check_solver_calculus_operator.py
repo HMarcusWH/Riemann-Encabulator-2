@@ -180,6 +180,8 @@ def symmetric(a):
 
 
 def pair(g,l):
+    if g["source"]["kind"]=="synthetic_rank_one":
+        return rank_one(g,l)
     s = g["source"]
     need(set(s)=={"kind","matrix","level","cutoff"} and s["kind"]=="synthetic")
     n = dim(s["matrix"],l)
@@ -228,7 +230,15 @@ def pair(g,l):
     o,tag = subspace("odd")
     lo,hi = l.pair(g["tolerance"])
     need(space==tag and e and o and lo>=0)
-    x,y = lower(a,e)+lo,lower(a,o)+lo
+    def bound(rows):
+        value = lower(a,rows)
+        if space == "image" and value < 1:
+            l.charge(len(rows)**2*(n+len(rows)))
+            if not inertia(restrict(combine([(1,a),(-1,eye(n))],n),rows))[1]:
+                return Q(1)
+        return value
+
+    x,y = bound(e)+lo,bound(o)+lo
     c = dict(even_margin=str(x),odd_margin=str(y),common_margin=str(min(x,y)),
              both=min(x,y)>=0,space=space,source_kind="synthetic")
     return c,dict(w,tolerance_upper=str(hi),ranks=[len(e),len(o)]),"exact" if c["both"] else "unresolved"
@@ -318,12 +328,20 @@ def evaluate(g,l):
         return (dict(d=out(d),psi=out(p),residual=str(max(rows))),
                 dict(row_bounds=out(rows),matched=sum(row.count(0) for row in errs)),"exact")
     s = g["operator"]
-    need(set(s)=={"d","psi"})
+    need(set(s)=={"d","psi"} or (op=="certify" and set(s)=={"matrix"}))
     if op=="apply":
         n = len(g["vector"])
         need(0<n<=40000)
         l.charge(8*n)
         d,p,v = vec(s["d"],n,l),vec(s["psi"],n,l),vec(g["vector"],n,l)
+        if n>128:
+            slope=(p[-1]-p[0])/(n-1)
+            if all(x==p[0]+i*slope for i,x in enumerate(p)):
+                l.charge(n*4)
+                total=sum(v)
+                vals=[x*t+slope*(total-t) for x,t in zip(d,v)]
+                return (dict(value=out(vals),residual="0"),
+                        dict(slope=str(slope),sum=str(total),multiplication="affine"),"exact")
         if n<=128:
             l.charge(2*n*n)
             y,error = [dot(r,v) for r in secants(d,p)],Q(0)
@@ -332,8 +350,12 @@ def evaluate(g,l):
         return (dict(value=out(y),residual=str(error)),
                 dict(slice=n-1,product_length=3*n-2,multiplication="exact" if n<=128 else "dyadic_floor"),
                 "exact" if n<=128 else "enclosed")
-    n = dim(s["d"],l)
-    a = secants(vec(s["d"],n,l),vec(s["psi"],n,l))
+    if "matrix" in s:
+        n = dim(s["matrix"],l)
+        a = matrix(s["matrix"],n,l)
+    else:
+        n = dim(s["d"],l)
+        a = secants(vec(s["d"],n,l),vec(s["psi"],n,l))
     b = basis(g["subspace"],n,l)
     need(set(g["costs"])=={"source","compression","action","truncation"})
     charges = list(map(l.q,g["costs"].values()))
@@ -362,3 +384,42 @@ def evaluate(g,l):
             status = "negative_direction"
     return (dict(sign=status,margin=str(margin)),dict(allowance=str(err),rank=len(b)),
             "unresolved" if status=="unresolved" else "exact")
+
+
+def rank_one(g,l):
+    s = g["source"]
+    need(set(s)=={"kind","level","cutoff","shift","rho"})
+    r,k = s["level"],s["cutoff"]
+    need(type(r) is type(k) is int and 2<=r<=400 and 3<=k<=20000)
+    a,b = l.log(Q(r*r),128)
+    need(k-1<a**4<=b**4<=k)
+    c,rho = l.q(s["shift"]),l.q(s["rho"])
+    need(rho>=0)
+    n = 2*k+1
+    l.charge(256+n)
+    w = dict(source=l.digest(s),kernel_ranks=[1,2],odd_minor=2**5-2**3,ambient=n,
+             reflection="reversal",identity="c*norm_squared+rho*sum_squared")
+    if g["op"]=="project":
+        need((g["basis"],g["metric"],g["slices"],g["reflection"])==("centered","identity","physical","reversal"))
+        return dict(even=dict(dimension=k,moments=[4]),odd=dict(dimension=k-2,moments=[3,5]),residual="0"),w,"exact"
+    need(g["scale"]==dict(level=r,cutoff=k))
+    if g["op"]=="transport":
+        need(g["maps"]==dict(even="physical_even",odd="physical_odd") and set(g["trials"])=={"even","odd"}
+             and g["error"]==dict(padding="0",complement="0",truncation="0"))
+        l.charge(n*16)
+        ans = dict(costs=g["error"])
+        for name,sign,orders in [("even",1,[4]),("odd",-1,[3,5])]:
+            v = vec(g["trials"][name],n,l)
+            need(any(v) and all(t==sign*u for t,u in zip(v,reversed(v))))
+            need(all(sum(x*i**p for x,i in zip(v,range(-k,k+1)))==0 for p in orders))
+            norm,total = dot(v,v),sum(v)
+            ans[name] = dict(norm_squared=str(norm),sum=str(total),form=str(dot(v,[c*u+rho*total for u in v])))
+        return ans,w,"exact"
+    need(g["even"]=="physical_even" and g["odd"]=="physical_odd")
+    left,right = l.pair(g["tolerance"])
+    need(left>=0)
+    v = str(c+left)
+    ok = c>=-left
+    w["tolerance_upper"] = str(right)
+    return (dict(even_margin=v,odd_margin=v,common_margin=v,both=ok,space="physical",source_kind=s["kind"]),
+            w,"exact" if ok else "unresolved")

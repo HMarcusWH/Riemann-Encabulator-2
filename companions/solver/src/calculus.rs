@@ -19,6 +19,7 @@ mod moment;
 mod obstruction;
 mod operator;
 mod pair;
+mod projection;
 mod range;
 mod scale;
 mod series;
@@ -53,6 +54,9 @@ fn int(n: impl Into<Z>) -> Q {
 }
 fn frac(n: impl Into<Z>, d: impl Into<Z>) -> Q {
     Q::new(n.into(), d.into())
+}
+pub(crate) fn rational_value(v: &V) -> bool {
+    q(v).is_ok()
 }
 fn q(v: &V) -> Res<Q> {
     let s = text(v)?;

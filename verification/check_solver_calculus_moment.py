@@ -208,7 +208,19 @@ def evaluate(g,ledger):
         return dict(upper=str(c*d)), dict(dual=g["dual"]), "exact"
     if op=="envelope":
         a,b = ledger.pair(g["window"])
-        t,c = q(g["exponents"]),q(g["bounds"])
+        t = q(g["exponents"])
+        if g["model"] == "strip_envelope":
+            need(2 <= a < b and Q(1,2) < t < 1 and g["side"] == "positive"
+                 and g["bounds"] == "exists_C(beta,sigma)")
+            exponent = 2*(t-1)
+            p = 1+exponent
+            need(p > 0)
+            ob = dict(name="absolute_strip_envelope", sigma=str(t), constant=g["bounds"], onset="2")
+            upper = dict(quantity="integral_positive_G_squared_dx/x^2", coefficient="C(beta,sigma)^2",
+                         primitive="x^p/p", p=str(p), endpoints=[str(a),str(b)])
+            return (dict(side="positive", upper=upper, obligations=[ob]),
+                    dict(integrand_power=str(exponent), numeric_constant=False), "conditional")
+        c = q(g["bounds"])
         need(a>0 and t>=0 and c>=0 and (g["model"],g["side"]) in
              (("absolute_power","absolute"),("positive_power","positive")))
         lo,hi = primitive(a,b,2*t-1,ledger)
