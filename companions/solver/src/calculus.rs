@@ -15,7 +15,10 @@ mod matrix;
 mod moment;
 mod operator;
 mod pair;
+mod range;
 mod scale;
+mod series;
+mod transform;
 
 pub fn contracts() -> &'static V {
     static DATA: OnceLock<V> = OnceLock::new();
@@ -152,6 +155,10 @@ fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
         "spectral.flow" => matrix::flow(g, m)?,
         "spectral.pair" => pair::evaluate(g, m)?,
         "structured.operator" => operator::evaluate(g, m)?,
+        "transform.apply" => transform::evaluate(g, m)?,
+        "analytic.poles" => transform::poles(g, m)?,
+        "series.euler_maclaurin" => series::evaluate(g, m)?,
+        "tail.bound" => series::tail(g, m)?,
         _ => return Err("unknown calculus kind".into()),
     };
     c["type"] = g["kind"].clone();

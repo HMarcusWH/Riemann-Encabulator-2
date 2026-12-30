@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 48,
-  "route_count": 61,
+  "goal_count": 52,
+  "route_count": 65,
   "routes": [
     {
       "phase": "P02",
@@ -795,6 +795,58 @@
       "negative_control": "use upper tolerance endpoint for lower bound",
       "scope": "finite_pair",
       "adapter": "spectral_pair",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "transform.apply",
+      "id": "calc_transform_apply",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed transform.apply input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite transform with explicit outstanding obligations",
+      "negative_control": "reverse exponential sign",
+      "scope": "finite_transform",
+      "adapter": "transform_apply",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "analytic.poles",
+      "id": "calc_analytic_poles",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed analytic.poles input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "finite divisor with explicit outstanding obligations",
+      "negative_control": "annihilate double entirely",
+      "scope": "finite_divisor",
+      "adapter": "analytic_poles",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "series.euler_maclaurin",
+      "id": "calc_series_euler_maclaurin",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed series.euler_maclaurin input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "series bound with explicit outstanding obligations",
+      "negative_control": "remove first derivative correction",
+      "scope": "series_bound",
+      "adapter": "series_euler_maclaurin",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "tail.bound",
+      "id": "calc_tail_bound",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed tail.bound input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "tail bound with explicit outstanding obligations",
+      "negative_control": "drop first term",
+      "scope": "tail_bound",
+      "adapter": "tail_bound",
       "family": "calculus"
     }
   ]

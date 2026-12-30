@@ -1500,6 +1500,867 @@
           }
         ]
       }
+    },
+    "transform.apply": {
+      "scope": "finite_transform",
+      "route": "calc_transform_apply",
+      "variants": {
+        "fourier": {
+          "id": "V28",
+          "inputs": [
+            "function",
+            "domain",
+            "argument",
+            "convention",
+            "tails"
+          ],
+          "outputs": [
+            "value",
+            "error"
+          ]
+        },
+        "mellin": {
+          "id": "V29",
+          "inputs": [
+            "function",
+            "domain",
+            "argument",
+            "convention",
+            "tails"
+          ],
+          "outputs": [
+            "value",
+            "error"
+          ]
+        },
+        "laplace": {
+          "id": "V30",
+          "inputs": [
+            "function",
+            "domain",
+            "argument",
+            "convention",
+            "tails"
+          ],
+          "outputs": [
+            "value",
+            "error"
+          ]
+        },
+        "shift": {
+          "id": "V31",
+          "inputs": [
+            "transform",
+            "shift",
+            "convention",
+            "domain"
+          ],
+          "outputs": [
+            "multiplier",
+            "value"
+          ]
+        },
+        "differentiate": {
+          "id": "V32",
+          "inputs": [
+            "function",
+            "domain",
+            "argument",
+            "convention",
+            "order",
+            "regularity"
+          ],
+          "outputs": [
+            "value",
+            "boundary"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "argument",
+              "convention",
+              "domain",
+              "tails"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "transform.apply"
+              },
+              "op": {
+                "const": "fourier"
+              },
+              "function": {
+                "type": "object"
+              },
+              "argument": {
+                "type": "object"
+              },
+              "convention": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "domain": {
+                "type": "array"
+              },
+              "tails": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "domain",
+              "argument",
+              "convention",
+              "tails"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "transform.apply"
+              },
+              "op": {
+                "const": "mellin"
+              },
+              "function": {
+                "type": "object"
+              },
+              "domain": {
+                "type": "array"
+              },
+              "argument": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "convention": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "tails": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "domain",
+              "argument",
+              "convention",
+              "tails"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "transform.apply"
+              },
+              "op": {
+                "const": "laplace"
+              },
+              "function": {
+                "type": "object"
+              },
+              "domain": {
+                "type": "array"
+              },
+              "argument": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "convention": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "tails": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "transform",
+              "shift",
+              "convention",
+              "domain"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "transform.apply"
+              },
+              "op": {
+                "const": "shift"
+              },
+              "transform": {
+                "type": "object"
+              },
+              "shift": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "convention": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "domain": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "domain",
+              "argument",
+              "convention",
+              "order",
+              "regularity"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "transform.apply"
+              },
+              "op": {
+                "const": "differentiate"
+              },
+              "function": {
+                "type": "object"
+              },
+              "domain": {
+                "type": "array"
+              },
+              "argument": {
+                "type": "object"
+              },
+              "convention": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "order": {
+                "type": "integer"
+              },
+              "regularity": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "analytic.poles": {
+      "scope": "finite_divisor",
+      "route": "calc_analytic_poles",
+      "variants": {
+        "laurent": {
+          "id": "V33",
+          "inputs": [
+            "series",
+            "centers",
+            "orders",
+            "neighborhood"
+          ],
+          "outputs": [
+            "principal_parts"
+          ]
+        },
+        "residue": {
+          "id": "V34",
+          "inputs": [
+            "series",
+            "center",
+            "order"
+          ],
+          "outputs": [
+            "residue"
+          ]
+        },
+        "remove": {
+          "id": "V35",
+          "inputs": [
+            "series",
+            "center",
+            "multiplier",
+            "orders"
+          ],
+          "outputs": [
+            "surviving",
+            "principal_parts"
+          ]
+        },
+        "filter": {
+          "id": "V36",
+          "inputs": [
+            "trial",
+            "regularity",
+            "multiplier",
+            "centers",
+            "series"
+          ],
+          "outputs": [
+            "surviving",
+            "residues"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "series",
+              "centers",
+              "orders",
+              "neighborhood"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.poles"
+              },
+              "op": {
+                "const": "laurent"
+              },
+              "series": {
+                "type": "array"
+              },
+              "centers": {
+                "type": "array"
+              },
+              "orders": {
+                "type": "array"
+              },
+              "neighborhood": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "series",
+              "center",
+              "order"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.poles"
+              },
+              "op": {
+                "const": "residue"
+              },
+              "series": {
+                "type": "object"
+              },
+              "center": {
+                "type": "array"
+              },
+              "order": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "series",
+              "center",
+              "multiplier",
+              "orders"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.poles"
+              },
+              "op": {
+                "const": "remove"
+              },
+              "series": {
+                "type": "object"
+              },
+              "center": {
+                "type": "array"
+              },
+              "multiplier": {
+                "type": "array"
+              },
+              "orders": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "trial",
+              "regularity",
+              "multiplier",
+              "centers",
+              "series"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.poles"
+              },
+              "op": {
+                "const": "filter"
+              },
+              "trial": {
+                "type": "object"
+              },
+              "regularity": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "multiplier": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "centers": {
+                "type": "array"
+              },
+              "series": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "series.euler_maclaurin": {
+      "scope": "series_bound",
+      "route": "calc_series_euler_maclaurin",
+      "variants": {
+        "sum": {
+          "id": "V51",
+          "inputs": [
+            "summand",
+            "bounds",
+            "order",
+            "derivatives"
+          ],
+          "outputs": [
+            "integral",
+            "corrections",
+            "remainder",
+            "sum"
+          ]
+        },
+        "remainder": {
+          "id": "V52",
+          "inputs": [
+            "derivative_bound",
+            "bounds",
+            "order",
+            "periodic"
+          ],
+          "outputs": [
+            "remainder"
+          ]
+        },
+        "type_i": {
+          "id": "V53",
+          "inputs": [
+            "u",
+            "order",
+            "periodic",
+            "tail"
+          ],
+          "outputs": [
+            "background",
+            "remainder"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "summand",
+              "bounds",
+              "order",
+              "derivatives"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "series.euler_maclaurin"
+              },
+              "op": {
+                "const": "sum"
+              },
+              "summand": {
+                "type": "object"
+              },
+              "bounds": {
+                "type": "array"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "derivatives": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "derivative_bound",
+              "bounds",
+              "order",
+              "periodic"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "series.euler_maclaurin"
+              },
+              "op": {
+                "const": "remainder"
+              },
+              "derivative_bound": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "bounds": {
+                "type": "array"
+              },
+              "order": {
+                "type": "integer"
+              },
+              "periodic": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "u",
+              "order",
+              "periodic",
+              "tail"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "series.euler_maclaurin"
+              },
+              "op": {
+                "const": "type_i"
+              },
+              "u": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "order": {
+                "type": "integer"
+              },
+              "periodic": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "tail": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "tail.bound": {
+      "scope": "tail_bound",
+      "route": "calc_tail_bound",
+      "variants": {
+        "geometric": {
+          "id": "V54",
+          "inputs": [
+            "first",
+            "ratio",
+            "threshold"
+          ],
+          "outputs": [
+            "upper"
+          ]
+        },
+        "integral": {
+          "id": "V55",
+          "inputs": [
+            "function",
+            "monotone",
+            "threshold",
+            "inclusion"
+          ],
+          "outputs": [
+            "upper"
+          ]
+        },
+        "factorial": {
+          "id": "V56",
+          "inputs": [
+            "argument",
+            "threshold",
+            "ratio"
+          ],
+          "outputs": [
+            "upper"
+          ]
+        },
+        "merge": {
+          "id": "V57",
+          "inputs": [
+            "parts",
+            "domain",
+            "multiplicities",
+            "coefficients"
+          ],
+          "outputs": [
+            "upper",
+            "coverage"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "first",
+              "ratio",
+              "threshold"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "tail.bound"
+              },
+              "op": {
+                "const": "geometric"
+              },
+              "first": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "ratio": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "threshold": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "function",
+              "monotone",
+              "threshold",
+              "inclusion"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "tail.bound"
+              },
+              "op": {
+                "const": "integral"
+              },
+              "function": {
+                "type": "object"
+              },
+              "monotone": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "threshold": {
+                "type": "integer"
+              },
+              "inclusion": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "argument",
+              "threshold",
+              "ratio"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "tail.bound"
+              },
+              "op": {
+                "const": "factorial"
+              },
+              "argument": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "threshold": {
+                "type": "integer"
+              },
+              "ratio": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "parts",
+              "domain",
+              "multiplicities",
+              "coefficients"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "tail.bound"
+              },
+              "op": {
+                "const": "merge"
+              },
+              "parts": {
+                "type": "array"
+              },
+              "domain": {
+                "type": "array"
+              },
+              "multiplicities": {
+                "type": "array"
+              },
+              "coefficients": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
     }
   },
   "proof": [

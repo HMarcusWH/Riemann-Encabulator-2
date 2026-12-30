@@ -126,8 +126,13 @@ def log_interval(x, p):
     with localcontext() as ctx:
         ctx.prec = n//3 + 25
         a, b = Decimal(x.numerator).ln(), Decimal(x.denominator).ln()
-        low = Q(a.next_minus()) - Q(b.next_plus())
-        high = Q(a.next_plus()) - Q(b.next_minus())
+        # The logarithm of one is exact. Decimal's neighbor of zero
+        # would create a spurious million-digit denominator.
+        def bracket(y):
+            return (Q(0), Q(0)) if y.is_zero() else (Q(y.next_minus()), Q(y.next_plus()))
+        al, ah = bracket(a)
+        bl, bh = bracket(b)
+        low, high = al - bh, ah - bl
         require(lo <= low <= high <= hi, "failed independent logarithm enclosure")
     return lo, hi
 
@@ -183,7 +188,9 @@ def scale(g, ledger):
 
 
 PROVIDERS = {"scale.certify": scale}
-MODULES = {"structured.operator": "operator",
+MODULES = {"series.euler_maclaurin": "series", "tail.bound": "series",
+           "transform.apply": "transform", "analytic.poles": "transform",
+           "structured.operator": "operator",
            "spectral.flow": "operator", "spectral.pair": "operator",
            "energy.moment": "moment", "growth.bound": "moment",
            "energy.literal_window": "energy"}

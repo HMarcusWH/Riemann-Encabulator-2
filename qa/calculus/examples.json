@@ -1006,5 +1006,609 @@
     "invalid": {
       "odd": "ambient_even"
     }
+  },
+  "V28": {
+    "input": {
+      "function": {
+        "kind": "atoms",
+        "atoms": [
+          {
+            "x": "1",
+            "mass": "1"
+          }
+        ]
+      },
+      "argument": {
+        "pi": "1/2"
+      },
+      "convention": "exp(+izu)",
+      "domain": [
+        "1",
+        "1"
+      ],
+      "tails": "compact"
+    },
+    "want": {
+      "value": [
+        "0",
+        "1"
+      ],
+      "error": "0"
+    },
+    "invalid": {
+      "tails": "unknown"
+    }
+  },
+  "V29": {
+    "input": {
+      "function": {
+        "kind": "piecewise",
+        "pieces": [
+          {
+            "domain": [
+              "1",
+              "2"
+            ],
+            "coefficients": [
+              "1"
+            ],
+            "rate": "0"
+          }
+        ]
+      },
+      "domain": [
+        "1",
+        "2"
+      ],
+      "argument": "2",
+      "convention": "x^(s-1)",
+      "tails": "compact"
+    },
+    "want": {
+      "value": "3/2"
+    },
+    "invalid": {
+      "domain": [
+        "-1",
+        "2"
+      ]
+    }
+  },
+  "V30": {
+    "input": {
+      "function": {
+        "kind": "piecewise",
+        "pieces": [
+          {
+            "domain": [
+              "0",
+              "1"
+            ],
+            "coefficients": [
+              "1"
+            ],
+            "rate": "0"
+          }
+        ]
+      },
+      "domain": [
+        "0",
+        "1"
+      ],
+      "argument": "1",
+      "convention": "exp(-su)",
+      "tails": "compact"
+    },
+    "want": {
+      "assessment": "enclosed",
+      "error": "1/79228162514264337593543950336"
+    },
+    "invalid": {
+      "function": {
+        "kind": "exp_sum",
+        "terms": [
+          {
+            "weight": "1",
+            "degree": 0,
+            "rate": "2"
+          }
+        ]
+      },
+      "tails": "integrated",
+      "domain": [
+        "0",
+        "infinity"
+      ]
+    }
+  },
+  "V31": {
+    "input": {
+      "transform": {
+        "op": "fourier",
+        "function": {
+          "kind": "atoms",
+          "atoms": [
+            {
+              "x": "0",
+              "mass": "1"
+            }
+          ]
+        },
+        "argument": {
+          "pi": "1"
+        },
+        "convention": "exp(+izu)",
+        "domain": [
+          "0",
+          "0"
+        ],
+        "tails": "compact"
+      },
+      "shift": "1",
+      "convention": "exp(+izu)",
+      "domain": [
+        "0",
+        "1"
+      ]
+    },
+    "want": {
+      "value": [
+        "-1",
+        "0"
+      ],
+      "multiplier": [
+        "-1",
+        "0"
+      ]
+    },
+    "invalid": {
+      "domain": [
+        "0",
+        "0"
+      ]
+    }
+  },
+  "V32": {
+    "input": {
+      "function": {
+        "kind": "polynomial",
+        "coefficients": [
+          "0",
+          "1"
+        ]
+      },
+      "domain": [
+        "0",
+        "1"
+      ],
+      "argument": {
+        "angular": "0"
+      },
+      "convention": "exp(+izu)",
+      "order": 1,
+      "regularity": "classical"
+    },
+    "want": {
+      "value": [
+        "1",
+        "0"
+      ],
+      "boundary": [
+        {
+          "left": "0",
+          "right": "1"
+        }
+      ]
+    },
+    "invalid": {
+      "regularity": "jump"
+    }
+  },
+  "V33": {
+    "input": {
+      "series": [
+        {
+          "principal": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "radius": "1/8"
+        }
+      ],
+      "centers": [
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "orders": [
+        2
+      ],
+      "neighborhood": "disjoint_discs"
+    },
+    "want": {
+      "principal_parts": [
+        [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ]
+        ]
+      ]
+    },
+    "invalid": {
+      "series": [
+        {
+          "principal": [
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "radius": "1/8"
+        }
+      ]
+    }
+  },
+  "V34": {
+    "input": {
+      "series": {
+        "principal": [
+          [
+            "3",
+            "0"
+          ],
+          [
+            "-2",
+            "0"
+          ]
+        ],
+        "radius": "1/8"
+      },
+      "center": [
+        "0",
+        "0"
+      ],
+      "order": 2
+    },
+    "want": {
+      "residue": [
+        "-2",
+        "0"
+      ]
+    },
+    "invalid": {
+      "series": {
+        "principal": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ]
+        ],
+        "radius": "0"
+      }
+    }
+  },
+  "V35": {
+    "input": {
+      "series": {
+        "principal": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "radius": "1/8"
+      },
+      "center": [
+        "0",
+        "0"
+      ],
+      "multiplier": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0"
+        ]
+      ],
+      "orders": [
+        2,
+        2
+      ]
+    },
+    "want": {
+      "surviving": 0,
+      "principal_parts": []
+    },
+    "invalid": {
+      "orders": [
+        3,
+        2
+      ]
+    }
+  },
+  "V36": {
+    "input": {
+      "trial": {
+        "coefficients": [
+          "0",
+          "0",
+          "0",
+          "1",
+          "-3",
+          "3",
+          "-1"
+        ],
+        "domain": [
+          "0",
+          "1"
+        ]
+      },
+      "regularity": "compact_C2",
+      "multiplier": "-(z^2+1/4)",
+      "centers": [
+        [
+          "0",
+          "1/2"
+        ],
+        [
+          "0",
+          "-1/2"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "series": [
+        {
+          "principal": [
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "radius": "1/8"
+        },
+        {
+          "principal": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ],
+          "radius": "1/8"
+        },
+        {
+          "principal": [
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "radius": "1/8"
+        }
+      ]
+    },
+    "want": {
+      "surviving": [
+        0,
+        1,
+        1
+      ],
+      "residues": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "1"
+        ],
+        [
+          "-1/4",
+          "0"
+        ]
+      ]
+    },
+    "invalid": {
+      "trial": {
+        "domain": [
+          "0",
+          "1"
+        ],
+        "coefficients": [
+          "0",
+          "1",
+          "-1"
+        ]
+      }
+    }
+  },
+  "V51": {
+    "input": {
+      "summand": {
+        "kind": "polynomial",
+        "coefficients": [
+          "0",
+          "0",
+          "1"
+        ]
+      },
+      "bounds": [
+        "1",
+        "3"
+      ],
+      "order": 1,
+      "derivatives": "symbolic"
+    },
+    "want": {
+      "sum": "14",
+      "endpoint": "5",
+      "corrections": [
+        "1/3"
+      ]
+    },
+    "invalid": {
+      "bounds": [
+        "3",
+        "1"
+      ]
+    }
+  },
+  "V52": {
+    "input": {
+      "derivative_bound": "0",
+      "bounds": [
+        "1",
+        "3"
+      ],
+      "order": 1,
+      "periodic": "B2k(frac(x))/(2k)!"
+    },
+    "want": {
+      "remainder": [
+        "0",
+        "0"
+      ]
+    },
+    "invalid": {
+      "derivative_bound": "infinite"
+    }
+  },
+  "V53": {
+    "input": {
+      "u": "2",
+      "order": 1,
+      "periodic": "B2k(frac(x))/(2k)!",
+      "tail": 8
+    },
+    "want": {
+      "sum": "0",
+      "short_eligible": false
+    },
+    "invalid": {
+      "u": "1/2"
+    }
+  },
+  "V54": {
+    "input": {
+      "first": "1",
+      "ratio": "1/2",
+      "threshold": 0
+    },
+    "want": {
+      "upper": "2"
+    },
+    "invalid": {
+      "ratio": "1"
+    }
+  },
+  "V55": {
+    "input": {
+      "function": {
+        "kind": "inverse_power",
+        "exponent": 2,
+        "coefficient": "1"
+      },
+      "monotone": "decreasing",
+      "threshold": 2,
+      "inclusion": "inclusive"
+    },
+    "want": {
+      "upper": "3/4"
+    },
+    "invalid": {
+      "function": {
+        "kind": "inverse_power",
+        "exponent": 1,
+        "coefficient": "1"
+      }
+    }
+  },
+  "V56": {
+    "input": {
+      "argument": "1",
+      "threshold": 2,
+      "ratio": "1/3"
+    },
+    "want": {
+      "upper": "3/4"
+    },
+    "invalid": {
+      "argument": "3",
+      "ratio": "1"
+    }
+  },
+  "V57": {
+    "input": {
+      "parts": [
+        {
+          "domain": [
+            "1",
+            "3"
+          ],
+          "upper": "1",
+          "quantity": null
+        }
+      ],
+      "domain": [
+        "1",
+        "3"
+      ],
+      "multiplicities": [
+        2
+      ],
+      "coefficients": [
+        "1"
+      ]
+    },
+    "want": {
+      "upper": "2",
+      "coverage": [
+        {
+          "domain": [
+            "1",
+            "3"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    "invalid": {
+      "domain": [
+        "0",
+        "3"
+      ]
+    }
   }
 }

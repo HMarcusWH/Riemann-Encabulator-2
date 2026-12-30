@@ -1,9 +1,13 @@
 {
+  "analytic.poles": "V36",
   "energy.literal_window": "V08",
   "energy.moment": "V12",
   "growth.bound": "V16",
   "scale.certify": "V05",
+  "series.euler_maclaurin": "V51",
   "spectral.flow": "V21",
   "spectral.pair": "V27",
-  "structured.operator": "V18"
+  "structured.operator": "V18",
+  "tail.bound": "V54",
+  "transform.apply": "V28"
 }
