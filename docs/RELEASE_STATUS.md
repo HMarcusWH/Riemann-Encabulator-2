@@ -1,8 +1,14 @@
 # Riemann Encabulator 2.0 release status
 
+**Source candidate · Rust 2.0.0-alpha.12 and MCP 0.10.0.** Build from one commit. After publication, use the [alpha.12 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) for registry pins and tag commands. Follow the [candidate checks](ALPHA12_RELEASE_CHECKLIST.md). The [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) pairs Rust alpha.11 with MCP 0.9.0.
+
 ## Current source checkout
 
-**[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Build the tagged source](END_TO_END.md#select-the-twelve-package-revision) · [Release evidence](#alpha11-release-evidence)
+[Install the alpha.12 candidate](ALPHA12.md) from a single checkout. The [integrated shtuka tools](INTEGRATED-48.md) bring MCP to 157 default tools and 160 distinct names across seven profiles. The [candidate measurements](../verification/measurements/alpha12/README.md) cover the installed worker, discovery and Rust kernels. The [archive audit](RUST_CRATE_PREPARATION.md) checks an exact commit. Publication requires the [remaining release checks](ALPHA12_RELEASE_CHECKLIST.md#publication-gates).
+
+### Latest published release
+
+**[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/GETTING_STARTED.md#install-from-cratesio) · [Build the tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/END_TO_END.md#select-the-twelve-package-revision) · [Release evidence](#alpha11-release-evidence)
 
 The [walkthrough](ALPHA11.md) starts with one filtered complex and checks a conclusion about that source. The [coverage table](ALPHA11-COVERAGE.md) maps 24 subjects to 31 strategies. It shows which instances support a positive or negative Lean proof. MCP 0.9.0 has 156 default tools and 78 workflow guides. Select the eleven-tool `solver-composition` profile for planning, solving and linked review.
 
@@ -10,12 +16,12 @@ The [walkthrough](ALPHA11.md) starts with one filtered complex and checks a conc
 
 | Install | Download | Verify |
 | --- | --- | --- |
-| Rust libraries and commands | [Twelve crates](#rust-packages) | [Registry checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) |
-| Full MCP on Linux x86-64 | [Bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip) | [Installation and self-tests](../companions/mcp/README.md#use-the-tested-linux-bundle) |
-| MCP Python package | [Installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) · [Wheel](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0-py3-none-any.whl) · [Source](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0.tar.gz) | [Wheel instructions](../companions/mcp/README.md#install-the-wheel) |
+| Rust libraries and commands | [Twelve crates](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/RELEASE_STATUS.md#rust-packages) | [Registry checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) |
+| Full MCP on Linux x86-64 | [Bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip) | [Installation and self-tests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/companions/mcp/README.md#use-the-tested-linux-bundle) |
+| MCP Python package | [Installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) · [Wheel](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0-py3-none-any.whl) · [Source](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0.tar.gz) | [Wheel instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/companions/mcp/README.md#install-the-wheel) |
 | Rust solver SDK | [Standalone client](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip) · [Checksum](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip.sha256) | [Offline F2 example](ALPHA11.md#external-rust-client) |
 
-Compare the downloads with [SHA256SUMS](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) and the [public download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) before installation. The SDK includes the solver as a local Rust dependency. The registry packages have their own [upgrade instructions](#upgrading-a-rust-application).
+Compare the downloads with [SHA256SUMS](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) and the [public download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) before installation. The SDK includes the solver as a local Rust dependency. The registry packages have their own [upgrade instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/RELEASE_STATUS.md#upgrading-a-rust-application).
 
 ## Alpha.11 release evidence
 
@@ -131,47 +137,49 @@ To reproduce alpha.4, use the [archived source](https://github.com/HMarcusWH/Rie
 
 <a id="moving-to-alpha10"></a>
 
-## Moving to alpha.11
+<a id="moving-to-alpha11"></a>
+
+## Moving to alpha.12
 
 Use a separate consumer application to test [the registry packages](#rust-packages) before updating your production lockfile.
 
 | Your application uses | What to keep or change |
 | --- | --- |
-| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.11` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
+| Rust libraries | Test with a separate lockfile. Pin each direct Encabulator dependency to `=2.0.0-alpha.12` in your application, resolve the new lockfile and review the diff. Run `cargo +1.100.1 tree --locked -d` to spot duplicate dependencies, especially distinct copies of the core. |
 | Saved recurrence laws | Preserve the models used to check them. Use the three [Rust recurrence libraries](MATHEMATICAL_COMPANIONS.md) from the same revision. The [screened search worker](RESEARCH_METHODS.md#screened-recurrence-search) runs from the research checkout. |
 | Portable proofs | Rebuild the [verifier](../companions/proof-verifier/README.md) and compare the rule registry and verifier source digests with your own pins before updating them. Replay a known goal and an altered goal. Retain the expected goal independently of the proposer. |
 | Positive-real filters | Select the [optimum or interval policy](../companions/proof-verifier/RULES.md) explicitly. The default policy rejects both. |
 | Linear certificates above 24 variables | Select [policy version 2](../companions/proof-verifier/RULES.md#linear-policy-version-2) with `linear_policy()` or the `linear-policy` command. The default policy still refuses them. |
-| Python or Node | Pair the alpha.11 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
+| Python or Node | Pair the alpha.12 verifier with the [Python wheel](../companions/python-sdk/README.md#use-the-delivered-wheel) at `2.0.0a2` and the [private Node runtime](../companions/proof-runtime/package.json) at `0.1.0` from the same commit. Record the file digests. The Node version alone cannot identify the checkout. |
 
 ### Upgrading a Rust application
 
-Set every direct Encabulator requirement to `=2.0.0-alpha.11` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
+Set every direct Encabulator requirement to `=2.0.0-alpha.12` and regenerate the application lockfile. Check `cargo tree --locked -d` for duplicate versions. Reinstall CLI tools separately. Keep the executable used for historical receipts.
 
 The [four native research APIs](API.md#native-research-apis-in-alpha8) use the existing arbitrary-precision, finite-combinatorics, theorem and verifier packages. The core remains dependency-free. The [kernel projection check](adr/kernel-projection.md) adds one contract to the 206 in alpha.10. Callers opt into the new functions. Existing memory snapshots retain their format. Reverify any saved law against the relevant model.
 
 For applications coming from alpha.7, alpha.8 extended the [`linear` module](API.md#added-in-alpha8), added `theorems::classify` and added an [opt-in sparse route](../companions/proof-verifier/SPARSE.md) to the verifier. No alpha.7 signature changes. Check any code that treats `Err(Overflow)` from `verify_minimal` as final, because some of those inputs now return `Ok(true)`. From alpha.6 or earlier, also expect `num-integer` 0.1.47 in your lockfile diff.
 
-When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Rebuild and review the [alpha.11 receipts](../qa/integration/filter/alpha11-receipts.json) alongside the [original experiment](../qa/integration/filter/receipts.json) before changing any pins. The alpha.11 default policy retains 29 rules, including `negativeGramCoordinate`. The alpha.8 policy had 28. The two filter policies are separate opt-ins.
+When upgrading the verifier or WASI launcher, compare the new source identities with your saved pins. All nine archived filter cases retain their original goals, proof bytes and work counts. Check the [alpha.12 receipts](../qa/integration/filter/alpha12-receipts.json) against the [alpha.11 receipts](../qa/integration/filter/alpha11-receipts.json) alongside the [original experiment](../qa/integration/filter/receipts.json) before changing any pins. The alpha.11 default policy retains 29 rules, including `negativeGramCoordinate`. The alpha.8 policy had 28. The two filter policies are separate opt-ins.
 
 ## Rust packages
 
-The [release manifest](../verification/release-packages-alpha11.json) retains all [twelve alpha.10 names and imports](../verification/release-packages-alpha10.json). Registry links below select alpha.11.
+The [candidate manifest](../verification/release-packages-alpha12.json) retains all [twelve alpha.11 names and imports](../verification/release-packages-alpha11.json). Registry links below apply after publication.
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |
-| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.11) |
-| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.11) |
-| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.11) |
-| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.11) |
-| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.11) |
-| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.11) |
-| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.11) |
-| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.11) |
-| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.11) |
-| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.11) |
-| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.11) |
-| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.11) |
+| `riemann-encabulator-2` | Finite exact arithmetic | `riemann_encabulator` | [crates.io](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.12) |
+| `riemann-encabulator-2-integer-lattice` | Integer lattice | `riemann_encabulator_integer_lattice` | [crates.io](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.12) |
+| `riemann-encabulator-2-arbitrary-precision` | Arbitrary precision | `riemann_encabulator_arbitrary_precision` | [crates.io](https://crates.io/crates/riemann-encabulator-2-arbitrary-precision/2.0.0-alpha.12) |
+| `riemann-encabulator-2-exact-complex` | Exact complex | `riemann_encabulator_exact_complex` | [crates.io](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.12) |
+| `riemann-encabulator-2-finite-combinatorics` | Finite combinatorics | `riemann_encabulator_finite_combinatorics` | [crates.io](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.12) |
+| `riemann-encabulator-2-multivariate` | Multivariate | `riemann_encabulator_multivariate` | [crates.io](https://crates.io/crates/riemann-encabulator-2-multivariate/2.0.0-alpha.12) |
+| `riemann-encabulator-2-validated-real` | Validated real | `riemann_encabulator_validated_real` | [crates.io](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.12) |
+| `riemann-encabulator-2-proof-verifier` | Offline proof replay | `encabulator_proof_verifier` | [crates.io](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.12) |
+| `riemann-encabulator-2-analytic-core` | Finite Fourier, rank and scalar checks | `analytic_core` | [crates.io](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.12) |
+| `riemann-encabulator-2-discovery` | Observable reduction and exact samples | `riemann_encabulator_discovery` | [crates.io](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.12) |
+| `riemann-encabulator-2-theorems` | Recurrence search and model verification | `riemann_encabulator_theorems` | [crates.io](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.12) |
+| `riemann-encabulator-2-accumulation` | Storage and reuse of checked laws | `riemann_encabulator_accumulation` | [crates.io](https://crates.io/crates/riemann-encabulator-2-accumulation/2.0.0-alpha.12) |
 
 The proof verifier and analytical checker also install `encabulator-proof-verifier` and `analytic-core`, respectively. The [getting-started guide](GETTING_STARTED.md) shows how to select the successor and use both generations from one program.
 

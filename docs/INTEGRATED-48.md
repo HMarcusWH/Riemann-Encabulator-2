@@ -1,6 +1,6 @@
 # Integrated finite shtuka build
 
-This is the implementation index for the 48-item audit. The development wheel is 0.10.0.dev0. Build it and the Rust worker from the same commit. The tree-bound CI artifact records the checkout used for testing. The alpha.11 download remains historical. After the solver coverage gate, the Actions artifact contains `paired-build.tar.gz` with the wheel, Linux executables, revision, coverage and checksums. Extract it and run `sha256sum -c SHA256SUMS`. Python dependencies and Lean still come from the normal installation process.
+This is the implementation index for the 48-item audit. The candidate wheel is 0.10.0. Build it and the Rust worker from the same commit. The tree-bound CI artifact records the checkout used for testing. The alpha.11 download remains historical. After the solver coverage gate, the Actions artifact contains `paired-build.tar.gz` with the wheel, Linux executables, revision, coverage and checksums. Extract it and run `sha256sum -c SHA256SUMS`. Python dependencies and Lean still come from the normal installation process.
 
 ## Running a joined calculation
 
@@ -30,7 +30,7 @@ The Lean modules [Advanced](../research/kits/shtuka/Advanced.lean) and [Integrat
 | 01 | [Linear algebra](../companions/mcp/native/src/linear.rs) | Empty kernel bases survive the native and independent round trip, including zero columns. |
 | 02 | [Resource limits](../profiles/arbitrary-precision/src/linear/affine_support.rs) | Checked dense allocation sizes and result preflights reject oversized kernel requests. The 256 MiB array guard excludes separately allocated integer limbs. |
 | 03 | [Case reporting](../companions/discovery/research_case.py) | Case objectives, conclusions and unresolved premises have separate fields in the replay report. |
-| 04 | [Delivery](../pyproject.toml) | The 0.10.0.dev0 wheel and release-mode worker are built from the same tree. Historical downloads retain their version. Public distribution is a separate release action. |
+| 04 | [Delivery](../pyproject.toml) | The 0.10.0 wheel and release-mode worker are built from the same tree. Historical downloads retain their version. Public distribution is a separate release action. |
 | 05 | [Workflow lookup](../companions/mcp/src/encabulator_mcp/workflow_search.py) | Exact operation names and task aliases route to examples, including checker-only use. |
 | 06 | [Case replay](../verification/check_case_contract.py) | The generic shtuka case adapter binds goals, parentage, requested metrics and hypotheses across all 50 operations. |
 | 07 | [Composition](../companions/mcp/src/encabulator_mcp/shtuka_pipeline.py) | Compose regenerates the parent requests, binds each proof to the selected source and keeps unresolved tower premises. |
@@ -93,12 +93,12 @@ The opt-in `composition_solve` action `adaptive` is limited to version 2 rationa
 
 ## Local comparison
 
-The [three-round Linux comparison](../verification/measurements/integrated-48.json) checks equality of expanded witnesses before reporting timings. All twelve routes matched. These are medians from one shared host with other tests running. The response sizes include replay information.
+The [MCP 0.10.0 run](../verification/measurements/alpha12/integrated.json) at `5fc2ce38` repeated the [development panel](../verification/measurements/integrated-48.json). All four workloads, three routes and three rounds reproduced the earlier expanded witness digests. These are isolated worker medians on one shared Linux host. Response sizes include replay information.
 
 | 24-block route | Response bytes | Isolated worker time |
 | --- | ---: | ---: |
-| Separate requests | 402,120 | 3,996 ms |
-| Ordinary batches | 404,643 | 921 ms |
-| Shared block windows | 293,105 | 820 ms |
+| Separate requests | 402,120 | 3,179 ms |
+| Ordinary batches | 404,643 | 779 ms |
+| Shared block windows | 293,105 | 635 ms |
 
-The window reduced bytes by 27.1% against separate calls. The ordinary batch was faster than selection on the two-distinct and wide-rational panels. The measured route depends on the workload.
+The window reduced bytes by 27.1% against separate calls. Selection had the lowest median on the other three workloads in this run. The earlier ordering differed. Compare coverage and output requirements before choosing a route. [All workloads and reproduction](../verification/measurements/alpha12/README.md)

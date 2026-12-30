@@ -261,7 +261,7 @@ def lookup(profile, guide):
             remedy = "Choose a listed tool or a selector from guide='start'."
         raise ToolFailure(Code.INVALID, "Unknown or unadvertised guide. " + remedy)
     selected = {name}
-    subject_kind = None
+    subject_kind = args.get("operation") if name == "shtuka" else None
     if name in ("goal_plan", "goal_solve"):
         selected.update(("goal_plan", "goal_solve", "case_replay"))
     if name in ("composition_plan", "composition_solve"):
@@ -272,7 +272,8 @@ def lookup(profile, guide):
             guide="review:" + subject_kind, action="check",
             scope="Separate computational example with its own request and proof. "
                   "Never substitute it for another question or a formal obligation.")
-    caps = capabilities(profile, selected, subject=subject_kind)["tools"]
+    caps = capabilities(profile, selected, subject=subject_kind,
+                        shtuka_data=args.get("data") if name == "shtuka" else None)["tools"]
     if name == "shtuka":
         detail.update(actions=caps[name]["actions"],
                       follow_up="Save the operation and data from the solve request. Pass both with action=check "

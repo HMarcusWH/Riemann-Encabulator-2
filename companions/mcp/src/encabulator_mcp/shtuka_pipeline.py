@@ -11,7 +11,54 @@ from .registry import ROOT
 from .shtuka import _checker, identities, shtuka
 
 PIN = "5af18f89c08a85b6b2a9205eaf7be56d4141b6abcbdd2c85b4b4478abfbece3e"
+ADVANCED_PIN = "40d7a90e224eb3c5766f4919706f1c6c3c7f62ba19dfb3e357a853d4a0aedf0d"
 FORMAT = "encabulator/shtuka-composition-v1"
+
+
+PAGE_SOURCES = frozenset({
+    "block_window", "select_candidates", "discover_conditions", "compressed_tower",
+    "transport_page", "schur_pages", "integral_pages", "translated_couple",
+    "family_pages", "boardman_pages", "filtered_page_ranks",
+})
+COMPOSITION_SOURCES = PAGE_SOURCES | {
+    "causal_pages", "indexed_family_pages", "sparse_family_pages", "pivot_plan", "symbolic_conditions",
+}
+
+
+def action_scope(operation, data=None):
+    """Offer page operations only for selections that can yield page witnesses."""
+    if operation == "select_candidates" and data is not None:
+        operation = data.get("operation")
+        pages = operation in PAGE_SOURCES and operation != "select_candidates"
+        return pages, pages
+    return (operation is None or operation in PAGE_SOURCES,
+            operation is None or operation in COMPOSITION_SOURCES)
+
+
+def formal_ready():
+    """Use the bundled modules and compiler, independent of the study checkout."""
+    from .solver_composition import lean_runtime
+    if lean_runtime() is None:
+        return False
+    try:
+        for name, pin in (("Integrated", PIN), ("Advanced", ADVANCED_PIN)):
+            body = (ROOT / "research/kits/shtuka" / (name + ".lean")).read_bytes()
+            if sha256(body.replace(b"\r\n", b"\n")).hexdigest() != pin:
+                return False
+        return True
+    except OSError:
+        return False
+
+
+def _compiler(formal):
+    import subprocess
+    path = os.environ.get("ENCABULATOR_LEAN", "")
+    if Path(path).is_absolute():
+        try:
+            return formal._compiler(path)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
+    raise ToolFailure(Code.UNAVAILABLE, "Configure the pinned Lean 4.37.1 compiler for formal replay")
 
 
 def _schedule_checks(pairs, checker):
@@ -19,10 +66,7 @@ def _schedule_checks(pairs, checker):
     if not pairs:
         return []
     formal = checker.load("check_composition_formal")
-    path = os.environ.get("ENCABULATOR_LEAN")
-    if not path:
-        raise ToolFailure(Code.UNAVAILABLE, "Schedule replay requires the pinned Lean compiler")
-    compiler = formal._compiler(path)
+    compiler = _compiler(formal)
     body = (ROOT / "research/kits/shtuka/Integrated.lean").read_bytes().replace(b"\r\n", b"\n")
     checker.need(sha256(body).hexdigest() == PIN, "schedule source mismatch")
     lines = [line for line in body.decode().splitlines() if not line.startswith("#print ")]
@@ -49,19 +93,12 @@ def _schedule_checks(pairs, checker):
     return checked
 
 
-
-ADVANCED_PIN = "40d7a90e224eb3c5766f4919706f1c6c3c7f62ba19dfb3e357a853d4a0aedf0d"
-
-
 def _family_checks(op, data, result, checker):
     """Instantiate only affine laws and event coordinates from independent replay."""
     if op not in ("indexed_family_pages", "translated_couple", "sparse_family_pages"):
         return None
     formal = checker.load("check_composition_formal")
-    path = os.environ.get("ENCABULATOR_LEAN")
-    if not path:
-        raise ToolFailure(Code.UNAVAILABLE, "Translation replay requires the pinned Lean compiler")
-    compiler = formal._compiler(path)
+    compiler = _compiler(formal)
     body = (ROOT / "research/kits/shtuka/Advanced.lean").read_bytes().replace(b"\r\n", b"\n")
     checker.need(sha256(body).hexdigest() == ADVANCED_PIN, "translation source mismatch")
     lines = [line for line in body.decode().splitlines() if not line.startswith("#print ")]
@@ -263,9 +300,7 @@ def _evaluate(op,d,evidence,objectives,c):
         for i,row in enumerate(result["decisions"]):
             metrics[row.get("index",i)] = (_metrics(result["witnesses"][row["witness"]],formal)
                                           if "witness" in row else {})
-    elif op in ("discover_conditions","compressed_tower","transport_page","schur_pages",
-                "integral_pages","translated_couple",
-                "family_pages","boardman_pages","filtered_page_ranks"):
+    elif op in PAGE_SOURCES:
         metrics[0] = _metrics(result,formal)
     else:
         raise ToolFailure(Code.INVALID,"Evaluate supports checked page sources only")
@@ -330,8 +365,13 @@ def pipeline(action,op,data,evidence,objectives):
             raise ToolFailure(Code.INVALID,"Review and evaluate require evidence. Plan and compose take none.")
         if action=="plan":
             return _plan(op,data,checker)
-        if action=="evaluate":
+        evaluate, join = action_scope(op, data)
+        if action == "evaluate":
+            if not evaluate:
+                raise ToolFailure(Code.INVALID, "Evaluate supports checked page sources only")
             return _evaluate(op,data,evidence,objectives,checker)
+        if not join:
+            raise ToolFailure(Code.INVALID, "No composition rule for this operation. Use solve or check.")
         return _joined(op,data,evidence,action=="review",checker)
     except ToolFailure:
         raise

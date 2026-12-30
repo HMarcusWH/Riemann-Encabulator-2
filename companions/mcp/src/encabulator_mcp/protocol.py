@@ -102,7 +102,8 @@ class Protocol:
                 raise RPCError(-32602, "Expected params and _meta objects")
             meta = params.get("_meta", {})
             version = meta.get(VERSION)
-            modern = (VERSION in meta or method == "server/discover" or
+            modern = (VERSION in meta or CAPABILITIES_KEY in meta or PREFIX + "clientInfo" in meta or
+                      method == "server/discover" or
                       (headers is not None and headers.get("mcp-protocol-version") == MODERN))
             if headers is not None:
                 check_headers(headers, method, params, version, modern)

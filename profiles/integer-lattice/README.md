@@ -1,8 +1,10 @@
 # Integer lattices and exact linear systems
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
+**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
 
-Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.11/riemann_encabulator_integer_lattice/).
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/PERFORMANCE.md#rust-benchmarks)
+
+Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-integer-lattice/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-integer-lattice/2.0.0-alpha.12/riemann_encabulator_integer_lattice/).
 
 Use Smith form to test divisibility, solve integer or modular systems and recover kernel bases. Use row Hermite form to compare row lattices. For a composite modulus whose factorization is out of reach, use the [factor-free operations](#factor-free-modular-algebra), which eliminate, extract a unit-ideal generator and pin a pair to rank one without computing a normal form or naming a prime. The `no_std` library constructs and checks certificates with signed 128-bit arithmetic and caller-owned storage.
 
@@ -11,7 +13,7 @@ Use Smith form to test divisibility, solve integer or modular systems and recove
 For a sibling application, put `riemann-encabulator-2-integer-lattice = { path = "../Riemann-Encabulator-2/profiles/integer-lattice" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_integer_lattice`.
 
 ```toml
-riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.11"
+riemann-encabulator-2-integer-lattice = "=2.0.0-alpha.12"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -586,7 +588,7 @@ separate contract.
 
 ## Verification
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/integer-lattice/Cargo.toml --offline --locked

@@ -1,8 +1,10 @@
 # Exact complex arithmetic and Hermitian forms
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/PERFORMANCE.md#rust-benchmarks)
+**Source candidate · Rust 2.0.0-alpha.12.** Versioned installation commands and registry links apply after publication. Build from the checkout for testing.
 
-Use the [crates.io package for 2.0.0-alpha.11](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.11) and its [API reference](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.11/riemann_encabulator_exact_complex/).
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/PERFORMANCE.md#rust-benchmarks)
+
+Use the [crates.io package for 2.0.0-alpha.12](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.12) and its [API reference](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.12/riemann_encabulator_exact_complex/).
 
 Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
@@ -11,7 +13,7 @@ Work with Gaussian rationals, solve finite linear systems and check Hermitian ma
 For a sibling application, put `riemann-encabulator-2-exact-complex = { path = "../Riemann-Encabulator-2/profiles/exact-complex" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_exact_complex`.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.11"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.12"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -111,7 +113,7 @@ The C22a profile and its sources still require separate admission under build sp
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5257eb355431faec522a10ff2ce3fcf37c37d0d7/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/b8695f0f80224e29d7a28995f56e26c64f0dea01/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/exact-complex/Cargo.toml --offline --locked

@@ -1,5 +1,9 @@
 # Solver measurements
 
+See the [alpha.12 rerun](../verification/measurements/alpha12/README.md) for the installed goal batches, matched holdout and native rank grid.
+
+## Earlier solver baselines
+
 Renewed on [the causal solver update](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md) with [raw observations](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/results/closure.json). The [earlier measurements](../verification/measurements/pr64/results/solver.json) remain available for provenance. Measured on a shared Linux x86-64 host on 28 December 2026 with Rust 1.100.1 in release mode. The executable fixes the dimensions, columns, targets and expected comparisons. This is a new workload alongside the [alpha.9 study](../verification/measurements/alpha9/README.md). It does not replace that baseline.
 
 Run the following from the repository root after fetching the locked crates.

@@ -91,6 +91,8 @@ def specification(name):
                 **subject,"action":{"const":"evaluate"},"evidence":{"type":"object"},
                 "objectives":{"type":"array","minItems":1,"maxItems":64}}},
         ]
+        for branch in actions[:-1]:
+            branch["properties"]["objectives"] = {"type": "null"}
         schema["oneOf"][0]["oneOf"] = actions
         schema["properties"]["batch"]["items"]["oneOf"] = actions
     if name == "composition_solve":
