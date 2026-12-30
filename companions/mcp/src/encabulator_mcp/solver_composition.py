@@ -235,17 +235,17 @@ def describe():
                 "causal_complex": {
                     "goal": "Compress a periodic integral two-term differential on nonnegative periods.",
                     "layout": "Each of 1–8 nonempty cells is [pivot,remaining source,remaining target] with ranks "
-                              "0–6. Put pivots first. For totals p,x,y use 1–7 bands of p+y rows and p+x columns "
+                              "0–42 subject to aggregate limits. Put pivots first. For totals p,x,y use 1–7 bands of p+y rows and p+x columns "
                               "of canonical signed decimal strings up to 64 magnitude bits. Band j acts on inputs "
                               "j periods earlier, zero before the origin.",
                     "auto": "Use all-zero pivot ranks and source and target totals 1–7 for automatic selection. "
-                            "Try eligible scalar units first, then unit minors of size 2–6 in increasing size "
+                            "Try eligible scalar units first, then unit minors of size 2–7 in increasing size "
                             "and lexicographic row and column order. selected gives zero-based [row,column] "
                             "or {rows,columns}. A null selection leaves the question open.",
                     "objectives": ["compression","strong"],
                     "assembly": ["completion","product","direct_sum"],
                     "workflow": "Keep the original request through plan, solve and action=check. For explicit pivots "
-                                "use x,y=0–6. Supplied p is at most 42 with p^4 times bands^2 at most 3211264, plus coefficient and wire limits. On direct_sum the pivot needs constant determinant ±1. "
+                                "use x,y=0–6. Supplied p is at most 42 with p^4 times bands^2 at most 3211264, plus wire limits and (p+1) times (maximum coefficient bits + bit_length((p+1)*bands)) at most 2048. On direct_sum the pivot needs constant determinant ±1. "
                                 "Product and completion need only a unit at zero.",
                     "shears": "A residual may reach a single delayed matrix by at most 16 reversible operations "
                               "[row or column,target,source,lag,signed factor]. Prefix maps stay in the original "
@@ -254,6 +254,9 @@ def describe():
                                   "obstruction=incomplete_target. Only the projected_target has the displayed "
                                   "Smith data. A repeated cokernel obstructs the original target. No contraction "
                                   "or original RE/W calculation follows. Leave convergence null.",
+                    "nonseparation": "On contracted_convergence, a polynomial shear, shift relation and "
+                                     "rational functional can prove nonseparated_target on direct sums. "
+                                     "Replay this evidence computationally. No Smith data follow.",
                     "interpret": "Read compression and convergence separately. A failed pivot alone cannot refute "
                                  "strong convergence for the induced filtration on ordinary cohomology. Check "
                                  "status and the scope of any projection before interpreting objective_met.",

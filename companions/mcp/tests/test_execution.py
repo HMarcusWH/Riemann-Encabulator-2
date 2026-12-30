@@ -147,7 +147,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
     async def test_narrow_checks_use_only_advertised_calls(self):
         profile = "solver-composition"
         names = registry.advertised(profile)
-        report = {"profile": {"advertised": len(names), "name": profile}, "ready": True,
+        report = {"profile": {"advertised": len(names), "name": profile}, "ready": True, "backends": {"native": True},
                   "available_tools": names, "unavailable": {}}
         calls = []
         reviews = []

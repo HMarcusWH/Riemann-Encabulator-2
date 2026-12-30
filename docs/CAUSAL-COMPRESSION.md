@@ -40,11 +40,18 @@ Change the nested subject and plan each question again. A proof for one assembly
 
 ### Encoding and proof
 
-A `causal_complex` is a two-term complex over the nonnegative periods. The filtration at $s$ consists of sequences whose first $\max(s,0)$ periods vanish. Each of 1–8 nonempty `cells` lists three ranks `[pivot, remaining source, remaining target]` between 0 and 6. Sum these ranks to get $p,x,y$. Put all pivot coordinates first, then the remaining coordinates, preserving phase order within each group. Each of the 1–7 `bands` has $p+y$ rows and $p+x$ columns. Entry values are canonical decimal strings with at most 64 magnitude bits. Band $j$ takes input from $j$ periods earlier. Negative indices contribute zero. A period can contain arbitrary internal mixing. All its phases share one filtration level.
+A `causal_complex` is a two-term complex over the nonnegative periods. The filtration at $s$ consists of sequences whose first $\max(s,0)$ periods vanish. Each of 1–8 nonempty `cells` lists three ranks `[pivot, remaining source, remaining target]` between 0 and 42 subject to the aggregate bounds. Sum these ranks to get $p,x,y$. Put all pivot coordinates first, then the remaining coordinates, preserving phase order within each group. Each of the 1–7 `bands` has $p+y$ rows and $p+x$ columns. Entry values are canonical decimal strings with at most 64 magnitude bits. Band $j$ takes input from $j$ periods earlier. Negative indices contribute zero. A period can contain arbitrary internal mixing. All its phases share one filtration level.
 
-With an explicit pivot, $1\le p\le6$ and $0\le x,y\le6$. With every pivot count zero, the initial source and target widths must each be 1–7. The solver selects the first signed unit in row-major order in the constant band. On a direct sum it also checks that the same entry in every later band is zero. It swaps that row and column into the first positions at every lag. The `selected` field in the proof, conclusion and prefix gives the zero-based scalar pair `[row,column]`.
+With an explicit pivot, $1\le p\le42$ and $0\le x,y\le6$. Count all $b$ supplied bands, including trailing zeros. For the greatest coefficient magnitude bit length $h$, admission requires both
 
-If there is no eligible scalar, the solver tries square minors of sizes 2 through $\min(6,x,y)$ in increasing size, then lexicographic row order, then lexicographic column order. The first eligible block gives `selected={"rows":[...],"columns":[...]}`. Its listed coordinates move to the front of each band. The other coordinates retain their relative order. The checker recomputes the selection. A null selection means this search found no pivot and the objective remains open. To request a specific pivot, put it first in every band and supply its rank explicitly.
+$$p^4 b^2 \le 3\,211\,264,\qquad
+(p+1)(h+\operatorname{bitlength}((p+1)b))\le2048.$$
+
+For example, the identity with cells `[[42,0,0]]` fits in one band. Adding even one zero band exceeds the work limit. A rank of 43 is outside the domain. At seven bands rank 16 fits the work limit exactly and rank 17 exceeds it. With 42 pivot coordinates and one band, a 41-bit off-diagonal entry fits but a 42-bit entry exceeds the witness bound. The [CLI tests](../companions/solver/tests/test_ic_causal.py) build these examples and replay the admitted witnesses. Transport and request budgets still apply.
+
+With every pivot count zero, the initial source and target widths must each be 1–7. The solver selects the first signed unit in row-major order in the constant band. On a direct sum it also checks that the same entry in every later band is zero. It swaps that row and column into the first positions at every lag. The `selected` field in the proof, conclusion and prefix gives the zero-based scalar pair `[row,column]`.
+
+If there is no eligible scalar, the solver tries square minors of sizes 2 through $\min(7,x,y)$ in increasing size, then lexicographic row order, then lexicographic column order. The first eligible block gives `selected={"rows":[...],"columns":[...]}`. Its listed coordinates move to the front of each band. The other coordinates retain their relative order. The checker recomputes the selection. A null selection means this search found no pivot and the objective remains open. To request a specific pivot, put it first in every band and supply its rank explicitly.
 
 Write $D=\left(\begin{smallmatrix}A&B\\C&F\end{smallmatrix}\right)$, $d=\det A$, $H=\operatorname{adj}A$ and $N=dF-CHB$. On products and completions $d(0)=\pm1$ suffices for the inverse $H/d$. The direct sum additionally requires $d$ constant. The Schur operator is $N/d$. The correction in the source inclusion is $-A^{-1}B$, the correction in the target projection is $-CA^{-1}$ and the contracting homotopy uses $A^{-1}$ on the eliminated coordinates. The recurrences use only earlier coefficients, so every smaller prefix agrees with the corresponding restriction.
 
@@ -73,6 +80,14 @@ as a polynomial identity through degree $(p+1)r$. The correction has degree at m
 Suppose $S=z^k M$ and $\operatorname{coker} M$ contains a nonzero class. Put that class in each successive tail period and lift the partial sums through the lower output coordinates. The lifts give compatible prefixes in the original cohomology. A finite-support limit would map under $[P\quad I]$ to a finite-support limit in the projected cokernel, which is impossible. A finite head or a repeated kernel alone gives no such witness.
 
 The answer has `compression=false`, `pivot_obstruction="infinite_inverse"`, `obstruction="incomplete_target"` and `convergence=null`. All Smith, RE and W data under `projected_target` describe the quotient alone. No inverse or prefix contraction is available. If this projection cannot prove incompleteness, the failed pivot by itself leaves `strong` unknown. The `compression` objective still reports the failed pivot.
+
+### Direct sums in a convergence composition
+
+For a `contracted_convergence` question on a colimit with automatic coordinates, the solver can also try nonconstant scalar pivots with unit constant term. Exact column divisibility filters proposals. The reviewer repeats the row operation against the original matrix. This can certify the one-way obstruction above even when automatic compression finds no inverse.
+
+There is a second way to refute strong convergence. An invertible polynomial shear $U$ preserving the filtration can put the first column of $UD$ in the form $u(1-az)e$, with $u=\pm1$ and $a\ne0$. In the polynomial cokernel, $[e]=(az)^n[e]$ for every $n$. Thus the class belongs to every filtration step. A rational row $L$ with $L(UD)(1/a)=0$ and $Le=1$ proves that the class is nonzero. The filtration is not separated. This argument uses evaluation of polynomials and does not apply to arbitrary power series.
+
+The `nonseparated_target` result leaves `convergence` null. It gives no Smith invariants or contraction. [Lean](../companions/boardman/lean/CausalNonseparation.lean) checks the general induction and obstruction. The individual shear, evaluation and functional are checked computationally. The [regression family](../companions/solver/tests/test_nonseparation.py) includes the $a=0$ boundary where this argument is unavailable.
 
 ## Presented groups and towers
 

@@ -149,22 +149,72 @@ impl<'a> Search<'a> {
         }
         if self.req.kind == "contracted_convergence" {
             let key = digest(&json!({"subject":self.req.subject,"operation":"integral_source"}));
-            let saved = self.cache.get(&key).cloned();
-            if saved.is_none() {
-                self.reserve()?;
-            }
             let src = &self.req.subject["source"];
-            let mut cert = if let Some(value) = saved {
+            let mut saved = self.cache.get(&key).cloned();
+            if let Some(value) = &saved {
                 let from_checkpoint = self.restored.remove(&key);
                 if from_checkpoint {
-                    let replay = contracted::reduction(src, Some(&value), &mut self.replay)?;
-                    need(replay == value, "changed source prefix")?;
+                    let replay = contracted::reduction(src, Some(value), &mut self.replay)?;
+                    need(replay == *value, "changed source prefix")?;
                 }
                 self.trace
                     .push(json!({"event":if from_checkpoint{"restored"}else{"shared"},
                     "goal_sha256":key}));
+            }
+            // Try a verified one-way quotient before demanding an inverse.
+            // A second kind of source reduction uses a reversible polynomial
+            // shear to exhibit a class in every step, without cancellation.
+            let deep = a.strategy == "derived_source";
+            let eligible = saved.as_ref().is_none_or(|cert| {
+                cert["witness"].get("projection").is_none()
+                    && cert["witness"].get("nonseparation").is_none()
+                    && cert["conclusion"]["convergence"].is_null()
+            });
+            if eligible
+                && src["kind"] == "causal_complex"
+                && src["assembly"] == "direct_sum"
+                && (!deep || self.req.input["objective"]["formal"] != true)
+            {
+                for pick in crate::ic_causal::quotient_pivots(src, deep, &mut self.build)? {
+                    if pick.is_null() && saved.is_none() {
+                        // An explicit reduction already tests the quotient.
+                        // Preserve that evidence and its original shared debit.
+                        self.reserve()?;
+                        let first = contracted::reduction(src, None, &mut self.build)?;
+                        let obstruction = first["witness"].get("projection").is_some();
+                        self.cache.insert(key.clone(), first.clone());
+                        saved = Some(first);
+                        if obstruction {
+                            break;
+                        }
+                    }
+                    if self.req.attempts - self.attempts < a.slots.len()
+                        || self.build.remaining() < indexed::reserve(src) + 1
+                    {
+                        break;
+                    }
+                    self.reserve()?;
+                    self.build.charge(indexed::reserve(src))?;
+                    let found = if deep {
+                        crate::ic_causal::deep_class_at(src, &pick)?
+                    } else {
+                        crate::ic_causal::quotient_at(src, &pick)?
+                    };
+                    self.trace.push(
+                        json!({"event":if deep{"separation_trial"}else{"quotient_trial"},
+                        "selected":pick,"established":found.is_some(),"attempts":self.attempts}),
+                    );
+                    if let Some(cert) = found {
+                        self.cache.insert(key.clone(), cert.clone());
+                        saved = Some(cert);
+                        break;
+                    }
+                }
+            }
+            let mut cert = if let Some(value) = saved {
                 value
             } else {
+                self.reserve()?;
                 let value = contracted::reduction(src, None, &mut self.build)?;
                 self.cache.insert(key.clone(), value.clone());
                 value

@@ -53,7 +53,16 @@ pub(super) fn reduction(s: &V, prior: Option<&V>, m: &mut Meter) -> Res<V> {
         need(m.max_bits >= 4096, "budget")?;
         m.charge(indexed::reserve(s))?;
         if let Some(cert) = prior {
-            return crate::ic_causal::replay_choice(s, &cert["witness"]["selected"]);
+            let w = &cert["witness"];
+            if w.get("nonseparation").is_some() {
+                return crate::ic_causal::deep_class_at(s, &w["selected"])?
+                    .ok_or_else(|| "undetected cokernel class".into());
+            }
+            if w.get("projection").is_some() && !w["selected"].is_null() {
+                return crate::ic_causal::quotient_at(s, &w["selected"])?
+                    .ok_or_else(|| "inadmissible polynomial projection".into());
+            }
+            return crate::ic_causal::replay_choice(s, &w["selected"]);
         }
         ic::solve(s)
     }
@@ -72,7 +81,7 @@ pub(super) fn blocked(choice: &Choice, cert: &V) -> Option<String> {
     if projection && cert["witness"].get("projection").is_none() {
         return Some("polynomial_projection".to_owned());
     }
-    if !projection && c["compression"] != true {
+    if !projection && c["compression"] != true && cert["witness"].get("nonseparation").is_none() {
         return Some(
             c["pivot_obstruction"]
                 .as_str()
@@ -147,6 +156,28 @@ pub(super) fn derive(
         }
         facts.push(json!({"model":if inverse{"zero_inverse_limit"}else{"cycles_mod_boundaries"},"torsion":torsion,"degree":root["torsion_degree"]}));
         facts.push(json!({"criterion":if inverse{"acyclicity"}else{"exiting"},"low":w.first(),"high":w.last().map(|x|x+1)}));
+        facts.push(root);
+    } else if let Some(deep) = cert["witness"].get("nonseparation") {
+        need(
+            !projection
+                && req.subject["target"] == "colimit"
+                && s["assembly"] == "direct_sum"
+                && req.input["objective"]["formal"] != true,
+            "unsupported filtration readout",
+        )?;
+        let mut root = verdict(req, false);
+        root["reason"] = json!("nonseparated_target");
+        // The shear is a filtered isomorphism. It does not cancel the pivot.
+        facts.push(
+            json!({"assembly":"direct_sum","model":"polynomial_row_shear",
+          "connecting_degree":1,"pivot":cert["witness"]["selected"],"correction":deep["shear"]}),
+        );
+        facts.push(json!({"class":deep["class"],"model":"polynomial_cokernel",
+          "shift_factor":deep["shift_factor"],"unit":deep["pivot_unit"]}));
+        facts.push(
+            json!({"criterion":"nonseparation_v1","evaluation":deep["evaluation"],
+          "functional":deep["functional"],"support":"direct_sum"}),
+        );
         facts.push(root);
     } else {
         let c = &cert["conclusion"];

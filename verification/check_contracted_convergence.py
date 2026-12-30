@@ -96,6 +96,24 @@ def check(req,s,choice,proofs,load,digest,raw,structural=0):
         c=load("check_ic").check(source,cert,chosen=True)
         need(("projection" in cert["witness"])==projected,"wrong projection rule")
         inverse=s["target"]=="limit"
+        if "nonseparation" in cert["witness"]:
+            need(not projected and not inverse and not req["objective"].get("formal")
+                 and c["obstruction"]=="nonseparated_target", "unsupported nonseparation route")
+            w=cert["witness"]
+            t=w["nonseparation"]
+            # The change of rows is a filtered isomorphism in degree one.
+            # Its inverse subtracts the identical polynomial correction.
+            shear=dict(assembly="direct_sum",model="polynomial_row_shear",connecting_degree=1,
+                       pivot=w.get("selected"),correction=t["shear"])
+            target={"class":t["class"],"model":"polynomial_cokernel",
+                    "shift_factor":t["shift_factor"],"unit":t["pivot_unit"]}
+            detection=dict(criterion="nonseparation_v1",evaluation=t["evaluation"],
+                           functional=t["functional"],support="direct_sum")
+            root.update(status="obstructed",strong_convergence=False,reason="nonseparated_target",
+                        formal_scope="computational")
+            for key, expected in (("couples",shear),("target",target),("premises",detection),("root",root)):
+                need(raw(proofs[key])==raw(expected), "changed nonseparation premise "+key)
+            return root,False,context
         if projected:
             need(not inverse and not c["compression"] and c["obstruction"]=="incomplete_target","missing source obstruction")
             t=c["projected_target"]
