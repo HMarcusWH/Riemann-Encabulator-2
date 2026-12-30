@@ -314,7 +314,11 @@ def _completion(names):
 
 
 class Service:
-    def __init__(self, profile="full"):
+    def __init__(self, profile="full", *, queue=False):
+        if type(queue) is not bool:
+            raise ValueError("queue must be a boolean")
+        self.queue_capacity = 2 if queue else 0
+        self.waiting = 0
         self.slots = asyncio.Semaphore(PARALLEL_WORKERS)
         self.resource_probes = {}
         self.profile = profile
@@ -415,20 +419,32 @@ class Service:
             args = params.get("arguments", {})
             if not isinstance(args, dict):
                 return ToolFailure(Code.INVALID, "Expected an object for arguments").result(name)
-            if self.slots.locked():
-                return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name, args)
+            # Admission and the counter update share the event loop. There
+            # is no suspension between noticing a full queue and taking a
+            # place. Cancellation releases exactly the resource we own.
+            waiting = self.slots.locked()
+            if waiting:
+                if self.waiting >= self.queue_capacity:
+                    return ToolFailure(Code.BUSY, "Both workers are busy. Retry when a call completes.").result(name, args)
+                self.waiting += 1
             try:
-                async with self.slots:
-                    if name in {"engine_status", "case_adapters"}:
-                        result = await execute(name, args, profile=self.profile)
-                    else:
-                        result = await execute(name, args)
+                await self.slots.acquire()
+            finally:
+                if waiting:
+                    self.waiting -= 1
+            try:
+                if name in {"engine_status", "case_adapters"}:
+                    result = await execute(name, args, profile=self.profile)
+                else:
+                    result = await execute(name, args)
             except ToolFailure as exc:
                 return exc.result(name, args)
             except ValueError as exc:
                 return ToolFailure(Code.FAILED, str(exc)).result(name, args)
             except OSError:
                 return ToolFailure(Code.UNAVAILABLE, "Cannot launch the isolated computation").result(name, args)
+            finally:
+                self.slots.release()
             return {"isError": False, "structuredContent": result,
                     "content": [{"type": "text", "text": json.dumps(result, separators=(",", ":"))}]}
         raise RPCError(-32601, "Method not found", status=404)

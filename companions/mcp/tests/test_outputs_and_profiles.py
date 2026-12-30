@@ -54,23 +54,31 @@ class OutputSchemas(unittest.TestCase):
         for name, spec in self.specifications.items():
             Draft202012Validator.check_schema(spec["outputSchema"])
             self.assertEqual(spec["outputSchema"]["type"], "object", name)
-        self.assertEqual(set(outputs.SCHEMAS), {
-            "linear_exclude", "linear_program", "linear_support", "native_orbit", "linear_exactness",
-            "case_propose", "case_replay", "case_adapters", "verify_sparse_linear",
-            "convert_convention", "native_plan_recurrence", "native_plan_recurrence_batch",
-            "exact_arithmetic_batch", "linear_program_batch", "goal_plan", "goal_solve",
-            "composition_plan", "composition_solve", "linked_review", "shtuka"})
+        self.assertEqual(set(outputs.SCHEMAS), set(self.specifications))
+        self.assertEqual(len(outputs.SCHEMAS), 160)
 
     def test_examples_and_actual_success(self):
-        readiness = _availability("solver-composition")
-        for name in outputs.SCHEMAS:
-            if backend_for(name) != "base" and not readiness[backend_for(name)]:
-                with self.assertRaises(ToolFailure) as missing:
-                    run(name, example(name))
-                self.assertEqual(missing.exception.code, Code.UNAVAILABLE)
-                self.valid(name, missing.exception.result(name, example(name))["structuredContent"])
-            else:
-                self.valid(name, run(name, example(name)))
+        readiness = _availability("full") | _availability("solver-composition")
+        for name in sorted(outputs.SCHEMAS):
+            with self.subTest(tool=name):
+                arguments = example(name)
+                try:
+                    value = run(name, arguments)
+                except ToolFailure as failure:
+                    # Optional suite readiness is conservative. A particular
+                    # archive may run even if a different study needs Linux.
+                    self.assertFalse(readiness[backend_for(name)], (name, failure))
+                    self.assertEqual(failure.code, Code.UNAVAILABLE)
+                    self.valid(name, failure.result(name, arguments)["structuredContent"])
+                    continue
+                self.valid(name, value)
+                self.invalid(name, {})
+                for field in ("status", "scope", "verified", "checked", "evidence", "kernel_checked",
+                              "proofSha256", "certificate_sha256"):
+                    if field in value:
+                        self.invalid(name, dict(value, **{field: 3.125}))
+                self.assertTrue(any(not self.validators[name].is_valid(dict(value, **{field: 3.125}))
+                                    for field in value), f"No typed success fields for {name}")
         self.valid("linear_program", run("linear_program", dict(example("linear_program"), detail=True)))
         infeasible = {"objective": ["1"], "rhs": ["-1"], "constraints": {"rows": 1, "columns": 1, "entries": [[0, 0, "1"]]}}
         self.valid("linear_program", run("linear_program", infeasible))
@@ -154,11 +162,14 @@ class OutputSchemas(unittest.TestCase):
         self.valid("linear_support", out)
 
     def test_failures_and_a_missing_backend(self):
-        for code in (Code.UNAVAILABLE, Code.LIMIT, Code.REJECTED, Code.INVALID):
-            data = ToolFailure(code, "x").result("linear_program", {})["structuredContent"]
-            data = json.loads(json.dumps(data))
+        for code in Code:
             for name in outputs.SCHEMAS:
+                data = ToolFailure(code, "x").result(name, example(name))["structuredContent"]
+                data = json.loads(json.dumps(data))
                 self.valid(name, data)
+                self.invalid(name, dict(data, tool="wrong_tool"))
+                self.invalid(name, dict(data, mathematical_status="established"))
+                self.invalid(name, dict(data, recovery={}))
         data = json.loads(json.dumps(ToolFailure(Code.UNAVAILABLE, "x").result("linear_program", {})["structuredContent"]))
         data["code"] = "SOMETHING_ELSE"
         self.invalid("linear_program", data)

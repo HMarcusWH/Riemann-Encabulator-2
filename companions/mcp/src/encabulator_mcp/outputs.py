@@ -1,17 +1,15 @@
-"""Typed output schemas, shipped first for support, exclusion, LP and orbit results (issue #52, U7).
+"""Advertised success and failure contracts for every MCP tool.
 
-Tools outside SCHEMAS keep the unconstrained object schema. A typed schema is
-`{"type": "object", "anyOf": [success, failure]}`: the success shape names each
-status a tool can return, including partial successes such as an open exclusion
-or a failed proof admission beside an exact LP result, and the failure shape is
-the structured error that every transport returns with isError. Fields not named
-stay allowed, so an addition is not a breaking change; named fields are typed.
+Negative, conditional, stopped and open mathematical results are ordinary
+responses. Operational failures retain the exact tool name, recovery actions,
+and an undetermined mathematical status. A new tool must supply a contract.
 """
 from typing import get_args
 
 from .batches import MAX_BATCH
 from .case_proposals import Adapter
 from .failures import Code
+from .result_contracts import SCHEMAS as GENERAL
 from .recurrence_planner import BATCH_OUTPUT_SCHEMA, OUTPUT_SCHEMA as PLAN_RECURRENCE
 
 UNCONSTRAINED = {"type": "object", "additionalProperties": True}
@@ -45,7 +43,11 @@ FAILURE = {
         "tool": {"type": "string"}, "message": {"type": "string"},
         "code": {"enum": [code.value for code in Code]},
         "mathematical_status": {"const": "undetermined"},
-        "recovery": {"type": "object"}, "stage": {"type": "string"}, "blocked": {"type": "array"},
+        "recovery": {
+            "type": "object", "required": ["action", "instruction", "check", "automatic_retry", "requires", "example"],
+            "properties": {"action": {"type": "string"}, "instruction": {"type": "string"}, "check": {"type": "string"},
+                           "automatic_retry": {"const": False}, "requires": {"type": "string"},
+                           "example": {"type": "string"}, "offline_route": {"type": "string"}}}, "stage": {"type": "string"}, "blocked": {"type": "array"},
         "alternatives": {"type": "array", "items": {"type": "object", "required": ["guidance"],
                                                     "properties": {"guidance": {"type": "string"}}}},
     },
@@ -302,8 +304,15 @@ def _composition_outputs():
 SCHEMAS.update(_composition_outputs())
 
 
+SCHEMAS.update(GENERAL)
+
+
 def schema_for(name):
     """The output schema the catalogue advertises for a tool."""
-    if name not in SCHEMAS:
-        return UNCONSTRAINED
-    return {"type": "object", "anyOf": [SCHEMAS[name], FAILURE]}
+    failure = dict(FAILURE, properties={**FAILURE["properties"], "tool": {"const": name}},
+                   additionalProperties=False)
+    # Fixed records already exclude the failure discriminator.
+    success = SCHEMAS[name]
+    if name not in GENERAL or name == "engine_status":
+        success = {**success, "not": {"required": ["mathematical_status"]}}
+    return {"type": "object", "anyOf": [success, failure]}

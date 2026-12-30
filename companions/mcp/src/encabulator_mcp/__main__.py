@@ -159,6 +159,8 @@ def main():
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--transport", choices=("stdio", "http"), default="stdio",
                         help="stdio (default) or loopback Streamable HTTP at /mcp")
+    parser.add_argument("--queue", action="store_true",
+                        help="allow two waiting calls behind the two running workers before returning BUSY")
     parser.add_argument("--port", type=int, default=8765, help="HTTP port (default 8765)")
     parser.add_argument("--profile", choices=tuple(PROFILES), default="full",
                         help="advertise the stable full set (default) or an explicit profile")
@@ -193,11 +195,11 @@ def main():
         if secret is not None and (len(secret) < 32 or not secret.isascii() or
                                    not secret.isprintable() or " " in secret):
             parser.error("ENCABULATOR_MCP_TOKEN must have at least 32 visible non-space ASCII characters")
-        app = http_app(args.port, secret.encode("ascii") if secret else None, args.profile)
+        app = http_app(args.port, secret.encode("ascii") if secret else None, args.profile, queue=args.queue)
         uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False,
                     log_level="warning", access_log=False, limit_concurrency=24, ws="none")
     else:
-        asyncio.run(stdio(args.profile))
+        asyncio.run(stdio(args.profile, queue=args.queue))
 
 
 if __name__ == "__main__":

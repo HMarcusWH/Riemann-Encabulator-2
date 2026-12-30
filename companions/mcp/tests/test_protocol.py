@@ -221,6 +221,51 @@ class ProtocolTests(IsolatedAsyncioTestCase):
                 await worker.execute("rule90_intersection", {"times": [15, 23, 27]})
         self.assertEqual((await worker.execute("rule90_intersection", {"times": [15, 23, 27]}))["count"], 4)
 
+    async def test_optional_queue_cancellation_order_overflow_and_drain(self):
+        service = Service(queue=True)
+        started = asyncio.Queue()
+        release = [asyncio.Event() for _ in range(7)]
+
+        async def hold(_, args):
+            index = args["index"]
+            await started.put(index)
+            await release[index].wait()
+            return {"index": index}
+
+        def call(index):
+            params = {"name": "rule90_spectrum", "arguments": {"index": index}}
+            return asyncio.create_task(service.dispatch("tools/call", params))
+
+        with patch("encabulator_mcp.service.execute", hold):
+            first, second = call(0), call(1)
+            self.assertEqual([await started.get(), await started.get()], [0, 1])
+            third, fourth = call(2), call(3)
+            refused = await call(4)
+            self.assertEqual(refused["structuredContent"]["code"], "BUSY")
+            self.assertEqual(service.waiting, 2)
+            self.assertEqual(await service.dispatch("ping", {}), {})
+            third.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await third
+            self.assertEqual(service.waiting, 1)
+            fifth = call(5)
+            first.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await first
+            self.assertEqual(await asyncio.wait_for(started.get(), 2), 3)
+            release[1].set()
+            self.assertEqual(await asyncio.wait_for(started.get(), 2), 5)
+            release[3].set()
+            release[5].set()
+            for item in await asyncio.gather(second, fourth, fifth):
+                self.assertFalse(item["isError"])
+            self.assertEqual(service.waiting, 0)
+            async with service.slots, service.slots:
+                self.assertTrue(service.slots.locked())
+            self.assertFalse(service.slots.locked())
+        with self.assertRaises(ValueError):
+            Service(queue=1)
+
     async def test_parallel_limit_and_cancellation(self):
         service = Service()
         started = asyncio.Event()

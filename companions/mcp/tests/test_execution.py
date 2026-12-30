@@ -231,7 +231,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         probes = {name: {"value": name} for name in names}
         with patch.object(cli, "PROBES", probes), patch.object(cli, "catalogue", return_value=probes), \
                 patch.object(cli, "example", return_value={}), \
-                patch.object(cli, "runtime", return_value={"unavailable": {}}), \
+                patch.object(cli, "runtime", return_value={"unavailable": {}, "backends": {"native": True}}), \
                 patch.object(worker, "execute", execute), redirect_stdout(out):
             async with asyncio.timeout(5):
                 await cli.check(full=True)
@@ -263,7 +263,7 @@ class Execution(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(out.getvalue())["passed"], names)
 
     async def test_available_check_runs_only_ready_tools_in_the_profile(self):
-        report = {"profile": {"advertised": 3, "name": "formal"}, "ready": False,
+        report = {"profile": {"advertised": 3, "name": "formal"}, "ready": False, "backends": {"native": True},
                   "available_tools": ["engine_status", "verify_proof"],
                   "unavailable": {"plan_proof": "Node.js 22+"}}
         calls = []
