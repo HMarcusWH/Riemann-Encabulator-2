@@ -23,6 +23,7 @@ import alpha13_acceptance as audit
 
 
 def steps(binary, lean, full):
+    yield "components", VERIFY/"alpha13_compatibility.py", "--solver", binary
     yield "catalogue", VERIFY/"render_calculus.py", "--check"
     yield "review-controls", VERIFY/"test_alpha13_acceptance.py"
     if not full:

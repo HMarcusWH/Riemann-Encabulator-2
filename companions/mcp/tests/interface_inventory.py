@@ -126,6 +126,19 @@ def direct(loc):
     return loc.startswith("/properties/") and (loc.count("/")==2 or loc.count("/")==4 and "/anyOf/" in loc)
 
 schemas={t:r.specification(t) for t in sorted(r.TOOLS)}
+# Retain the actual tool schemas, executable and catalogue identities for this host.
+sys.path.insert(0,str(root/"verification"))
+from alpha13_compatibility import compatibility
+out["components"]=compatibility(root)
+require(out["components"]["current"]["mcp"]==__version__,"installed version drift")
+out["schema_sha256"]={side:sha(encode({key:spec[side] for key,spec in schemas.items()}))
+                      for side in ("inputSchema","outputSchema")}
+if a.native:
+    from encabulator_mcp.backends import native_identity
+    observed=native_identity()
+    require(observed["solver"]==out["components"]["expected"] and
+            observed["native"]==out["components"]["current"]["native"],"native identity")
+    out["native_sha256"]=sha(a.native.read_bytes())
 sites=[dict(tool=t,path=loc,value=value,role="direct_or_optional" if direct(loc) else "nested_or_repeated")
        for t,s in schemas.items() for loc,value in enums(s["inputSchema"])]
 if a.view=="enum":
