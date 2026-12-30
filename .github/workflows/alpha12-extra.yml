@@ -1,0 +1,80 @@
+name: Alpha.12 supplemental MCP checks
+on:
+  push:
+    branches: ['release-control/alpha12-qualify-9f10857a']
+    paths: ['.github/workflows/alpha12-extra.yml']
+permissions:
+  contents: read
+jobs:
+  bounded-replay:
+    name: Complete lift scan, interrupted scan and relative image windows
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RE2_BS_FULL: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '9f10857a158088fe0bf6ec92f1fdf58dbdb9749c'
+          persist-credentials: false
+      - name: Confirm exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = '9f10857a158088fe0bf6ec92f1fdf58dbdb9749c'
+          test "$(git rev-parse HEAD^{tree})" = '607fd89a741feb6d2c576e540e3da3b396fd8574'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Replay B8 and B9 offline with the standard library
+        run: |
+          python -IB verification/test_bs10_11_coverage.py -v
+          python -IB verification/test_bs10_11_pencils.py -v Scan Resume
+          python -IB verification/test_research_case.py -v BeilinsonSoule
+
+  installed:
+    name: Installed MCP / ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15-intel, python: '3.13'}
+    env:
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '9f10857a158088fe0bf6ec92f1fdf58dbdb9749c'
+          persist-credentials: false
+      - name: Confirm exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = '9f10857a158088fe0bf6ec92f1fdf58dbdb9749c'
+          test "$(git rev-parse HEAD^{tree})" = '607fd89a741feb6d2c576e540e3da3b396fd8574'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26'
+      - name: Build a source distribution and then its wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Exercise the base installation outside the checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install dist/*.whl
+          (cd "$RUNNER_TEMP" && encabulator-mcp --check)
+          python -m pip install 'mcp==2.4.0' 'httpx>=0.28,<1' 'httpx2>=2.18,<3' 'jsonschema>=4.23,<5'
+      - name: Install from source and run the guide using the generated client configuration
+        run: python -IB companions/mcp/tests/installed_client.py -v
+      - name: Test SDK clients, protocol requests, rejection paths and original math
+        env:
+          ENCABULATOR_STUDIES_ALL: ${{ runner.os == 'Linux' && '1' || '0' }}
+          MCP_REQUIRE_ALL_TOOLS: ${{ runner.os == 'Linux' && '1' || '0' }}
+        run: python -IB -m unittest discover -s companions/mcp/tests -v
