@@ -2,7 +2,7 @@
 
 [Replay the original 52 method guides](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#reproduce) · [Check all 48 original requests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/pr64/README.md#replay-the-48-proofs)
 
-The [alpha.12 candidate and MCP 0.10.0](ALPHA12.md) extend the bounded workflows from [issue #63](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/63). Use a matching checkout, wheel and native executable. Alpha.11 added [kernel projection](adr/kernel-projection.md) to the [four graded operations](../verification/scope_fragments/solver-bounded-core.json) introduced in alpha.10. The [solver](../companions/solver/README.md) builds separately with private Rust dependencies. The full MCP distribution includes the native solver executable. Installing the core Rust crate alone gives access to the bounded operations.
+The [alpha.12 and MCP 0.10.0](ALPHA12.md) extend the bounded workflows from [issue #63](https://github.com/HMarcusWH/Riemann-Encabulator-2/issues/63). Use a matching checkout, wheel and native executable. Alpha.11 added [kernel projection](adr/kernel-projection.md) to the [four graded operations](../verification/scope_fragments/solver-bounded-core.json) introduced in alpha.10. The [solver](../companions/solver/README.md) builds separately with private Rust dependencies. The full MCP distribution includes the native solver executable. Installing the core Rust crate alone gives access to the bounded operations.
 
 For inverse systems, unrolled couples and recurrence-based obstructions see the [Boardman specification](BOARDMAN.md). The executable presentations are finite descriptions of potentially infinite objects.
 

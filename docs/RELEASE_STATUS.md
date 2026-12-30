@@ -1,27 +1,43 @@
 # Riemann Encabulator 2.0 release status
 
-**Source candidate · Rust 2.0.0-alpha.12 and MCP 0.10.0.** Build from one commit. After publication, use the [alpha.12 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) for registry pins and tag commands. Follow the [candidate checks](ALPHA12_RELEASE_CHECKLIST.md). The [published release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) pairs Rust alpha.11 with MCP 0.9.0.
+**[Rust 2.0.0-alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12)** · [Install from crates.io](GETTING_STARTED.md#install-from-cratesio) · [Check a compressed tower](ALPHA12.md#check-a-compressed-tower) · [Upgrade](#moving-to-alpha12)
 
 ## Current source checkout
 
-[Install the alpha.12 candidate](ALPHA12.md) from a single checkout. The [integrated shtuka tools](INTEGRATED-48.md) bring MCP to 157 default tools and 160 distinct names across seven profiles. The [candidate measurements](../verification/measurements/alpha12/README.md) cover the installed worker, discovery and Rust kernels. The [archive audit](RUST_CRATE_PREPARATION.md) checks an exact commit. Publication requires the [remaining release checks](ALPHA12_RELEASE_CHECKLIST.md#publication-gates).
+Use the [tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.12) to reproduce the release. The [integrated shtuka tools](INTEGRATED-48.md) bring MCP to 157 default tools and 160 distinct names across seven profiles. The [benchmark records](../verification/measurements/alpha12/README.md) identify their own measured revision.
 
 ### Latest published release
 
-**[Rust 2.0.0-alpha.11 and MCP 0.9.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11)** · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/GETTING_STARTED.md#install-from-cratesio) · [Build the tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/END_TO_END.md#select-the-twelve-package-revision) · [Release evidence](#alpha11-release-evidence)
-
-The [walkthrough](ALPHA11.md) starts with one filtered complex and checks a conclusion about that source. The [coverage table](ALPHA11-COVERAGE.md) maps 24 subjects to 31 strategies. It shows which instances support a positive or negative Lean proof. MCP 0.9.0 has 156 default tools and 78 workflow guides. Select the eleven-tool `solver-composition` profile for planning, solving and linked review.
+[Alpha.12](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) includes twelve Rust packages, the MCP distributions and the solver SDK. Install the matching versions together. See [alpha.12 evidence](#alpha12-release-evidence) or the [previous release](#alpha11-release-evidence).
 
 ### Published downloads
 
 | Install | Download | Verify |
 | --- | --- | --- |
-| Rust libraries and commands | [Twelve crates](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/RELEASE_STATUS.md#rust-packages) | [Registry checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) |
-| Full MCP on Linux x86-64 | [Bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip) | [Installation and self-tests](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/companions/mcp/README.md#use-the-tested-linux-bundle) |
-| MCP Python package | [Installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-mcp-0.9.0.zip) · [Wheel](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0-py3-none-any.whl) · [Source](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/riemann_encabulator_mcp-0.9.0.tar.gz) | [Wheel instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/companions/mcp/README.md#install-the-wheel) |
-| Rust solver SDK | [Standalone client](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip) · [Checksum](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/solver-sdk.zip.sha256) | [Offline F2 example](ALPHA11.md#external-rust-client) |
+| Rust libraries and commands | [Twelve crates](#rust-packages) | [Registry checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4abcf7dccbb5934e561f913cc01a0852f4239437/release-control/published-downloads.json) |
+| Full MCP on Linux x86-64 | [Bundle](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/encabulator-full-linux-x86_64-0.10.0.zip) | [Installation and self-tests](../companions/mcp/README.md#use-the-tested-linux-bundle) |
+| MCP Python package | [Installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/encabulator-mcp-0.10.0.zip) · [Wheel](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/riemann_encabulator_mcp-0.10.0-py3-none-any.whl) · [Source](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/riemann_encabulator_mcp-0.10.0.tar.gz) | [Wheel instructions](../companions/mcp/README.md#install-the-wheel) |
+| Rust solver SDK | [Standalone client](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/solver-sdk.zip) · [Checksum](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/solver-sdk.zip.sha256) | [External Rust client](ALPHA12.md#external-rust-client) |
 
-Compare the downloads with [SHA256SUMS](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) and the [public download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/5b395afe94c6356f6fbfa1a6938a18b4670c3475/release-control/published-downloads.json) before installation. The SDK includes the solver as a local Rust dependency. The registry packages have their own [upgrade instructions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/v2.0.0-alpha.11/docs/RELEASE_STATUS.md#upgrading-a-rust-application).
+Compare the downloads with [SHA256SUMS](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/SHA256SUMS) and the [public download record](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4abcf7dccbb5934e561f913cc01a0852f4239437/release-control/published-downloads.json) before installation. The SDK includes the solver as a local Rust dependency. The registry packages have their own [upgrade instructions](#upgrading-a-rust-application).
+
+## Alpha.12 release evidence
+
+The [alpha.12 tag](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) points to [`9f10857a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c), tree `607fd89a741feb6d2c576e540e3da3b396fd8574`. The [release manifest](../verification/release-packages-alpha12.json) gives the package order.
+
+| Check | Evidence |
+| --- | --- |
+| Package staging | [Staging](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52642437061/attempts/1) matched twelve crate archives across Linux, Windows and Intel macOS. A separate [Linux build](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4abcf7dccbb5934e561f913cc01a0852f4239437/release-control/local-linux-audit.json) reproduced the archives byte for byte. |
+| Protected qualification | [Three-host qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52644061176/attempts/1) and [independent report replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52646112623/attempts/1) covered 207 bounded-core contracts, 5,276 reference cases, 269 controls and 65 recipes. |
+| Research integration | [Six lanes](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52643713141/attempts/1) checked 63 case records against the staged archives. |
+| Solver | [Construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52642437142/attempts/1) exercised the installed solver, proof checks and external Rust application. The SDK contains 343 hashed files and a manifest. |
+| MCP | [Installed packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52642436998/attempts/1) · [Intel macOS installation and Linux lift, resume and coverage tests](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52644255707/attempts/1) · [Distribution checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4abcf7dccbb5934e561f913cc01a0852f4239437/release-control/mcp-distribution.json) |
+| Analytical integration | [Three platforms](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52642437028/attempts/1) |
+| Publication | [Protected publisher](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52646914099/attempts/1) · [Public download checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52647451087/attempts/1) · [Machine-readable results](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/4abcf7dccbb5934e561f913cc01a0852f4239437/release-control/published-downloads.json) |
+
+The public checks fetched all twelve crates and seven release files without credentials. A fresh Rust consumer used the registry packages. The wheel rebuilt from the source distribution matched the published wheel's contents. All seven installed MCP profiles passed their examples. The external Rust application replayed F2 with Lean 4.37.1.
+
+This technical prerelease leaves independent E6 review pending. The [finite research operations](INTEGRATED-48.md#proof-boundary) carry their own evidence and limits.
 
 ## Alpha.11 release evidence
 
@@ -164,7 +180,7 @@ When upgrading the verifier or WASI launcher, compare the new source identities 
 
 ## Rust packages
 
-The [candidate manifest](../verification/release-packages-alpha12.json) retains all [twelve alpha.11 names and imports](../verification/release-packages-alpha11.json). Registry links below apply after publication.
+The [alpha.12 manifest](../verification/release-packages-alpha12.json) retains all [twelve alpha.11 names and imports](../verification/release-packages-alpha11.json).
 
 | Cargo package | Purpose | Rust library | Registry |
 | --- | --- | --- | --- |

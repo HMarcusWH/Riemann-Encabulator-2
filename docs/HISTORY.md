@@ -2,9 +2,9 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
-## From alpha.11 to the alpha.12 candidate
+## From alpha.11 to alpha.12
 
-The [candidate](ALPHA12.md) pairs twelve Rust packages with MCP 0.10.0. The [new measurements](../verification/measurements/alpha12/README.md) compare independent calls, batches and shared windows. See [release status](RELEASE_STATUS.md) for publication and earlier versions.
+The [release](ALPHA12.md) pairs twelve Rust packages with MCP 0.10.0. The [new measurements](../verification/measurements/alpha12/README.md) compare independent calls, batches and shared windows. See [release status](RELEASE_STATUS.md) for publication and earlier versions.
 
 ## From alpha.10 to alpha.11
 
@@ -24,6 +24,7 @@ The [sixth-route study](sixth-route-investigation.md) and [Beilinson–Soulé in
 
 | Release | Rust packages | What changed | Reproduce |
 | --- | ---: | --- | --- |
+| [alpha.12](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) | 12 | MCP 0.10.0 adds 50 finite shtuka operations, condition discovery, Boardman checks and Schur compression. | [Run a compressed tower](ALPHA12.md#check-a-compressed-tower) · [Publication](RELEASE_STATUS.md#alpha12-release-evidence) |
 | [alpha.11](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) | 12 | MCP 0.9.0 adds source-bound convergence proofs, automatic pivot retries and linked review. | [Replay the panels](../verification/measurements/alpha11/README.md) · [Publication](RELEASE_STATUS.md#alpha11-release-evidence) |
 | [alpha.10](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) | 12 | Added four bounded-core contracts. MCP 0.8.0 supports 39 solver goals, 52 methods and an opt-in composition profile. | [Replay the workflows](../verification/measurements/workflows/README.md) · [Publication](RELEASE_STATUS.md#alpha10-release-evidence) |
 | [alpha.9](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.9) | 12 | Added divided powers, checked sparse reductions and `negativeGramCoordinate`. MCP 0.7.0 adds three batch tools. | [Replay the benchmarks](../verification/measurements/alpha9/README.md) · [Publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52132798950/attempts/1) |

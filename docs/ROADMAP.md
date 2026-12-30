@@ -1,10 +1,10 @@
 # Roadmap
 
-The [alpha.12 candidate](ALPHA12.md) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.12 release](ALPHA12.md) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
-The [alpha.12 build](INTEGRATED-48.md) adds finite operations and independent replay to MCP. The bounded core retains the 207 contracts from alpha.11. The alpha.11 selection added [kernel projection](adr/kernel-projection.md). Alpha.10 added [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 54 methods for 41 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.11 procedure](ALPHA11_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+The [alpha.12 build](INTEGRATED-48.md) adds finite operations and independent replay to MCP. The bounded core retains the 207 contracts from alpha.11. The alpha.11 selection added [kernel projection](adr/kernel-projection.md). Alpha.10 added [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 54 methods for 41 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.12 procedure](ALPHA12_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Available in the checkout
 

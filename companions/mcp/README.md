@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 over MCP
 
-**MCP 0.10.0 and Rust 2.0.0-alpha.12 · source candidate.** [Select one revision](../../docs/ALPHA12.md#select-the-source) for the [full installation](#install-from-source) or [build a wheel](#install-the-wheel).
+**[MCP 0.10.0 and Rust 2.0.0-alpha.12](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12)** · [Linux bundle](#use-the-tested-linux-bundle) · [Python installer](#install-the-wheel) · [Build from source](#install-from-source) · [Checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/SHA256SUMS)
 
 [Check a compressed tower](#finite-absolute-shtukas) · [Compare batch timings](../../verification/measurements/alpha12/README.md) · [Release checks](../../docs/ALPHA12_RELEASE_CHECKLIST.md)
 
@@ -12,8 +12,8 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 | What you need | Start here | Check |
 | --- | --- | --- |
-| Construct and replay proofs on Linux x86-64 or WSL2 | [Source installer](#install-from-source) | All 157 default tool examples must pass `--check-full`. |
-| Review saved evidence on Windows, macOS or Linux | [Python base](#base-installation-on-windows-macos-or-linux) | 60 tools run with Python alone. Ask `engine_status` which backends are available. |
+| Construct and replay proofs on Linux x86-64 or WSL2 | [Linux bundle](#use-the-tested-linux-bundle) · [Source installer](#install-from-source) | All 157 default tool examples must pass `--check-full`. |
+| Review saved evidence on Windows, macOS or Linux | [Python installer ZIP](#install-the-wheel) · [Python base](#base-installation-on-windows-macos-or-linux) | 60 tools run with Python alone. Ask `engine_status` which backends are available. |
 | Solve a single goal or join several premises | [Solver workflow](#solver-workflow-in-this-checkout) | The `solver` profile has nine tools. Choose `solver-composition` to add `composition_plan`, `composition_solve` and `linked_review` in this checkout. |
 
 [Connect a client](#connect-a-client) · [First calculation](#try-a-mathematical-workflow) · [Workflow guide](#get-guidance-inside-a-client) · [Tool reference](#tool-reference) · [Troubleshooting](#troubleshooting)
@@ -22,19 +22,19 @@ Use an AI client to ask a mathematical question, try a method and check the retu
 
 Use **Linux x86-64** or a Linux environment such as **WSL2** on Windows. The full CI target is Ubuntu x86-64 with Python 3.12. Use Python 3.11–3.13 with pip and venv, a C linker (`cc`), standard Linux utilities and internet access. Allow 4 GB of free space for Lean plus space for the build, inputs and Python packages. Work in a directory you can keep. The full setup creates `.mcp-local` in the current directory.
 
-For MCP 0.10.0, use the [candidate checkout](../../docs/ALPHA12.md#select-the-source). From the repository root, run the installer. It builds the worker and server from the same source.
+For MCP 0.10.0, use the [release checkout](../../docs/ALPHA12.md#select-the-source). From the repository root, run the installer. It builds the worker and server from the same source.
 
 ```sh
 python3 -I companions/mcp/install.py --full
 ```
 
 <details>
-<summary>Install the measured candidate from GitHub without a checkout</summary>
+<summary>Install the release from GitHub without a checkout</summary>
 
-This [uv](https://docs.astral.sh/uv/getting-started/installation/) example pins the installer and source to the [benchmark revision](../../verification/measurements/alpha12/README.md). To select another reviewed commit, replace both hashes together.
+This [uv](https://docs.astral.sh/uv/getting-started/installation/) example pins the installer and source to the same [release commit](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c).
 
 ```sh
-uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/5fc2ce38db75a8184d9e331f81d5bdeb5347db7c/companions/mcp/install.py --full --from-main --revision 5fc2ce38db75a8184d9e331f81d5bdeb5347db7c
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/HMarcusWH/Riemann-Encabulator-2/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/companions/mcp/install.py --full --from-main --revision 9f10857a158088fe0bf6ec92f1fdf58dbdb9749c
 ```
 
 </details>
@@ -52,13 +52,13 @@ The installer copies the engine and research inputs, provisions Python packages,
 
 <a id="use-the-tested-linux-bundle"></a>
 
-### Reproduce the published alpha.11 Linux bundle
+### Use the tested Linux bundle
 
-This older MCP 0.9.0 archive has 156 default tools. For `shtuka` use [alpha.12 source](#install-from-source) or an independently verified `encabulator-full-linux-x86_64-0.10.0.zip` from the same commit as the wheel.
+The MCP 0.10.0 bundle includes all 157 default tools, including `shtuka`. Use the separate [alpha.11 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) to reproduce an older 0.9.0 installation.
 
-Download [`encabulator-full-linux-x86_64-0.9.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/encabulator-full-linux-x86_64-0.9.0.zip). Compare its SHA-256 with the [alpha.11 release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.11/SHA256SUMS) before extracting it.
+Download [`encabulator-full-linux-x86_64-0.10.0.zip`](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/encabulator-full-linux-x86_64-0.10.0.zip). Compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/SHA256SUMS) before extracting it.
 
-On a compatible x86-64 Linux system, open the extracted directory containing `bundle.json`. Check its revision against [`33286cb3`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/33286cb36dc2f90e27dacb76e0f907ab80747d94) and verify the files against the hashes listed in `bundle.json`. Keep `source.zip` compressed. Run the following command.
+On a compatible x86-64 Linux system, open the extracted directory containing `bundle.json`. Check its revision against [`9f10857a`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c) and verify the files against the hashes listed in `bundle.json`. Keep `source.zip` compressed. Run the following command.
 
 ```sh
 python3 -I install.py --bundle .
@@ -70,7 +70,7 @@ To reproduce the 154-tool alpha.9 environment, download the [MCP 0.7.0 Linux x86
 
 ### Base installation on Windows, macOS or Linux
 
-In a [candidate checkout](../../docs/ALPHA12.md#select-the-source), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 60 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
+In a [release checkout](../../docs/ALPHA12.md#select-the-source), use Python 3.11+ with pip and venv. For PowerShell run `py -3.12 -I companions/mcp/install.py`. For macOS or Linux run `python3 -I companions/mcp/install.py`. The base installer provides 60 tools with Python alone and checks four calculations. All tool schemas remain discoverable. **Call `engine_status` to see which tools can run**. Use the full path above for native research and fresh Lean verification. The alpha.8 tag predates the planner and convention converter. The alpha.7 tag has MCP 0.5.0 with 134 tools.
 
 ## Connect a client
 
@@ -150,7 +150,7 @@ On a tool error inspect `recovery`. A suggested alternative still needs the appl
 
 ## Finite absolute shtukas
 
-Build the Python wheel and native executable from this checkout. The published 0.9.0 bundle predates this tool. The `full`, `solver` and `solver-composition` profiles all expose `shtuka`. Python alone supports catalogue, planning, finite checks and evaluation of supported finite page evidence. A composed bundle goes through review, including the pinned compiler for formal checks. Look up `actions.solve` for the availability of the matching Rust producer.
+Use the [Linux bundle](#use-the-tested-linux-bundle) or build the Python wheel and native executable from the same alpha.12 checkout. The `full`, `solver` and `solver-composition` profiles all expose `shtuka`. Python alone supports catalogue, planning, finite checks and evaluation of supported finite page evidence. A composed bundle goes through review, including the pinned compiler for formal checks. Look up `actions.solve` for the availability of the matching Rust producer.
 
 1. Call `shtuka` with `{"action":"catalogue"}` for all 50 operations, or call `engine_status` with `{"guide":"shtuka:compressed_tower"}` for a runnable example.
 2. Keep the returned `arguments`. Pass them to `shtuka` and read `evidence.result`. The example cancels one integral pair. The original rational block has differentials on pages 0 and 3. The reduced block has one on page 3. Both stabilize at page 4 and the original integral image test fails.
@@ -394,15 +394,15 @@ uvx --python 3.12 --from . encabulator-mcp --check
 uvx --python 3.12 --from . encabulator-mcp --example rule90_intersection
 ```
 
-The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the measured alpha.12 candidate commit.
+The example finds `[-11,-9,9,11]` and an overlap of `1/4` relative to the first row. The [project configuration](../../.mcp.json) uses uvx from the checkout root. Approve it only for a trusted checkout. If you already registered the private environment, keep just one entry. For a direct Git trial with uv and Git, the command below pins the alpha.12 release commit.
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@5fc2ce38db75a8184d9e331f81d5bdeb5347db7c encabulator-mcp --check
+uvx --python 3.12 --from git+https://github.com/HMarcusWH/Riemann-Encabulator-2.git@9f10857a158088fe0bf6ec92f1fdf58dbdb9749c encabulator-mcp --check
 ```
 
 ### Install the wheel
 
-The current checkout builds MCP 0.10.0. Build the wheel with `python -m build` at the repository root and use its matching installer. The corresponding development bundle name is `encabulator-full-linux-x86_64-0.10.0.zip`. It is not a published release. The [alpha.11 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.11) contain the older MCP 0.9.0.
+Download the [Python installer ZIP](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/encabulator-mcp-0.10.0.zip) and compare its SHA-256 with the [release checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.12/SHA256SUMS). Extract it into a new directory. Inside that directory compare the installer, wheel and source archive with the enclosed `SHA256SUMS`. Run the commands for your platform. You can also build a wheel with `python -m build` at the release checkout root.
 
 ```powershell
 Get-FileHash .\install.py -Algorithm SHA256
