@@ -239,9 +239,9 @@ fn direct(lo: usize, x: usize, cap: usize, mu: &[i32], m: &mut Meter) -> Res<(Q,
     for n in lo..x {
         let mut v = pt(int(0));
         if n > lo {
-            for d in 1..=cap.min(n) {
-                if mu[d] != 0 && n % d == 0 {
-                    v = add(v, scale(ln(&int(n / d))?, int(mu[d])));
+            for (d, &weight) in mu.iter().enumerate().take(cap.min(n) + 1).skip(1) {
+                if weight != 0 && n % d == 0 {
+                    v = add(v, scale(ln(&int(n / d))?, int(weight)));
                     terms += 1
                 }
             }

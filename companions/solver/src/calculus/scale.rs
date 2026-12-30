@@ -10,7 +10,7 @@ fn series(a: &Z, b: &Z, p: usize) -> Z {
     let mut total = Z::zero();
     for i in 0..(p / 3 + 2) {
         total += &power / (2 * i + 1);
-        power = power * &square >> p;
+        power = (power * &square) >> p;
     }
     total << 1
 }

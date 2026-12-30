@@ -82,12 +82,50 @@ def server(native):
             p.wait(timeout=15)
 
 
+def alternative(objective):
+    """Ask for a different ordinary value, keeping the registered comparison."""
+    from fractions import Fraction
+    def changed(v):
+        if type(v) is bool:
+            return not v
+        if type(v) is int:
+            return v+1
+        if isinstance(v,str):
+            if v in ("colimit","limit"):
+                return "limit" if v=="colimit" else "colimit"
+            return str(Fraction(v)+1)
+        if isinstance(v,list) and v:
+            return [changed(v[0]),*v[1:]]
+        if isinstance(v,dict):
+            return alternative(v)
+        raise ValueError("no other value")
+    result = deepcopy(objective)
+    if "member" in result:
+        result["member"] = not result["member"]
+        return result
+    if "missing" in result and result.get("status") == "inconclusive":
+        result["missing"] = []
+        return result
+    if "full" in result and "positive" in result:
+        result["full"] = [changed(x) for x in result["full"]]
+        return result
+    for key,value in result.items():
+        if key in ("type","assessment","decided","obligations"):
+            continue
+        try:
+            result[key] = changed(value)
+            return result
+        except ValueError:
+            pass
+    raise AssertionError(objective)
+
+
 def run():
     catalogue = read(BASE/"data/catalogue.json")
     want = read(BASE/"data/expected.json")
     assert command(CLI,"catalogue") == catalogue
     assert {row["id"] for row in catalogue["routes"]} == set(want)
-    assert len(want)==54
+    assert len(want)==70
     revision = sp.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     sys.path.insert(0, str(BASE / 'tests'))
     import solver_coverage
@@ -100,7 +138,7 @@ def run():
         assert "goal_solve" in report["unavailable"] and "case_replay" in report["available_tools"]
         producer_manifest = full.call("case_adapters",{})
         reviewer_manifest = reviewer.call("case_adapters",{})
-        assert reviewer_manifest["count"] == 84
+        assert reviewer_manifest["count"] == 100
         reviewer.call("goal_solve",read(BASE/"examples/request.json"),error=True)
         for file in sorted((BASE/"fixtures/examples").glob("*.json")):
             fixture=read(file)
@@ -148,20 +186,25 @@ def run():
             replay=reviewer.call("case_replay",inputs)
             replay_time=perf_counter()-start
             assert replay["objectives"]["complete"],(name,str(replay)[:400])
-            moved_checked = False
-            if name in ("q_sparse","joint_terminal_flags","supplier_audit","squarefree_sum",
-                        "field_classes","bounded_barratt_eccles","boardman_whole","filtered_lifts","convergence_boardman","tower_lim1",
-                        "flag_joint","filtered_page_ranks"):
-                target=tmp/(name+".portable")
-                command(PY,"-IB",CASE,"handoff","--request",case/"replay.json","--expect",expect,
-                        "--out",target,"--source-revision",revision)
-                moved=tmp/(name+".moved")
-                target.rename(moved)
-                command(PY,"-IB",CASE,"check","--case",moved,"--expect",expect,"--require-objectives")
-                bad=deepcopy(inputs)
-                bad["nodes"][0]["objective"]["conclusion"]["unrestricted"]=True
-                assert not reviewer.call("case_replay",bad)["objectives"]["complete"]
-                moved_checked = True
+            node, = inputs["nodes"]
+            assert replay["objectives"]["met"] == [node["id"]], name
+            target=tmp/(name+".portable")
+            command(PY,"-IB",CASE,"handoff","--request",case/"replay.json","--expect",expect,
+                    "--out",target,"--source-revision",revision)
+            moved=tmp/(name+".moved")
+            target.rename(moved)
+            command(PY,"-IB",CASE,"check","--case",moved,"--expect",expect,"--require-objectives")
+            bad=deepcopy(inputs)
+            changed = alternative(node["objective"]["conclusion"])
+            bad["nodes"][0]["objective"]["conclusion"]=changed
+            denied = reviewer.call("case_replay",bad)["objectives"]
+            assert not denied["complete"] and denied["unmet"] == [node["id"]], (name,denied)
+            negative = dict(request, objective=dict(obj,conclusion=changed))
+            path.write_bytes(raw(negative))
+            unmet = command(CLI,"solve","--request",path)
+            assert unmet["status"]=="checked" and unmet["objective_met"] is False, name
+            assert raw(unmet["evidence"]) == raw(answer["evidence"]), name
+            moved_checked = True
             observed[name] = solver_coverage.observe(entry, goal, answer, moved_checked)
             times.append(dict(route=name,cli_ms=round(native*1000,2),solve_ms=round(elapsed*1000,2),
                          replay_ms=round(replay_time*1000,2),answer_bytes=len(raw(answer)),replay_bytes=len(raw(inputs))))

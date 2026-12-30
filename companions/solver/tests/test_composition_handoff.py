@@ -94,7 +94,9 @@ def roundtrip(tmp, solver, lean):
     assert index == review.contracts()
     routes = index["routes"]
     assert {review.identity(row) for row in routes} == {review.identity(r) for r in v.REGISTRY["rules"]}
-    assert len(routes) == 31
+    assert len(routes) == 49
+    assert len({r["kind"] for r in routes}) == 42
+    assert len({r["rule"] for r in routes}) == 46
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     exported = set()
     for i, contract in enumerate(routes):
