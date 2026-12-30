@@ -190,11 +190,9 @@ def check_source(q,source,verbose=False):
     return d,p,dict(prime_seconds=prime_time,other_source_seconds=time.monotonic()-start-prime_time)
 
 
-def check_product(q,result,d,p):
+def product_rows(q,result,d,p):
     n = len(d)
     v = q["vector"]
-    require(all(type(result[name]) is list and len(result[name]) == n
-                for name in ("value","kernel_error","coefficient_error")), "action dimension")
     dc,dr = zip(*d,strict=True)
     pc,pr = zip(*p,strict=True)
     bits = max(abs(x).bit_length() for row in (dc,pc,v) for x in row)
@@ -209,27 +207,40 @@ def check_product(q,result,d,p):
     norm = sum(map(abs,v))
     total = sum(map(abs,weighted))
     uncertain = sum(abs(x)*r for r,x in zip(pr,v,strict=True))
-    for i,(a,b,x) in enumerate(zip(dc,pc,v,strict=True)):
-        center = a*x*KERNEL+b*int(left[n-1+i])-int(right[n-1+i])
-        convolution = abs(b)*norm+total
-        coefficient = (dr[i]-2*pr[i])*abs(x)+pr[i]*norm+uncertain
-        require(fraction(result["kernel_error"][i])*UNIT*KERNEL == convolution
-                and fraction(result["coefficient_error"][i])*UNIT == coefficient,("error ledger",i))
-        radius = KERNEL*coefficient+convolution
-        expected = [str(fraction_of(t,UNIT*KERNEL)) for t in (center-radius,center+radius)]
-        require(result["value"][i] == expected,("coordinate",i))
+    def rows():
+        for i,(a,b,x) in enumerate(zip(dc,pc,v,strict=True)):
+            center = a*x*KERNEL+b*int(left[n-1+i])-int(right[n-1+i])
+            convolution = abs(b)*norm+total
+            coefficient = (dr[i]-2*pr[i])*abs(x)+pr[i]*norm+uncertain
+            radius = KERNEL*coefficient+convolution
+            endpoints = [str(fraction_of(t,UNIT*KERNEL)) for t in (center-radius,center+radius)]
+            yield [endpoints, str(fraction_of(coefficient,UNIT)), str(fraction_of(convolution,UNIT*KERNEL))]
+    return cost, rows()
+
+
+def check_product(q,result,d,p):
+    names = ("value","coefficient_error","kernel_error")
+    require(all(type(result[name]) is list and len(result[name]) == len(d) for name in names), "action dimension")
+    cost, expected = product_rows(q,result,d,p)
+    for i,row in enumerate(expected):
+        require([result[key][i] for key in names] == row, ("coordinate or error ledger",i))
     return cost
 
 
-def verify(q,result,verbose=False):
+def check_header(q,result,blocked=False):
     validate(q)
     ctx.prec = 288
-    fields(result,"format request_sha256 source operator_sha256 assessment positivity value coefficient_error "
-                  "kernel_error kernel_bits compression_error truncation_error work")
+    header = ("format request_sha256 source operator_sha256 assessment positivity "
+              "kernel_bits compression_error truncation_error work")
+    fields(result,header if blocked else header+" value coefficient_error kernel_error")
     require(result["format"]=="encabulator/weil-action-proof-v1" and result["request_sha256"] == digest(q)
             and result["operator_sha256"] == digest(result["source"]) and result["assessment"] == "enclosed"
             and result["kernel_bits"] == 128 and result["compression_error"] == result["truncation_error"] == "0"
             and result["positivity"] == "unresolved", "unauthorized claim")
+
+
+def verify(q,result,verbose=False):
+    check_header(q,result)
     d,p,stats = check_source(q,result["source"],verbose)
     start = time.monotonic()
     cost = check_product(q,result,d,p)
