@@ -14,6 +14,25 @@ from replay_profile_packages import ROOT, check_consumer_pins, release_members, 
 
 
 class ReleaseDryRun(unittest.TestCase):
+    def test_unpacked_readme_program_inventory(self):
+        from replay_profile_packages import FAMILY, VERIFIER, readme_programs
+        _, members = release_members()
+        for manifest, name, _ in members:
+            if manifest.parent == ROOT or manifest == VERIFIER:
+                continue
+            with self.subTest(package=name):
+                doc = manifest.with_name("README.md").read_text(encoding="utf-8")
+                programs = readme_programs(name, doc)
+                if name == FAMILY + "-validated-real":
+                    self.assertIn("scale::review_window", programs[1])
+                    with self.assertRaises(ValueError):
+                        readme_programs(name, doc.replace(programs[1], programs[0]))
+                for program in programs:
+                    with self.assertRaises(ValueError):
+                        readme_programs(name, doc.replace(program, ""))
+                with self.assertRaises(ValueError):
+                    readme_programs(name, doc + doc)
+
     def test_candidate_consumers_and_production_records_use_release_version(self):
         with TemporaryDirectory() as work:
             root = Path(work)
