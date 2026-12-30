@@ -81,6 +81,23 @@ jobs:
           t=companions/solver/tests
           cli="$ENCABULATOR_SOLVER"
           python -IB "$t/calculus_campaign.py" "$cli" --full --lean "$ENCABULATOR_LEAN" --out "$d/offline"
+      - name: Recompute both finite action objectives and the ordered block review
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/calculus"
+          t=companions/solver/tests
+          m=verification/measurements/alpha13
+          python -IB -m venv "$RUNNER_TEMP/operator"
+          op="$RUNNER_TEMP/operator/bin/python"
+          "$op" -IB -m pip install --only-binary=:all: python-flint==0.9.0 psutil==7.2.2
+          cargo +1.100.1 build --locked --release --example weil_kernel --example secant_benchmark \
+            --manifest-path profiles/arbitrary-precision/Cargo.toml
+          bin="$CARGO_TARGET_DIR/release/examples"
+          "$op" -IB "$t/weil_controls.py" "$bin/weil_kernel" --extended
+          "$op" -IB "$t/weil_blocks.py" "$bin/weil_kernel"
+          "$op" -IB "$m/structured.py" "$bin/secant_benchmark" --out "$d/structured"
+          "$op" -IB "$m/window.py" --kernel "$bin/weil_kernel" --solver "$ENCABULATOR_SOLVER" --out "$d/window"
       - name: Exercise installed workers and review without native construction
         shell: bash
         run: |

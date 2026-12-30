@@ -82,6 +82,25 @@ python -IB "$t/weil_controls.py" "$bin/weil_kernel" --extended
 
 Both reviews must validate their inputs. Only the finite objective is met. **Strict positivity on both complete physical slices remains open.** A verified action on one vector cannot certify the minimum over either full slice. The direct-source proof covers 9,195 prime-power events including the endpoint at 94,249, 68,846 parameters and 34,423 outputs. The arithmetic check covers 1,787,533 cells. Passing `--loose` to both window construction and review retains the earlier weaker S5 control.
 
+### Ordered offline blocks
+
+For a single monitored run, including both objectives and a fresh block export, use the [campaign](window.py). Its `--smoke` option covers 515 coordinates in three blocks, skipping the large objectives.
+
+~~~sh
+python -IB "$t/weil_blocks.py" "$bin/weil_kernel"
+python -IB "$m/window.py" --solver "$ENCABULATOR_SOLVER" --kernel "$bin/weil_kernel" --out "$d/combined"
+~~~
+
+To move the evidence without the constructor, copy `question.json` and the entire `blocks` subdirectory from the campaign. The only required source files in the new environment are [the block reviewer](../../check_weil_blocks.py), [the arithmetic reviewer](../../check_weil_action.py) and [the contract](../../weil_contract.py), together with python-flint 0.9.0.
+
+~~~sh
+python -IB verification/check_weil_blocks.py "$d/combined/question.json" "$d/combined/blocks" --max-work 250000000
+~~~
+
+The `encabulator/weil-blocks-v1` format assigns coordinate `i` to half-open block `[256j, min(256j+256, n))` for `j = floor(i/256)`. The 34,423-coordinate action uses 135 files of rows. A separate header holds the source. The manifest contains hashes in order and no paths. The reviewer regenerates events, source coefficients and the polynomial products, checks a block at a time and reconstructs the exact expanded proof hash using temporary column files. It retains the operator and products in memory. Blocking bounds the output buffer.
+
+The initial charge is the original source work, one unit per 64 header bytes rounded up and 1,024 units for the manifest. Each block charges its share of the original action, one unit per 64 encoded row bytes rounded up and 64 units for its envelope. The header, blocks and manifest together have an 80,000,000-byte cap. A state records the next index, cumulative work, total radius and largest radius on the `2^−244` grid. The checker recomputes these quantities at every boundary. Losing or substituting a part, changing either seam, reordering rows, changing an error or lowering the limit by one unit invalidates the package.
+
 ## Installed panels
 
 ~~~sh
