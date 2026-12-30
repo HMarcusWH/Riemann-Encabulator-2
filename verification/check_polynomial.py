@@ -542,18 +542,32 @@ def _point_of(ring, i, values):
     return dict(zip(others, values))
 
 
+def _specializations(ring, certificate):
+    """Read the point for each variable without silently overwriting one."""
+    require(isinstance(certificate, list), "invalid specialization list", "invalid")
+    entries = {}
+    for entry in certificate:
+        require(isinstance(entry, dict) and isinstance(entry.get("variable"), str)
+                and entry["variable"] in ring.variables and entry["variable"] not in entries,
+                "invalid or repeated specialization variable", "invalid")
+        v = entry["variable"]
+        point = entry.get("point")
+        require(isinstance(point, dict) and set(point) == set(ring.variables) - {v}
+                and all(type(x) is int for x in point.values()), "invalid specialization point", "invalid")
+        entries[v] = point
+    return entries
+
+
 def check_coprime(ring, a, b, certificate):
     """a and b have no common nonconstant factor over Q."""
     require(bool(a) and bool(b), "coprimality of a zero polynomial")
-    entries = {entry["variable"]: entry["point"] for entry in certificate}
+    entries = _specializations(ring, certificate)
     for i, v in enumerate(ring.variables):
         da, db = ring.degree(a, i), ring.degree(b, i)
         if da <= 0 or db <= 0:
             continue
         require(v in entries, f"no specialization certificate for variable {v}")
         point = entries[v]
-        require(isinstance(point, dict) and set(point) == set(ring.variables) - {v}
-                and all(type(x) is int for x in point.values()), "invalid specialization point", "invalid")
         sa, sb = _specialize(ring, a, i, point), _specialize(ring, b, i, point)
         require(ring.degree(sa, i) == da and ring.degree(sb, i) == db,
                 "the specialization lowers a leading coefficient")
@@ -609,15 +623,13 @@ def check_squarefree(ring, a, certificate):
 
     A repeated factor h involves some x with deg_x h >= 1, so deg_x a >= 2 and h divides da/dx.
     """
-    entries = {entry["variable"]: entry["point"] for entry in certificate}
+    entries = _specializations(ring, certificate)
     for i, v in enumerate(ring.variables):
         d = ring.degree(a, i)
         if d < 2:
             continue
         require(v in entries, f"no squarefree certificate for variable {v}")
         point = entries[v]
-        require(isinstance(point, dict) and set(point) == set(ring.variables) - {v}
-                and all(type(x) is int for x in point.values()), "invalid specialization point", "invalid")
         sa = _specialize(ring, a, i, point)
         sd = _specialize(ring, ring.derivative(a, i), i, point)
         require(ring.degree(sa, i) == d, "the specialization lowers the leading coefficient")
@@ -850,6 +862,25 @@ def check_factorization(ring, polynomial, content, factors):
     return True
 
 
+def _check_all_pairs(ring, factors, records):
+    """Require one checked witness per unordered pair, in any order."""
+    n = len(factors)
+    require(isinstance(records, list) and len(records) == n * (n - 1) // 2,
+            "need one coprimality certificate for every factor pair")
+    seen = set()
+    for entry in records:
+        require(isinstance(entry, dict) and isinstance(entry.get("certificate"), list),
+                "invalid coprimality certificate", "invalid")
+        pair = entry.get("pair")
+        require(isinstance(pair, list) and len(pair) == 2
+                and all(type(i) is int and 0 <= i < n for i in pair) and pair[0] != pair[1],
+                "expected two distinct factor indices", "invalid")
+        a, b = sorted(pair)
+        require((a, b) not in seen, "repeated factor pair")
+        seen.add((a, b))
+        check_coprime(ring, factors[a][0], factors[b][0], entry["certificate"])
+
+
 def replay(reply, work=DEFAULT_WORK):
     """Recheck an MCP polynomial_* reply; returns the list of checked claims."""
     ring = Ring(reply["variables"], work)
@@ -866,13 +897,17 @@ def replay(reply, work=DEFAULT_WORK):
                 check_irreducible(ring, g, item["certificate"])
                 checked.append("irreducible " + item["factor"])
             if kind == "squarefree" and item.get("squarefree") == "certified":
-                check_squarefree(ring, g, item["certificate"])
+                check_squarefree(ring, g, item.get("certificate"))
                 checked.append("squarefree " + item["factor"])
         if kind == "squarefree" and reply.get("coprime") == "certified":
-            for entry in reply["coprimeCertificates"]:
-                a, b = entry["pair"]
-                check_coprime(ring, factors[a][0], factors[b][0], entry["certificate"])
+            _check_all_pairs(ring, factors, reply.get("coprimeCertificates"))
             checked.append("pairwise coprime")
+        if "complete" in reply:
+            key = "irreducible" if kind == "factor" else "squarefree"
+            complete = all(item.get(key) == "certified" for item in reply["factors"])
+            if kind == "squarefree":
+                complete = complete and reply.get("coprime") == "certified"
+            require(reply["complete"] is complete, "completeness does not match the checked claims")
     elif kind == "gcd":
         g = parse(reply["gcd"])
         inputs = [parse(p) for p in reply["polynomials"]]

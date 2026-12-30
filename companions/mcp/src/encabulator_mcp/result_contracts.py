@@ -313,6 +313,29 @@ SCHEMAS.update({
 })
 
 ALGEBRA = dict(variables=STRINGS, proposer=TEXT, checked=STRINGS)
+SPECIALIZATIONS = array(record(variable=TEXT, point={"type": "object", "additionalProperties": INT}))
+
+
+def _factorization(squarefree):
+    key = "squarefree" if squarefree else "irreducible"
+    fields = dict(factor=TEXT, exponent={"type": "integer", "minimum": 1})
+    factor = choice(
+        record(**fields, **{key: fixed("certified")}, certificate=SPECIALIZATIONS if squarefree else OBJ),
+        record(**fields, **{key: fixed("unchecked")}),
+    )
+    common = dict(polynomial=TEXT, content=Q, factors=array(factor), product_checked=YES,
+                  complete=BOOL, **ALGEBRA)
+    if not squarefree:
+        return checked(operation=fixed("factor"), **common)
+    pair = record(pair=array(NAT, minItems=2, maxItems=2, uniqueItems=True), certificate=SPECIALIZATIONS)
+    schema = checked({"coprimeCertificates": array(pair)}, operation=fixed("squarefree"),
+                     coprime=variants("certified", "unchecked"), **common)
+    # Pair coverage depends on the number of factors and is checked in exact replay.
+    supplied = {"required": ["coprimeCertificates"]}
+    return {**schema, "if": {"properties": {"coprime": fixed("certified")}},
+            "then": supplied, "else": {"not": supplied}}
+
+
 PARAMETRIC = dict(operation=fixed("parametric"), matrix=array(STRINGS), rhs=STRINGS, rank=NAT,
                   minor=record(rows=NATS, columns=NATS), pivots=STRINGS, kernel=array(STRINGS),
                   strata=array(OBJ), **ALGEBRA)
@@ -323,9 +346,7 @@ STABILITY = dict(rule=NAT, width=NAT, mode=variants("anchored", "best"), length_
 SCHEMAS.update({
     "parametric_solve": choice(checked(consistent=YES, numerators=STRINGS, denominator=TEXT, **PARAMETRIC),
                                checked(consistent=NO, left=STRINGS, **PARAMETRIC)),
-    "polynomial_factor": checked({"coprime": variants("certified", "unchecked"), "coprimeCertificates": ARR},
-                                 operation=fixed("factor"), polynomial=TEXT, content=Q, factors=array(OBJ),
-                                 product_checked=YES, complete=BOOL, **ALGEBRA),
+    "polynomial_factor": choice(_factorization(False), _factorization(True)),
     "polynomial_gcd": checked({"certificate": OBJ}, operation=fixed("gcd"), polynomials=STRINGS, gcd=TEXT,
                               cofactors=STRINGS, divides=fixed("certified"), maximal=variants("certified", "unchecked"),
                               **ALGEBRA),

@@ -50,6 +50,34 @@ class OutputSchemas(unittest.TestCase):
     def invalid(self, name, value):
         self.assertFalse(self.validators[name].is_valid(value), f"{name} accepted {json.dumps(value)[:200]}")
 
+    def test_both_factorization_modes_and_unchecked_claims(self):
+        name = "polynomial_factor"
+        path = Path(__file__).resolve().parents[3] / "qa/integration/polynomial/replies.json"
+        replies = json.loads(path.read_bytes())["replies"]
+        for op, key in (("factor", "irreducible"), ("squarefree", "squarefree")):
+            saved = next(x for x in replies if x["operation"] == op)
+            full = dict(saved, verified=True, proposer="python-flint", checked=["product"])
+            self.valid(name, full)
+            self.invalid(name, dict(full, operation="squarefree" if op == "factor" else "factor"))
+            missing = copy.deepcopy(full)
+            del missing["factors"][0]["certificate"]
+            self.invalid(name, missing)
+            missing["factors"][0][key] = "unchecked"
+            missing["complete"] = False
+            self.valid(name, missing)
+            if op == "squarefree":
+                del missing["coprimeCertificates"]
+                self.invalid(name, missing)
+                missing["coprime"] = "unchecked"
+                self.valid(name, missing)
+                self.invalid(name, dict(full, coprime="unchecked"))
+            else:
+                self.invalid(name, dict(full, coprime="certified"))
+            if available()[backend_for(name)]:
+                live = run(name, {"polynomial": "(x-1)^2*(x+3)^3", "mode": key})
+                self.assertEqual(live["operation"], op)
+                self.valid(name, live)
+
     def test_every_schema_is_well_formed(self):
         for name, spec in self.specifications.items():
             Draft202012Validator.check_schema(spec["outputSchema"])
