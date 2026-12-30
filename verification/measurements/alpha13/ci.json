@@ -35,8 +35,8 @@
     "Installed MCP / windows-latest / Python 3.11": [
       "mcp-observations-windows-latest-{sha}-{run}-{attempt}"
     ],
-    "Installed MCP / macos-26 / Python 3.13": [
-      "mcp-observations-macos-26-{sha}-{run}-{attempt}"
+    "Installed MCP / macos-15 / Python 3.13": [
+      "mcp-observations-macos-15-{sha}-{run}-{attempt}"
     ],
     "Validate mcp": [
       "checked-mcp-{sha}-{run}-{attempt}"
@@ -71,7 +71,7 @@
       "finite-core-preview-Windows-{run}-{attempt}",
       "finite-core-preview-timings-Windows-{run}-{attempt}"
     ],
-    "Finite core preview (macos-26)": [
+    "Finite core preview (macos-15)": [
       "finite-core-preview-macOS-{run}-{attempt}",
       "finite-core-preview-timings-macOS-{run}-{attempt}"
     ],
@@ -126,8 +126,8 @@
     "Staged profiles (windows-latest)": [
       "optional-profile-packages-windows-latest-{sha}-{run}-{attempt}"
     ],
-    "Staged profiles (macos-26)": [
-      "optional-profile-packages-macos-26-{sha}-{run}-{attempt}"
+    "Staged profiles (macos-15)": [
+      "optional-profile-packages-macos-15-{sha}-{run}-{attempt}"
     ],
     "Compare staged archives across hosts": [
       "optional-profile-summary-{sha}-{run}-{attempt}"
@@ -144,8 +144,8 @@
     "Rust proof replay (windows-latest)": [
       "proof-verifier-windows-latest-{sha}-{run}-{attempt}"
     ],
-    "Rust proof replay (macos-26)": [
-      "proof-verifier-macos-26-{sha}-{run}-{attempt}"
+    "Rust proof replay (macos-15)": [
+      "proof-verifier-macos-15-{sha}-{run}-{attempt}"
     ],
     "Validate proof-verifier": [
       "checked-proof-verifier-{sha}-{run}-{attempt}"
@@ -167,8 +167,8 @@
     "Research / quick / windows-latest": [
       "research-lane-{run}-{attempt}-quick-windows-latest"
     ],
-    "Research / quick / macos-26": [
-      "research-lane-{run}-{attempt}-quick-macos-26"
+    "Research / quick / macos-15": [
+      "research-lane-{run}-{attempt}-quick-macos-15"
     ],
     "Research / finite / ubuntu-latest": [
       "research-lane-{run}-{attempt}-finite-ubuntu-latest",

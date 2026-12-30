@@ -32,7 +32,7 @@ jobs:
             runner: ubuntu-latest
             python: python3
           - host: macos
-            runner: macos-26
+            runner: macos-15
             python: python3
           - host: windows
             runner: windows-latest

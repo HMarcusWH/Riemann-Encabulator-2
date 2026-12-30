@@ -16,7 +16,7 @@ from replay_profile_packages import (
 HOSTS = {
     "ubuntu-latest": "x86_64-unknown-linux-gnu",
     "windows-latest": "x86_64-pc-windows-msvc",
-    "macos-26": "aarch64-apple-darwin",
+    "macos-15": "aarch64-apple-darwin",
 }
 
 

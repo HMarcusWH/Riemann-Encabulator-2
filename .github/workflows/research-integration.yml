@@ -95,7 +95,7 @@ jobs:
         include:
           - {shard: quick, host: ubuntu-latest}
           - {shard: quick, host: windows-latest}
-          - {shard: quick, host: macos-26}
+          - {shard: quick, host: macos-15}
           - {shard: finite, host: ubuntu-latest}
           - {shard: delivery, host: ubuntu-latest}
           - {shard: spectral, host: ubuntu-latest}

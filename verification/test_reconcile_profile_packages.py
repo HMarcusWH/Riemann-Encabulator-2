@@ -107,7 +107,7 @@ class SyntheticReceiptTests(unittest.TestCase):
                 return check_host(root, host, "commit", "probe", {})[0]
 
             self.assertEqual(read(raw)["syntheticIntegers"], report["syntheticIntegers"])
-            host = "macos-26"
+            host = "macos-15"
             arm = raw.replace(HOSTS["ubuntu-latest"], "aarch64-apple-darwin")
             self.assertEqual(read(arm)["syntheticIntegers"], report["syntheticIntegers"])
             for stale in (raw, arm.replace("aarch64", "x86_64", 1),

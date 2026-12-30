@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-latest, windows-latest, macos-26]
+        host: [ubuntu-latest, windows-latest, macos-15]
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/proof-verifier-checkout
     steps:

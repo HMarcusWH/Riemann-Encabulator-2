@@ -46,7 +46,7 @@ jobs:
         include:
           - {os: ubuntu-latest, python: '3.12'}
           - {os: windows-latest, python: '3.11'}
-          - {os: macos-26, python: '3.13'}
+          - {os: macos-15, python: '3.13'}
     env:
       PYTHONUTF8: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -316,9 +316,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mcp-receipts"
-          flags=()
+          flags=(--installed)
           if [[ -n "${ENCABULATOR_NATIVE:-}" ]]; then flags+=(--native "$ENCABULATOR_NATIVE"); fi
-          python -IB companions/mcp/tests/interface_inventory.py --installed --wheel dist/*.whl --sdist dist/*.tar.gz \
+          python -IB companions/mcp/tests/interface_inventory.py --wheel dist/*.whl --sdist dist/*.tar.gz \
             "${flags[@]}" > "$RUNNER_TEMP/mcp-receipts/inventory.json"
       - name: Test SDK clients, protocol requests, rejection paths and original math
         shell: bash
@@ -328,13 +328,23 @@ jobs:
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/mcp-receipts"
-          options=()
+          options=(--out "$d/test-report.json")
           if [[ "$RUNNER_OS" == Linux ]]; then options+=(--require-complete); fi
           for shard in clients studies; do
             python -IB companions/mcp/tests/suite_report.py --shard "$shard" --out "$d/$shard.json"
           done
           python -IB companions/mcp/tests/suite_report.py --join "$d/clients.json" "$d/studies.json" \
-            --out "$d/test-report.json" "${options[@]}"
+            "${options[@]}"
+      - name: Check every inherited test and explain changes in provider coverage
+        shell: bash
+        env:
+          PROVIDER: ${{ matrix.os }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mcp-receipts"
+          python -IBS verification/measurements/alpha13/platforms.py "$d/test-report.json" \
+            --provider "$PROVIDER" --sha "$GITHUB_SHA" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --out "$d/coverage-change.json"
       - name: Check each profile and replay all 18795 installed interactions on dispatch
         if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
         shell: bash

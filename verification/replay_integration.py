@@ -18,7 +18,7 @@ FILTER_RECEIPTS = QA / 'filter/alpha13-receipts.json'
 D = ROOT / 'companions/discovery'
 V = ROOT / 'verification'
 PY = [sys.executable, '-B']
-HOSTS = ('ubuntu-latest', 'macos-26', 'windows-latest')
+HOSTS = ('ubuntu-latest', 'macos-15', 'windows-latest')
 MACHINES = dict(zip(HOSTS, ('x86_64', 'arm64', 'AMD64'), strict=True))
 SHARDS = ('quick', 'finite', 'spectral', 'delivery')
 LANES = [(s, h) for s in SHARDS for h in (HOSTS if s == 'quick' else HOSTS[:1])]

@@ -2,6 +2,10 @@ name: Measured mathematical benchmarks
 on:
   workflow_dispatch:
     inputs:
+      pair_installed:
+        description: Alternate Alpha 12 and Alpha 13 on the same host and compare timing and peak memory
+        type: boolean
+        default: false
       release_panels:
         description: Rerun native APIs, POSIX replays, current and historical recurrence studies and alpha.2 archives
         type: boolean
@@ -108,4 +112,60 @@ jobs:
         with:
           name: study-${{ matrix.panel }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/measurements
+          if-no-files-found: error
+
+  inherited:
+    if: inputs.pair_installed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_BUILD_JOBS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Build each wheel and worker from its own source
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          python -IB -m pip install build
+          git worktree add --detach "$RUNNER_TEMP/alpha12" 312cd70ce7b1c7e50c802fd6eb198ad41b45606b
+          out="$RUNNER_TEMP/inherited"
+          mkdir "$out"
+          rustc +1.100.1 -Vv > "$out/rust.txt"
+          lscpu > "$out/host.txt"
+          for variant in a12 a13; do
+            src="$GITHUB_WORKSPACE"
+            if [[ "$variant" = a12 ]]; then src="$RUNNER_TEMP/alpha12"; fi
+            base="$RUNNER_TEMP/$variant"
+            python -IB -m venv "$base"
+            python -IB -m build --outdir "$base/dist" "$src"
+            "$base/bin/python" -IB -m pip install "$base"/dist/*.whl
+            "$base/bin/python" -IB -m pip freeze --exclude riemann-encabulator-mcp > "$out/$variant.txt"
+            git -C "$src" rev-parse HEAD 'HEAD^{tree}' > "$out/$variant-revision.txt"
+            cargo +1.100.1 build --release --locked --manifest-path "$src/companions/mcp/native/Cargo.toml" \
+              --target-dir "$base/target" --bin encabulator-mcp-native
+            sha256sum "$base"/dist/* "$base/target/release/encabulator-mcp-native" > "$out/$variant-sha256.txt"
+          done
+          diff -u "$out/a12.txt" "$out/a13.txt"
+      - name: Measure both versions in alternating order
+        run: |
+          set -euo pipefail
+          for pair in 1 2; do
+            python -IBu verification/measurements/alpha13/paired_installs.py \
+              --a12 "$RUNNER_TEMP/a12/bin/python" "$RUNNER_TEMP/a12/target/release/encabulator-mcp-native" \
+              --a13 "$RUNNER_TEMP/a13/bin/python" "$RUNNER_TEMP/a13/target/release/encabulator-mcp-native" \
+              --rounds 5 --out "$RUNNER_TEMP/inherited/pair-$pair.json"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: inherited-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inherited
           if-no-files-found: error
