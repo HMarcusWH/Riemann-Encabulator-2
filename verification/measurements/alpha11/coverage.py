@@ -4,15 +4,7 @@ import argparse
 import json
 
 ROOT=Path(__file__).resolve().parents[3]
-DATA = ROOT/"companions/solver/data"
-# This table describes the pre-calculus rows. The live registry must retain
-# every contract and rule, including the complete strategy and role metadata.
-REG = json.loads((DATA/"composition-alpha12.json").read_bytes())
-LIVE = json.loads((DATA/"composition.json").read_bytes())
-assert len(REG["contracts"]) == 24 and len(REG["rules"]) == 31
-assert all(LIVE["contracts"].get(key) == row for key,row in REG["contracts"].items())
-assert all(LIVE["rules"].count(rule) == 1 for rule in REG["rules"])
-assert len(LIVE["contracts"]) == 42 and len(LIVE["rules"]) == 49
+REG=json.loads((ROOT/"companions/solver/data/composition.json").read_bytes())
 # Assembly, target, Lean-positive scope, Lean-negative scope, remaining obligation.
 ROWS={
     "rational_panels":("finite","joint vector","—","—","rational image or separator"),
@@ -45,9 +37,6 @@ assert set(REG["contracts"])==set(ROWS)
 
 def emit():
     yield "# Composition coverage"
-    yield ""
-    yield ("These 24 subjects and 31 strategies predate Alpha 13. See the [complete composition guide]"
-           "(SOLVER_COMPOSITION.md) for all 42 subjects and 49 strategies, including the new calculus routes.")
     yield ""
     yield ("The installed `solver-composition` profile exposes all rows for planning, construction and "
            "independent arithmetic review. The planner needs its provider. Review can run without the producer. "

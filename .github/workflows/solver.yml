@@ -232,9 +232,9 @@ jobs:
           python -IBS companions/solver/tests/alpha11/test_installed.py \
             --producer "$(command -v python)" --reviewer "$reviewer" --lean "$lean" \
             --native "$CARGO_TARGET_DIR/release/encabulator-mcp-native" --out "$RUNNER_TEMP/alpha11-streams"
-          python -IBS verification/measurements/alpha11/sdk.py --offline \
+          python -IBS verification/measurements/alpha13/sdk.py --offline \
             --out "$RUNNER_TEMP/solver-sdk.zip" --python "$reviewer" --lean "$lean"
-          python -IBS verification/measurements/alpha11/coverage.py --check
+          python -IBS verification/measurements/alpha13/legacy_coverage.py --check
           python -IBS verification/measurements/alpha11/history.py "$cli"
           python -IBS companions/solver/tests/alpha11/test_lean.py "$lean"
           python -IBS companions/solver/tests/alpha11/test_sources.py "$cli" "$lean"

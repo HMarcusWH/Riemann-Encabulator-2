@@ -40,4 +40,4 @@ The installed `solver-composition` profile exposes all rows for planning, constr
 
 Check available actions with `engine_status` and guide `composition:<subject>`. Use `review:<subject>` for a portable computational example. The example alone does not qualify an instance theorem. See [the source proof examples](ALPHA11.md) and [handoff semantics](COMPOSITION-HANDOFF.md).
 
-Regenerate with `python -IBS verification/measurements/alpha11/coverage.py`.
+Regenerate with `python -IBS verification/measurements/alpha13/legacy_coverage.py`.

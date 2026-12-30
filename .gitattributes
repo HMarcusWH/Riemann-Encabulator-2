@@ -47,4 +47,5 @@ research/alpha13-comparisons/**/*.csv text eol=lf
 research/alpha13-comparisons/**/*.jsonl text eol=lf
 
 # Preserve canonical observation digests, including text and table extracts.
+verification/measurements/alpha11/*.txt text eol=lf
 verification/measurements/alpha13/samples/** text eol=lf
