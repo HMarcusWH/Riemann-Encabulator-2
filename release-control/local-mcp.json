@@ -58,5 +58,55 @@
     "MCP_REQUIRE_ALL_TOOLS": "1",
     "passed": 9,
     "skipped": 0
+  },
+  "hosted_pair_replay": {
+    "run": 52810466290,
+    "attempt": 1,
+    "archive_sha256": "0d73d4632604648cdae2b0b624be0ee91154d78768fad096ed61d5de4a1345c5",
+    "solver_sha256": "f062dd17864fbe31210141b387987f4c74482cbdb1c726465fb581cd9fed4095",
+    "native_sha256": "e37fe9d5ae04833b431705d6c95e18d0c1320da307725896f8b0fa06e071cac4",
+    "wheel": {
+      "package_files": 533,
+      "wheel_sha256": "a82947eff7389bc61fd9952152f364b65cefe9e02366884ee60f294e1de741d3",
+      "payload_sha256": "45c5093f753456133b3c155236d035e8c97126c63fb7b78a3cecc3799a00436b",
+      "checkout_byte_match": true
+    },
+    "catalogue_and_component_check": "passed",
+    "native_probe_requested": true
+  },
+  "proof_sdk_replay": {
+    "run": 52810466288,
+    "attempt": 1,
+    "provider": "ubuntu-latest",
+    "archive_sha256": "bdacb771168c3cebf2b8a68b5c653886d4678accff1c4625cac264d7b21411c0",
+    "wheel_sha256": "cd9b290ae346a888bfe05cf694d18b5b1fd2b9df8daadc0c247b5cd41ccda824",
+    "unit_tests_passed": 27,
+    "matched_batch_requests": 201,
+    "timeout_recovery": "passed"
+  },
+  "push_provider_reviews": {
+    "windows-latest": {
+      "run": 52810465930,
+      "attempt": 1,
+      "archive_sha256": "be9538b50d67ee34ca4bf52ffdbee2f87fd9b52376f9fda2574b2e27003e3eea",
+      "counts": {
+        "complete": 352,
+        "partial": 1,
+        "skipped": 175
+      },
+      "restored": 0,
+      "ids_sha256": "c2ad087167480210d09b84b412e872d1511e0425347bab0f001e076edbf4cc1f"
+    },
+    "macos-15": {
+      "run": 52810465930,
+      "attempt": 1,
+      "archive_sha256": "53e2d5ece5b68b18daadbcca7b2621474f5015b9dae1ef3e34c76f52df88d003",
+      "counts": {
+        "complete": 498,
+        "skipped": 30
+      },
+      "restored": 132,
+      "ids_sha256": "c2ad087167480210d09b84b412e872d1511e0425347bab0f001e076edbf4cc1f"
+    }
   }
 }

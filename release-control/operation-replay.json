@@ -1,0 +1,25 @@
+{
+  "commit": "8db836592627b65b2084b1e029b9b1c022356c88",
+  "tree": "3a2d85bd48ac518824c11dddfaeeaf0b5dc83b25",
+  "plan": "2780ab2db54d31fb3e6710537903c35bd9afa791599e5271a703c120c94cb7fd",
+  "solver": "f062dd17864fbe31210141b387987f4c74482cbdb1c726465fb581cd9fed4095",
+  "environment": {
+    "os": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "host": null,
+    "run": null,
+    "attempt": null
+  },
+  "cases": 372,
+  "counts": {
+    "replay_and_match": 124,
+    "replay_objective_false": 62,
+    "reject_evidence": 62,
+    "refuse_unsupported_input": 52,
+    "resource_limit": 62,
+    "unresolved_or_singular": 5,
+    "insufficient_premises": 5
+  },
+  "rows_sha256": "9d3eeba0aed0d303ee17a2228293a2142f8117641d79549d3479665327baffd8"
+}
