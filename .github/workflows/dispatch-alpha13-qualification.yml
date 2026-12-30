@@ -1,11 +1,11 @@
-name: Request alpha.13 qualification checks
+name: Compare exact Alpha 13 scope before qualification
 on:
   push:
     branches: ['release-control/alpha13-qualify-8db83659']
     paths: ['.github/workflows/dispatch-alpha13-qualification.yml']
 permissions:
   contents: read
-  actions: write
+  actions: read
 jobs:
   verify:
     if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
@@ -32,25 +32,21 @@ jobs:
           test "$(git rev-parse HEAD)" = 'd24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b'
           test "$(git rev-parse HEAD^{tree})" = 'ee4290f79f59a9c42b6a29756f5546d49fe996c3'
           python3 -IB verification/production_scope.py proposal --candidate-tree 'ee4290f79f59a9c42b6a29756f5546d49fe996c3' --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' > "$RUNNER_TEMP/proposal.json"
-          echo '7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f  '"$RUNNER_TEMP/proposal.json" | sha256sum -c -
-          python3 -IB verification/production_scope.py check --candidate-tree 'ee4290f79f59a9c42b6a29756f5546d49fe996c3' --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' --approval ../control/approval.json --approval-sha256 '8db0ee9e4c2c03514602f924b87c56a3c88fca32555f413711af8736ed057804' > "$RUNNER_TEMP/checked.json"
-  dispatch:
-    needs: verify
-    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Confirm the selected main revision and request verification
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 'd24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/contents/approval.json?ref=6c73156c8bca923577f367810fb556f347aa0c16" --jq .sha)" = '8df0d0172a4d3b53cbe25d467f619e72b2419869'
-          gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" --ref main \
-            -f candidate_commit="$CANDIDATE" -f trusted_commit="$CANDIDATE" \
-            -f predecessor_commit='ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' \
-            -f approval_repository="$GITHUB_REPOSITORY" -f approval_commit='6c73156c8bca923577f367810fb556f347aa0c16' \
-            -f approval_sha256='8db0ee9e4c2c03514602f924b87c56a3c88fca32555f413711af8736ed057804'
+          sha256sum "$RUNNER_TEMP/proposal.json"
+          python3 - "$RUNNER_TEMP/proposal.json" <<'PY'
+          import json,sys
+          actual=json.load(open(sys.argv[1]))
+          expected=json.load(open('../control/approval.json'))['expected']
+          for k in actual:
+              if actual[k]!=expected[k]:
+                  print('Difference in',k)
+                  if isinstance(actual[k],dict):
+                      for p in sorted(set(actual[k])|set(expected[k])):
+                          if actual[k].get(p)!=expected[k].get(p):
+                              print(p, str(actual[k].get(p))[:400], str(expected[k].get(p))[:400])
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reconstructed-scope-d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b
+          path: ${{ runner.temp }}/proposal.json
+          if-no-files-found: error
