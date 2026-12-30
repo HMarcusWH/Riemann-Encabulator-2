@@ -1,0 +1,55 @@
+{
+  "format": "secant-allocation/v1",
+  "implementation_sha256": "48e14f3ff798d6fd085813b67c6952e15c1386b6a4b81a213760e92409bd6d4d",
+  "machine": "AMD64",
+  "profile_sha256": "6f464e77532a75a4141ed63032ed1ae76d6312fc31bbdb5ab6d9e29074d79a3c",
+  "rows": {
+    "1025": {
+      "allocations": 38875,
+      "largest_request_bytes": 135210,
+      "output_live_bytes": 98536,
+      "peak_additional_live_bytes": 516000,
+      "reallocations": 1184,
+      "requested_bytes": 7784830,
+      "work": 172200
+    },
+    "257": {
+      "allocations": 8561,
+      "largest_request_bytes": 32296,
+      "output_live_bytes": 24680,
+      "peak_additional_live_bytes": 119720,
+      "reallocations": 243,
+      "requested_bytes": 891942,
+      "work": 30840
+    },
+    "34423": {
+      "allocations": 2892375,
+      "largest_request_bytes": 5163346,
+      "output_live_bytes": 3305984,
+      "peak_additional_live_bytes": 18749760,
+      "reallocations": 62022,
+      "requested_bytes": 1450891570,
+      "work": 9363056
+    },
+    "4097": {
+      "allocations": 197301,
+      "largest_request_bytes": 565292,
+      "output_live_bytes": 393824,
+      "peak_additional_live_bytes": 2108912,
+      "reallocations": 4928,
+      "requested_bytes": 58967265,
+      "work": 803012
+    }
+  },
+  "rustc": [
+    "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "binary: rustc",
+    "commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+    "commit-date: 2026-11-25",
+    "host: x86_64-pc-windows-gnu",
+    "release: 1.100.1",
+    "LLVM version: 23.1.5"
+  ],
+  "source_sha256": "1e1670295924cdde3f0243855cfb8bd71645f6c5f4b988ae6bdb3890db368dee",
+  "system": "Windows"
+}

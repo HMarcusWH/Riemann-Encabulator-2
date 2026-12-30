@@ -98,6 +98,30 @@
       "bytes": 64339,
       "sha256": "d96584d94513bca38dd6d733f41e36e514199f1ed8909d5e89a2124ebbbd7619"
     },
+    "centered/a-prior.json": {
+      "bytes": 9233,
+      "sha256": "fe5c5b650589e982f75dc058345afb82fee06f6f2b9dc6f1824cf84d4a421b64"
+    },
+    "centered/a-revised.json": {
+      "bytes": 9209,
+      "sha256": "6cbf84938ee83ff1bab84d9574d3c9af15d046e77bdec8c54431f3d648cd2ac3"
+    },
+    "centered/b-prior.json": {
+      "bytes": 9200,
+      "sha256": "ce7d6b0103b0de7f52cf3824efb856249e57ad2e70e3ab841d4395cac0dcec6e"
+    },
+    "centered/b-revised.json": {
+      "bytes": 9200,
+      "sha256": "ff270496d41477ecb16f0ad8041883f6da252709ed72c48ba5ebd6c95a4bc2f0"
+    },
+    "centered/heap.json": {
+      "bytes": 1642,
+      "sha256": "7afac68648bf448e2a221ba781c89764f90b7297221458758462ef189bdb9948"
+    },
+    "centered/initial.json": {
+      "bytes": 9239,
+      "sha256": "096fcb3cfb51a315265d61f6c7343b4e944650e791a2d0a354c992da78ee8d6f"
+    },
     "compatibility/end-to-end.jsonl": {
       "bytes": 226275,
       "sha256": "b45876e034113a3353e768911ef4d7ef3220c93fab51ea9cceb087356dfdb685"
@@ -1108,6 +1132,11 @@
     "causal": {
       "description": "Direct sums at the historical baseline, after projection and before the final cost optimization",
       "revision": null
+    },
+    "centered": {
+      "description": "Windows centered operator recheck after changing the implementation limit, two matched repeats in opposite order",
+      "prior_revision": "7ef52a18b8e37ddb0e4744d6e334ec9c3feefa89",
+      "revision": "1e5d07a7207beb1d6a7bfd64754e993938d6c982"
     },
     "compatibility": {
       "description": "Separate end-to-end, inventory, Lean selector and workflow runs during integration",

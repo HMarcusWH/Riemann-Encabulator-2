@@ -123,7 +123,7 @@ Any transfer retains its premises and units. A finite comparison gives a margin 
 
 ### `structured.operator`
 
-A divided difference fixes each off-diagonal entry. Supply diagonal data separately. Ordered consecutive nodes, dimensions and shifts are checked. Finite Pick data exclude poles on a node. See the [large direct-source experiment](ALPHA13.md#what-level-307-establishes) for the separately checked analytic source. [Example goal](../companions/solver/examples/calculus/calc_structured_operator.json) · `calc_structured_operator` · `finite_operator`
+A divided difference fixes each off-diagonal entry. Supply diagonal data separately. Ordered consecutive nodes, dimensions and shifts are checked. Build and apply allow up to 42,001 coordinates, enough for a centered cutoff of 21,000. Finite Pick data exclude poles on a node. See the [large direct-source experiment](ALPHA13.md#what-level-307-establishes) for the separately checked analytic source. [Example goal](../companions/solver/examples/calculus/calc_structured_operator.json) · `calc_structured_operator` · `finite_operator`
 
 | ID and operation | Input | Checked fields | Example | Boundary control |
 | --- | --- | --- | --- | --- |

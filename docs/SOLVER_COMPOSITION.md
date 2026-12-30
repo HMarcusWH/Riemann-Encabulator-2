@@ -115,7 +115,7 @@ The compact path checks 16 nodes in place of 32. It shares the event stream and 
 
 ### Choose a Green method
 
-C03 certifies the Green bound. C06 uses it with the energy and spectral calculations on a common window. Start with the level selected by the question. The method then determines whether the bound is available.
+C03 certifies the Green bound. C06 uses it with the energy and spectral calculations on a common window. For a fixed level, choose a method from the table. For a progression, C06 applies the method range during selection.
 
 | Method | Eligible C03 levels | Divisor calculation |
 | --- | --- | --- |
@@ -123,18 +123,31 @@ C03 certifies the Green bound. C06 uses it with the energy and spectral calculat
 | `projected_cells` | 5–28 | Bound the projection residual with a separate contribution for the omitted interval. |
 | `finite_bernoulli` | 289–400 | Check the finite Bernoulli bound with a squarefree divisor identity. |
 
-The ranges cover the arithmetic preconditions. Composition, data, dimension and work limits still apply. In particular, C06 keeps its explicit progression cap. Expanding a proof can exhaust a budget that suffices for the shared layout. Use the [standalone C03 request](../companions/solver/examples/composition/green_budget.json) to separate a bound from the other C06 premises.
+C06 chooses the first point on `origin + k × stride`, for an integer `k ≥ 0`, that meets **all** the constraints. The origin is at least 5. The level must reach the log aperture and lie in the method range, its cube must strictly exceed `after_X`, and the level must stay at or below `cap`. For `n=8`, origin 7, stride 100, `after_X=0` and cap 307, the first Bernoulli hit is **307**. Level 207 reaches the aperture but is below the method range. Lowering the cap to 306 gives `no_common_hit`, zero construction attempts and no proof.
+
+The planner reports a lower bound in `estimate.min_replay_work`. For expanded C06 it reserves each child in full and counts two further scans. With `X = r³`, each scan costs at least `X + 2048 + 20π(X)`, where `π(X)` counts primes through X. Higher prime powers, subdivisions and proof framing can increase the actual cost. The [boundary tests](../companions/solver/tests/calculus_window_domains.py) compare both planners with a dense sieve.
+
+| Bernoulli level | Expanded work before framing, at least | Planning guidance |
+| ---: | ---: | --- |
+| 307 | 659,531,107 | Both layouts replay under the full offline budget. |
+| 353 | 991,978,040 | The lower bound fits. Final replay still depends on the proof. |
+| 354 | 1,000,238,388 | Choose `shared_cells_v1`. |
+| 400 | 1,432,166,128 | Choose `shared_cells_v1`. |
+
+Every expanded level from 354 through 400 exceeds the billion-unit limit. An expanded request returns `open` and `expanded_budget_try_shared_cells_v1` before invoking a child. To use the compact layout, set `layout` on the subject as in the [shared request](../companions/solver/examples/inline/common_window.json) and submit a fresh question. Changing the layout changes the request identity. For a Green bound alone, use the [standalone C03 request](../companions/solver/examples/composition/green_budget.json).
+
+C02 uses the centered basis with `2K+1` coordinates, up to 42,001 for `K=21000`. Its build and action accept all 41,239 coordinates at level 400. Each calculation still checks its input, precision and work limits.
 
 For the larger horizons, `squarefree_subsets_v1` verifies the divisor sum without constructing an array of length X. For n > 1, each divisor with nonzero Möbius weight corresponds to a subset of the distinct primes dividing n. Toggling one fixed prime pairs the even and odd subsets. For n = 1 only the empty subset remains. The reviewer recomputes the parity totals from binomial coefficients, checks the prime-power contributions to the logarithm and recomputes the prefix of Möbius values through M. The split and the short sum must bind to the same prefix.
 
-To repeat the level-307 comparison, use a matching installation with `jsonschema` and a fresh output directory. The second command reads the three requests and proofs without calling the producer.
+To repeat the level-307 comparison, use a matching installation with `jsonschema` and a fresh output directory. The second command checks six saved request and proof pairs without calling the producer.
 
 ```sh
 python3 -IB companions/solver/tests/calculus_bernoulli.py --produce "$solver" --installed-schemas --out "$work/bernoulli"
 python3 -IB companions/solver/tests/calculus_bernoulli.py --review "$work/bernoulli"
 ```
 
-C03 uses M = 5,539. Both C06 layouts use a **synthetic rank-one source**. They must return the same full energy, Green bound and open `canonical_source` obligation. The [canonical calculation](ALPHA13.md#what-level-307-establishes) has its own source and still requires two positivity proofs.
+At 307 C03 uses M = 5,539. The shared, expanded and progression-selected C06 cases must agree on full energy, Green bound and the open `canonical_source` obligation. The two remaining cases check the shared layout at 289 and 400. All C06 cases here use a **synthetic rank-one source**. The [canonical calculation](ALPHA13.md#what-level-307-establishes) has its own source and still requires two positivity proofs.
 
 For B04 and B05 the local Laurent radius uses every distinct singularity. For example, nodes 1 and 9/8 produce poles at −1/2 and −9/16, with gap 1/16. A radius of 1/48 keeps the two neighborhoods disjoint. The reviewer checks separation again at the original, filtered and remaining terms.
 

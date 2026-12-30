@@ -94,6 +94,15 @@ class Results(unittest.TestCase):
         self.altered(verify.causal,"causal/before-optimization",lambda x:x[1].update(proof_sha256="f"*64))
         self.altered(verify.causal,"semantic/direct-sum",lambda x:x[23].update(mutations_refused=-1))
 
+    def test_reject_centered_substitutions(self):
+        for name,change in (("initial",lambda x:x.update(complete=False)),
+                            ("heap",lambda x:x.update(implementation_sha256="0"*64)),
+                            ("a-prior",lambda x:x["rows"]["34423"].update(work=1)),
+                            ("a-revised",lambda x:x["rows"]["257"].update(rows_sha256="0"*64)),
+                            ("b-prior",lambda x:x["rows"]["1025"].update(max_width="0")),
+                            ("b-revised",lambda x:x["rows"]["4097"]["warm_action_ns"].pop())):
+            self.altered(verify.actions,"centered/"+name,change,self.ids)
+
     def test_action_and_claim(self):
         self.altered(verify.actions,"structured/summary",lambda x:x["rows"]["34423"]["warm_action_ns"].pop(),self.ids)
         self.altered(verify.actions,"window/replay",lambda x:x.update(blocks=134),self.ids)

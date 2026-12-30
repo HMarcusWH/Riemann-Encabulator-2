@@ -73,6 +73,8 @@ An inferred recurrence through the samples alone cannot select one endpoint. Sup
 
 ## What level 307 establishes
 
+Use [the selection and work table](SOLVER_COMPOSITION.md#choose-a-green-method) to plan C06. A progression now includes the method range in its first-hit test. The shared layout is necessary for Bernoulli levels 354–400 under the current replay limit. The [operator boundary checks](../companions/solver/tests/calculus_window_domains.py) cover the full centered basis.
+
 The same scale gives `Y = 94,249`, `X = 28,934,443` and cutoff `K = 17,211`. The arithmetic proof uses 1,787,533 cells. Its outward intervals strictly separate the positive-part energy (about 0.000308108) from the full energy (about 0.000453855). The finite Bernoulli construction gives a Green quotient upper bound below `97/500`. With exponent `1/16`, even `1+97/500` passes the receiver comparison.
 
 The centered direct-source action has 34,423 coordinates. The [independent review](../verification/check_weil_action.py) regenerates the source and recomputes the action. The combined check uses the same scale, cutoff and positive energy for C1, and the same full energy for S5. C1 still needs strict positivity on **both complete physical slices**, of dimensions 17,211 and 17,209. The canonical result reports `complete_physical_slices` as open. A passing small synthetic pair, an isolated eigenvalue or one successful vector action cannot supply this condition.

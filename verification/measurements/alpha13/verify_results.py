@@ -194,11 +194,45 @@ def causal():
     print("Causal automatic attempts and construction work", counts)
 
 
+def action_rechecks(rows, heap):
+    """Match the full action by result and resource contract before comparing time."""
+    archive = "5bd08c9d6390216ffdc60871a0405b79706529f1649abbd8534ed55c3ee7972b"
+    require(heap["implementation_sha256"] == archive, "original secant source")
+    current = read("centered/heap")
+    require(current["implementation_sha256"] == digest((ROOT/"profiles/arbitrary-precision/src/secant.rs").read_bytes()),
+            "current secant source")
+    require(current["source_sha256"] == heap["source_sha256"]
+            and current["rows"] == heap["rows"], "centered allocation check")
+    varying = {"cold_action_ns","warm_action_ns","warm_median_ns","warm_mad_ns","review_ns",
+               "oracle_ns","dense_ns","setup_ns","rss"}
+
+    def compare(name):
+        trial = read("centered/"+name)
+        require(trial["complete"] is True and trial["rows"].keys()==rows.keys(), "incomplete "+name)
+        medians = {}
+        for n in sorted(rows,key=int):
+            r, rep = rows[n],trial["rows"][n]
+            require(rep.keys()==r.keys() and all(rep[k]==r[k] for k in r.keys()-varying), name+" output "+n)
+            t = rep["warm_action_ns"]
+            require(len(t)==20 and all(type(value) is int and value>0 for value in t)
+                    and rep["warm_median_ns"]==median(t)
+                    and rep["warm_mad_ns"]==median(abs(a-median(t)) for a in t)
+                    and 0 < rep["rss"]["sampled_peak_sum_rss_bytes"] < 2**31, name+" measures "+n)
+            medians[n] = rep["warm_median_ns"]
+        return medians
+
+    compare("initial")
+    for pair in ("a","b"):
+        prior = compare(pair+"-prior")
+        revised = compare(pair+"-revised")
+        print("Centered basis repeat", pair, "median change (%)",
+              {n:round(100*(revised[n]/prior[n]-1),2) for n in prior})
+
+
 def actions(identities):
     rows = read("structured/summary")["rows"]
     heap = read("structured/heap")
-    require(heap["implementation_sha256"] == digest((ROOT/"profiles/arbitrary-precision/src/secant.rs").read_bytes()),
-            "secant implementation")
+    action_rechecks(rows,heap)
     require(heap["source_sha256"] == digest((HERE/"allocations.rs").read_bytes()),"heap instrumentation")
     require(len(rows) == len(heap["rows"]) == 4, "sizes")
     for n in ("257","1025","4097","34423"):

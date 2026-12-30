@@ -1,6 +1,6 @@
 # Reproducing the Alpha 13 measurements
 
-[Measured outcomes](RESULTS.md) · [API and client comparison](SURFACE.md) · [Source and sample digests](samples.json) · [Defect ledger](AUDIT.md) · [Installed profile listing](samples/installed/listing-guide.md)
+[Measured outcomes](RESULTS.md) · [API and client comparison](SURFACE.md) · [Source and sample digests](samples.json) · [Defect ledger](AUDIT.md) · [Review regressions](REVIEW.md) · [Installed profile listing](samples/installed/listing-guide.md)
 
 To check the committed data, run `python -IBS verification/measurements/alpha13/verify_results.py` from the repository root. It validates file identities, input equivalence, proof identities, outcomes and timing summaries. Run `python -IBS verification/measurements/alpha13/test_results.py` to exercise missing and corrupted observations. To rerun the mathematics, use the commands below.
 

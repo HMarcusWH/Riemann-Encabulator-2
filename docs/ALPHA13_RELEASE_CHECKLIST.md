@@ -6,7 +6,7 @@ The [release record](RELEASE_STATUS.md#alpha13-release-evidence) identifies the 
 
 Use a [clean checkout](ALPHA13.md#select-the-source) with the matching native tools and the Python package built from its source distribution. Set `ENCABULATOR_SOLVER` to the absolute path of the new solver and `ENCABULATOR_LEAN` to the trusted Lean 4.37.1 executable. Install `jsonschema>=4.23,<5` in the same environment for the installed discovery checks. Keep output files outside the checkout. The immutable [test plan](../qa/calculus/test-plan.csv) defines 372 operation checks and 108 composition checks.
 
-Run the [campaign](../companions/solver/tests/calculus_campaign.py) once to retain all 480 observations, the two archives, 331 scales, the projected-cell sweep, analytic controls, causal regressions and sharp endpoints. The full campaign also compares the Rust and Python input domains, checks mathematical invariants, validates emitted goals against the installed schemas and replays the [Bernoulli comparison](SOLVER_COMPOSITION.md#choose-a-green-method) in a second process. These are additional checks outside the 480 planned observations. Without `--full` the campaign runs a five-operation smoke check. For failure diagnosis, the individual commands below reproduce selected steps in separate paths.
+Run the [campaign](../companions/solver/tests/calculus_campaign.py) once to retain all 480 observations, the two archives, 331 scales, the projected-cell sweep, analytic controls, causal regressions and sharp endpoints. The full campaign also compares the Rust and Python input domains, checks mathematical invariants, validates emitted goals against the installed schemas, checks 224 Bernoulli plans against an independent sieve, exercises the operator at the dimension limit and replays [six Green and common-window proofs](SOLVER_COMPOSITION.md#choose-a-green-method) in a second process. These are additional checks outside the 480 planned observations. Without `--full` the campaign runs a five-operation smoke check. Use the [review regression table](../verification/measurements/alpha13/REVIEW.md) to trace a finding to its test. The individual commands below reproduce selected steps in separate paths.
 
 ```sh
 set -eu
@@ -30,6 +30,7 @@ python3 -IBS verification/alpha13_acceptance.py --solver "$ENCABULATOR_SOLVER" \
   --out "$d/semantic.json" "$d/operations.jsonl" "$d/compositions.jsonl"
 python3 -IB "$t/test_nonseparation.py" "$ENCABULATOR_SOLVER" --out "$d/causal.json"
 python3 -IB "$t/calculus_shared_window.py" "$ENCABULATOR_SOLVER"
+python3 -IB "$t/calculus_window_domains.py" "$ENCABULATOR_SOLVER"
 ```
 
 The installed route test exercises 70 routes and checks 16 additional Boolean requests on scalar polynomial brackets. It runs each decision through the CLI, MCP and a reviewer without the producer. Keep the extra assertions distinct from the 350 planned route observations.

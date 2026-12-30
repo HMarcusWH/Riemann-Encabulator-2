@@ -102,6 +102,19 @@ This separate polynomial control uses 128 fractional bits, a centered integer gr
 
 The largest isolated action made 2,892,375 allocations and 62,022 reallocations. It requested 1,450,891,570 bytes cumulatively, including each new reallocation size. The largest single request was 5,163,346 bytes. The peak additional live heap was 18,749,760 bytes. The two allocation runs were byte-identical. The canonical source and this synthetic example have different coefficients and costs.
 
+### Centered operator recheck
+
+The implementation limit increased from 40,000 to 42,001 coordinates to cover the full centered basis. The [first repeat](samples/centered/initial.json) ran alongside other tests. All four warm medians rose by more than 15% relative to the table above, so we rebuilt both versions and repeated the same panel twice on the same machine, reversing their order. Each cell below contains the median of 20 warm actions in milliseconds.
+
+| Rows | First repeat | A [prior](samples/centered/a-prior.json) | A [revised](samples/centered/a-revised.json) | B [revised](samples/centered/b-revised.json) | B [prior](samples/centered/b-prior.json) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 257 | 3.45 | 3.23 | 1.88 | 2.00 | 2.10 |
+| 1,025 | 18.07 | 17.88 | 12.63 | 15.10 | 15.02 |
+| 4,097 | 131.76 | 115.72 | 110.65 | 95.41 | 103.68 |
+| 34,423 | 2,679.08 | 2,912.05 | 2,201.38 | 2,075.91 | 1,858.13 |
+
+At 34,423 coordinates the change was −24.4% in A and +11.7% in B. Both the size and direction varied with run order and load. These measurements do not establish a speedup or a repeatable slowdown. Every size retained its row digest, precision, maximum width, proof size, storage and work. The [new allocation probe](samples/centered/heap.json) matched the [earlier counts](samples/structured/heap.json) at every size. The [operator boundary controls](REVIEW.md) exercise the larger dimensions separately.
+
 ## Installed MCP and earlier workloads
 
 The [interface campaign](samples/interfaces/run.json) completed **18,795 distinct observations**. It joined 18,268 wire observations to 527 additional handoffs, registry, workflow and offline observations. The [summary](samples/interfaces/summary.json) records 4,879 exchanges in each of four transport and protocol combinations, including setup and support traffic. Typed negative outcomes include 296 certificate rejections, 1,260 invalid inputs and 72 resource limits. A correct refusal counts as a passed control.
