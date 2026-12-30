@@ -2,19 +2,7 @@ name: Portable Lean kernel replay
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/lean-kernel.yml'
-      - 'companions/discovery/**'
-      - 'companions/proof-runtime/**'
-      - 'companions/proof-verifier/src/**'
-      - 'companions/proof-verifier/Cargo.lock'
-      - 'companions/proof-verifier/Cargo.toml'
-      - 'verification/*lean*'
-      - 'verification/lean/**'
-      - 'verification/formal/**'
-      - 'verification/lean_instance_reports/**'
-      - 'verification/source_audits/p17a/source-inputs.json'
-      - 'qa/integration/beilinson-soule/obstruction-d5/**'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -167,3 +155,28 @@ jobs:
             ${{ runner.temp }}/encab-kernel/discovery/
           if-no-files-found: warn
           retention-days: 14
+
+  accepted:
+    name: Validate lean-kernel
+    needs: [kernel]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("kernel".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-lean-kernel-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
+          if-no-files-found: error

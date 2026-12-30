@@ -98,7 +98,7 @@ class ReleaseGate(unittest.TestCase):
         path = self.args.evidence / "summary.md"
         rows = [dict(row, registryReadmeSha256=digest(publisher.PACKAGES[row["name"]] / "CRATE.md"))
                 for row in self.inspection["order"]]
-        with patch.dict(publisher.os.environ, GITHUB_STEP_SUMMARY=str(path)):
+        with patch.object(publisher.os, "environ", dict(publisher.os.environ, GITHUB_STEP_SUMMARY=str(path))):
             publisher.record_pages(dict(self.inspection, order=rows))
         summary = path.read_text()
         self.assertIn(self.commit, summary)
@@ -226,7 +226,7 @@ class ReleaseGate(unittest.TestCase):
 
         with patch.object(publisher, "PACKAGES", selected), patch.object(publisher, "archives", return_value=rows), \
                 patch.object(publisher, "indexed", side_effect=[True, False, True]) as indexed, \
-                patch.dict(publisher.os.environ, {"CARGO_REGISTRY_TOKEN": "fixture"}), \
+                patch.object(publisher.os, "environ", dict(publisher.os.environ, CARGO_REGISTRY_TOKEN="fixture")), \
                 patch.object(publisher.subprocess, "run", side_effect=simulate) as run, patch("builtins.print"):
             publisher.publish(self.args.evidence)
         self.assertEqual([call.args for call in indexed.call_args_list],

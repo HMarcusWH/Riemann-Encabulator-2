@@ -1,0 +1,196 @@
+{
+  "analytical-integration": {
+    "Validate analytical candidate": [],
+    "Analysis and native replay (ubuntu-24.04)": [
+      "synthetic-width-ubuntu-24.04-{sha}-{attempt}",
+      "zeta23-filter-ubuntu-24.04-{sha}-{attempt}"
+    ],
+    "Analysis and native replay (windows-2025)": [
+      "synthetic-width-windows-2025-{sha}-{attempt}",
+      "zeta23-filter-windows-2025-{sha}-{attempt}"
+    ],
+    "Analysis and native replay (macos-15)": [
+      "synthetic-width-macos-15-{sha}-{attempt}",
+      "zeta23-filter-macos-15-{sha}-{attempt}"
+    ],
+    "Validate analytical-integration": [
+      "checked-analytical-integration-{sha}-{run}-{attempt}"
+    ]
+  },
+  "lean-kernel": {
+    "Rebuild pinned Linux Lean instances and checker": [
+      "lean-kernel-{sha}-{run}-{attempt}"
+    ],
+    "Validate lean-kernel": [
+      "checked-lean-kernel-{sha}-{run}-{attempt}"
+    ]
+  },
+  "mcp": {
+    "Complete lift scan, interrupted scan and relative image windows": [],
+    "Installed MCP / ubuntu-latest / Python 3.12": [
+      "encabulator-mcp-{sha}",
+      "encabulator-full-linux-x86_64-{sha}"
+    ],
+    "Installed MCP / windows-latest / Python 3.11": [],
+    "Installed MCP / macos-26 / Python 3.13": [],
+    "Validate mcp": [
+      "checked-mcp-{sha}-{run}-{attempt}"
+    ]
+  },
+  "native-analytic-reference": {
+    "compare": [
+      "native-analytic-reference-{sha}-{run}-{attempt}"
+    ],
+    "Validate native-analytic-reference": [
+      "checked-native-analytic-reference-{sha}-{run}-{attempt}"
+    ]
+  },
+  "native-analytic-source": {
+    "replay": [
+      "native-analytic-{sha}-{run}-{attempt}"
+    ],
+    "Validate native-analytic-source": [
+      "checked-native-analytic-source-{sha}-{run}-{attempt}"
+    ]
+  },
+  "production-preview": {
+    "Finite core source preflight": [],
+    "Lean source evidence registry": [
+      "lean-source-registry-{run}-{attempt}"
+    ],
+    "Finite core preview (ubuntu-latest)": [
+      "finite-core-preview-Linux-{run}-{attempt}",
+      "finite-core-preview-timings-Linux-{run}-{attempt}"
+    ],
+    "Finite core preview (windows-latest)": [
+      "finite-core-preview-Windows-{run}-{attempt}",
+      "finite-core-preview-timings-Windows-{run}-{attempt}"
+    ],
+    "Finite core preview (macos-26)": [
+      "finite-core-preview-macOS-{run}-{attempt}",
+      "finite-core-preview-timings-macOS-{run}-{attempt}"
+    ],
+    "Optional companion preview (exact-complex)": [],
+    "Optional companion preview (finite-combinatorics)": [],
+    "Optional companion preview (integer-lattice)": [],
+    "Optional companion preview (validated-real)": [],
+    "Optional companion preview (multivariate)": [],
+    "Optional companion preview (arbitrary-precision)": [],
+    "Independent proof runtime preview": [
+      "lean-instance-receipts-{run}-{attempt}"
+    ],
+    "Finite core compiler preview": [
+      "finite-core-preview-compiler-{run}-{attempt}"
+    ],
+    "Validate production-preview": [
+      "checked-production-preview-{sha}-{run}-{attempt}"
+    ]
+  },
+  "production-rehearsal": {
+    "Validate rehearsal candidate": [],
+    "P24 rehearsal (linux)": [
+      "p24-rehearsal-linux-{run}-{attempt}"
+    ],
+    "P24 rehearsal (macos)": [
+      "p24-rehearsal-macos-{run}-{attempt}"
+    ],
+    "P24 rehearsal (windows)": [
+      "p24-rehearsal-windows-{run}-{attempt}"
+    ],
+    "Reconcile P24 rehearsal": [
+      "p24-rehearsal-summary-{run}-{attempt}"
+    ],
+    "Validate production-rehearsal": [
+      "checked-production-rehearsal-{sha}-{run}-{attempt}"
+    ]
+  },
+  "production-scope-draft": {
+    "Collect provisional scope review inputs": [
+      "production-scope-draft-{sha}-{run}-{attempt}",
+      "production-proposal-{sha}-{run}-{attempt}"
+    ],
+    "Validate production-scope-draft": [
+      "checked-production-scope-draft-{sha}-{run}-{attempt}"
+    ]
+  },
+  "profile-packages": {
+    "Validate candidate release manifest": [],
+    "Staged profiles (ubuntu-latest)": [
+      "optional-profile-packages-ubuntu-latest-{sha}-{run}-{attempt}"
+    ],
+    "Staged profiles (windows-latest)": [
+      "optional-profile-packages-windows-latest-{sha}-{run}-{attempt}"
+    ],
+    "Staged profiles (macos-26)": [
+      "optional-profile-packages-macos-26-{sha}-{run}-{attempt}"
+    ],
+    "Compare staged archives across hosts": [
+      "optional-profile-summary-{sha}-{run}-{attempt}"
+    ],
+    "Validate profile-packages": [
+      "checked-profile-packages-{sha}-{run}-{attempt}"
+    ]
+  },
+  "proof-verifier": {
+    "Validate verifier candidate": [],
+    "Rust proof replay (ubuntu-latest)": [
+      "proof-verifier-ubuntu-latest-{sha}-{run}-{attempt}"
+    ],
+    "Rust proof replay (windows-latest)": [
+      "proof-verifier-windows-latest-{sha}-{run}-{attempt}"
+    ],
+    "Rust proof replay (macos-26)": [
+      "proof-verifier-macos-26-{sha}-{run}-{attempt}"
+    ],
+    "Validate proof-verifier": [
+      "checked-proof-verifier-{sha}-{run}-{attempt}"
+    ]
+  },
+  "proof-wasi": {
+    "Replay the locked WASI verifier": [
+      "encabulator-proof-verifier-wasi-{run}-{attempt}"
+    ],
+    "Validate proof-wasi": [
+      "checked-proof-wasi-{sha}-{run}-{attempt}"
+    ]
+  },
+  "research-integration": {
+    "Finite flags and page schedules": [],
+    "Research / quick / ubuntu-latest": [
+      "research-lane-{run}-{attempt}-quick-ubuntu-latest"
+    ],
+    "Research / quick / windows-latest": [
+      "research-lane-{run}-{attempt}-quick-windows-latest"
+    ],
+    "Research / quick / macos-26": [
+      "research-lane-{run}-{attempt}-quick-macos-26"
+    ],
+    "Research / finite / ubuntu-latest": [
+      "research-lane-{run}-{attempt}-finite-ubuntu-latest",
+      "paired-samples-{run}-{attempt}"
+    ],
+    "Research / delivery / ubuntu-latest": [
+      "research-lane-{run}-{attempt}-delivery-ubuntu-latest",
+      "filter-panels-{run}-{attempt}"
+    ],
+    "Research / spectral / ubuntu-latest": [
+      "research-lane-{run}-{attempt}-spectral-ubuntu-latest"
+    ],
+    "Verify staged research candidate": [
+      "research-integration-{sha}-{run}-{attempt}"
+    ]
+  },
+  "solver": {
+    "Independent alpha.11 replay without a producer": [],
+    "Finite calculus and independent handoffs": [
+      "calculus-{sha}-{run}-{attempt}"
+    ],
+    "solver": [
+      "encabulator-integration-{sha}",
+      "encabulator-solver-sdk-{sha}"
+    ],
+    "Validate solver": [
+      "checked-solver-{sha}-{run}-{attempt}"
+    ]
+  }
+}

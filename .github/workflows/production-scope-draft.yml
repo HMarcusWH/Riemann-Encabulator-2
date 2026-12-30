@@ -2,14 +2,7 @@ name: Production scope draft
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/production-scope-draft.yml'
-      - 'verification/prepare_production_draft.py'
-      - 'verification/assemble_production_selection.py'
-      - 'verification/production_scope.py'
-      - 'verification/preview_preflight.py'
-      - 'verification/epochs/production-selection.json'
-      - 'verification/scope_fragments/**'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, codex/2.0-qualification-and-math, codex/2.0-lean-registry, codex/2.0-production-selection]
   workflow_dispatch:
@@ -138,3 +131,28 @@ jobs:
           path: ${{ runner.temp }}/encabulator-production-proposal
           if-no-files-found: error
           retention-days: 7
+
+  accepted:
+    name: Validate production-scope-draft
+    needs: [collect]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("collect".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-production-scope-draft-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
+          if-no-files-found: error

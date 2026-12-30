@@ -1,73 +1,11 @@
 name: Rust proof verifier
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
-    paths:
-      - 'companions/proof-verifier/**'
-      - 'companions/proof-runtime/**'
-      - 'companions/discovery/analysis/analysis_cli.py'
-      - 'companions/discovery/analysis/comb.py'
-      - 'companions/python-sdk/**'
-      - 'docs/END_TO_END.md'
-      - 'src/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'README.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'rust-toolchain.toml'
-      - 'examples/rational_arithmetic.rs'
-      - 'verification/test_workflow_paths.py'
-      - 'verification/check_rust_proof_verifier.mjs'
-      - 'verification/check_proof_v1.py'
-      - 'verification/check_proof_v1_batch.py'
-      - 'verification/test_check_proof_v1.py'
-      - 'verification/check_conditional_proof.py'
-      - 'verification/check_linear_policy.py'
-      - 'qa/integration/beilinson-soule/**'
-      - 'verification/test_check_conditional_proof.py'
-      - 'verification/compare_proof_construction.mjs'
-      - 'verification/check_python_proof_sdk.py'
-      - 'verification/replay_python_wheel.py'
-      - 'verification/replay_documentation_examples.py'
-      - 'verification/test_documentation_examples.py'
-      - 'verification/replay_rust_proof_verifier.py'
-      - 'verification/preview_preflight.py'
-      - '.github/workflows/proof-verifier.yml'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - 'companions/proof-verifier/**'
-      - 'companions/proof-runtime/**'
-      - 'companions/discovery/analysis/analysis_cli.py'
-      - 'companions/discovery/analysis/comb.py'
-      - 'companions/python-sdk/**'
-      - 'docs/END_TO_END.md'
-      - 'src/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'README.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'rust-toolchain.toml'
-      - 'examples/rational_arithmetic.rs'
-      - 'verification/test_workflow_paths.py'
-      - 'verification/check_rust_proof_verifier.mjs'
-      - 'verification/check_proof_v1.py'
-      - 'verification/check_proof_v1_batch.py'
-      - 'verification/test_check_proof_v1.py'
-      - 'verification/check_conditional_proof.py'
-      - 'verification/check_linear_policy.py'
-      - 'qa/integration/beilinson-soule/**'
-      - 'verification/test_check_conditional_proof.py'
-      - 'verification/compare_proof_construction.mjs'
-      - 'verification/check_python_proof_sdk.py'
-      - 'verification/replay_python_wheel.py'
-      - 'verification/replay_documentation_examples.py'
-      - 'verification/test_documentation_examples.py'
-      - 'verification/replay_rust_proof_verifier.py'
-      - 'verification/preview_preflight.py'
-      - '.github/workflows/proof-verifier.yml'
 concurrency:
   group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -101,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-latest, windows-latest, macos-15-intel]
+        host: [ubuntu-latest, windows-latest, macos-26]
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/proof-verifier-checkout
     steps:
@@ -110,6 +48,15 @@ jobs:
           fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
           persist-credentials: false
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Require native Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = arm64
+          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
+          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Install minimum Python SDK consumer
         if: runner.os == 'Linux'
         id: minimum
@@ -150,4 +97,29 @@ jobs:
         with:
           name: proof-verifier-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/native-proof-artifacts
+          if-no-files-found: error
+
+  accepted:
+    name: Validate proof-verifier
+    needs: [preflight, verifier]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("preflight verifier".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-proof-verifier-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

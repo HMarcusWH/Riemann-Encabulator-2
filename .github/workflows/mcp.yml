@@ -3,6 +3,7 @@ name: Encabulator MCP
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -38,14 +39,14 @@ jobs:
   installed:
     name: Installed MCP / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - {os: ubuntu-latest, python: '3.12'}
           - {os: windows-latest, python: '3.11'}
-          - {os: macos-latest, python: '3.13'}
+          - {os: macos-26, python: '3.13'}
     env:
       PYTHONUTF8: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -74,6 +75,43 @@ jobs:
           python -m pip install 'mcp==2.4.0' 'httpx>=0.28,<1' 'httpx2>=2.18,<3' 'jsonschema>=4.23,<5'
       - name: Install from source and run the guide using the generated client configuration
         run: python -IB companions/mcp/tests/installed_client.py -v
+      - name: Build native Apple silicon providers for the installed wheel
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+      - name: Require native Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = arm64
+          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
+          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
+      - name: Pair the macOS solver, linear, proof and MCP executables with the wheel
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/providers"
+          for crate in proof-verifier solver mcp/native; do
+            cargo +1.100.1 build --locked --release --manifest-path "companions/$crate/Cargo.toml"
+          done
+          for pair in NATIVE:mcp-native SOLVER:solver LINEAR:linear VERIFIER:proof-verifier; do
+            exe="$CARGO_TARGET_DIR/release/encabulator-${pair#*:}"
+            test -x "$exe"
+            test "$(lipo -archs "$exe")" = arm64
+            echo "ENCABULATOR_${pair%%:*}=$exe" >> "$GITHUB_ENV"
+          done
+      - name: Prove and recheck all solver goals on Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -IB companions/solver/tests/end_to_end.py "$ENCABULATOR_SOLVER"
+          python -IB companions/mcp/tests/test_linear_export.py
       - name: Provision the optional certificate checkers
         if: runner.os == 'Linux'
         shell: bash
@@ -109,6 +147,8 @@ jobs:
       - name: Install every engine in one command
         if: runner.os == 'Linux'
         shell: bash
+        env:
+          CARGO_BUILD_JOBS: '1'
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == HMarcusWH/Riemann-Encabulator-2 ]]; then
@@ -299,4 +339,33 @@ jobs:
         with:
           name: encabulator-full-linux-x86_64-${{ github.sha }}
           path: ${{ runner.temp }}/bundle/
+          if-no-files-found: error
+
+  accepted:
+    name: Validate mcp
+    needs: [installed, bounded-replay]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("installed".split(), "success")
+          if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
+              required["bounded-replay"] = "success"
+          else:
+              required["bounded-replay"] = "skipped"
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-mcp-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

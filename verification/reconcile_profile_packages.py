@@ -16,7 +16,7 @@ from replay_profile_packages import (
 HOSTS = {
     "ubuntu-latest": "x86_64-unknown-linux-gnu",
     "windows-latest": "x86_64-pc-windows-msvc",
-    "macos-15-intel": "x86_64-apple-darwin",
+    "macos-26": "aarch64-apple-darwin",
 }
 
 
@@ -27,6 +27,7 @@ def unique_fields(pairs):
 
 
 def check_host(path, host, commit, probe, expected):
+    require(host in HOSTS, "unexpected staging host")
     report = json.loads((path / "replay.json").read_bytes(), object_pairs_hook=unique_fields)
     require((report["format"], report["status"], report["commit"]) ==
             ("encabulator-profile-package-replay-v1", "technical-preview", commit), "unexpected host receipt")
@@ -39,7 +40,8 @@ def check_host(path, host, commit, probe, expected):
     check_synthetic_builds(synthetic)
     for mode, version in (("debug", MSRV), ("release", PINNED)):
         lines = report["builds"][mode].splitlines()
-        require(f"host: {HOSTS[host]}" in lines and f"release: {version}" in lines,
+        require([x for x in lines if x.startswith("host:")] == [f"host: {HOSTS[host]}"]
+                and [x for x in lines if x.startswith("release:")] == [f"release: {version}"],
                 "compiler host or version mismatch")
     rows = report["archives"]
     require(len(rows) == len(expected) and {r["file"] for r in rows} == set(expected),

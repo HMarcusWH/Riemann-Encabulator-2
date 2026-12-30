@@ -2,16 +2,9 @@ name: Native analytic source replay
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/native-analytic-source.yml'
-      - 'verification/source_audits/native_analytic/**'
-      - 'profiles/validated-real/**'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/native-analytic-source.yml'
-      - 'verification/source_audits/native_analytic/**'
-      - 'profiles/validated-real/**'
   workflow_dispatch:
 
 concurrency:
@@ -94,3 +87,28 @@ jobs:
             ${{ runner.temp }}/native-analytic/receipt.json
           if-no-files-found: warn
           retention-days: 14
+
+  accepted:
+    name: Validate native-analytic-source
+    needs: [replay]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("replay".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-native-analytic-source-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
+          if-no-files-found: error

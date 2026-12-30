@@ -45,7 +45,7 @@ class Integration(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.check_lanes(rows, *self.identity)
         for row in self.rows:
-            for field in ('shard', 'tree', 'candidate', 'manifest', 'head', 'host', 'run', 'attempt', 'status'):
+            for field in ('shard', 'tree', 'candidate', 'manifest', 'head', 'host', 'machine', 'run', 'attempt', 'status'):
                 with patch.dict(row, {field: 'skipped'}), self.assertRaises(ValueError):
                     r.check_lanes(self.rows, *self.identity)
             cases = row['cases']

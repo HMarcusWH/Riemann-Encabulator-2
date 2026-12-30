@@ -25,8 +25,8 @@ class ArchiveTransportControls(unittest.TestCase):
     raw = b"archive contents"
 
     def setUp(self):
-        patcher = patch.dict(q.os.environ, {"GITHUB_REPOSITORY": g.EVIDENCE_REPO,
-                                          "REKG_READ_TOKEN": "fixture-token"}, clear=True)
+        patcher = patch.object(q.os, "environ", {"GITHUB_REPOSITORY": g.EVIDENCE_REPO,
+                                                 "REKG_READ_TOKEN": "fixture-token"})
         patcher.start()
         self.addCleanup(patcher.stop)
         self.row = {"id": 42, "digest": "sha256:" + q.sha256(self.raw)}
@@ -176,7 +176,7 @@ class RunControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "wrong checkout/run identity"):
             q.run_context({**self.source, "repo": g.REPO},
                           {**self.env, "GITHUB_REPOSITORY": g.REPO}, self.event)
-        with patch.dict(q.os.environ, {"GITHUB_REPOSITORY": g.REPO}, clear=True):
+        with patch.object(q.os, "environ", {"GITHUB_REPOSITORY": g.REPO}):
             with self.assertRaisesRegex(ValueError, "unexpected repository"):
                 q.api_request("/actions/runs/12/attempts/2")
 

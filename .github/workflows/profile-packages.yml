@@ -2,146 +2,9 @@ name: Staged optional Rust profiles
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/profile-packages.yml'
-      - 'profiles/**'
-      - 'companions/proof-verifier/**'
-      - 'companions/analytic-core/**'
-      - 'companions/discovery/rust/**'
-      - 'companions/theorems/**'
-      - 'companions/accumulation/**'
-      - 'verification/mathematical_consumer.rs'
-      - 'verification/replay_mathematical_companions.py'
-      - 'verification/test_mathematical_companions.py'
-      - 'docs/MATHEMATICAL_COMPANIONS.md'
-      - 'research/accumulation/bank/BANK.sha256'
-      - 'research/recurrence-benchmarks/poly/results/inputs.json.gz'
-      - 'companions/discovery/native/Cargo.toml'
-      - 'research/accumulation/bank/data/07.json'
-      - 'research/accumulation/bank/data/08.json'
-      - 'research/accumulation/bank/data/final.json'
-      - 'docs/OPTIONAL_PROFILE_PACKAGES.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'README.md'
-      - 'CRATE.md'
-      - 'src/**'
-      - 'CITATION.cff'
-      - 'CHANGELOG.md'
-      - 'rust-toolchain.toml'
-      - 'examples/**'
-      - 'tests/**'
-      - 'docs/README.md'
-      - 'docs/GETTING_STARTED.md'
-      - 'docs/COOKBOOK.md'
-      - 'docs/API.md'
-      - 'docs/SPEC.md'
-      - 'docs/NUMERICS.md'
-      - 'docs/LIMITATIONS.md'
-      - 'docs/PROVENANCE.md'
-      - 'docs/PERFORMANCE.md'
-      - 'docs/MATHEMATICAL_FOUNDATIONS.md'
-      - 'docs/DEFERRED_OPERATIONS.md'
-      - 'docs/guide/**'
-      - 'verification/test_workflow_paths.py'
-      - 'verification/rehearse_alpha2.py'
-      - 'verification/test_rehearse_alpha2.py'
-      - 'verification/publish_crates.py'
-      - 'verification/replay_integration.py'
-      - 'verification/research/**'
-      - 'qa/integration/**'
-      - '.github/workflows/research-integration.yml'
-      - 'verification/test_publish_crates.py'
-      - '.github/workflows/publish-crates.yml'
-      - 'verification/production_hosted.py'
-      - 'verification/review_bundle.py'
-      - 'verification/qualification_support.py'
-      - 'verification/test_integration.py'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'verification/profile_package_consumer.rs'
-      - 'verification/replay_profile_packages.py'
-      - 'verification/reconcile_profile_packages.py'
-      - 'verification/release-packages-alpha13.json'
-      - 'verification/native_analytic_reference/Cargo.lock'
-      - 'companions/discovery/native/Cargo.lock'
-      - 'companions/solver/Cargo.lock'
-      - 'companions/mcp/native/Cargo.lock'
-      - 'verification/epochs/production-selection.json'
-      - 'verification/release_scope.json'
-      - 'verification/preview_preflight.py'
-      - 'verification/test_reconcile_profile_packages.py'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/profile-packages.yml'
-      - 'profiles/**'
-      - 'companions/proof-verifier/**'
-      - 'companions/analytic-core/**'
-      - 'companions/discovery/rust/**'
-      - 'companions/theorems/**'
-      - 'companions/accumulation/**'
-      - 'verification/mathematical_consumer.rs'
-      - 'verification/replay_mathematical_companions.py'
-      - 'verification/test_mathematical_companions.py'
-      - 'docs/MATHEMATICAL_COMPANIONS.md'
-      - 'research/accumulation/bank/BANK.sha256'
-      - 'research/recurrence-benchmarks/poly/results/inputs.json.gz'
-      - 'companions/discovery/native/Cargo.toml'
-      - 'research/accumulation/bank/data/07.json'
-      - 'research/accumulation/bank/data/08.json'
-      - 'research/accumulation/bank/data/final.json'
-      - 'docs/OPTIONAL_PROFILE_PACKAGES.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'README.md'
-      - 'CRATE.md'
-      - 'src/**'
-      - 'CITATION.cff'
-      - 'CHANGELOG.md'
-      - 'rust-toolchain.toml'
-      - 'examples/**'
-      - 'tests/**'
-      - 'docs/README.md'
-      - 'docs/GETTING_STARTED.md'
-      - 'docs/COOKBOOK.md'
-      - 'docs/API.md'
-      - 'docs/SPEC.md'
-      - 'docs/NUMERICS.md'
-      - 'docs/LIMITATIONS.md'
-      - 'docs/PROVENANCE.md'
-      - 'docs/PERFORMANCE.md'
-      - 'docs/MATHEMATICAL_FOUNDATIONS.md'
-      - 'docs/DEFERRED_OPERATIONS.md'
-      - 'docs/guide/**'
-      - 'verification/test_workflow_paths.py'
-      - 'verification/rehearse_alpha2.py'
-      - 'verification/test_rehearse_alpha2.py'
-      - 'verification/publish_crates.py'
-      - 'verification/replay_integration.py'
-      - 'verification/research/**'
-      - 'qa/integration/**'
-      - '.github/workflows/research-integration.yml'
-      - 'verification/test_publish_crates.py'
-      - '.github/workflows/publish-crates.yml'
-      - 'verification/production_hosted.py'
-      - 'verification/review_bundle.py'
-      - 'verification/qualification_support.py'
-      - 'verification/test_integration.py'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'verification/profile_package_consumer.rs'
-      - 'verification/replay_profile_packages.py'
-      - 'verification/reconcile_profile_packages.py'
-      - 'verification/release-packages-alpha13.json'
-      - 'verification/native_analytic_reference/Cargo.lock'
-      - 'companions/discovery/native/Cargo.lock'
-      - 'companions/solver/Cargo.lock'
-      - 'companions/mcp/native/Cargo.lock'
-      - 'verification/epochs/production-selection.json'
-      - 'verification/release_scope.json'
-      - 'verification/preview_preflight.py'
-      - 'verification/test_reconcile_profile_packages.py'
   workflow_dispatch:
 concurrency:
   group: ${{ github.repository }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -171,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-latest, windows-latest, macos-15-intel]
+        host: [ubuntu-latest, windows-latest, macos-26]
     steps:
       - name: Preserve Git blob bytes on Windows
         if: runner.os == 'Windows'
@@ -183,6 +46,15 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.85.0 --profile minimal
       - run: rustup toolchain install 1.100.1 --profile minimal --target thumbv7em-none-eabi
+      - name: Require native Apple silicon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = arm64
+          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
+          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Fetch the separately locked profile and proof-verifier dependencies
         run: |
           cargo +1.100.1 fetch --manifest-path profiles/arbitrary-precision/Cargo.toml --locked
@@ -243,4 +115,29 @@ jobs:
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reconciled-release
+          if-no-files-found: error
+
+  accepted:
+    name: Validate profile-packages
+    needs: [preflight, replay, reconcile]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("preflight replay reconcile".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-profile-packages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
           if-no-files-found: error

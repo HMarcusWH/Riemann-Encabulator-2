@@ -3,62 +3,9 @@ name: Analytical integration
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/analytical-integration.yml'
-      - '.gitattributes'
-      - 'check_build.py'
-      - 'companions/analytic-core/**'
-      - 'companions/discovery/**'
-      - 'profiles/finite-combinatorics/src/**'
-      - 'profiles/finite-combinatorics/Cargo.toml'
-      - 'profiles/finite-combinatorics/Cargo.lock'
-      - 'companions/proof-runtime/**'
-      - 'companions/proof-verifier/**'
-      - 'qa/analysis/**'
-      - 'qa/integration/**'
-      - 'verification/compare_research_routes.py'
-      - 'verification/check_proof_v1.py'
-      - 'verification/check_proof_v1_batch.py'
-      - 'verification/check_analysis_graph.py'
-      - 'verification/replay_zeta23.py'
-      - 'verification/test_replay_zeta23.py'
-      - 'docs/ZETA23_CASE_STUDY.md'
-      - 'verification/check_rust_proof_verifier.mjs'
-      - 'verification/preview_preflight.py'
-      - 'verification/replay_discovery_lean.py'
-      - 'rust-toolchain.toml'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'src/**'
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/analytical-integration.yml'
-      - '.gitattributes'
-      - 'check_build.py'
-      - 'companions/analytic-core/**'
-      - 'companions/discovery/**'
-      - 'profiles/finite-combinatorics/src/**'
-      - 'profiles/finite-combinatorics/Cargo.toml'
-      - 'profiles/finite-combinatorics/Cargo.lock'
-      - 'companions/proof-runtime/**'
-      - 'companions/proof-verifier/**'
-      - 'qa/analysis/**'
-      - 'qa/integration/**'
-      - 'verification/compare_research_routes.py'
-      - 'verification/check_proof_v1.py'
-      - 'verification/check_proof_v1_batch.py'
-      - 'verification/check_analysis_graph.py'
-      - 'verification/replay_zeta23.py'
-      - 'verification/test_replay_zeta23.py'
-      - 'docs/ZETA23_CASE_STUDY.md'
-      - 'verification/check_rust_proof_verifier.mjs'
-      - 'verification/preview_preflight.py'
-      - 'verification/replay_discovery_lean.py'
-      - 'rust-toolchain.toml'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'src/**'
   workflow_dispatch:
 
 concurrency:
@@ -156,3 +103,28 @@ jobs:
           path: target/zeta23
           if-no-files-found: error
           retention-days: 14
+
+  accepted:
+    name: Validate analytical-integration
+    needs: [preflight, integration]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require each dependency on the tested revision
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          required = dict.fromkeys("preflight integration".split(), "success")
+          observed = {k: v["result"] for k, v in json.loads(os.environ["RESULTS"]).items()}
+          if observed != required:
+              raise SystemExit(f"dependencies {observed}, expected {required}")
+          PY
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RESULTS" > dependencies.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: checked-analytical-integration-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dependencies.txt
+          if-no-files-found: error

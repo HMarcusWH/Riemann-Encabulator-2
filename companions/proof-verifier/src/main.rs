@@ -159,7 +159,9 @@ fn run(args: &[OsString]) -> Result<ExitCode, Box<dyn Error>> {
         }
         _ => {
             #[cfg(not(target_os = "wasi"))]
-            eprintln!("       encabulator-proof-verifier batch (0 closed, 1 conditional, 2 sparse)");
+            eprintln!(
+                "       encabulator-proof-verifier batch (0 closed, 1 conditional, 2 sparse)"
+            );
             eprintln!("Usage: encabulator-proof-verifier policy | sparse-policy | linear-policy | optimum-policy | bounds-policy | conditional-policy\n       encabulator-proof-verifier inspect <proof.json> <policy.json>\n       encabulator-proof-verifier verify|verify-sparse <proof.json> <goal.json> <policy.json>\n       encabulator-proof-verifier verify-conditional <proof.json> <sequent.json> <policy.json>");
             Ok(ExitCode::from(2))
         }

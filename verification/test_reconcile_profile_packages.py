@@ -107,6 +107,17 @@ class SyntheticReceiptTests(unittest.TestCase):
                 return check_host(root, host, "commit", "probe", {})[0]
 
             self.assertEqual(read(raw)["syntheticIntegers"], report["syntheticIntegers"])
+            host = "macos-26"
+            arm = raw.replace(HOSTS["ubuntu-latest"], "aarch64-apple-darwin")
+            self.assertEqual(read(arm)["syntheticIntegers"], report["syntheticIntegers"])
+            for stale in (raw, arm.replace("aarch64", "x86_64", 1),
+                          arm.replace("host: ", "host: x86_64-apple-darwin\\nhost: ", 1)):
+                with self.assertRaisesRegex(ValueError, "compiler host"):
+                    read(stale)
+            host = "macos-15-intel"
+            with self.assertRaisesRegex(ValueError, "unexpected staging host"):
+                read(arm)
+            host = "ubuntu-latest"
             release = report["syntheticIntegers"]["release"]
             original = release[-1]["arithmetic"].copy()
             release[-1]["arithmetic"]["oversized_ratio"] = "DivisionByZero"
