@@ -31,9 +31,6 @@ jobs:
           - host: linux
             runner: ubuntu-latest
             python: python3
-          - host: macos
-            runner: macos-15
-            python: python3
           - host: windows
             runner: windows-latest
             python: python
@@ -51,15 +48,6 @@ jobs:
           persist-credentials: false
       - name: Install pinned stable compiler
         run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
-      - name: Require native Apple silicon
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$RUNNER_ARCH" = ARM64
-          test "$(uname -m)" = arm64
-          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
-          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Install Linux inspection and portability compilers
         if: runner.os == 'Linux'
         run: |

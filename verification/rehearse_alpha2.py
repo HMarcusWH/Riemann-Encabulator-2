@@ -1,4 +1,4 @@
-"""Audit the local alpha.13 archives or rehearse the reconciled three-host release offline."""
+"""Audit the local alpha.13 archives or rehearse the reconciled two-host release offline."""
 
 import argparse
 import hashlib
@@ -8,7 +8,7 @@ import subprocess
 import tarfile
 import tomllib
 
-from reconcile_profile_packages import HOSTS, check_host, unique_fields
+from reconcile_profile_packages import HOSTS, LOCAL_HOSTS, check_host, unique_fields
 from replay_mathematical_companions import consumer_source
 from replay_profile_packages import RELEASE, ROOT, check_registry_page, digest, release_members, require, toml
 
@@ -144,7 +144,7 @@ def audit_local(directory, commit):
     summary = directory / "replay.json"
     document = json.loads(summary.read_bytes(), object_pairs_hook=unique_fields)
     triple, = [line[6:] for line in document["builds"]["release"].splitlines() if line.startswith("host: ")]
-    hosts = [host for host, platform in HOSTS.items() if triple == platform]
+    hosts = [host for host, platform in LOCAL_HOSTS.items() if triple == platform]
     require(len(hosts) == 1, "unsupported local release host")
     version, members = release_members()
     expected = {f"{name}-{version}.crate": (name, version, digest(path.with_name("Cargo.lock")), embedded)

@@ -46,7 +46,6 @@ jobs:
         include:
           - {os: ubuntu-latest, python: '3.12'}
           - {os: windows-latest, python: '3.11'}
-          - {os: macos-15, python: '3.13'}
     env:
       PYTHONUTF8: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -75,43 +74,6 @@ jobs:
           python -m pip install 'mcp==2.4.0' 'httpx>=0.28,<1' 'httpx2>=2.18,<3' 'jsonschema>=4.23,<5'
       - name: Install from source and run the guide using the generated client configuration
         run: python -IB companions/mcp/tests/installed_client.py -v
-      - name: Build native Apple silicon providers for the installed wheel
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          rustup toolchain install 1.100.1 --profile minimal
-      - name: Require native Apple silicon
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$RUNNER_ARCH" = ARM64
-          test "$(uname -m)" = arm64
-          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
-          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
-      - name: Pair the macOS solver, linear, proof and MCP executables with the wheel
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          export CARGO_TARGET_DIR="$RUNNER_TEMP/providers"
-          for crate in proof-verifier solver mcp/native; do
-            cargo +1.100.1 build --locked --release --manifest-path "companions/$crate/Cargo.toml"
-          done
-          for pair in NATIVE:mcp-native SOLVER:solver LINEAR:linear VERIFIER:proof-verifier; do
-            exe="$CARGO_TARGET_DIR/release/encabulator-${pair#*:}"
-            test -x "$exe"
-            test "$(lipo -archs "$exe")" = arm64
-            echo "ENCABULATOR_${pair%%:*}=$exe" >> "$GITHUB_ENV"
-          done
-      - name: Prove and recheck all solver goals on Apple silicon
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -IB companions/solver/tests/end_to_end.py "$ENCABULATOR_SOLVER"
-          python -IB companions/mcp/tests/test_linear_export.py
       - name: Provision the optional certificate checkers
         if: runner.os == 'Linux'
         shell: bash

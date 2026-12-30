@@ -6,7 +6,7 @@ Prepare all twelve Rust packages at `2.0.0-alpha.13` together. Each uses `CRATE.
 | --- | --- | --- |
 | Source APIs and examples | [Test all twelve packages](../INTEGRATED-BUILD.md#test-all-twelve-rust-packages) | Cargo tests and doctests from each manifest |
 | What a consumer receives | [Audit a clean checkout](#reproduce-the-local-archive-audit) | Twelve archives, two installed commands and an external Rust application on one host |
-| Whether the same revision produced matching artifacts | [Review the hosted candidate](#review-a-hosted-candidate) | Reconciled archives and a replay for one run and attempt on three hosts |
+| Whether the same revision produced matching artifacts | [Review the hosted candidate](#review-a-hosted-candidate) | Reconciled archives and a replay for one run and attempt on Linux and Windows |
 
 These checks require no registry credentials. The [release status](RELEASE_STATUS.md#what-has-been-tested) identifies the tested source and the limits of each result.
 
@@ -83,11 +83,11 @@ printf 'Archive audit for %s saved in %s/audit.json\n' "$commit" "$work"
 
 The `rehearse_alpha2.py` entry point retains its historical filename. This checkout targets alpha.13 and emits alpha.13-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.100.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
 
-The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha13-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching archives from all three hosts before it creates the reconciliation report. A merge commit requires fresh archives.
+The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha13-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching Linux and Windows archives before it creates the reconciliation report. A merge commit requires fresh archives.
 
 ## Review a hosted candidate
 
-Use the [staging workflow](../.github/workflows/profile-packages.yml) for the final commit on protected `main`. Record its full commit ID, numeric run ID and attempt. Verify all five jobs on the same attempt, including the manifest check, the Linux, Windows and Intel macOS builds and the comparison job. Download the matching `optional-profile-summary-<commit>-<run>-<attempt>` artifact, verify its digest against the run and extract it to a new directory.
+Use the [staging workflow](../.github/workflows/profile-packages.yml) for the final commit on protected `main`. Record its full commit ID, numeric run ID and attempt. Verify all five jobs on the same attempt, including the manifest check, the Linux and Windows builds, the comparison job and the final validation job. Download the matching `optional-profile-summary-<commit>-<run>-<attempt>` artifact, verify its digest against the run and extract it to a new directory.
 
 From a clean checkout of that same commit, set `summary` to the absolute path of the extracted directory and `run` and `attempt` to the two identifiers. Keep the downloaded files unchanged.
 

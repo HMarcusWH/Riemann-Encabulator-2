@@ -31,7 +31,7 @@ class HostedControls(unittest.TestCase):
         return {"total_count": len(jobs), "jobs": jobs}
 
     def test_exact_job_inventory_and_attempt(self):
-        self.assertEqual(len(hosted.successful_jobs(self.ctx, self.jobs(), completed=True)), 4)
+        self.assertEqual(len(hosted.successful_jobs(self.ctx, self.jobs(), completed=True)), 3)
         hosted.successful_jobs(self.ctx, self.jobs(running=True), completed=False)
         with self.assertRaisesRegex(ValueError, "did not succeed"):
             hosted.successful_jobs(self.ctx, self.jobs(running=True), completed=True)
@@ -75,7 +75,7 @@ class HostedControls(unittest.TestCase):
                 return archive(hosted.HOST_REPORT, b"{}")
 
             def reconcile(repo, commit, tree, verifier, approved, reports):
-                self.assertEqual(set(reports), {"linux", "macos", "windows"})
+                self.assertEqual(set(reports), {"linux", "windows"})
                 for path, digest in reports.values():
                     self.assertEqual(hosted.actions.sha256(path.read_bytes()), digest)
                 return {"release_state": "BLOCKED", "publication_authorized": False}

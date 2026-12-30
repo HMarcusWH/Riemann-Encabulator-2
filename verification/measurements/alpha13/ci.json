@@ -9,10 +9,6 @@
       "synthetic-width-windows-2025-{sha}-{attempt}",
       "zeta23-filter-windows-2025-{sha}-{attempt}"
     ],
-    "Analysis and native replay (macos-15)": [
-      "synthetic-width-macos-15-{sha}-{attempt}",
-      "zeta23-filter-macos-15-{sha}-{attempt}"
-    ],
     "Validate analytical-integration": [
       "checked-analytical-integration-{sha}-{run}-{attempt}"
     ]
@@ -34,9 +30,6 @@
     ],
     "Installed MCP / windows-latest / Python 3.11": [
       "mcp-observations-windows-latest-{sha}-{run}-{attempt}"
-    ],
-    "Installed MCP / macos-15 / Python 3.13": [
-      "mcp-observations-macos-15-{sha}-{run}-{attempt}"
     ],
     "Validate mcp": [
       "checked-mcp-{sha}-{run}-{attempt}"
@@ -71,10 +64,6 @@
       "finite-core-preview-Windows-{run}-{attempt}",
       "finite-core-preview-timings-Windows-{run}-{attempt}"
     ],
-    "Finite core preview (macos-15)": [
-      "finite-core-preview-macOS-{run}-{attempt}",
-      "finite-core-preview-timings-macOS-{run}-{attempt}"
-    ],
     "Optional companion preview (exact-complex)": [],
     "Optional companion preview (finite-combinatorics)": [],
     "Optional companion preview (integer-lattice)": [],
@@ -95,9 +84,6 @@
     "Validate rehearsal candidate": [],
     "P24 rehearsal (linux)": [
       "p24-rehearsal-linux-{run}-{attempt}"
-    ],
-    "P24 rehearsal (macos)": [
-      "p24-rehearsal-macos-{run}-{attempt}"
     ],
     "P24 rehearsal (windows)": [
       "p24-rehearsal-windows-{run}-{attempt}"
@@ -126,9 +112,6 @@
     "Staged profiles (windows-latest)": [
       "optional-profile-packages-windows-latest-{sha}-{run}-{attempt}"
     ],
-    "Staged profiles (macos-15)": [
-      "optional-profile-packages-macos-15-{sha}-{run}-{attempt}"
-    ],
     "Compare staged archives across hosts": [
       "optional-profile-summary-{sha}-{run}-{attempt}"
     ],
@@ -143,9 +126,6 @@
     ],
     "Rust proof replay (windows-latest)": [
       "proof-verifier-windows-latest-{sha}-{run}-{attempt}"
-    ],
-    "Rust proof replay (macos-15)": [
-      "proof-verifier-macos-15-{sha}-{run}-{attempt}"
     ],
     "Validate proof-verifier": [
       "checked-proof-verifier-{sha}-{run}-{attempt}"
@@ -166,9 +146,6 @@
     ],
     "Research / quick / windows-latest": [
       "research-lane-{run}-{attempt}-quick-windows-latest"
-    ],
-    "Research / quick / macos-15": [
-      "research-lane-{run}-{attempt}-quick-macos-15"
     ],
     "Research / finite / ubuntu-latest": [
       "research-lane-{run}-{attempt}-finite-ubuntu-latest",

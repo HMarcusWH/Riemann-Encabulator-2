@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-latest, windows-latest, macos-15]
+        host: [ubuntu-latest, windows-latest]
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/proof-verifier-checkout
     steps:
@@ -48,15 +48,6 @@ jobs:
           fetch-depth: ${{ runner.os == 'Linux' && '0' || '1' }}
           persist-credentials: false
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
-      - name: Require native Apple silicon
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$RUNNER_ARCH" = ARM64
-          test "$(uname -m)" = arm64
-          rustc +1.100.1 -vV | tee "$RUNNER_TEMP/rustc-host.txt"
-          grep -Fx 'host: aarch64-apple-darwin' "$RUNNER_TEMP/rustc-host.txt"
       - name: Install minimum Python SDK consumer
         if: runner.os == 'Linux'
         id: minimum

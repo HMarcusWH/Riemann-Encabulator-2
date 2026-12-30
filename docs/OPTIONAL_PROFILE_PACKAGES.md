@@ -68,7 +68,7 @@ Cargo follows the local paths to the core for `exact-complex`, `finite-combinato
 
 ## Reproduce the package check
 
-The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.100.1 on Linux, Windows and macOS. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.100.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
+The [staging workflow](../.github/workflows/profile-packages.yml) packages the core, six profiles, two standalone tools and three mathematical companions with Cargo 1.100.1 on Linux and Windows. Its [external consumer](../verification/profile_package_consumer.rs) runs the examples above, checks the four analytical functions and runs a [joint recurrence example](../verification/mathematical_consumer.rs). It runs in debug mode on Rust 1.85.0 and in release mode on 1.100.1. The workflow also checks the extracted core and five fixed-capacity profiles individually for `thumbv7em-none-eabi`.
 
 From the root of a clean Git checkout, install the two Rust toolchains and embedded target, fetch the two sets of locked dependencies and run the offline build with Python 3.12. Choose an output path that does not exist. For the full mathematical replay and comparison with Git source bytes, follow the [local archive audit](RUST_CRATE_PREPARATION.md#reproduce-the-local-archive-audit).
 
@@ -93,7 +93,7 @@ lockfile digests, and compiler identities. The `syntheticIntegers` field include
 seven ordered widths per build, with typed boundary outcomes, integer controls
 and exact baseline call counts. See the [synthetic qualification study](../companions/discovery/SYNTHETIC-CRYPTO-QUALIFICATION.md)
 for the fixtures and limits. A downstream job reads the raw
-archives from all three hosts, rehashes them, checks their internal VCS
+archives from both required hosts, rehashes them, checks their internal VCS
 commit and normalized lockfile, and requires identical archives, probe and
 consumer lock for the exact run and attempt. It also checks the deterministic
 integer results in both builds against the fixed expectations and across hosts.
@@ -106,6 +106,6 @@ receipts for the tested commit. The [release history](HISTORY.md) identifies the
 
 ## Rehearse the alpha.13 package order
 
-After three-host reconciliation the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha12-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
+After Linux and Windows agree the staging workflow runs the [offline rehearsal](../verification/rehearse_alpha2.py). The summary artifact includes `alpha13-dry-run.json` with the commit, tree, run, attempt, manifest digest, reconciliation digest and ordered package checksums. [Repeat the hosted check and compare the reports](RUST_CRATE_PREPARATION.md#review-a-hosted-candidate).
 
 The rehearsal compares archived source bytes to Git blobs and verifies each crate's VCS path. It reconstructs the packaged lock from the source lock, substituting only earlier sibling archives with their exact registry checksums. It runs offline without registry credentials. The [manual publisher](../.github/workflows/publish-crates.yml) requires independent [release review and authorization](RUST_CRATE_PREPARATION.md#before-changing-the-registry-instructions).
