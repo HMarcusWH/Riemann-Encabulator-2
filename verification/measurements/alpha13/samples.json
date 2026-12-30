@@ -511,6 +511,18 @@
       "bytes": 198,
       "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
     },
+    "linux-repeat/join.json": {
+      "bytes": 21404,
+      "sha256": "89706aa064ea92f280f2f63f3c5467bb1fe0de40bbd8da084b87ba9b36631b4a"
+    },
+    "linux-repeat/pair-1.json": {
+      "bytes": 144963,
+      "sha256": "2925fe470b25a2ef4eaeb799934543a26a9569a25a21d8dc78b6f40487e08ee6"
+    },
+    "linux-repeat/pair-2.json": {
+      "bytes": 144881,
+      "sha256": "74e36a36bf49a24c2121068ca6a142b94f07632aeb82547aa7214bd45f3c0bd7"
+    },
     "linux-retest/a12-revision.txt": {
       "bytes": 82,
       "sha256": "f97bcf2942263883dfc37993b6d96b6bdd4b0b7eda9b5de6aab9e10dacc526a9"
@@ -892,6 +904,97 @@
       "bytes": 9195,
       "sha256": "c69f68e5b34cabf1fc359f04a62137969ae510024f9d5bee3da432b5d8b90b92"
     },
+    "surface/binaries.json": {
+      "bytes": 628,
+      "sha256": "1c8a35951550e2490b91b8d22219decbaed87247e5ae83d7a7f769e557b3df85"
+    },
+    "surface/blocked.json": {
+      "bytes": 1325,
+      "sha256": "fb642ecb6a151d32cb1264caffeb246b765443059e8c83f0e9c3df2f4e4875ae"
+    },
+    "surface/boundaries.json": {
+      "bytes": 503,
+      "sha256": "8f600686e41b7011373537cde064bb58c45765a7d5d256263ab428ee65190d2d"
+    },
+    "surface/builds.json": {
+      "bytes": 1248,
+      "sha256": "b268f98de8bb044ab600d254bece14e707997fe646a58728d524d5775d190d12"
+    },
+    "surface/cli.csv": {
+      "bytes": 281188,
+      "crlf_sha256": "8a7e3b65167f0c386c10a472595bd6b736e3f363fa9e536f48520cdbfdf9fc0a",
+      "sha256": "982b713c4ad58bfc2df653276630b23f369d5f99c889f0f4deecffdaa76f3983"
+    },
+    "surface/constants.json": {
+      "bytes": 1173,
+      "sha256": "6f1f822fd461f393944f2f3e077bd29aa5f799b73c80c16ae37bbcdfddbaa35f"
+    },
+    "surface/mcp-actions.csv": {
+      "bytes": 5819,
+      "crlf_sha256": "921b612037c53b2ee3a7d761d470d8043daca40ca58c78af1f09bc2c505f86ef",
+      "sha256": "4c7a1d09d01ea289761d97656e274489bc9f896ce626ee333aad7ee5dc37ea63"
+    },
+    "surface/mcp-fresh.csv": {
+      "bytes": 636,
+      "crlf_sha256": "00f655d73af09411637950a57aa6834c86fe1616bae3a18ebd16b1be6c8c8a9d",
+      "sha256": "c645cdbcf35aaf1f853831739811e63c43fb49298b3b9e2d67421163bed51fbc"
+    },
+    "surface/modulus.json": {
+      "bytes": 1955,
+      "sha256": "1b8352185af69c706987c0ad1bee0b8267281b2f454f011241add6dcf04b66db"
+    },
+    "surface/node-api.json": {
+      "bytes": 12332,
+      "sha256": "774aa72174e7d5d2f96c4e3971e2fed30760974820ec8d21000751c6faa3132b"
+    },
+    "surface/node-exports.csv": {
+      "bytes": 21669,
+      "crlf_sha256": "f08705979f4b83eaba8d9468c769676ce3a23713704e20819aab98e286bcf3af",
+      "sha256": "24bd0d5a2d18b6f0ca226f1709dc7965e48b6ee81a76d43453d8a8b3b6a71fbe"
+    },
+    "surface/prior.json": {
+      "bytes": 324489,
+      "sha256": "878dc174482cbab1c147824107022ef62c9a331cb42788a131ab166136ec3a31"
+    },
+    "surface/python-api.json": {
+      "bytes": 10581,
+      "crlf_sha256": "38efc4cbf8a57d68693d9b6375990974b7b861a5ae095a425148ac68e7fb7292",
+      "sha256": "8a0d1cc6de562a2e149298f05921c4b896d826dafdeceac86b0a9325e6256efc"
+    },
+    "surface/python-records.json": {
+      "bytes": 1666,
+      "crlf_sha256": "1b8521a8c6dc322f99410a6d4fb628e65488b30b9ea702032fe3679fa1a9e8af",
+      "sha256": "ebcab98e435ec7693af849567cb4841a67077d761000406bac4272dd48fe4559"
+    },
+    "surface/rust.csv": {
+      "bytes": 139060,
+      "crlf_sha256": "6f818021898f34c38315dc82dbecd752e67c3587045c59339a594812db61e9d9",
+      "sha256": "068d0d633f3721745d901ecaad6724a184f91059ab37a993926f307cc5e2b652"
+    },
+    "surface/summary.json": {
+      "bytes": 428,
+      "crlf_sha256": "5ae97a8a616418ff8b4e504e65d5bd8dae56c5379a20e567350ca80281564379",
+      "sha256": "36d12a56b5b04d6dcb453031b229fdd51678d9712d40723ffa4da78df9617401"
+    },
+    "surface/tests.json": {
+      "bytes": 85940,
+      "sha256": "13a41311ab45bf77e2bb239b29aa4453004b345d51fc94f7a0ce8e53de9f5ead"
+    },
+    "surface/typed-dict.json": {
+      "bytes": 428,
+      "sha256": "7e162a6ebc281cdb30a8a7df8a975a107581b6fd40560cf93c7f5e196d0f2941"
+    },
+    "surface/variants-before.csv": {
+      "bytes": 12265,
+      "crlf_sha256": "4749e8844b3ff10f5a30b8cda468550f4306fccc1de3860d21d97dbd6a2188b9",
+      "csv_record_endings": true,
+      "sha256": "352cf77ed53a3bd4fa1b7c952e712d140fd79fddeadd20cf7151ea76a0ba1eab"
+    },
+    "surface/variants.csv": {
+      "bytes": 12047,
+      "crlf_sha256": "a0eca48fa580b691af5f868b5a1517f7e5a35ae04f066afaae7579a6a51b1023",
+      "sha256": "ad4e5e952f71adcfe99765b6dedc9f79eb15c58f9d8c414c8738852283e3a147"
+    },
     "window/complete_spectral_positivity-usage.json": {
       "bytes": 1236,
       "sha256": "986027c31f8dbb3a6531d1a95a55cea78381d7d6cab55cc8b6f847d69ad9b389"
@@ -1102,6 +1205,49 @@
       "revision": "1adb7b54eba5ecfc6654a0599a7119cf95f85b98",
       "run": 52742642996
     },
+    "linux-repeat": {
+      "archives": [
+        {
+          "digest": "sha256:e4c0a3f6916f9be221a30da780972c669f7e9e28cf8abcd870cdff3a7278644b",
+          "id": 18246385309,
+          "name": "inherited-1303772f6a00354ecd8839708681c8974f7b1d2b-52759510382-1"
+        },
+        {
+          "digest": "sha256:ad5851d64753c6d3ac773e5d87d9cc0f3aebc0cd47b2f1e21a8531f7decd1cdb",
+          "id": 18245726518,
+          "name": "study-native-1303772f6a00354ecd8839708681c8974f7b1d2b-52759510382-1"
+        },
+        {
+          "digest": "sha256:94dc290cb6251249e628cd4de90642c1d40d50a93058cb891debadbef45cf6a3",
+          "id": 18245316247,
+          "name": "external-comparison-52759510382-1"
+        },
+        {
+          "digest": "sha256:c46ea2e85c8b18c13290dfdd76fe3e6630cfc6874daaa465ec0304476dd40f94",
+          "id": 18245154974,
+          "name": "study-structure-1303772f6a00354ecd8839708681c8974f7b1d2b-52759510382-1"
+        },
+        {
+          "digest": "sha256:01b5cf4a4e7ae58c9777cf9ca158b2cd5f69b505ff15b8cbae8c1148d7a95536",
+          "id": 18244727324,
+          "name": "study-recurrence-1303772f6a00354ecd8839708681c8974f7b1d2b-52759510382-1"
+        },
+        {
+          "digest": "sha256:17846515e194f078cd1a6dc09d7df5fa132faa7bbf7e0ea85b0d7c933f620525",
+          "id": 18244437822,
+          "name": "study-fresh-1303772f6a00354ecd8839708681c8974f7b1d2b-52759510382-1"
+        },
+        {
+          "digest": "sha256:b0797c20e6a90d2bfdfef0096ded77f7ac592802339e36f6d390e917f926d393",
+          "id": 18243389597,
+          "name": "math-benchmark-52759510382-1"
+        }
+      ],
+      "attempt": 1,
+      "description": "Two further installed panels and six matched study archives on Linux. The join records checked differences by file.",
+      "revision": "1303772f6a00354ecd8839708681c8974f7b1d2b",
+      "run": 52759510382
+    },
     "linux-retest": {
       "archive": {
         "digest": "sha256:cda4d42bc07783b68f1f80812c62f591f153076a3d9b9a47523f0b24c327459a",
@@ -1163,6 +1309,12 @@
     "structured": {
       "description": "Synthetic action on Windows, one cold and twenty warm calls, separate instrumentation for heap counts",
       "revision": null
+    },
+    "surface": {
+      "description": "Public declarations, rustdoc targets, additional installed consumers and SDKs on Windows. The corrected selector and action panels used the second wheel in builds.json.",
+      "prior_archive_sha256": "27dc29c0d1b71d756368bc56b46a37ea776fa0044de5f084bdfdb0b18c14a6e2",
+      "repaired": "da01f1c5bb0130352234783ed3ebb6b39654c884",
+      "revision": "1303772f6a00354ecd8839708681c8974f7b1d2b"
     },
     "window": {
       "description": "Level 307, full finite and unresolved stronger objectives, 135 blocks",

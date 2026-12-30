@@ -1,0 +1,28 @@
+{
+  "after": {
+    "head": "da01f1c5bb0130352234783ed3ebb6b39654c884",
+    "tree": "441f71683368e0b48c8b4b6a3717c84f29606adc",
+    "wheel": "c58cbf87e859c33ace024690a59edec3dd85018ee5ee15b1e2c62ad70bce991e"
+  },
+  "before": {
+    "head": "1303772f6a00354ecd8839708681c8974f7b1d2b",
+    "tree": "4e77438e700728300dec43ac0f62ebe3ff8a3f01",
+    "wheel": "38e5b944ac7d2bd17faea61d57ee552c15cdaa3495488b561dcc32095639ffb9"
+  },
+  "node_archive": "d59b08add742b89f09ccc3ef35d337645e8ab8d8ae8c4621748ae3b4c7368227",
+  "python_wheel": "e7423bd83e10fb02116285272e83c939d0742506c38c0adeadb3732796c65af7",
+  "wheel_diff": {
+    "encabulator_mcp/_engine/verification/check_polynomial.py": [
+      "adc636c355b4a33902e592b0022d236d9f59ad0e30ca1b0934e1d9c293b36251",
+      "b9260059c31d82ef2a183ef3668ff7c006eee32a42844d94878c8e53af704759"
+    ],
+    "encabulator_mcp/result_contracts.py": [
+      "622c47d0602152c4c867132796b3a446beec24127631f3def91e61bb66245f76",
+      "04301f2c866ceeb0cb503153b3996e993407f92b80b891bea44ff61054f7340a"
+    ],
+    "riemann_encabulator_mcp-0.11.0.dist-info/RECORD": [
+      "df8554e7e9b68316ebca6f50524b3e404fa1f8b22e0b2bfa7193be060cec2f71",
+      "e941ce1db0bba8e70110d1ec4c3f81cc75ea403f2979ab552e32fa315bd3068b"
+    ]
+  }
+}

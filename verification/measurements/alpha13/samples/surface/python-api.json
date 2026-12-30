@@ -1,0 +1,566 @@
+{
+  "ConditionalVerificationReceipt": {
+    "calls": 392,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 392
+    },
+    "returns": 392,
+    "stages": {
+      "added checks": 2,
+      "installed native": 54,
+      "mixed replay": 334,
+      "wheel unit tests": 2
+    }
+  },
+  "ConditionalVerificationReceipt.receipt_sha256": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "property",
+    "results": {
+      "str": 1
+    },
+    "returns": 1,
+    "stages": {
+      "added checks": 1
+    }
+  },
+  "ConditionalVerificationReceipt.statement": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "property",
+    "results": {
+      "dict": 1
+    },
+    "returns": 1,
+    "stages": {
+      "installed native": 1
+    }
+  },
+  "ConditionalVerificationReceipt.used_assumptions": {
+    "calls": 5,
+    "exceptions": 0,
+    "kind": "property",
+    "results": {
+      "tuple": 5
+    },
+    "returns": 5,
+    "stages": {
+      "added checks": 1,
+      "installed native": 2,
+      "wheel unit tests": 2
+    }
+  },
+  "ConditionalVerificationResult": {
+    "calls": 446,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 446
+    },
+    "returns": 446,
+    "stages": {
+      "added checks": 2,
+      "installed native": 108,
+      "mixed replay": 334,
+      "wheel unit tests": 2
+    }
+  },
+  "ProofVerifier": {
+    "calls": 30,
+    "exceptions": 2,
+    "kind": "class",
+    "results": {
+      "NoneType": 28,
+      "ValueError": 2
+    },
+    "returns": 28,
+    "stages": {
+      "added checks": 3,
+      "installed native": 8,
+      "mixed replay": 1,
+      "wheel unit tests": 18
+    }
+  },
+  "ProofVerifier.batch": {
+    "calls": 5,
+    "exceptions": 0,
+    "kind": "method",
+    "results": {
+      "_BatchVerifier": 5
+    },
+    "returns": 5,
+    "stages": {
+      "added checks": 2,
+      "installed native": 2,
+      "mixed replay": 1
+    }
+  },
+  "ProofVerifier.bounds_policy": {
+    "calls": 3,
+    "exceptions": 1,
+    "kind": "method",
+    "results": {
+      "VerifierProtocolError": 1,
+      "bytes": 2
+    },
+    "returns": 2,
+    "stages": {
+      "added checks": 1,
+      "wheel unit tests": 2
+    }
+  },
+  "ProofVerifier.conditional_policy": {
+    "calls": 4,
+    "exceptions": 0,
+    "kind": "method",
+    "results": {
+      "bytes": 4
+    },
+    "returns": 4,
+    "stages": {
+      "added checks": 2,
+      "installed native": 1,
+      "mixed replay": 1
+    }
+  },
+  "ProofVerifier.filter_policy": {
+    "calls": 3,
+    "exceptions": 0,
+    "kind": "method",
+    "results": {
+      "bytes": 3
+    },
+    "returns": 3,
+    "stages": {
+      "added checks": 1,
+      "installed native": 1,
+      "wheel unit tests": 1
+    }
+  },
+  "ProofVerifier.linear_policy": {
+    "calls": 6,
+    "exceptions": 2,
+    "kind": "method",
+    "results": {
+      "VerifierProtocolError": 2,
+      "bytes": 4
+    },
+    "returns": 4,
+    "stages": {
+      "added checks": 1,
+      "installed native": 2,
+      "wheel unit tests": 3
+    }
+  },
+  "ProofVerifier.policy": {
+    "calls": 9,
+    "exceptions": 1,
+    "kind": "method",
+    "results": {
+      "VerifierInvocationError": 1,
+      "bytes": 8
+    },
+    "returns": 8,
+    "stages": {
+      "added checks": 2,
+      "installed native": 5,
+      "wheel unit tests": 2
+    }
+  },
+  "ProofVerifier.sparse_policy": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "method",
+    "results": {
+      "bytes": 1
+    },
+    "returns": 1,
+    "stages": {
+      "added checks": 1
+    }
+  },
+  "ProofVerifier.verify": {
+    "calls": 156,
+    "exceptions": 26,
+    "kind": "method",
+    "results": {
+      "TypeError": 1,
+      "ValueError": 1,
+      "VerifierProtocolError": 24,
+      "established": 62,
+      "input_error": 1,
+      "invalid_input": 2,
+      "rejected": 9,
+      "resource_limit": 54,
+      "unsupported": 2
+    },
+    "returns": 130,
+    "stages": {
+      "installed native": 127,
+      "wheel unit tests": 29
+    }
+  },
+  "ProofVerifier.verify_conditional": {
+    "calls": 453,
+    "exceptions": 8,
+    "kind": "method",
+    "results": {
+      "VerifierProtocolError": 7,
+      "VerifierTimeout": 1,
+      "conditional": 389,
+      "established": 2,
+      "rejected": 54
+    },
+    "returns": 445,
+    "stages": {
+      "added checks": 1,
+      "installed native": 109,
+      "mixed replay": 334,
+      "wheel unit tests": 9
+    }
+  },
+  "ProofVerifier.verify_sparse": {
+    "calls": 738,
+    "exceptions": 0,
+    "kind": "method",
+    "results": {
+      "established": 351,
+      "invalid_input": 355,
+      "rejected": 26,
+      "resource_limit": 6
+    },
+    "returns": 738,
+    "stages": {
+      "added checks": 68,
+      "mixed replay": 670
+    }
+  },
+  "SolverCapabilities": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "TypedDict",
+    "results": {
+      "dict": 1
+    },
+    "returns": 1,
+    "stages": {
+      "explicit typed dictionary construction": 1
+    }
+  },
+  "SolverReview": {
+    "calls": 4,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 4
+    },
+    "returns": 4,
+    "stages": {
+      "wheel unit tests": 4
+    }
+  },
+  "SourceIntegralLimits": {
+    "calls": 6,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 6
+    },
+    "returns": 6,
+    "stages": {
+      "wheel unit tests": 6
+    }
+  },
+  "SourceIntegralResult": {
+    "calls": 28,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 28
+    },
+    "returns": 28,
+    "stages": {
+      "wheel unit tests": 28
+    }
+  },
+  "VerificationReceipt": {
+    "calls": 413,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 413
+    },
+    "returns": 413,
+    "stages": {
+      "added checks": 16,
+      "installed native": 61,
+      "mixed replay": 335,
+      "wheel unit tests": 1
+    }
+  },
+  "VerificationReceipt.receipt_sha256": {
+    "calls": 2,
+    "exceptions": 0,
+    "kind": "property",
+    "results": {
+      "str": 2
+    },
+    "returns": 2,
+    "stages": {
+      "installed native": 1,
+      "wheel unit tests": 1
+    }
+  },
+  "VerificationReceipt.statement": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "property",
+    "results": {
+      "dict": 1
+    },
+    "returns": 1,
+    "stages": {
+      "wheel unit tests": 1
+    }
+  },
+  "VerificationResult": {
+    "calls": 923,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 923
+    },
+    "returns": 923,
+    "stages": {
+      "added checks": 68,
+      "installed native": 178,
+      "mixed replay": 670,
+      "wheel unit tests": 7
+    }
+  },
+  "VerificationStatus": {
+    "calls": 7,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "conditional": 1,
+      "established": 1,
+      "input_error": 1,
+      "invalid_input": 1,
+      "rejected": 1,
+      "resource_limit": 1,
+      "unsupported": 1
+    },
+    "returns": 7,
+    "stages": {
+      "added checks": 7
+    }
+  },
+  "VerifiedSourceIntegral": {
+    "calls": 4,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "NoneType": 4
+    },
+    "returns": 4,
+    "stages": {
+      "wheel unit tests": 4
+    }
+  },
+  "VerifierError": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "constructed": 1
+    },
+    "returns": 1,
+    "stages": {
+      "added checks": 1
+    }
+  },
+  "VerifierInvocationError": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "constructed": 1
+    },
+    "returns": 1,
+    "stages": {
+      "added checks": 1
+    }
+  },
+  "VerifierProtocolError": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "constructed": 1
+    },
+    "returns": 1,
+    "stages": {
+      "added checks": 1
+    }
+  },
+  "VerifierTimeout": {
+    "calls": 1,
+    "exceptions": 0,
+    "kind": "class",
+    "results": {
+      "constructed": 1
+    },
+    "returns": 1,
+    "stages": {
+      "added checks": 1
+    }
+  },
+  "canonical_bytes": {
+    "calls": 6122,
+    "exceptions": 7,
+    "kind": "function",
+    "results": {
+      "TypeError": 4,
+      "ValueError": 3,
+      "bytes": 6115
+    },
+    "returns": 6115,
+    "stages": {
+      "added checks": 175,
+      "explicit typed dictionary construction": 1,
+      "installed native": 672,
+      "mixed replay": 5023,
+      "wheel unit tests": 251
+    }
+  },
+  "filter_bounds_goal": {
+    "calls": 8,
+    "exceptions": 6,
+    "kind": "function",
+    "results": {
+      "TypeError": 3,
+      "ValueError": 3,
+      "bytes": 2
+    },
+    "returns": 2,
+    "stages": {
+      "wheel unit tests": 8
+    }
+  },
+  "filter_goal": {
+    "calls": 10,
+    "exceptions": 5,
+    "kind": "function",
+    "results": {
+      "TypeError": 1,
+      "ValueError": 4,
+      "bytes": 5
+    },
+    "returns": 5,
+    "stages": {
+      "installed native": 2,
+      "wheel unit tests": 8
+    }
+  },
+  "pack_manifest": {
+    "calls": 4,
+    "exceptions": 2,
+    "kind": "function",
+    "results": {
+      "ValueError": 2,
+      "bytes": 2
+    },
+    "returns": 2,
+    "stages": {
+      "wheel unit tests": 4
+    }
+  },
+  "rational": {
+    "calls": 260,
+    "exceptions": 7,
+    "kind": "function",
+    "results": {
+      "TypeError": 5,
+      "ValueError": 2,
+      "str": 253
+    },
+    "returns": 253,
+    "stages": {
+      "installed native": 57,
+      "wheel unit tests": 203
+    }
+  },
+  "replay_manifest": {
+    "calls": 6,
+    "exceptions": 4,
+    "kind": "function",
+    "results": {
+      "ValueError": 4,
+      "dict": 2
+    },
+    "returns": 2,
+    "stages": {
+      "wheel unit tests": 6
+    }
+  },
+  "review_calculus": {
+    "calls": 7,
+    "exceptions": 4,
+    "kind": "function",
+    "results": {
+      "ReplayLimit": 1,
+      "SolverReview": 3,
+      "ValueError": 3
+    },
+    "returns": 3,
+    "stages": {
+      "wheel unit tests": 7
+    }
+  },
+  "review_composition": {
+    "calls": 3,
+    "exceptions": 2,
+    "kind": "function",
+    "results": {
+      "SolverReview": 1,
+      "ValueError": 2
+    },
+    "returns": 1,
+    "stages": {
+      "wheel unit tests": 3
+    }
+  },
+  "solver_capabilities": {
+    "calls": 21,
+    "exceptions": 8,
+    "kind": "function",
+    "results": {
+      "ValueError": 8,
+      "dict": 13
+    },
+    "returns": 13,
+    "stages": {
+      "explicit typed dictionary construction": 1,
+      "wheel unit tests": 20
+    }
+  },
+  "verify_polynomial_source_integral": {
+    "calls": 28,
+    "exceptions": 0,
+    "kind": "function",
+    "results": {
+      "established": 4,
+      "invalid_input": 11,
+      "rejected": 6,
+      "resource_limit": 6,
+      "unsupported": 1
+    },
+    "returns": 28,
+    "stages": {
+      "wheel unit tests": 28
+    }
+  }
+}

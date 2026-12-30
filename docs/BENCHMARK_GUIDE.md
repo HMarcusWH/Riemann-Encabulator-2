@@ -14,6 +14,8 @@
 
 ### Alpha 13 and MCP 0.11.0
 
+To check compatibility, compare [the callable and command inventories](../verification/measurements/alpha13/SURFACE.md). To assess speed, the [later Linux run](../verification/measurements/alpha13/RESULTS.md#linux-repeat-on-the-assembled-checkout) gives two timings for each of the highlighted gains and slowdowns.
+
 To compare proof construction with a specialized calculation, start with the [17 matched questions](../verification/measurements/alpha13/RESULTS.md#seventeen-matched-questions). For elapsed time at the client, use the installed measurements in the [same report](../verification/measurements/alpha13/RESULTS.md). Compare only rows that use the same input, process lifetime, answer and verification requirements. The [replay guide](../verification/measurements/alpha13/README.md) lists the controls and sample hashes.
 
 ### Alpha 12

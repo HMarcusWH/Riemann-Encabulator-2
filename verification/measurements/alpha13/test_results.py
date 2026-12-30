@@ -33,6 +33,26 @@ class Results(unittest.TestCase):
         self.altered(verify.platforms, "providers/macos-15/coverage-change",
                      lambda x: x["skipped"].popitem())
 
+    def test_rejects_substituted_surface_evidence(self):
+        for name, mutation in (
+                ("prior", lambda v: v["rust"].__setitem__(0, v["rust"][1])),
+                ("tests", lambda v: v["rust"].pop()),
+                ("python-api", lambda v: v["review_calculus"].update(returns=0)),
+                ("node-api", lambda v: v["testpaths"].pop()),
+                ("modulus", lambda v: v.update(checkOutFileCreated=True)),
+                ("builds", lambda v: v["wheel_diff"].popitem())):
+            with self.subTest(sample=name):
+                self.altered(verify.public_surface, "surface/" + name, mutation)
+
+    def test_linux_repeat_rejects_mixed_inputs(self):
+        for mutate in (lambda x: x.update(attempt=2),
+                       lambda x: x["paired"].reverse(),
+                       lambda x: x["paired"][1]["wide_batch"].update(a12=0),
+                       lambda x: x["groups"]["fresh"].popitem(),
+                       lambda x: x["groups"]["peer"]["sweep.json"].update(new_sha256="0"*64),
+                       lambda x: x["groups"]["native"]["research.json"]["changes"].update(answer=1)):
+            self.altered(verify.linux_repeat, "linux-repeat/join", mutate)
+
     def test_incomplete_or_foreign_campaign(self):
         for key,value in (("commit","1"*40),("tree","2"*40),("full",False),("first_failure","V01A")):
             with self.subTest(key=key):

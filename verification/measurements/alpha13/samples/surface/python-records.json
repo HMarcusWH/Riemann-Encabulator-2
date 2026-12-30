@@ -1,0 +1,68 @@
+{
+  "ConditionalVerificationReceipt": {
+    "canonical_bytes": "bytes",
+    "goal_sha256": "str",
+    "policy_sha256": "str",
+    "proof_sha256": "str",
+    "registry_sha256": "str",
+    "sequent_bytes": "bytes",
+    "statement_bytes": "bytes",
+    "status": "VerificationStatus",
+    "used_antecedent_indices": "tuple",
+    "verifier_source_sha256": "str",
+    "work": "int"
+  },
+  "ConditionalVerificationResult": {
+    "message": "NoneType",
+    "phase": "NoneType",
+    "receipt": "ConditionalVerificationReceipt",
+    "status": "VerificationStatus"
+  },
+  "SolverReview": {
+    "conclusion": "dict",
+    "family": "str",
+    "formal": "bool",
+    "method": "str",
+    "objective_met": "bool",
+    "proof_sha256": "str",
+    "replay_work": "int",
+    "request_sha256": "str",
+    "scope": "str"
+  },
+  "SourceIntegralLimits": {
+    "max_cells": "int",
+    "max_component_bits": "int",
+    "max_degree": "int",
+    "max_input_digits": "int",
+    "max_work": "int"
+  },
+  "SourceIntegralResult": {
+    "evidence": "NoneType",
+    "message": "str",
+    "phase": "str",
+    "status": "VerificationStatus"
+  },
+  "VerificationReceipt": {
+    "canonical_bytes": "bytes",
+    "goal_sha256": "str",
+    "policy_sha256": "str",
+    "proof_sha256": "str",
+    "registry_sha256": "str",
+    "statement_bytes": "bytes",
+    "verifier_source_sha256": "str",
+    "work": "int"
+  },
+  "VerificationResult": {
+    "message": "str",
+    "phase": "str",
+    "receipt": "NoneType",
+    "status": "VerificationStatus"
+  },
+  "VerifiedSourceIntegral": {
+    "enclosure": "tuple",
+    "integral": "Fraction",
+    "source_sha256": "str",
+    "window": "tuple",
+    "work": "int"
+  }
+}

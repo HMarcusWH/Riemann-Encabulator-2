@@ -1,6 +1,6 @@
 # Alpha 13 and MCP 0.11.0 measured results
 
-[Methods and commands](README.md) · [Observation index](samples.json) · [Recheck the numbers](verify_results.py) · [Release audit](AUDIT.md) · [External software](../../../research/alpha13-comparisons/README.md)
+[Methods and commands](README.md) · [Public interface coverage](SURFACE.md) · [Observation index](samples.json) · [Recheck the numbers](verify_results.py) · [Release audit](AUDIT.md) · [External software](../../../research/alpha13-comparisons/README.md)
 
 **What changed on the same questions?** The external comparison led to a sharper infinite-tail estimate and a second Green calculation. RE2 matched the projected calculation at 24 levels. The specialized Python implementation ran faster on the large comparison cases. The advantage of the integrated system here is its checked handoff between operations, explicit resource limits and ability to continue independent review offline. The largest canonical run established a finite action. Complete spectral positivity remains open.
 
@@ -134,6 +134,21 @@ The times below are isolated-worker medians in milliseconds. “Calls” counts 
 The review threshold is a median increase greater than 15% repeated on the same host. Only `eight_distinct/select_candidates` in the warm handler crossed it in the first Linux panel, from 27.72 to 36.98 ms. The repeat was 27.99 to 29.21 ms. No timing or memory increase crossed it twice on that runner. Across the 12 routes, the median of the isolated-worker ratios was 1.012 on the first pass and 1.013 on the repeat. For both controller and largest-child memory, the median of the 12 ratios changed by less than 1%. A narrow ratio is not a guarantee of future performance.
 
 The [first paired Windows run](samples/windows-pairs/pair-1.json) used a shared workstation during other builds. It flagged four timing differences for the eight-distinct workload. The [repeat](samples/windows-pairs/pair-2.json) flagged five. Only the eight separate warm calls crossed 15% twice. The median rose from 445 to 599 ms and from 452 to 545 ms. The two median paired ratios were smaller, 1.110 and 1.087. The [24-pair follow-up](samples/windows-pairs/profile.json) compared the same eight requests in two loaded interpreters. Its medians were 487 and 510 ms, with 208 and 210 ms spent in the native calls. The extra time was mainly on the Python side. Windows lacks the Linux per-child RSS counters in this particular driver. Do not compare cold starts between the two machines.
+
+### Linux repeat on the assembled checkout
+
+[Run 52759510382](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52759510382) tested [1303772](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/1303772f6a00354ecd8839708681c8974f7b1d2b). Each panel ran the same twelve routes on Alpha 12 and Alpha 13 in five alternating rounds. All 240 observations matched the expected response fields. The table shows medians in milliseconds. “Change” compares the two medians in that panel.
+
+| Operation and timed boundary | Panel | Alpha 12 | Alpha 13 | Change |
+| --- | --- | ---: | ---: | ---: |
+| Eight distinct requests, separate warm handlers | [First](samples/linux-repeat/pair-1.json) | 87.94 | 50.99 | −42.0% |
+| Eight distinct requests, separate warm handlers | [Repeat](samples/linux-repeat/pair-2.json) | 87.04 | 50.83 | −41.6% |
+| Wide rationals, native batch | First | 24.76 | 28.95 | +16.9% |
+| Wide rationals, native batch | Repeat | 26.10 | 28.71 | +10.0% |
+
+Only the first native batch crossed the 15% threshold. The median of its five within-round ratios was 1.095 on the first run and 1.098 on the repeat. A performance claim about that batch should include the slowdown. The warm-handler improvement is specific to the eight distinct requests on this host.
+
+The [file comparison](samples/linux-repeat/join.json) pairs 71 files across six study groups with [run 52734060553](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52734060553). All 17 peer outcomes agree with the first study. The 24-level Green sweep is byte-identical. The historical wide panel gave geometric speed ratios of 1.115 and 1.209 across runs. Those ratios concern the original alpha.2 manifests. The [replay guide](README.md#supplementary-linux-runs) explains which results depend on historical engines.
 
 ### Finite checker startup
 

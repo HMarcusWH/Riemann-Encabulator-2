@@ -1,0 +1,22 @@
+{
+  "shortLeft": {
+    "thrown": "ProofError",
+    "message": "right vector must have 1 entries"
+  },
+  "shortRight": {
+    "thrown": "ProofError",
+    "message": "right vector must have 2 entries"
+  },
+  "shortVectorAdd": {
+    "thrown": "ProofError",
+    "message": "right vector must have 1 entries"
+  },
+  "raggedMatrix": {
+    "thrown": "ProofError",
+    "message": "matrix row must have 2 entries"
+  },
+  "typed": {
+    "thrown": "ProofError",
+    "message": "dot product dimensions differ"
+  }
+}

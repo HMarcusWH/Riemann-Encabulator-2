@@ -7,6 +7,7 @@ from collections import Counter
 import csv
 from fractions import Fraction as Q
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 from statistics import median
@@ -45,7 +46,13 @@ def verify_files():
         data = (SAMPLES / key).read_bytes()
         require(len(data) == meta["bytes"] and digest(data) == meta["sha256"], key)
         if "crlf_sha256" in meta:
-            data = data.replace(b"\n", b"\r\n")
+            if meta.get("csv_record_endings"):
+                # The SDK error message contains lone LF bytes inside a quoted field.
+                out = StringIO(newline="")
+                csv.writer(out).writerows(csv.reader(StringIO(data.decode(), newline="")))
+                data = out.getvalue().encode()
+            else:
+                data = data.replace(b"\n", b"\r\n")
             require(digest(data) == meta["crlf_sha256"], key)
         identities[key] = digest(data)
     for group, name in (("semantic", "campaign"), ("installed", "index"), ("installed-retest","index"), ("window", "index"),
@@ -299,6 +306,7 @@ def paired():
         "linux-pairs": ("1adb7b54eba5ecfc6654a0599a7119cf95f85b98", 52742642996),
         "windows-pairs": ("1adb7b54eba5ecfc6654a0599a7119cf95f85b98", None),
         "windows-retest": ("a70e07e34406b1f9ff907ced9b0d393de193e073", None),
+        "linux-repeat": ("1303772f6a00354ecd8839708681c8974f7b1d2b", 52759510382),
         "linux-retest": ("12d735b5cbae8dc9585149661025c2f629c24cb2", 52750801213),
     }
     for folder, (revision, run) in revisions.items():
@@ -332,6 +340,170 @@ def paired():
             reports.append(set(map(tuple,review)))
         if len(reports)>=2:
             print(folder, "repeated median increases above 15%", sorted(set.intersection(*reports)))
+
+
+def public_surface():
+    """Compare normalized identities with the supplied Alpha 12 audit, preserving repeated names."""
+    def rows(name):
+        with (SAMPLES / "surface" / (name + ".csv")).open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    def saved(name):
+        return read("surface/" + name)
+
+    previous = saved("prior")
+
+    def retained(key, current, counts):
+        baseline = Counter(map(tuple, previous[key]))
+        observed = Counter(map(tuple, current))
+        require((baseline.total(), observed.total()) == counts and not baseline - observed, key)
+        return observed - baseline
+
+    releases = saved("builds")
+    require(releases["before"]["head"] == "1303772f6a00354ecd8839708681c8974f7b1d2b"
+            and releases["after"]["head"] == "da01f1c5bb0130352234783ed3ebb6b39654c884"
+            and set(releases["wheel_diff"]) == {
+                "encabulator_mcp/_engine/verification/check_polynomial.py",
+                "encabulator_mcp/result_contracts.py", "riemann_encabulator_mcp-0.11.0.dist-info/RECORD"
+            }, "MCP wheel comparison")
+    tests = saved("tests")
+    manifests = tests["manifests"]
+    require(len(manifests) == 16 and
+            [sum(x[f] for x in manifests.values()) for f in ("api", "passed", "ignored_rerun")] ==
+            [1069, 870, 4], "Rust test totals")
+    retained("tests", tests["rust"], (861, 870))
+    retained("doc", tests["doc"], (23, 28))
+    rust = rows("rust")
+    require(all(int(r["hits"]) > 0 and r["coverage_sources"] for r in rust)
+            and len({(r["file"], r["line"], r["column"]) for r in rust}) == len(rust), "Rust entry hits")
+    require(Counter(r["manifest"] for r in rust) == Counter({k:v["api"] for k,v in manifests.items()}),
+            "rustdoc inventory")
+    retained("rust", ((r["manifest"], r["file"], r["name"], r["const"]) for r in rust), (1055, 1069))
+
+    cli = rows("cli")
+    def key(r):
+        return tuple(r[k].replace("\\", "/") for k in ("executable", "operation", "fixture", "argv"))
+
+    previous_exits = {tuple(t[:-1]): t[-1] for t in previous["cli"]}
+    current = {key(r): int(r["exit"]) for r in cli}
+    require(len(previous_exits) == 1141 and len(current) == len(cli) == 1341
+            and previous_exits.keys() <= current.keys(), "missing CLI fixture")
+    changes = {k:current[k] for k,rc in previous_exits.items() if rc != current[k]}
+    require(all(k[0] == "encabulator-linear" and previous_exits[k] == 0 and rc in (1, 2)
+                for k,rc in changes.items()) and len(changes) == 6 and {k[2] for k in changes} == {
+                    "modulus test", "duplicate flag", "unused delta", "check --out",
+                    "rank --modulus 7 inconsistent option", "lll --delta 3/4 inconsistent option"
+                }, "changed CLI verdicts")
+    extra = Counter(k[1] for k in current.keys() - previous_exits.keys())
+    require(extra == {**dict.fromkeys(("plan","expect","solve","check","solver/plan","solver/solve"),16),
+                      "solver/check":32, **dict.fromkeys(("compose-plan","composition/plan",
+                                                        "compose-solve","composition/solve"),18)},
+            "new CLI cases")
+    modulus = saved("modulus")
+    require(modulus["rank7"]["rank"] == 0 and modulus["rank11"]["rank"] == 1
+            and "error" in modulus["wireCheckAs11"] and not modulus["checkOutFileCreated"],
+            "linear replay mismatch")
+
+    summary = saved("summary")
+    python = saved("python-api")
+    require(len(previous["python"]) == 35 and len(python) == 40
+            and all(python[k]["kind"] == v for k,v in previous["python"].items())
+            and all(x["returns"] > 0 for x in python.values()) and
+            python.keys() - previous["python"].keys() == {"SolverReview", "SolverCapabilities",
+                "solver_capabilities", "review_calculus", "review_composition"}, "Python SDK")
+    caps = saved("typed-dict")
+    require((caps["version"], caps["goals"], caps["routes"]) == (2, 57, 70)
+            and len(caps) == 8 and python["SolverCapabilities"]["kind"] == "TypedDict"
+            and summary["python"]["root_exports"] == sum("." not in k for k in python) == 25,
+            "capability record")
+
+    node = rows("node-exports")
+    identities = {(r["subpath"], r["binding"], r["kind"]) for r in node}
+    internal = {("./domains/internal/solve-square", name, "function") for name in
+                ("solveSquare", "factorSquare", "solveSquareMany")}
+    internal.add(("./domains/internal/propose-squares", "proposeSquares", "function"))
+    catalogue = saved("node-api")
+    require(identities | internal == set(map(tuple, previous["node"])) and not identities & internal
+            and identities == {("." + path, name, kind) for path, block in catalogue["inventory"].items()
+                               for name, kind in block.items()}, "Node export drift")
+    require(len(catalogue["inventory"]) == 45 and len(catalogue["testpaths"]) == 39
+            and set(saved("blocked")) == set(catalogue["testpaths"]) | {r[0][1:] for r in internal},
+            "Node private paths")
+    functions = [r for r in node if r["kind"] in ("function", "class")]
+    constants = {r["subpath"][1:] + "#" + r["binding"] for r in node if r not in functions}
+    require(len(constants) == 13 and constants == saved("constants").keys() and len(functions) == 228
+            and all(int(r["returned"]) > 0 and int(r["calls"]) == int(r["returned"]) + int(r["threw"])
+                    for r in functions), "Node calls")
+    require(sum(int(r["calls"]) for r in functions) == summary["node"]["calls"] == 50433
+            and sum(int(r["threw"]) for r in functions) == summary["node"]["thrown_calls"] == 1720,
+            "Node instrumentation totals")
+    shape = saved("boundaries")
+    require(set(shape) == {"shortLeft", "shortRight", "shortVectorAdd", "raggedMatrix", "typed"}
+            and all(value.get("thrown") == "ProofError" and "returned" not in value for value in shape.values()),
+            "inconsistent dimensions")
+
+    def selection(r):
+        return r["tool"], r["variant"], r["case"]
+
+    before = rows("variants-before")
+    after = rows("variants")
+    retained("variants", map(selection, after), (98, 98))
+    require(Counter(map(selection, before)) == Counter(map(selection, after)) and
+            [selection(r) for r in before if r["success"] != "1"] == [("polynomial_factor","squarefree","enum")],
+            "pre-repair schema observation")
+    require(sum(r["case"] == "enum" for r in after) == 48 and sum(r["case"] == "negative" for r in after) == 6
+            and all(r["success"] == "1" and int(r["tool_error"]) == (r["case"] == "negative") for r in after),
+            "MCP selector failure")
+    primary = rows("mcp-actions")
+    fresh = rows("mcp-fresh")
+    retained("actions", {(r["tool"], r["key"], r["value"]) for r in primary}, (27, 27))
+    require(len(primary) == 31 and len(fresh) == 3 and all(r["error"] == "False" for r in primary + fresh),
+            "MCP actions or fresh review")
+    require([r["value"] for r in fresh] == ["evaluate","review","evaluate"]
+            and fresh[1]["result_sha256"] == next(r["result_sha256"] for r in primary
+                if r["tool"] == "shtuka" and r["value"] == "compose"), "changed fresh review")
+    print("Surface: 1069 Rust calls, 870 tests, 28 doctests, 1341 CLI cases, 228 Node and 40 Python bindings")
+
+
+def linux_repeat():
+    """Bind the final Linux pairing and the report of differences to their inputs."""
+    join = read("linux-repeat/join")
+    require((join["head"], join["against"], join["run"], join["attempt"]) == (
+        "1303772f6a00354ecd8839708681c8974f7b1d2b", "8aa131ae1755de39d482cfc76c41a9343e24a517",
+        52759510382, 1), "different Linux runs")
+    require(len(join["paired"]) == 2, "missing paired installation")
+    for number, item in enumerate(join["paired"], 1):
+        name = f"pair-{number}.json"
+        data = (SAMPLES / "linux-repeat" / name).read_bytes()
+        panel = json.loads(data)
+        require(item["file"] == name and item["sha256"] == digest(data)
+                and item["review"] == sorted(panel["review"])
+                and item["eight_distinct"] == panel["summary"]["eight_distinct/separate"]["warm_handler_ms"]
+                and item["wide_batch"] == panel["summary"]["wide_rationals/batch"]["native_ms"],
+                "different paired results")
+    groups = join["groups"]
+    require({k:len(v) for k,v in groups.items()} == {
+        "fresh":8, "peer":4, "recurrence":13, "native":7, "math":1, "structure":38
+    }, "missing study results")
+    checked = 0
+    for group, files in groups.items():
+        for path, record in files.items():
+            require(Path(path).as_posix() == path and not Path(path).is_absolute()
+                    and ".." not in Path(path).parts, "unexpected file")
+            changes = record["changes"]
+            require(set(changes) <= {"revision_or_binary", "worker_or_timing_input", "timing_or_resources"}
+                    and all(type(n) is int and n > 0 for n in changes.values()), "unclassified change")
+            for key in ("old_sha256", "new_sha256"):
+                value = record[key]
+                require(len(value) == 64 and bytes.fromhex(value).hex() == value, "invalid study digest")
+            original = SAMPLES / "hosted" / group / path
+            if original.is_file():
+                require(record["old_sha256"] == digest(original.read_bytes()), path)
+                checked += 1
+    sweep = groups["peer"]["sweep.json"]
+    require(checked == 16 and not sweep["changes"] and sweep["old_sha256"] == sweep["new_sha256"],
+            "Green sweep or reference sample drift")
+    print("Linux repeat: 71 file comparisons, 16 local reference hashes, two installed panels")
 
 
 def handlers():
@@ -585,6 +757,8 @@ def main():
     installations(identities)
     arithmetic()
     paired()
+    linux_repeat()
+    public_surface()
     handlers()
     load_test()
     compiler_controls()

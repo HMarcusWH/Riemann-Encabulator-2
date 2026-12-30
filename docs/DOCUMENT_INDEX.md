@@ -2,7 +2,7 @@
 
 [Project README](../README.md) · [Guides by task](README.md)
 
-This index links to 703 other documents and text records in this checkout. Search by title or file path with Ctrl+F or ⌘F. Download HTML files to use them offline. Older reports describe the versions they tested.
+This index links to 704 other documents and text records in this checkout. Search by title or file path with Ctrl+F or ⌘F. Download HTML files to use them offline. Older reports describe the versions they tested.
 
 ## Browse by topic
 
@@ -21,7 +21,7 @@ This index links to 703 other documents and text records in this checkout. Searc
 - [Theorem studies](#theorem-studies) (19)
 - [Accumulation studies](#accumulation-studies) (20)
 - [Integration and verification](#integration-and-verification) (54)
-- [Measurement reports](#measurement-reports) (22)
+- [Measurement reports](#measurement-reports) (23)
 - [PDFs and offline tools](#pdfs-and-offline-tools) (8)
 - [Citation and licensing](#citation-and-licensing) (34)
 - [Plain text and logs](#plain-text-and-logs) (171)
@@ -585,6 +585,7 @@ This index links to 703 other documents and text records in this checkout. Searc
 - [Alpha 13 and MCP 0.11.0 measured results](../verification/measurements/alpha13/RESULTS.md) · `verification/measurements/alpha13/RESULTS.md`
 - [verification/measurements/alpha13/samples/installed-retest/listing-guide.md](../verification/measurements/alpha13/samples/installed-retest/listing-guide.md)
 - [verification/measurements/alpha13/samples/installed/listing-guide.md](../verification/measurements/alpha13/samples/installed/listing-guide.md)
+- [Which public operations were exercised?](../verification/measurements/alpha13/SURFACE.md) · `verification/measurements/alpha13/SURFACE.md`
 - [Alpha.4 benchmark records](../verification/measurements/alpha4/README.md) · `verification/measurements/alpha4/README.md`
 - [Alpha.9 benchmark replay](../verification/measurements/alpha9/README.md) · `verification/measurements/alpha9/README.md`
 - [Alpha.9 measurements](../verification/measurements/alpha9/RESULTS.md) · `verification/measurements/alpha9/RESULTS.md`

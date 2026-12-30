@@ -50,6 +50,8 @@ Set `REVIEW_PYTHON` to the absolute interpreter path in a separate installation 
 
 ## Review the installed clients
 
+The [development inventory](../verification/measurements/alpha13/SURFACE.md) compares named Alpha 12 and Alpha 13 calls and explains the changed refusals. Repeat the checks against the selected candidate before relying on its artifacts.
+
 1. Compare the wheel built from the sdist against the [reviewed installed inventory](../qa/calculus/wheel_paths.json). Check the version and four registry hashes. Exercise both stale pairings, the working pair and the previous pair in their own installations.
 2. Run the [MCP workflow](../.github/workflows/mcp.yml) on Linux, Windows and Apple Silicon. Keep each suite's named complete, partially skipped and wholly skipped tests. The Alpha 12 comparison is 513 complete on Linux, 351 complete plus 1 partial and 161 skipped on Apple Silicon, and 340 complete plus 1 partial and 172 skipped on Windows. Explain provider differences individually. A runner that never started provides no platform result.
 3. On the full Linux installation test all seven profiles, the installer, its own bundle, the SDK and the [interface plan](../qa/calculus/interface-plan.csv). Check all 18,795 planned interactions, including 280 tool memberships across two transports and two protocol versions. Check both success and refusal. Keep the 160 distinct names, 107 workflow resources and aliases separate from invocation counts.

@@ -1,6 +1,6 @@
 # Reproducing the Alpha 13 measurements
 
-[Measured outcomes](RESULTS.md) · [Source and sample digests](samples.json) · [Defect ledger](AUDIT.md) · [Installed profile listing](samples/installed/listing-guide.md)
+[Measured outcomes](RESULTS.md) · [API and client comparison](SURFACE.md) · [Source and sample digests](samples.json) · [Defect ledger](AUDIT.md) · [Installed profile listing](samples/installed/listing-guide.md)
 
 To check the committed data, run `python -IBS verification/measurements/alpha13/verify_results.py` from the repository root. It validates file identities, input equivalence, proof identities, outcomes and timing summaries. Run `python -IBS verification/measurements/alpha13/test_results.py` to exercise missing and corrupted observations. To rerun the mathematics, use the commands below.
 
@@ -129,6 +129,8 @@ Run `python -IBS verification/measurements/alpha13/verify_results.py` from the r
 Use `python -IBS "$m/allocations.py" --out "$d/heap.json"` under the same Rust toolchain as the synthetic panel. On a self-contained Windows GNU installation, add `--rust-flag=-Clink-self-contained=yes`. This command uses Cargo's dependency paths from a locked build and leaves the observer outside the distribution.
 
 ## Supplementary Linux runs
+
+The [latest Linux repeat](RESULTS.md#linux-repeat-on-the-assembled-checkout) records both installations, two panels and a [71-file comparison](samples/linux-repeat/join.json). The offline checker rebuilds both panels from the raw rounds, checks the six file inventories and compares 16 original digests against the files retained here. Comparing all historical and current bytes requires both runs’ workflow archives. Their IDs and SHA-256 values appear under `hosted` and `linux-repeat` in the [sample index](samples.json).
 
 Trigger [Measured mathematical benchmarks](../../../.github/workflows/measured-benchmarks.yml) manually with `release_panels` enabled. `compare_peers` selects independent external tests on the same revision. The supplementary panels use [hosted.sh](hosted.sh). Each runs in a separate clean checkout with an identity file, a log, data files and a completion marker. Keep failed partial artifacts distinct from completed panels.
 
