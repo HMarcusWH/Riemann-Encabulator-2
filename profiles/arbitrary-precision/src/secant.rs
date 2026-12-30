@@ -1,8 +1,8 @@
 //! Linear-memory dyadic action for an integer divided-difference matrix.
 //!
 //! The diagonal is supplied separately. Off the diagonal entry (i,j) is
-//! (psi[i] - psi[j]) / (i-j). Two linearly padded products implement
-//! diag(d)v + diag(psi) Hv - H diag(psi)v with H[i,j] = 1/(i-j).
+//! `(psi[i] - psi[j]) / (i-j)`. Two linearly padded products implement
+//! `diag(d)v + diag(psi) Hv - H diag(psi)v` with `H[i,j] = 1/(i-j)`.
 use num_bigint::{BigInt as Z, BigUint};
 use num_integer::Integer;
 use num_traits::{One, Signed, Zero};

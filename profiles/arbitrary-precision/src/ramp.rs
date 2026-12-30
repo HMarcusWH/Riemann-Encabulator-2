@@ -220,7 +220,7 @@ fn display([a, b]: [Z; 2]) -> Enclosure {
     Enclosure((a * d) >> P, (b * d).div_ceil(&(Z::one() << P)))
 }
 
-/// Integrate G²/x² and max(G,0)²/x² on [start,end] for the supplied events.
+/// Integrate G²/x² and max(G,0)²/x² on `[start,end]` for the supplied events.
 /// G begins at x(1+γ−ln x). The fixed 192-bit grid requires a 768-bit
 /// intermediate budget. Refuse an unsupported sign in the primitive bound.
 ///
