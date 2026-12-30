@@ -52,7 +52,7 @@ fn request() -> Result<Value, Failure> {
     // Validate the original bytes before relying on the normalized argument map.
     if matches!(
         module.as_str(),
-        "solver" | "composition" | "shtuka" | "linear"
+        "solver/2" | "composition/2" | "shtuka" | "linear"
     ) {
         enc_solver::wire::validate_bytes(&bytes).map_err(|message| Failure {
             message,
@@ -62,15 +62,15 @@ fn request() -> Result<Value, Failure> {
     match module.as_str() {
         "runtime" if op == "capabilities" && args == serde_json::json!({}) => {
             Ok(serde_json::json!({
-                "version":1,"native":env!("CARGO_PKG_VERSION"),
+                "version":2,"native":env!("CARGO_PKG_VERSION"),
                 "solver":enc_solver::run("capabilities",&args)?,
                 "modules":["core_ops","laws","linear","profiles","solver","composition","shtuka"]
             }))
         }
-        "solver" | "composition" | "shtuka" => {
+        "solver/2" | "composition/2" | "shtuka" => {
             let call = if module == "shtuka" {
                 enc_solver::shtuka::run
-            } else if module == "composition" {
+            } else if module == "composition/2" {
                 enc_solver::composition::run
             } else {
                 enc_solver::run

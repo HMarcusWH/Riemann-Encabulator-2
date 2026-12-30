@@ -71,7 +71,7 @@ def native_identity():
 
     table = json.loads((data / "catalogue.json").read_bytes())
     spec = json.loads((data / "calculus.json").read_bytes())
-    expected = dict(version=1, native="0.5.0",
+    expected = dict(version=2, native="0.5.0",
                     modules=["core_ops", "laws", "linear", "profiles", "solver", "composition", "shtuka"],
                     solver=dict(version=2, solver="0.2.0", routes=table["route_count"], goals=table["goal_count"],
                                 catalogue_sha256=pin(table), calculus_sha256=pin(spec),

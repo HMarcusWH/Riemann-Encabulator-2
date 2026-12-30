@@ -20,7 +20,7 @@ def run(native):
     passed = dict(replayed=0, tampering_rejected=0, bad_inputs_rejected=0, solver_batches=0)
 
     def call(module, args):
-        wire = CHECK.raw([module, "solve", args])
+        wire = CHECK.raw(["solver/2" if module=="solver" else module, "solve", args])
         return json.loads(subprocess.check_output([native], input=wire, timeout=30))
 
     def solve(op, data):

@@ -1,4 +1,5 @@
 """One bounded JSON request to the operator-installed native executable."""
+from functools import lru_cache
 import os
 from pathlib import Path
 import subprocess
@@ -19,14 +20,43 @@ _KINDS = {
 }
 
 
+def _identity(path):
+    stat = path.stat()
+    return path, stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+@lru_cache(maxsize=1)
+def _negotiate(binary, catalogues):
+    # A worker may construct many leaves for the same call. Cache only a
+    # successful probe for the exact executable and installed catalogue files.
+    from .backends import native_identity
+    native_identity()
+
+
+def _require_matching_pair(path, module):
+    if module not in ("solver", "composition"):
+        return
+    from .registry import ROOT
+    data = ROOT / "companions/solver/data"
+    try:
+        _negotiate(_identity(path), tuple(_identity(data / file) for file in
+                   ("catalogue.json", "calculus.json", "composition.json", "calculus_roles.json")))
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise ToolFailure(Code.UNAVAILABLE, "Install the worker matching this solver and composition catalogue") from exc
+
+
 def native(module, op, args, timeout=18):
     path = Path(os.environ.get("ENCABULATOR_NATIVE", ""))
     if not path.is_absolute() or not path.is_file():
         raise ToolFailure(Code.UNAVAILABLE, "Install the full engine or set ENCABULATOR_NATIVE "
                           "to the absolute binary path")
-    data = encode([module, op, args])
+    # The versioned tag also makes pre-negotiation clients fail closed at the
+    # worker. It is included in the size check on the complete native message.
+    tag = module + "/2" if module in ("solver", "composition") else module
+    data = encode([tag, op, args])
     if len(data) > REQUEST_LIMIT:
         raise ToolFailure(Code.LIMIT, "Native arguments exceed 256 KiB")
+    _require_matching_pair(path, module)
     try:
         with tempfile.TemporaryFile() as output:
             result = subprocess.run([str(path)], input=data, stdout=output,

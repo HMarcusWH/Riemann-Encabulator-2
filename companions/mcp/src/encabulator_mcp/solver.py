@@ -190,10 +190,6 @@ def _execute(op, goal, objective, mode, limits, *, include_transport=False):
             raise ValueError("use the provider scope, a nonempty conclusion and no assumed premises")
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ToolFailure(Code.INVALID, str(exc)) from exc
-    if provider["family"] == "calculus":
-        from .backends import solver_available
-        if not solver_available():
-            raise ToolFailure(Code.UNAVAILABLE, "Install the worker matching this calculus catalogue")
     # Store only immutable producer output for byte-identical complete
     # requests in this worker call. Independent replay is never skipped.
     proposals = proposal_cache() if op == "solve" else None

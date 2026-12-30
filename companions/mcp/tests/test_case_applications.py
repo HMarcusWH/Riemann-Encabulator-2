@@ -20,7 +20,7 @@ def load(path):
 
 def invoke(family, request):
     reply = subprocess.check_output([os.environ["ENCABULATOR_NATIVE"]],
-                                    input=json.dumps([family, "solve", request]).encode())
+                                    input=json.dumps(["solver/2" if family=="solver" else family, "solve", request]).encode())
     return json.loads(reply)["ok"]
 
 

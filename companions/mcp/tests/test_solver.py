@@ -2,11 +2,12 @@
 from copy import deepcopy
 import json
 import os
+import subprocess
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from encabulator_mcp import research_math as cases, solver
+from encabulator_mcp import research_math as cases, solver, bridge, backends
 from encabulator_mcp.backends import available
 from encabulator_mcp.failures import Code, ToolFailure
 from encabulator_mcp.registry import advertised
@@ -59,6 +60,36 @@ class Solver(unittest.TestCase):
                     with patch.dict(os.environ, {"ENCABULATOR_NATIVE":""}):
                         replay = cases.case_replay(**args(fixture,"replay"))
                         self.assertEqual(replay["objectives"]["complete"], fixture["expected_replay_objectives_complete"])
+
+    @unittest.skipUnless(os.environ.get("ENCABULATOR_NATIVE"),"needs a matching native bridge")
+    def test_negotiation_precedes_construction(self):
+        request = args(load("02"),"solve")
+        exe = os.environ["ENCABULATOR_NATIVE"]
+        expected = backends.native_identity()
+        self.assertEqual((expected["solver"]["routes"],expected["solver"]["goals"]),(70,57))
+        for module in ("solver","composition"):
+            raw = json.dumps([module,"solve",request]).encode()
+            self.assertEqual(json.loads(subprocess.check_output([exe],input=raw,timeout=10)),
+                             {"error":"Unknown native module"})
+        for key in ("catalogue_sha256","calculus_sha256","roles_sha256","composition_sha256"):
+            stale = deepcopy(expected)
+            stale["solver"][key] = "0"*64
+            bridge._negotiate.cache_clear()
+            with self.subTest(key=key), patch.object(bridge,"native",return_value=stale) as probe, \
+                    patch.object(bridge.subprocess,"run",side_effect=AssertionError("producer was started")):
+                for module in ("solver","composition"):
+                    with self.assertRaises(ToolFailure) as failure:
+                        solver.native(module,"solve",request)
+                    self.assertEqual(failure.exception.code,Code.UNAVAILABLE)
+                self.assertEqual(probe.call_count,2)
+                probe.assert_called_with("runtime","capabilities",{},timeout=3)
+        bridge._negotiate.cache_clear()
+        with patch.object(backends,"native_identity",wraps=backends.native_identity) as probe:
+            reply = solver.goal_solve(**request)
+            self.assertEqual(reply["status"],"checked")
+            self.assertEqual(solver.goal_solve(**request),reply)
+            self.assertEqual(probe.call_count,1)
+        bridge._negotiate.cache_clear()
 
     def test_summary_requires_independent_replay(self):
         request = args(load("02"),"solve")
