@@ -5,7 +5,7 @@
   "candidate_tree": "ee4290f79f59a9c42b6a29756f5546d49fe996c3",
   "predecessor_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
   "proposed_trusted_commit": "d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b",
-  "proposal_sha256": "7ed9a962bcad448b5043dc350cd3ce9bb2f663d614bbe911ad96d663d0dfbf1f",
+  "proposal_sha256": "ec58b0be236e881214e967d031aa517000b036ebe583767c9c1e27c605eb5490",
   "graph_sha256": "9a5ed0db576c5204c596cb92fc6c1f302bec23fc3e9cbd976173220cc0c8a94e",
   "version": "2.0.0-alpha.13",
   "zeta_commits": [
