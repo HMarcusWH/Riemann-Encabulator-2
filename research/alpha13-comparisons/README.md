@@ -10,7 +10,7 @@
 | [B11 · Variable-lag tail](b11/README.md) | Symbolic solving, summation and arithmetic step lemmas | Filtered inverse, induction, extremizing input signs and exact tail charge |
 | [C06 · Common window](c06/README.md) | Factorization, real balls, matrix solves, polynomial integration | Window selection, two energy calculations, synthetic parity, [Green transport](c06/GREEN.md), open results and joint replay |
 
-The comparison matches a finite C06 example with a synthetic spectral source. The stronger canonical inequality remains outside its scope. B11 improves on the sufficient fixture value by about 43.74%. Alpha 13 / MCP 0.11.0 remains the target in this study. The recorded RE2 observations came from Alpha 12 / MCP 0.10.0.
+The comparison matches a finite C06 example with a synthetic spectral source. The stronger canonical inequality remains outside its scope. B11 improves on the sufficient fixture value by about 43.74%. The original RE2 observations came from Alpha 12 and MCP 0.10.0. For the built Alpha 13 candidate, see the [matched experiment](../../verification/measurements/alpha13/README.md#external-software) and [alternating driver](paired.py).
 
 ## Run the competing implementation
 

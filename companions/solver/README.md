@@ -1,6 +1,8 @@
 # RE2 solver
 
-Start with [alpha.12 construction and review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/docs/ALPHA12.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
+Start with [alpha.13 construction and review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
+
+Use `encabulator-solver capabilities` to check all four registry digests before exchanging cases. The [calculus reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_CALCULUS.md) gives examples for 62 operations and the [composition catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md#calculus-compositions) joins them to existing methods. Run the independent reviewer with the original goal on a fresh machine.
 
 Use the [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) for a worked example, limits,
 failure semantics, source references and the qualification checklist. The Rust

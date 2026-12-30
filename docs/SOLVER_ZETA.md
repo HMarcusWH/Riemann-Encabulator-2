@@ -119,16 +119,19 @@ export ENCABULATOR_NATIVE="$CARGO_TARGET_DIR/release/encabulator-mcp-native"
 python3 -IB companions/solver/tests/end_to_end.py "$CARGO_TARGET_DIR/release/encabulator-solver"
 ```
 
-The full inventory requires all 54 methods and 41 solver adapters. Each method needs its own worked input, expected result, producer source, scope, declared adverse control and reachable replay adapter. Each adapter must list the independently expected checker files. The reviewer has no native producer configured. A verifier shared between adapters creates a common dependency even if the methods differ.
+The full inventory requires all 70 methods and 57 solver adapters. Each method needs its own worked input, expected result, producer source, scope, declared adverse control and reachable replay adapter. Each adapter must list the independently expected checker files. The reviewer has no native producer configured. A verifier shared between adapters creates a common dependency even if the methods differ.
 
 | Mutation to a copy of the live inventory | Expected loss |
 | --- | --- |
 | Remove the relation membership adapter | Four methods and one adapter |
 | Remove the Zeta verifier | Six methods and six adapters |
 | Add that verifier to relation membership, then remove it | Ten methods and seven adapters |
-| Remove the Zeta producer source | Six construction methods. All 41 replay adapters remain available. |
-| Remove the common solver checker, linear checker or catalogue | All 52 paths become unavailable under the declared dependencies. |
+| Remove the Zeta producer source | Six construction methods. All 57 replay adapters remain available. |
+| Remove the calculus checker | All 16 calculus methods and their corresponding adapters |
+| Remove only the projected-cell reviewer | Green quotient and witness synchronization lose their checkers. |
+| Remove only the calculus producer | All 16 construction methods disappear. Archived replay remains available. |
+| Remove the common solver checker, linear checker or catalogue | All 70 paths become unavailable under the declared dependencies. |
 
-The smoke selection uses a separate 17-row incidence matrix. The five families, three execution environments, five trust checks and four outcomes are fixed before reading the observations. Execution covers CLI, native MCP and base Python replay through MCP. Trust checks cover an externally supplied goal, producer-free replay, rejection of changed evidence, a moved portable case and rejection of an enlarged objective. Outcomes include membership, separation, exactness and a gap. A fixture earns a row only after the relevant checks pass. The solver certifies the smallest covering set, Python replays the certificate and direct enumeration independently excludes every smaller subset. The `COVER minimum-smoke` line prints the selected example names. The workflow continues to require the complete suite.
+The inherited smoke selection retains 17 requirements over the original 54 methods. The exact selector certifies a five-example minimum. With calculus the [audit](../companions/solver/tests/solver_coverage.py) has six families, three execution environments, five trust checks and four outcomes. The 18-requirement selector reports complete coverage with `minimum_certified=false`. Every recorded example belongs to exactly one family, so any cover needs at least six examples. A separate search checks an actual six-example cover against all observations. The full campaign still checks every method and adapter.
 
 Two further controls remove the native MCP observations and the independent replay observations separately. Each must report exactly its own missing requirement. For proof mutation, the test preserves the question and its digest, then changes the relation row binding or deletes a proof component.

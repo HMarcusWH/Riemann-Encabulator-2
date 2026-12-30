@@ -1,4 +1,6 @@
-# Research methods in alpha.12
+# Research methods in alpha.13
+
+<a id="research-methods-in-alpha12"></a>
 
 <a id="research-methods-in-alpha11"></a>
 
@@ -6,15 +8,17 @@
 
 <a id="research-methods-in-alpha9"></a>
 
+For finite windows and joined proofs, start with the [Alpha 13 examples](ALPHA13.md). The [comparison panel](../research/alpha13-comparisons/DESIGN.md) aligns the original questions with the competing software and distinguishes an open result from a failed computation.
+
 Use the [Rust packages](API.md#native-research-apis-in-alpha8) for signed Möbius sums, ratio forecasts, stored-law screening and filter verification. The [source checkout](GETTING_STARTED.md#install-from-a-local-checkout) adds search, independent checks, failed constructions and reproducible experiments.
 
-For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use the alpha.12 checkout. For an example with a specific review criterion, [check the signed reconstruction](#does-the-evidence-answer-the-question).
+For the [Zeta-23 and Beilinson–Soulé transfers](#check-a-transfer-in-the-current-checkout) and the [recurrence planner](MATHEMATICAL_COMPANIONS.md#reuse-a-method-on-a-changed-model), use the alpha.13 checkout. For an example with a specific review criterion, [check the signed reconstruction](#does-the-evidence-answer-the-question).
 
 | Task | Required setup | Expected evidence |
 | --- | --- | --- |
 | [Extend an older experiment](../research/kits/README.md) | Alpha.7 or later, Python 3.12, Linux with NumPy and SciPy for all six | [Witnesses and a replay receipt](END_TO_END.md#replay-the-research-kits) |
 | [Solve a filter problem](#first-result-in-three-commands) | Python 3.12 | An optimum of 1, an independent acceptance and a rejected change |
-| [Check the portable proof](#use-the-rust-verifier) | Python 3.12 and the matching alpha.12 verifier | The proof establishes 1 and fails for a target of 2 |
+| [Check the portable proof](#use-the-rust-verifier) | Python 3.12 and the matching alpha.13 verifier | The proof establishes 1 and fails for a target of 2 |
 | [Use the Rust API](#generate-and-check-a-filter-in-rust) | Rust 1.100.1, the goal and a rule policy | An exact value or a separately certified interval |
 | [Run a model through search](#run-a-checked-model) | Python 3.12, SymPy and Rust | A proposed law and a check against the supplied model |
 | [Replay an ordered product](#replay-a-million-ordered-words) | Python and the specified weight representation | An exact vector, work counts and a digest |
@@ -62,7 +66,7 @@ from encabulator_proof import ProofVerifier, VerificationStatus, canonical_bytes
 
 binary = shutil.which("encabulator-proof-verifier")
 if binary is None:
-    raise SystemExit("Install the alpha.12 verifier and add it to PATH")
+    raise SystemExit("Install the alpha.13 verifier and add it to PATH")
 verifier = ProofVerifier(Path(binary).resolve(), timeout_seconds=30)
 policy = verifier.filter_policy()
 problem = canonical_bytes({
@@ -326,6 +330,6 @@ For the original 88 LPs, the canonical goal and proof digests remain fixed. The 
 
 The finite and delivery jobs each install Rust 1.100.1 into a fresh temporary `RUSTUP_HOME`. Delivery also installs `wasm32-wasip1`. Both jobs preserve the selected toolchain for subsequent steps, so a partially installed runner toolchain cannot supply conflicting components. A failed installation still blocks the integration receipt.
 
-The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA12_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
+The [integration workflow](../.github/workflows/research-integration.yml) exercises six host and shard combinations and rejects absent, repeated, stale or unsuccessful records. Pull requests record both the proposed head and the tested merge commit. Hosted preview and local runs cannot authorize publication. A manual main run must bind the successful staging attempt, match all twelve archive hashes and install the verifier from that archive. The [release checklist](ALPHA13_RELEASE_CHECKLIST.md) also requires independent production qualification. No part of this update closes an asymptotic conjecture or changes a downstream Lean proof.
 
 [Documentation](README.md) · [Study protocols](../research/PROTOCOLS.md) · [Benchmark results](PERFORMANCE.md#research-benchmarks) · [Verification guide](../verification/README.md)
