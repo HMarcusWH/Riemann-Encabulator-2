@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "status": "TECHNICAL_REVIEW_INPUTS",
+  "candidate_commit": "9f10857a158088fe0bf6ec92f1fdf58dbdb9749c",
+  "candidate_tree": "607fd89a741feb6d2c576e540e3da3b396fd8574",
+  "predecessor_commit": "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee",
+  "proposed_trusted_commit": "9f10857a158088fe0bf6ec92f1fdf58dbdb9749c",
+  "proposal_sha256": "2bb6fe67829d1c099a2844be6f045c66b3bc1e717546cb8a391ede6f7c1acfca",
+  "graph_sha256": "9a5ed0db576c5204c596cb92fc6c1f302bec23fc3e9cbd976173220cc0c8a94e",
+  "version": "2.0.0-alpha.12",
+  "zeta_commits": [
+    "24895bed922d8a24ed8937c1cac56547260d4ddf",
+    "d649f57310bb05a306d3d488ba019e4ab45b0b20"
+  ],
+  "source_counts": {
+    "PINNED_GIT_SOURCE_BLOB_MATCH": 146,
+    "CANDIDATE_SOURCE_BLOB_MATCH": 91
+  },
+  "trusted_verifier_sha256": {
+    "verification/production_scope.py": "8a5172d261621dac5e1e72dcb3ef8e3086c667b3c1fbd2fb245d1ede1c279c70",
+    "verification/generate_scope.py": "9f5be1569af7c0120f028b8ec7a93fa5804931d77ab617ec24c4fbea6957792f"
+  },
+  "review_file_sha256": {
+    ".github/workflows/mcp.yml": "b1ac005ca87636215cdef373fedfb8b10eef4763e12d2dbddefcc967d33d2f9e",
+    ".github/workflows/production-qualification.yml": "e520609006ab069a87f19e4521fe95702e2f8808ca1a27b25dd600c6b15a7acf",
+    ".github/workflows/profile-packages.yml": "ffe7e3a7375a1d920d42c2e68f7cf079e704343ba266ecbc31c62669a7879783",
+    ".github/workflows/publish-crates.yml": "eb1616ff1fc46a16d499fe26eb9eb52c60ce1ece0d91dc3a699b6eaab7ae9ce1",
+    ".github/workflows/research-integration.yml": "dba30ae374aa111d505fe0abd65fc9c2eb163c6215fd4e4b0f8f800181b1a4e6",
+    ".github/workflows/solver.yml": "f58e895ba953ef6686fe6eb622175e8511e2e821d3f60553fb864675662fe42e",
+    "companions/mcp/tests/test_guidance.py": "2f4b1444080ae6c5e6bc50aadf7b638042e293f056355d69bfa4ba5749b392cc",
+    "companions/mcp/tests/test_release_contracts.py": "e6cc4e65e316476fec54917901e9f230dae312503631cde1a65a81671b45cf23",
+    "docs/ALPHA12_RELEASE_CHECKLIST.md": "9ecfe15085e305103fb921a633c9e3b52bcc997b9fff4d58e87f238ee3d3a5e1",
+    "verification/check_policy.py": "8082293997a2c992b28b5dd25f27fb85d86abf76a26eb09f71d40e06abd6de95",
+    "verification/epochs/production-selection.json": "9a2a34288edd81393d5ae908f0fe4d4de62b7b414914f0bf1b1c4e197ef89f61",
+    "verification/measurements/alpha12/README.md": "d9ed16fc6321e7a6a2e976eb8382dd042a7a6b15178967efbc58d9657829a49f",
+    "verification/production_hosted.py": "25c176ea2a0c4e98ffe4d8eb75de631c7940d118063cf88373e4635c8aaf111c",
+    "verification/production_qualification.py": "95e2a25a8081c92dfd9d794ea9ac9cea8e5a9dcc8e01e736ff9e5b4b51cd0449",
+    "verification/production_review.py": "0b3d937fb9462137050eafe93af4f6cf02a55734c9a7486d030ff9030b7bbb49",
+    "verification/publish_crates.py": "1ff8b31a2eab1409a9149d375e853e41b9928d1d497034f1773f8503b9da0ff4",
+    "verification/rehearse_alpha2.py": "0faf67191ce2dd2d48bf221285d3136bfdb86d6ae63e17b7296cda25a301c882",
+    "verification/release-packages-alpha12.json": "9d4068718417c4b44dfd97c94cc081501c2589c9c2da1f7a62f3a7c0af6e21bb",
+    "verification/release_scope.json": "f6a8df62876251040cb52473a938bc4ec2db34ab4369e2698100bfd5913a011e",
+    "verification/replay_integration.py": "87973895fc85f1ff228a28bd7c15398ec9aa4f15e8160a5776aeb3bba34dd071",
+    "verification/replay_profile_packages.py": "33e8c1693be8a282af3861e452fa17260f9e61355a8bab280893e3b6228f132f",
+    "verification/run_production_preview.py": "be83a0ba30755f88fbf3721e081906f259006299baae2901c523d80da681e8f4",
+    "verification/scope_fragments/kernel-projection.json": "d608707e6591e92edd54f6ff4be6161fe09db714405735ad0879ed2233423540",
+    "verification/scope_fragments/registry-readme.json": "a6f8d2c317ef3838887c19ca55051d09ac0e2f4df54d62b865df8af545f1a4c4",
+    "verification/test_docs.py": "46d89bfda4f80bf1b649073a550e08e4d63ecaeebbe47ca4dac694ff6e4a8a5b",
+    "verification/theorem_map.json": "4e160f4348b542e463891c7f35bbf10fd59cd7a1d52f70bf86ca7983ca9c6bce"
+  },
+  "qualification_run": null,
+  "independent_e6": "PENDING",
+  "publication_authorized": false,
+  "review_input_run": 52642437127,
+  "review_input_attempt": 1,
+  "review_artifact_digest": "sha256:a9b61ab97b2edc35c4657897bb16d6f0fd75472718610ede403d1199c4608dc0"
+}
