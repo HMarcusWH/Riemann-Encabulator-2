@@ -36,6 +36,7 @@ pub enum Error {
     Capacity,
     Phase,
     Budget,
+    Mismatch,
 }
 
 // Truncate the absolute product toward zero, without losing the low carry.
@@ -132,6 +133,16 @@ pub fn sum(events: &[Event], k: usize, work: usize) -> Result<Modes, Error> {
     })
 }
 
+/// Recompute the complete sequence, allowances and charge from the same
+/// source intervals. The caller separately checks each event against its source.
+pub fn review(events: &[Event], k: usize, work: usize, proof: &Modes) -> Result<(), Error> {
+    if sum(events, k, work)? == *proof {
+        Ok(())
+    } else {
+        Err(Error::Mismatch)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,6 +191,11 @@ mod tests {
         assert_eq!(result.diagonal, [4 * UNIT, 0, -4 * UNIT, 0, 4 * UNIT]);
         assert_eq!(result.modes, [0; 5]);
         assert_eq!(result.radii[4], 116);
+        review(&pair, 4, 10, &result).unwrap();
+        let mut changed = result.clone();
+        changed.radii[4] -= 1;
+        assert_eq!(review(&pair, 4, 10, &changed), Err(Error::Mismatch));
+        assert_eq!(review(&pair, 4, 9, &result), Err(Error::Budget));
         assert_eq!(
             sum(&[Event { cos: UNIT, ..event }], 1, 2),
             Err(Error::Phase)

@@ -10,6 +10,7 @@ mod euler_maclaurin;
 mod integration;
 mod literal_ramp;
 mod positive_definite;
+pub mod scale;
 
 pub use complex_rectangle::{realify_rectangle_matrix, ComplexRectangle};
 pub use dynamics::{

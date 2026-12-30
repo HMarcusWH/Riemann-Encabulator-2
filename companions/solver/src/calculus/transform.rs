@@ -17,6 +17,17 @@ fn show(x: &C) -> V {
     bounds(&x.0, &x.1)
 }
 fn mul(a: &C, b: &C) -> C {
+    fn small(z: &C) -> Option<enc_complex::GaussianRational> {
+        Some(enc_complex::GaussianRational::new(
+            fixed(&z.0)?,
+            fixed(&z.1)?,
+        ))
+    }
+    if let (Some(x), Some(y)) = (small(a), small(b)) {
+        if let Ok(z) = x.checked_mul(y) {
+            return (widen(z.real()), widen(z.imaginary()));
+        }
+    }
     (&a.0 * &b.0 - &a.1 * &b.1, &a.0 * &b.1 + &a.1 * &b.0)
 }
 fn add(a: &mut C, b: C) {

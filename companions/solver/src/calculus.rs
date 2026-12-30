@@ -55,6 +55,14 @@ fn int(n: impl Into<Z>) -> Q {
 fn frac(n: impl Into<Z>, d: impl Into<Z>) -> Q {
     Q::new(n.into(), d.into())
 }
+fn fixed(x: &Q) -> Option<enc_real::Rational128> {
+    enc_real::Rational128::new(x.numer().to_i128()?, x.denom().to_i128()?).ok()
+}
+
+fn widen(x: enc_real::Rational128) -> Q {
+    frac(x.numerator(), x.denominator())
+}
+
 pub(crate) fn rational_value(v: &V) -> bool {
     q(v).is_ok()
 }

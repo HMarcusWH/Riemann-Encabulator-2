@@ -20,6 +20,8 @@ num-rational = "=0.4.2"
 num-traits = "0.2"
 enc_core = { package = "riemann-encabulator-2", path = "../.." }
 enc_arbitrary = { package = "riemann-encabulator-2-arbitrary-precision", path = "../../profiles/arbitrary-precision" }
+enc_real = { package = "riemann-encabulator-2-validated-real", path = "../../profiles/validated-real" }
+enc_complex = { package = "riemann-encabulator-2-exact-complex", path = "../../profiles/exact-complex" }
 
 [profile.release]
 overflow-checks = true

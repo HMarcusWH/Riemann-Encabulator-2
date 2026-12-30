@@ -84,8 +84,23 @@ fn power(g: &V, p: usize, m: &mut Meter) -> Res<Evaluation> {
         + p * d as usize;
     need(size <= m.max_bits, "capacity")?;
     m.charge(size.div_ceil(8))?;
-    let z = x.pow(j);
     let t = Z::one() << p;
+    // The width reservation also proves that the scaled numerator and
+    // denominator fit. Larger powers take the metered wide path below.
+    if j != 0 && size <= 126 {
+        let base = fixed(&x).ok_or("capacity")?;
+        let exponent = fixed(&e).ok_or("capacity")?;
+        let bounded = enc_real::scale::power(base, exponent, p as u8).map_err(|_| "capacity")?;
+        let (a, b) = bounded.endpoints();
+        let (l, h) = (widen(a), widen(b));
+        let root = (l.abs().min(h.abs()) * &t).to_integer();
+        return answer(
+            json!({"enclosure":bounds(&l,&h)}),
+            json!({"root":root.to_string(),"degree":d,"tie":l==h}),
+            if l == h { "exact" } else { "enclosed" },
+        );
+    }
+    let z = x.pow(j);
     let mag = z.abs();
     let scaled = mag.numer().clone() << (p * d as usize);
     let root = (&scaled / mag.denom()).nth_root(d);
@@ -150,5 +165,58 @@ pub(super) fn evaluate(g: &V, m: &mut Meter) -> Res<Evaluation> {
             )
         }
         _ => Err("unknown scale operation".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bounded_windows_contain_the_wide_solution() {
+        for level in 2u64..=332 {
+            let f = enc_real::scale::window(level, 8).unwrap();
+            let (wide, _) = window(&json!({"level":level,"n":8}), 96).unwrap();
+            assert_eq!(json!(f.cutoff), wide["cutoff"]);
+            assert_eq!(json!(f.raw_cutoff), wide["raw_cutoff"]);
+            assert_eq!(json!(f.dimension), wide["dimension"]);
+            assert_eq!(json!(f.contained), wide["contained"]);
+            assert_eq!(json!(f.aperture_ok), wide["aperture_ok"]);
+            assert_eq!(json!(f.green_ok), wide["green_ok"]);
+            for (field, band) in [("A", f.lower_endpoint), ("aperture", f.aperture)] {
+                let (low, high) = interval(&wide[field]).unwrap();
+                let (left, right) = band.endpoints();
+                assert!(
+                    widen(left) <= low && high <= widen(right),
+                    "{field}, {level}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn power_paths_agree_on_ties_signs_and_adjacent_ticks() {
+        for n in -7i32..=7 {
+            for j in -3i32..=3 {
+                for degree in 1..=5 {
+                    let x = frac(n, 3);
+                    let e = frac(j, degree);
+                    if (n < 0 && e.denom() % 2 == Z::zero()) || (n == 0 && j <= 0) {
+                        continue;
+                    }
+                    let g = json!({"base":x.to_string(),"exponent":e.to_string()});
+                    let small = power(&g, 10, &mut Meter::new(1_000_000, 65536)).unwrap().0;
+                    let wide = power(&g, 160, &mut Meter::new(1_000_000, 65536)).unwrap().0;
+                    let (l, h) = interval(&small["enclosure"]).unwrap();
+                    let (a, b) = interval(&wide["enclosure"]).unwrap();
+                    assert!(l <= a && b <= h && h - l <= frac(1, 1024), "{g}");
+                }
+            }
+        }
+        let large = json!({"base":(Z::one()<<250usize).to_string(),"exponent":"0"});
+        assert_eq!(
+            power(&large, 16, &mut Meter::new(4096, 1024)).unwrap().0["enclosure"],
+            json!(["1", "1"])
+        );
     }
 }

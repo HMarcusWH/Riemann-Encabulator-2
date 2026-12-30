@@ -232,6 +232,8 @@ dependencies = [
  "num-traits",
  "riemann-encabulator-2",
  "riemann-encabulator-2-arbitrary-precision",
+ "riemann-encabulator-2-exact-complex",
+ "riemann-encabulator-2-validated-real",
  "serde",
  "serde_json",
  "sha2",

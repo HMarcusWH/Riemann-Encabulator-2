@@ -292,6 +292,20 @@ fn calculus_consumer() {
     use riemann_encabulator_arbitrary_precision::{prime_modes, ramp, secant};
     use riemann_encabulator_validated_real::EulerMaclaurinError;
 
+    use riemann_encabulator_validated_real::{scale, Interval, Rational128 as Fixed};
+    let mut window = scale::window(307, 8).unwrap();
+    assert_eq!((window.y, window.x, window.cutoff, window.dimension), (94249, 28934443, 17211, 34423));
+    assert!(window.contained && window.aperture_ok && window.green_ok);
+    scale::review_window(307, 8, &window).unwrap();
+    window.dimension -= 1;
+    assert_eq!(scale::review_window(307, 8, &window), Err(scale::Error::Mismatch));
+    let input = Fixed::from_i128(16);
+    let exponent = Fixed::new(3, 4).unwrap();
+    let power = scale::power(input, exponent, 16).unwrap();
+    assert_eq!(power, Interval::point(Fixed::from_i128(8)));
+    scale::review_power(input, exponent, 16, power).unwrap();
+    assert_eq!(scale::power(input, exponent, 32), Err(scale::Error::Capacity));
+    assert_eq!(scale::power(Fixed::from_i128(-1), exponent, 4), Err(scale::Error::Domain));
     let unit = prime_modes::UNIT;
     let rotor = prime_modes::Event {
         cos: 0,
@@ -302,6 +316,10 @@ fn calculus_consumer() {
     let modes = prime_modes::sum(&[rotor], 2, 3).unwrap();
     assert_eq!(modes.diagonal, [unit, 0, -unit]);
     assert_eq!(modes.modes, [0, unit, 0]);
+    prime_modes::review(&[rotor], 2, 3, &modes).unwrap();
+    let mut wrong = modes;
+    wrong.diagonal[0] -= 1;
+    assert_eq!(prime_modes::review(&[rotor], 2, 3, &wrong),Err(prime_modes::Error::Mismatch));
     assert_eq!(
         prime_modes::sum(&[rotor], 2, 2),
         Err(prime_modes::Error::Budget)
