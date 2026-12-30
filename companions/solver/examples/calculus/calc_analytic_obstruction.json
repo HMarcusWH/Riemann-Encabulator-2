@@ -1,0 +1,42 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "analytic.obstruction",
+  "op": "detect",
+  "transform": {
+    "terms": [
+      {
+        "exponent": [
+          "3/4",
+          "0"
+        ],
+        "weight": [
+          "1",
+          "0"
+        ]
+      }
+    ],
+    "shift": "0",
+    "kernel": "exp(-su)",
+    "domain": [
+      "0",
+      "infinity"
+    ]
+  },
+  "neighborhood": {
+    "center": [
+      "3/4",
+      "0"
+    ],
+    "radius": "1/8"
+  },
+  "series": {
+    "principal": [
+      [
+        "1",
+        "0"
+      ]
+    ],
+    "radius": "1/8"
+  },
+  "isolation": "all_denominators"
+}

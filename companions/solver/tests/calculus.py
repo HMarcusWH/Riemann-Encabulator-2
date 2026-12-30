@@ -95,7 +95,13 @@ def exercise(exe, v, item):
         bad["result"]["conclusion"][key] = wanted[key]
         refused(req, bad)
         invalid = dict(req, goal=dict(goal, **item["invalid"]))
-        invoke(exe, "solve", invalid, fail=True)
+        if boundary := item.get("boundary"):
+            edge = invoke(exe, "solve", invalid)
+            assert edge["status"]=="checked" and edge["conclusion"]["assessment"]==boundary
+            assert not edge["objective_met"]
+            reviewer.check(invalid["goal"],edge["evidence"],max_work=req["limits"]["replay_work"])
+        else:
+            invoke(exe, "solve", invalid, fail=True)
         for budget in (cost-1, cost, cost+1):
             bounded = invoke(exe, "solve", dict(req, limits=dict(req["limits"], replay_work=budget)))
             if budget < cost:

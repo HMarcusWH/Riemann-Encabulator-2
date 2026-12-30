@@ -1454,6 +1454,466 @@
       }
     }
   },
+  "V37": {
+    "input": {
+      "transform": {
+        "terms": [
+          {
+            "exponent": [
+              "3/4",
+              "0"
+            ],
+            "weight": [
+              "1",
+              "0"
+            ]
+          }
+        ],
+        "shift": "0",
+        "kernel": "exp(-su)",
+        "domain": [
+          "0",
+          "infinity"
+        ]
+      },
+      "pole_data": [
+        {
+          "pole": [
+            "3/4",
+            "0"
+          ],
+          "residue": [
+            "1",
+            "0"
+          ]
+        }
+      ],
+      "window_rule": {
+        "theta": "1/2",
+        "c": "1",
+        "L": "2",
+        "quantifiers": "every_eta>0,every_U0,exists_U>=U0",
+        "majorant": "integrable_nonnegative_dominates"
+      },
+      "growth": {
+        "exponent": "2",
+        "bound": "1"
+      }
+    },
+    "want": {
+      "implication": "incompatible_with_window",
+      "assessment": "conditional",
+      "obligations": [
+        {
+          "name": "WindowHypU",
+          "theta": "1/2",
+          "delta": "1",
+          "source": {
+            "terms": [
+              {
+                "exponent": [
+                  "3/4",
+                  "0"
+                ],
+                "weight": [
+                  "1",
+                  "0"
+                ]
+              }
+            ],
+            "shift": "0",
+            "kernel": "exp(-su)",
+            "domain": [
+              "0",
+              "infinity"
+            ]
+          },
+          "bound": "integral_R_exp(-theta*u)<=exp(eta*U)",
+          "rule": {
+            "theta": "1/2",
+            "c": "1",
+            "L": "2",
+            "quantifiers": "every_eta>0,every_U0,exists_U>=U0",
+            "majorant": "integrable_nonnegative_dominates"
+          }
+        }
+      ]
+    },
+    "invalid": {
+      "window_rule": {
+        "theta": "1",
+        "c": "1",
+        "L": "2",
+        "quantifiers": "every_eta>0,every_U0,exists_U>=U0",
+        "majorant": "integrable_nonnegative_dominates"
+      }
+    }
+  },
+  "V38": {
+    "input": {
+      "transform": {
+        "terms": [
+          {
+            "exponent": [
+              "3/4",
+              "0"
+            ],
+            "weight": [
+              "1",
+              "0"
+            ]
+          }
+        ],
+        "shift": "0",
+        "kernel": "exp(-su)",
+        "domain": [
+          "0",
+          "infinity"
+        ]
+      },
+      "neighborhood": {
+        "center": [
+          "3/4",
+          "0"
+        ],
+        "radius": "1/8"
+      },
+      "series": {
+        "principal": [
+          [
+            "1",
+            "0"
+          ]
+        ],
+        "radius": "1/8"
+      },
+      "isolation": "all_denominators"
+    },
+    "want": {
+      "witness": {
+        "pole": [
+          "3/4",
+          "0"
+        ],
+        "residue": [
+          "1",
+          "0"
+        ],
+        "order": 1
+      }
+    },
+    "invalid": {
+      "transform": {
+        "terms": [
+          {
+            "exponent": [
+              "3/4",
+              "0"
+            ],
+            "weight": [
+              "1",
+              "0"
+            ]
+          },
+          {
+            "exponent": [
+              "4/5",
+              "0"
+            ],
+            "weight": [
+              "1",
+              "0"
+            ]
+          }
+        ],
+        "shift": "0",
+        "kernel": "exp(-su)",
+        "domain": [
+          "0",
+          "infinity"
+        ]
+      }
+    }
+  },
+  "V39": {
+    "input": {
+      "transform": {
+        "terms": [
+          {
+            "exponent": [
+              "3/4",
+              "0"
+            ],
+            "weight": [
+              "1",
+              "0"
+            ]
+          }
+        ],
+        "shift": "0",
+        "kernel": "exp(-su)",
+        "domain": [
+          "0",
+          "infinity"
+        ]
+      },
+      "region": {
+        "center": [
+          "0",
+          "0"
+        ],
+        "radius": "1/2"
+      },
+      "coverage": [
+        {
+          "pole": [
+            "3/4",
+            "0"
+          ],
+          "residue": [
+            "1",
+            "0"
+          ]
+        }
+      ],
+      "hypotheses": "rational_extension"
+    },
+    "want": {
+      "implication": "holomorphic_on_closed_disc"
+    },
+    "invalid": {
+      "hypotheses": "zero_list"
+    }
+  },
+  "V40": {
+    "input": {
+      "weight": "Lambda",
+      "support": "prime_powers",
+      "character": "trivial",
+      "domain": [
+        "1",
+        "4"
+      ],
+      "endpoints": "closed"
+    },
+    "want": {
+      "events": 3,
+      "assessment": "enclosed"
+    },
+    "invalid": {
+      "character": {
+        "modulus": 2
+      }
+    }
+  },
+  "V41": {
+    "input": {
+      "sum": "3",
+      "argument": "2",
+      "centering": "1",
+      "scale": "2"
+    },
+    "want": {
+      "value": "4",
+      "error": "0"
+    },
+    "invalid": {
+      "centering": "unknown"
+    }
+  },
+  "V42": {
+    "input": {
+      "weight": "synthetic",
+      "prime": 9239,
+      "epsilon": "1/6",
+      "rate_constant": "1",
+      "supplier": {
+        "prime": 9239,
+        "energy": "0"
+      },
+      "onset": "2",
+      "domain": "4"
+    },
+    "want": {
+      "rhs": "16",
+      "obligations": []
+    },
+    "invalid": {
+      "epsilon": "0"
+    }
+  },
+  "V43": {
+    "input": {
+      "weight": "Lambda(nu)*(1-Legendre(nu,d))",
+      "beta": "3/4",
+      "class": {
+        "modulus": 18480,
+        "d": 9239,
+        "nu": 1
+      },
+      "primes": "all_admissible",
+      "quantifiers": "forall_beta_forall_d_eventually_x"
+    },
+    "want": {
+      "inequality": {
+        "lhs": "R_d(x)",
+        "direction": "<=",
+        "exponent": "-1/4"
+      },
+      "assessment": "conditional",
+      "obligations": [
+        {
+          "name": "PrincipalWeightedUpper",
+          "beta": "3/4",
+          "primes": "all_admissible",
+          "weight": "Lambda(nu)*(1-Legendre(nu,d))"
+        }
+      ]
+    },
+    "invalid": {
+      "primes": [
+        9239
+      ]
+    }
+  },
+  "V48": {
+    "input": {
+      "integrand": {
+        "kind": "-zeta'/zeta",
+        "x": "3",
+        "kernel": "s(s-1)",
+        "normalization": "1/(2*pi*i)"
+      },
+      "c": "2",
+      "height": "64",
+      "majorant": {
+        "through": 8,
+        "beyond": "log_integral"
+      },
+      "orientation": "up"
+    },
+    "want": {
+      "double": "3",
+      "assessment": "enclosed"
+    },
+    "invalid": {
+      "c": "1"
+    }
+  },
+  "V49": {
+    "input": {
+      "integrand": {
+        "kind": "simple",
+        "pole": [
+          "1",
+          "0"
+        ],
+        "residue": "1",
+        "normalization": "1/(2*pi*i)"
+      },
+      "contour": {
+        "real": [
+          "0",
+          "2"
+        ],
+        "imag": [
+          "-1",
+          "1"
+        ],
+        "edges": [
+          "right_up",
+          "top_left",
+          "minus_left_up",
+          "bottom_right"
+        ]
+      },
+      "singularities": [
+        {
+          "pole": [
+            "1",
+            "0"
+          ],
+          "order": 1
+        }
+      ],
+      "regularity": "rational_complete",
+      "tails": {
+        "right": "0",
+        "left": "0",
+        "top": "0",
+        "bottom": "0"
+      }
+    },
+    "want": {
+      "residues": "1",
+      "total": "0"
+    },
+    "invalid": {
+      "contour": {
+        "real": [
+          "1",
+          "2"
+        ],
+        "imag": [
+          "-1",
+          "1"
+        ],
+        "edges": [
+          "right_up",
+          "top_left",
+          "minus_left_up",
+          "bottom_right"
+        ]
+      }
+    },
+    "boundary": "unresolved"
+  },
+  "V50": {
+    "input": {
+      "integrand": {
+        "kind": "-zeta'/zeta",
+        "x": "3",
+        "kernel": "s(s-1)",
+        "normalization": "1/(2*pi*i)"
+      },
+      "beta": "1/2",
+      "sigma": "3/4",
+      "zero_free": {
+        "region": "Re(s)>beta_except_1",
+        "beta": "1/2",
+        "source": "hypothesis"
+      },
+      "growth": "fixed_strip_log_derivative"
+    },
+    "want": {
+      "envelope": {
+        "lhs": "abs(G(x))",
+        "direction": "<=",
+        "exponent": "3/4",
+        "constant": "exists_C(beta,sigma)",
+        "onset": "2"
+      },
+      "assessment": "conditional",
+      "obligations": [
+        {
+          "name": "zeta_nonzero",
+          "premise": {
+            "region": "Re(s)>beta_except_1",
+            "beta": "1/2",
+            "source": "hypothesis"
+          }
+        },
+        {
+          "name": "fixed_strip_log_derivative",
+          "sigma": "3/4",
+          "beta": "1/2"
+        }
+      ]
+    },
+    "invalid": {
+      "sigma": "1/2"
+    }
+  },
   "V51": {
     "input": {
       "summand": {

@@ -2000,6 +2000,591 @@
         ]
       }
     },
+    "analytic.obstruction": {
+      "scope": "obstruction_implication",
+      "route": "calc_analytic_obstruction",
+      "variants": {
+        "landau": {
+          "id": "V37",
+          "inputs": [
+            "transform",
+            "pole_data",
+            "window_rule",
+            "growth"
+          ],
+          "outputs": [
+            "implication",
+            "obligations"
+          ]
+        },
+        "detect": {
+          "id": "V38",
+          "inputs": [
+            "transform",
+            "neighborhood",
+            "series",
+            "isolation"
+          ],
+          "outputs": [
+            "witness"
+          ]
+        },
+        "exclude": {
+          "id": "V39",
+          "inputs": [
+            "transform",
+            "region",
+            "coverage",
+            "hypotheses"
+          ],
+          "outputs": [
+            "implication",
+            "obligations"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "transform",
+              "pole_data",
+              "window_rule",
+              "growth"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.obstruction"
+              },
+              "op": {
+                "const": "landau"
+              },
+              "transform": {
+                "type": "object"
+              },
+              "pole_data": {
+                "type": "array"
+              },
+              "window_rule": {
+                "type": "object"
+              },
+              "growth": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "transform",
+              "neighborhood",
+              "series",
+              "isolation"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.obstruction"
+              },
+              "op": {
+                "const": "detect"
+              },
+              "transform": {
+                "type": "object"
+              },
+              "neighborhood": {
+                "type": "object"
+              },
+              "series": {
+                "type": "object"
+              },
+              "isolation": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "transform",
+              "region",
+              "coverage",
+              "hypotheses"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "analytic.obstruction"
+              },
+              "op": {
+                "const": "exclude"
+              },
+              "transform": {
+                "type": "object"
+              },
+              "region": {
+                "type": "object"
+              },
+              "coverage": {
+                "type": "array"
+              },
+              "hypotheses": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "arithmetic.weighted_transfer": {
+      "scope": "arithmetic_transfer",
+      "route": "calc_arithmetic_weighted_transfer",
+      "variants": {
+        "sum": {
+          "id": "V40",
+          "inputs": [
+            "weight",
+            "support",
+            "character",
+            "domain",
+            "endpoints"
+          ],
+          "outputs": [
+            "sum"
+          ]
+        },
+        "normalize": {
+          "id": "V41",
+          "inputs": [
+            "sum",
+            "argument",
+            "centering",
+            "scale"
+          ],
+          "outputs": [
+            "value",
+            "error"
+          ]
+        },
+        "rate": {
+          "id": "V42",
+          "inputs": [
+            "weight",
+            "prime",
+            "epsilon",
+            "rate_constant",
+            "supplier",
+            "onset",
+            "domain"
+          ],
+          "outputs": [
+            "inequality",
+            "obligations"
+          ]
+        },
+        "principal": {
+          "id": "V43",
+          "inputs": [
+            "weight",
+            "beta",
+            "class",
+            "primes",
+            "quantifiers"
+          ],
+          "outputs": [
+            "inequality",
+            "onset",
+            "obligations"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "weight",
+              "support",
+              "character",
+              "domain",
+              "endpoints"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "arithmetic.weighted_transfer"
+              },
+              "op": {
+                "const": "sum"
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "support": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "character": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "domain": {
+                "type": "array"
+              },
+              "endpoints": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "sum",
+              "argument",
+              "centering",
+              "scale"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "arithmetic.weighted_transfer"
+              },
+              "op": {
+                "const": "normalize"
+              },
+              "sum": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "argument": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "centering": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "scale": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "weight",
+              "prime",
+              "epsilon",
+              "rate_constant",
+              "supplier",
+              "onset",
+              "domain"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "arithmetic.weighted_transfer"
+              },
+              "op": {
+                "const": "rate"
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "prime": {
+                "type": "integer"
+              },
+              "epsilon": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "rate_constant": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "supplier": {
+                "type": "object"
+              },
+              "onset": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "domain": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "weight",
+              "beta",
+              "class",
+              "primes",
+              "quantifiers"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "arithmetic.weighted_transfer"
+              },
+              "op": {
+                "const": "principal"
+              },
+              "weight": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "beta": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "class": {
+                "type": "object"
+              },
+              "primes": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "quantifiers": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "contour.perron": {
+      "scope": "contour_bound",
+      "route": "calc_contour_perron",
+      "variants": {
+        "truncate": {
+          "id": "V48",
+          "inputs": [
+            "integrand",
+            "c",
+            "height",
+            "majorant",
+            "orientation"
+          ],
+          "outputs": [
+            "segments",
+            "tail"
+          ]
+        },
+        "shift": {
+          "id": "V49",
+          "inputs": [
+            "integrand",
+            "contour",
+            "singularities",
+            "regularity",
+            "tails"
+          ],
+          "outputs": [
+            "residues",
+            "errors"
+          ]
+        },
+        "strip": {
+          "id": "V50",
+          "inputs": [
+            "integrand",
+            "beta",
+            "sigma",
+            "zero_free",
+            "growth"
+          ],
+          "outputs": [
+            "envelope",
+            "obligations"
+          ]
+        }
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "integrand",
+              "c",
+              "height",
+              "majorant",
+              "orientation"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "contour.perron"
+              },
+              "op": {
+                "const": "truncate"
+              },
+              "integrand": {
+                "type": "object"
+              },
+              "c": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "height": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "majorant": {
+                "type": "object"
+              },
+              "orientation": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "integrand",
+              "contour",
+              "singularities",
+              "regularity",
+              "tails"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "contour.perron"
+              },
+              "op": {
+                "const": "shift"
+              },
+              "integrand": {
+                "type": "object"
+              },
+              "contour": {
+                "type": "object"
+              },
+              "singularities": {
+                "type": "array"
+              },
+              "regularity": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "tails": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "format",
+              "kind",
+              "op",
+              "integrand",
+              "beta",
+              "sigma",
+              "zero_free",
+              "growth"
+            ],
+            "properties": {
+              "format": {
+                "const": "encabulator/solver-goal-v1"
+              },
+              "kind": {
+                "const": "contour.perron"
+              },
+              "op": {
+                "const": "strip"
+              },
+              "integrand": {
+                "type": "object"
+              },
+              "beta": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "sigma": {
+                "type": "string",
+                "maxLength": 2050
+              },
+              "zero_free": {
+                "type": "object"
+              },
+              "growth": {
+                "type": "string",
+                "maxLength": 2050
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
     "series.euler_maclaurin": {
       "scope": "series_bound",
       "route": "calc_series_euler_maclaurin",

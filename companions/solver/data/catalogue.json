@@ -1,8 +1,8 @@
 {
   "status": "Only replayed conclusions at the declared scope apply. An infinite family requires a complete defining rule.",
   "version": 2,
-  "goal_count": 52,
-  "route_count": 65,
+  "goal_count": 55,
+  "route_count": 68,
   "routes": [
     {
       "phase": "P02",
@@ -821,6 +821,45 @@
       "negative_control": "annihilate double entirely",
       "scope": "finite_divisor",
       "adapter": "analytic_poles",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "analytic.obstruction",
+      "id": "calc_analytic_obstruction",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed analytic.obstruction input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "obstruction implication with explicit outstanding obligations",
+      "negative_control": "replace residue by 0",
+      "scope": "obstruction_implication",
+      "adapter": "analytic_obstruction",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "arithmetic.weighted_transfer",
+      "id": "calc_arithmetic_weighted_transfer",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed arithmetic.weighted_transfer input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "arithmetic transfer with explicit outstanding obligations",
+      "negative_control": "omit 4",
+      "scope": "arithmetic_transfer",
+      "adapter": "arithmetic_weighted_transfer",
+      "family": "calculus"
+    },
+    {
+      "phase": "A13",
+      "goal": "contour.perron",
+      "id": "calc_contour_perron",
+      "carrier": "Exact rationals and directed enclosures",
+      "prerequisites": "Closed contour.perron input and sufficient construction and replay budgets",
+      "proposed_method": "Evaluate the selected operation and replay against the original data",
+      "maximum_conclusion": "contour bound with explicit outstanding obligations",
+      "negative_control": "replace s(s−1) by s(s+1)",
+      "scope": "contour_bound",
+      "adapter": "contour_perron",
       "family": "calculus"
     },
     {

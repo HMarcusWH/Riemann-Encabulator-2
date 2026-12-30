@@ -188,7 +188,10 @@ def scale(g, ledger):
 
 
 PROVIDERS = {"scale.certify": scale}
-MODULES = {"series.euler_maclaurin": "series", "tail.bound": "series",
+MODULES = {"contour.perron": "contour",
+           "arithmetic.weighted_transfer": "arithmetic",
+           "analytic.obstruction": "obstruction",
+           "series.euler_maclaurin": "series", "tail.bound": "series",
            "transform.apply": "transform", "analytic.poles": "transform",
            "structured.operator": "operator",
            "spectral.flow": "operator", "spectral.pair": "operator",

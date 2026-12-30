@@ -1,0 +1,18 @@
+{
+  "format": "encabulator/solver-goal-v1",
+  "kind": "contour.perron",
+  "op": "truncate",
+  "integrand": {
+    "kind": "-zeta'/zeta",
+    "x": "3",
+    "kernel": "s(s-1)",
+    "normalization": "1/(2*pi*i)"
+  },
+  "c": "2",
+  "height": "64",
+  "majorant": {
+    "through": 8,
+    "beyond": "log_integral"
+  },
+  "orientation": "up"
+}

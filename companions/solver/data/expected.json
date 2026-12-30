@@ -41,6 +41,19 @@
     "target_dimension": 1,
     "type": "bounded_filtration"
   },
+  "calc_analytic_obstruction": {
+    "witness": {
+      "pole": [
+        "3/4",
+        "0"
+      ],
+      "residue": [
+        "1",
+        "0"
+      ],
+      "order": 1
+    }
+  },
   "calc_analytic_poles": {
     "surviving": [
       0,
@@ -61,6 +74,14 @@
         "0"
       ]
     ]
+  },
+  "calc_arithmetic_weighted_transfer": {
+    "events": 3,
+    "assessment": "enclosed"
+  },
+  "calc_contour_perron": {
+    "double": "3",
+    "assessment": "enclosed"
   },
   "calc_energy_literal_window": {
     "full": [

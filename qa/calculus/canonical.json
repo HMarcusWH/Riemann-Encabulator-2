@@ -1,5 +1,8 @@
 {
+  "analytic.obstruction": "V38",
   "analytic.poles": "V36",
+  "arithmetic.weighted_transfer": "V40",
+  "contour.perron": "V48",
   "energy.literal_window": "V08",
   "energy.moment": "V12",
   "growth.bound": "V16",

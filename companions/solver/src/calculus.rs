@@ -10,9 +10,12 @@ use num_traits::{One, Signed, ToPrimitive, Zero};
 use serde_json::{json, Value as V};
 use std::sync::OnceLock;
 
+mod arithmetic;
+mod contour;
 mod energy;
 mod matrix;
 mod moment;
+mod obstruction;
 mod operator;
 mod pair;
 mod range;
@@ -159,6 +162,9 @@ fn evaluate(g: &V, m: &mut Meter) -> Res<V> {
         "analytic.poles" => transform::poles(g, m)?,
         "series.euler_maclaurin" => series::evaluate(g, m)?,
         "tail.bound" => series::tail(g, m)?,
+        "analytic.obstruction" => obstruction::evaluate(g, m)?,
+        "arithmetic.weighted_transfer" => arithmetic::evaluate(g, m)?,
+        "contour.perron" => contour::evaluate(g, m)?,
         _ => return Err("unknown calculus kind".into()),
     };
     c["type"] = g["kind"].clone();
