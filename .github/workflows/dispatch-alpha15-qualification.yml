@@ -1,0 +1,78 @@
+name: Request alpha.15 qualification checks
+on:
+  push:
+    branches: ['release-control/alpha15-qualify-516c0ddc']
+    paths: ['.github/workflows/dispatch-alpha15-qualification.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  verify:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+          fetch-depth: 0
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '0b94e53a109f580131261a88abdd2fabdd6cfe3e'
+          persist-credentials: false
+          path: control
+      - name: Rebuild the proposed scope and verify every hosted file against Git
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+          test "$(git rev-parse HEAD^{tree})" = '06e485e1fd80f9b9d2a3372e311c1b3082ded65d'
+          python3 -IB verification/production_scope.py proposal --candidate-tree '06e485e1fd80f9b9d2a3372e311c1b3082ded65d' --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' > "$RUNNER_TEMP/proposal.json"
+          echo 'c9efda38c55aa8cfa6fcda01f958392f85c8e6a237e3d818a77de4189a0f302e  '"$RUNNER_TEMP/proposal.json" | sha256sum -c -
+          python3 -IB verification/production_scope.py check --candidate-tree '06e485e1fd80f9b9d2a3372e311c1b3082ded65d' --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' --approval ../control/approval.json --approval-sha256 '485a2b456114dead4d6738d37ce5c341f8f5ef2d59ccf35b4a6dacac591d32fb' > "$RUNNER_TEMP/checked.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/53208702620" --jq '[.head_sha,.run_attempt,.path,.event,.conclusion] | join(" ")')" = '516c0ddca8cbd3c64a26b61930420b1e7869f54f 1 .github/workflows/production-scope-draft.yml push success'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18429685500/zip" > ../proposal.zip
+          echo 'f21ab39c15d6a2393e246020177ebb748287df49b8eaaca36838d31c885de6c9  ../proposal.zip' | sha256sum -c -
+          python3 -IB verification/assemble_production_selection.py --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' --candidate-commit '516c0ddca8cbd3c64a26b61930420b1e7869f54f' --out ../rebuilt
+          python3 -IBS - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json
+          local = {p.relative_to('../rebuilt').as_posix():p.read_bytes() for p in Path('../rebuilt').rglob('*') if p.is_file()}
+          with ZipFile('../proposal.zip') as archive:
+              names = [name for name in archive.namelist() if not name.endswith('/')]
+              if sorted(names) != sorted(local) or any(archive.read(k) != v for k,v in local.items()):
+                  raise ValueError('hosted proposal differs from the reviewed checkout')
+          record = json.loads(local['PROPOSAL.json'])
+          if record['candidate_tree'] != record['materialized_tree'] or len(record['files_sha256']) != 9:
+              raise ValueError('production scope materialization differs')
+          print('The proposal and all nine registry files matched the reviewed Git tree.')
+          PY
+  dispatch:
+    needs: verify
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm the selected main revision and request verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/contents/approval.json?ref=0b94e53a109f580131261a88abdd2fabdd6cfe3e" --jq .sha)" = '770cf10cda05e8ec3a33bf73fed66676e92cd913'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/production-qualification.yml/runs?event=workflow_dispatch&head_sha=$CANDIDATE" --jq .total_count)" = 0
+          gh workflow run production-qualification.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f candidate_commit="$CANDIDATE" -f trusted_commit="$CANDIDATE" \
+            -f predecessor_commit='ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' \
+            -f approval_repository="$GITHUB_REPOSITORY" -f approval_commit='0b94e53a109f580131261a88abdd2fabdd6cfe3e' \
+            -f approval_sha256='485a2b456114dead4d6738d37ce5c341f8f5ef2d59ccf35b4a6dacac591d32fb'
