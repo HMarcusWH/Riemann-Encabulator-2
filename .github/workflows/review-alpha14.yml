@@ -52,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 -IBS verification/ci_acceptance.py --event pull_request --head '5c4e03791cad843e6f18b8951cf81fc1973038b3' --sha 'a9732a0ce92951db1c8d836806f482acd4b0f4ad' --out ../pr.json
+          python3 -IBS ../control/release-control/review_merged_pr.py ../pr.json
           python3 -IBS verification/ci_acceptance.py --event push --sha "$SHA" --out ../main.json
           python3 -IBS verification/ci_acceptance.py --event workflow_dispatch --sha "$SHA" --out ../manual.json
           python3 -IB ../control/release-control/prepare_downloads.py ../main.json ../delivery
