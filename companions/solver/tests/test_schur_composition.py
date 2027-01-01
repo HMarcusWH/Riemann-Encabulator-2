@@ -426,22 +426,64 @@ def source_request(source):
     return q
 
 
+def adjacent(*ranks):
+    """Two nonzero differentials with disjoint middle coordinates."""
+    maps = [[["0"] * n for _ in range(m)] for n, m in zip(ranks, ranks[1:])]
+    maps[0][1][0] = "3"
+    maps[1][0][0], maps[1][1][2] = "1", "2"
+    return request(weights=[[0] * n for n in ranks], index=None, rhs=None,
+                   degree=1, differentials=maps)
+
+
 def schur_limits(native, binary):
     import subprocess
     import tempfile
 
+    binary = Path(binary).resolve()
     for rows, cols in [(32, 1), (33, 1), (65, 1), (128, 26), (128, 128)]:
         q = request(**peeled(rows, cols, [1]))
         v.validate(q)
         assert native("composition", "plan", q)["missing"] == []
-    for rows, cols in [(129, 1), (1, 129), (128, 128)]:
-        s = peeled(rows, cols, [1])
-        if rows == cols:
-            s["weights"].append([1])
-            s["differentials"].append([["0"] * rows])
-        q = request(**s)
+    full = adjacent(128, 128, 128)
+    v.validate(full)
+    assert native("composition", "plan", full)["missing"] == []
+    for q in (request(**peeled(129, 1, [1])), request(**peeled(1, 129, [1])),
+              adjacent(128, 128, 128, 1)):
         rejects(v.validate, q)
         rejects(native, "composition", "plan", q)
+
+    # Reproduce the reported 267-generator shape, including a CLI budget stop.
+    q = adjacent(37, 115, 115)
+    q["limits"].update(construct_work=200_000_000, replay_work=100_000_000,
+                       max_result_bytes=8 << 20)
+    low = deepcopy(q)
+    low["limits"].update(construct_work=50_000_000, replay_work=20_000_000)
+    with tempfile.TemporaryDirectory() as temp:
+        work = Path(temp)
+        tool = [sys.executable, "-IB", c.__file__]
+        (work / "low.json").write_bytes(v.raw(low))
+        (work / "full.json").write_bytes(v.raw(q))
+        receipt = subprocess.check_output(
+            [*tool, "solve", "--solver", binary, "--request", "low.json", "--out", "open"],
+            cwd=work, timeout=120)
+        assert c.decode(receipt)["format"] == "encabulator/composition-resume-v1"
+        stopped = c.read(work / "open/result.json")
+        assert stopped["trace"][-1]["limit"] == "replay_work"
+        (work / "receipt.json").write_bytes(receipt)
+        checked = subprocess.check_output(
+            [*tool, "resume", "--solver", binary, "--request", "full.json", "--case", "open",
+             "--receipt", "receipt.json", "--out", "resumed"], cwd=work, timeout=120)
+        spent = c.read(work / "resumed/result.json")["work"]
+        assert spent["replay"] > stopped["work"]["replay"] > 0
+        proof = c.read(work / "resumed/proof.json")
+        result = replay(native, q, proof)
+        assert result == c.decode(checked)
+        root = result["conclusion"]
+        assert root["cancelled"] == 1 and root["smith_diagonal"] == ["1", "2"]
+        assert list(map(len, root["reduced"]["weights"])) == [37, 114, 114]
+        first, second = root["reduced"]["differentials"]
+        assert first[0][0] == "3" and second[0][1] == "2"
+    print("PASS 37/115/115 Schur CLI interruption, resume and independent replay", flush=True)
 
     factors = [1]*16 + [2]*8 + [6, 9549401004022358018676]
     core = peeled(59, 26, factors)

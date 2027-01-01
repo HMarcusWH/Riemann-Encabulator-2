@@ -78,11 +78,16 @@ class Matrix:
 
     def product(self, b):
         need(self.n == b.m, "product shape")
+        # Charge the dense bound even for sparse differentials and chain maps.
         self.arith.spend(self.m * b.n * max(1, self.n))
-        cols = list(zip(*b.rows)) if b.m else [()] * b.n
-        return Matrix(
-            self.arith, [[sum(x * y for x, y in zip(row, col)) for col in cols] for row in self.rows], b.n
-        )
+        out = self.arith.zeros(self.m, b.n)
+        right = [[(j, y) for j, y in enumerate(row) if y] for row in b.rows]
+        for row, target in zip(self.rows, out.rows):
+            for x, entries in zip(row, right):
+                if x:
+                    for j, y in entries:
+                        target[j] += x * y
+        return out
 
     def __sub__(self, b):
         need((self.m, self.n) == (b.m, b.n), "difference shape")
@@ -117,7 +122,7 @@ def levels(s):
         type(w) is list
         and 2 <= len(w) <= 16
         and all(type(r) is list and len(r) <= 128 for r in w)
-        and sum(map(len, w)) <= 256,
+        and sum(map(len, w)) <= 384,
         "unsupported cochain size",
     )
     keys = [w]

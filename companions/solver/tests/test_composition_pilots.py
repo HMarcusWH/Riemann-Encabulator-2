@@ -71,11 +71,12 @@ def run(cli_producer):
     api = load(DISCOVERY / "composition.py")
     backend = api.backend(str(Path(sys.argv[1]).resolve()))
 
-    def make(s, predicate):
+    def make(s, predicate, **limits):
         path = ROOT / "companions/solver/examples/composition" / (s["kind"] + ".json")
         request = json.loads(path.read_bytes())
         assert request["objects"]["subject"] == subject(s["kind"])
         request["objects"]["subject"] = s
+        request["limits"].update(limits)
         answer = api.solve(request, backend)
         assert answer["status"] == "checked" and answer["objective_met"] is True, answer
         proof, result = answer["proof"], answer["verification"]["conclusion"]
@@ -153,6 +154,35 @@ def run(cli_producer):
                       ("next", ["source", "lifts", 0, 2]),
                       ("page", ["target", "denominators", 0, 1])):
         reject(review.check, s, mutate(ev, [key, "result", "proof", *path], "-1"))
+
+    # dx = 2a + b, with a in the same level as x. Over Q the first
+    # differential removes x. Over F_2 it survives to hit b on page two.
+    delayed = dict(s, filtration=[0, 0, 2],
+                   complex=dict(s["complex"], d=[["0", "2", "1"], ["0"]*3, ["0"]*3]))
+    rational, q = make(delayed, "page_target")
+    modular = dict(delayed, ring="F_p", prime=2)
+    ev, mod = make(modular, "page_target")
+    assert q["differential_rank"] == 0 and mod["differential_rank"] == 1
+    assert q["target_basis"] == [["0", "1", "0"]] and q["comparison"] == [["-2"]]
+    assert mod["target_basis"] == [["0", "1", "0"]] and mod["comparison"] == [["1"]]
+    reject(review.check, modular, dict(ev, target=rational["target"]))
+    reject(review.check, dict(modular, prime=3), ev)
+    reject(review.check, modular, mutate(ev, ["page", "result", "proof", "source", "d", 0, 2], "3"))
+    for bad in (dict(delayed, prime=2), dict(delayed, ring="F_p"), dict(modular, prime=4),
+                dict(modular, prime=True), dict(modular, prime=65537), dict(delayed, ring="Z"),
+                mutate(modular, ["complex", "d", 0, 1], "1/2")):
+        reject(review.validate, bad)
+
+    # Cover the reported 35-generator size and the new upper boundary.
+    for n in (35, 36, 37):
+        padded = dict(modular, basis=[f"x{i}" for i in range(n)], filtration=[0, 0, 2]+[0]*(n-3),
+                      complex=dict(grading="cochain", degrees=[0, 1, 1]+[0]*(n-3),
+                                   d=[["0", "2", "1"]+["0"]*(n-3)] + [["0"]*n]*(n-1)))
+        if n == 37:
+            reject(review.validate, padded)
+            continue
+        _, result = make(padded, "page_target", construct_work=40_000_000, replay_work=40_000_000)
+        assert result["differential_rank"] == 1 and result["target_dimension"] == n - 2
 
     s = subject("model_orbit")
     ev, result = make(s, "zero_tail")

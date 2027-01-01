@@ -14,7 +14,7 @@ The [example request](../companions/solver/examples/composition/integral_schur.j
 
 ## Run and replay
 
-Use the alpha.13 checkout with matching Rust and Python sources. This workflow needs no server.
+Use matching Rust and Python sources from the same checkout. This workflow needs no server.
 
 ```sh
 export CARGO_TARGET_DIR="$PWD/target"
@@ -83,7 +83,7 @@ No individual matrix entry is a unit. The combination $-2+3=1$ produces one Smit
 
 | Field | Meaning and bounds |
 |---|---|
-| `weights` | One row per free group, 2–16 groups, at most 128 generators per group and 256 generators overall. Empty groups are allowed. A generator lies in decreasing $F^s$ exactly when its weight is at least $s$. |
+| `weights` | One row per free group, 2–16 groups, at most 128 generators per group and 384 generators overall. Empty groups are allowed. A generator lies in decreasing $F^s$ exactly when its weight is at least $s$. |
 | `differentials` | One matrix from each group to the next. Target rows and source columns, with canonical decimal strings. The adjacent products must vanish. A zero target has no rows. A zero source has an empty row for each target coordinate. |
 | `degree` | The source degree $j$ of the differential to compress. The engine changes the adjoining differentials as well. |
 | `pivot` | `null` selects all coordinates. An explicit selection has equally long, nonempty lists of distinct row and column indices in the desired order. Selection limits the eligible submatrix. It does not force deletion. |
@@ -107,6 +107,12 @@ Keep `limits.max_bits` at 4,096 and allow sufficient output space, for example
 `limits.max_result_bytes` of 8,388,608. Costs depend on the filtration and the matrices.
 Offline work limits can each reach 1,000,000,000. The MCP profile retains its smaller limits.
 
+For two adjacent maps, supply all three groups in `weights` and both matrices in
+`differentials`. Set `degree` to 0 or 1 to choose the map to compress. The regression
+with ranks 37, 115 and 115 allows 200,000,000 construction units, 100,000,000 replay
+units and 8 MiB of result space. Sparse replay skips zero products while charging
+the same dense work bound.
+
 An open result with `missing: ["budget"]` can contain a valid reduction in the checkpoint.
 The five-node rule must also replay the source and reduced Smith sections at every
 filtration jump and bind the remaining evidence. On a Schur interruption, inspect
@@ -114,6 +120,32 @@ filtration jump and bind the remaining evidence. On a Schur interruption, inspec
 A rejected charge leaves the last successful balance intact. Retrying from the checkpoint
 counts prior work and rechecks the saved reduction. A fresh request starts with a fresh budget.
 Independent Python replay has its own cost. A successful native candidate still needs review.
+
+### Resume an interrupted composition
+
+Using the shell variables from [Run and replay](#run-and-replay), lower the example's
+construction budget to force a stop. Save the `encabulator/composition-resume-v1`
+receipt from standard output separately from the case directory. Resume with the
+original, higher budget and check the new proof.
+
+```sh
+python3 -IB - "$request" > "$work/low.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    q = json.load(f)
+q["limits"]["construct_work"] = 1
+json.dump(q, sys.stdout)
+PY
+python3 -IB "$tool" solve --request "$work/low.json" --solver "$solver" \
+  --out "$work/open" > "$work/receipt.json"
+python3 -IB "$tool" resume --case "$work/open" --receipt "$work/receipt.json" \
+  --request "$request" --solver "$solver" --out "$work/resumed"
+python3 -IB "$tool" check --request "$request" --proof "$work/resumed/proof.json"
+```
+
+Only `limits` may change. Use a fresh output directory and the same checker version.
+The checkpoint carries work already spent and any completed leaves. An interrupted
+Smith calculation with no completed leaf starts again within the remaining budget.
 
 ## How to read the result
 

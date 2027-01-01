@@ -76,14 +76,15 @@ def _orbit_subject(s):
 
 
 def _filtered_subject(s):
-    _fields(s, ("kind", "ring", "basis", "complex", "filtration", "page"))
-    _require(s["ring"] == "Q" and type(s["page"]) is int and 0 <= s["page"] <= 63,
-             "expected adjacent rational pages")
     hom = _load("check_solver_homological")
-    degrees, d = hom.complex_data(s["complex"])
+    prime = hom.page_prime(s)
+    fields = ("kind", "ring", "basis", "complex", "filtration", "page")
+    _fields(s, fields + (("prime",) if prime else ()))
+    _require(type(s["page"]) is int and 0 <= s["page"] <= 63, "expected adjacent pages")
+    degrees, d = hom.complex_data(s["complex"], prime)
     n = len(degrees)
     basis = s["basis"]
-    _require(type(basis) is list and len(basis) == n <= 12
+    _require(type(basis) is list and len(basis) == n <= (36 if prime else 12)
              and all(type(x) is str and re.fullmatch(r"[a-zA-Z0-9_]{1,64}", x) for x in basis)
              and len(set(basis)) == n, "invalid basis labels")
     levels = s["filtration"]
@@ -170,7 +171,9 @@ def goals(subject):
     s = deepcopy(subject)
     kind = s["kind"]
     if kind == "filtered_pages":
-        c = dict(complex=s["complex"], filtration=s["filtration"])
+        c = dict(complex=s["complex"], filtration=s["filtration"], ring=s["ring"])
+        if s["ring"] == "F_p":
+            c["prime"] = s["prime"]
         first = _goal("spectral.page", "filtered_lifts", page=s["page"], **c)
         return {"page": first, "next": dict(first, page=s["page"]+1),
                 "target": _goal("convergence.strong", "bounded_filtration", **c)}
@@ -203,15 +206,16 @@ def _pages(subject, proof, facts):
     # filtration slots. Invert this change of coordinates, then compose
     # with the independently checked stable-to-cohomology comparison.
     hom = _load("check_solver_homological")
-    _, adjacent, _, project = hom.filtered(dict(complex=subject["complex"],
-        filtration=subject["filtration"], method="filtered_lifts", page=r), None, True)
+    prime = hom.page_prime(subject)
+    scalar = int if prime else Fraction
+    _, adjacent, _, project = hom.filtered(dict(subject, method="filtered_lifts"), None, True)
     _same(first["target"], adjacent, "adjacent quotient")
-    columns = [project(t, list(map(Fraction, x))) for (t, _), x in zip(
+    columns = [project(t, list(map(scalar, x))) for (t, _), x in zip(
         stable["stable"]["bidegrees"], stable["stable"]["lifts"], strict=True)]
-    _require(len(columns) == n and hom.rank(columns) == n, "stable projection")
-    inverse = [hom.lift(columns, v) for v in hom.eye(n)]
-    compare = hom.mul([[Fraction(x) for x in col] for col in stable["comparison"]], inverse, n)
-    _require(hom.rank(compare) == n, "target comparison")
+    _require(len(columns) == n and hom.rank(columns, prime) == n, "stable projection")
+    inverse = [hom.lift(columns, v, prime) for v in hom.eye(n)]
+    compare = hom.mul([[scalar(x) for x in col] for col in stable["comparison"]], inverse, n, prime)
+    _require(hom.rank(compare, prime) == n, "target comparison")
     return dict(type="page_target", page=r, differential_rank=facts["page"]["d_rank"],
                 stable_by=r+1, target_dimension=n, target_basis=stable["cohomology"],
                 comparison=hom.dump(compare), page_sha256=_digest(first["target"]))

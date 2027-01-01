@@ -82,25 +82,27 @@ fn presentation(g: &V, b: &mut Meter) -> R<V> {
     )?;
     let names = arr(&g["generators"])?;
     let n = names.len();
+    let m = if named {
+        arr(&g["exact"])?.len() + arr(&g["isomorphisms"])?.len()
+    } else {
+        arr(&g["relations"])?.len()
+    };
+    if m > MAX_RELATIONS || n > MAX_TOTAL_GENERATORS || (named && n > MAX_GENERATORS) {
+        return Err(presentation_limit());
+    }
     need(
-        n <= 32
-            && names
-                .iter()
-                .all(|v| v.as_str().is_some_and(|x| !x.is_empty() && x.len() <= 64))
+        names
+            .iter()
+            .all(|v| v.as_str().is_some_and(|x| !x.is_empty() && x.len() <= 64))
             && names.iter().map(V::as_str).collect::<BTreeSet<_>>().len() == n,
         "generator names",
     )?;
     if named {
-        let dims = arr(&g["dimensions"])?
-            .iter()
-            .map(|d| nat(d, 24))
-            .collect::<R<Vec<_>>>()?;
+        let dims = arr(&g["dimensions"])?;
+        need(dims.len() == n, "presentation shape")?;
+        let dims = dims.iter().map(|d| nat(d, 24)).collect::<R<Vec<_>>>()?;
         let triples = arr(&g["exact"])?;
         let isos = arr(&g["isomorphisms"])?;
-        need(
-            dims.len() == n && triples.len() + isos.len() <= 48,
-            "presentation shape",
-        )?;
         let object = |name: &V| {
             names
                 .iter()
@@ -148,10 +150,26 @@ fn presentation(g: &V, b: &mut Meter) -> R<V> {
             json!({"relations":pack(&relations),"splittings":splittings,"inverses":inverses,"smith":proof}),
         ));
     }
-    let m = arr(&g["relations"])?.len();
-    need(m <= 48, "budget")?;
     let relations = mat(&g["relations"], n, m, b)?;
-    let (c, proof) = smith(&relations, n, b)?;
+    let (c, proof) = if n > MAX_GENERATORS {
+        // Each unused generator contributes a direct free summand. Record the
+        // original row indices and keep *all* generators in the rank below.
+        let active: Vec<_> = (0..n)
+            .filter(|&i| relations.iter().any(|column| !column[i].is_zero()))
+            .collect();
+        if active.len() > MAX_GENERATORS {
+            return Err(presentation_limit());
+        }
+        b.charge(n * m)?;
+        let reduced = relations
+            .iter()
+            .map(|column| active.iter().map(|&i| column[i].clone()).collect())
+            .collect();
+        let (c, witness) = smith(&reduced, active.len(), b)?;
+        (c, json!({"active_rows":active,"smith":witness}))
+    } else {
+        smith(&relations, n, b)?
+    };
     Ok(answer(g, "finite_presentation", invariants(n, &c), proof))
 }
 /// Reduce to diag(det A, 1, ..., 1) by elementary row additions alone.

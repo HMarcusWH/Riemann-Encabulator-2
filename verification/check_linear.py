@@ -382,16 +382,32 @@ def check_gap(J, S, old, c):
 
 def integers(rows):
     require(isinstance(rows, list) and all(isinstance(row, list) for row in rows), "expected integer rows")
-    out = []
-    for row in rows:
-        q = [rational(x) for x in row]
-        require(all(x.denominator == 1 for x in q), "expected integers")
-        out.append([int(x) for x in q])
-    return out
+
+    def integer(x):
+        # Wide Smith transforms contain millions of canonical zero strings.
+        if x == "0":
+            return 0
+        q = rational(x)
+        require(q.denominator == 1, "expected integers")
+        return q.numerator
+
+    return [[integer(x) for x in row] for row in rows]
 
 
 def multiply(a, b):
-    return [[sum(x * y for x, y in zip(row, col)) for col in zip(*b)] for row in a]
+    # Accumulate whole rows for nonzero coefficients. In particular V V⁻¹
+    # need not visit every triple of indices for a sparse Smith transform.
+    width = len(b[0]) if b else 0
+    require(all(len(row) == len(b) for row in a) and all(len(row) == width for row in b),
+            "incompatible matrix dimensions")
+    out = [[0] * width for _ in a]
+    for result, row in zip(out, a):
+        for x, source in zip(row, b):
+            if x:
+                for j, y in enumerate(source):
+                    if y:
+                        result[j] += x * y
+    return out
 
 
 def identity(n):

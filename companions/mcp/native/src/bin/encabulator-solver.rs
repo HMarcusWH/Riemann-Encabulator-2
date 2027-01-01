@@ -202,7 +202,9 @@ fn main() {
     match execute(&env::args().skip(1).collect::<Vec<_>>()) {
         Ok(v) => println!("{v}"),
         Err(e) => {
-            eprintln!("{}", json!({"error":e}));
+            let diagnostic = enc_solver::homological::size_limit_diagnostic(&e)
+                .unwrap_or_else(|| json!({"error":e}));
+            eprintln!("{diagnostic}");
             std::process::exit(2)
         }
     }

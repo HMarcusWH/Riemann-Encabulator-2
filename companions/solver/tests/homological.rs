@@ -122,3 +122,29 @@ fn mutations_and_page_comparison() {
     g["cutoff"] = json!(3);
     assert!(run(&g).is_err());
 }
+
+#[test]
+fn filtered_page_characteristic_and_rejections() {
+    let mut g = input("filtered_lifts");
+    g["complex"] = json!({"grading":"cochain", "degrees":[0,1,1],
+        "d":[["0","2","-1"],["0","0","0"],["0","0","0"]]});
+    g["filtration"] = json!([0, 0, 2]);
+    assert_eq!(run(&g).unwrap()["conclusion"]["d_rank"], 0);
+    g["ring"] = json!("F_p");
+    assert!(run(&g).is_err());
+    g["prime"] = json!(2);
+    let mut page = run(&g).unwrap();
+    assert_eq!(page["conclusion"]["d_rank"], 1);
+    assert_eq!(page["proof"]["source"]["d"][0][2], "1");
+    page["proof"]["source"]["d"][0][2] = json!("3");
+    assert!(check(&g, &page, &mut Meter::new(1_000_000, 256)).is_err());
+
+    for p in [json!(false), json!(1), json!(49), json!(65537), json!("3")] {
+        g["prime"] = p;
+        assert!(run(&g).is_err());
+    }
+    g["prime"] = json!(3);
+    assert_eq!(run(&g).unwrap()["conclusion"]["d_rank"], 0);
+    g["complex"]["d"][0][1] = json!("1/2");
+    assert!(run(&g).is_err());
+}

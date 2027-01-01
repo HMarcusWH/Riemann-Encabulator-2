@@ -13,12 +13,42 @@ use serde_json::{json, Value as V};
 use std::collections::BTreeSet;
 
 mod algebra;
+mod field;
+pub(crate) use field::Field;
 mod flag_ranks;
 mod operad;
 mod pages;
 type R<T> = Result<T, String>;
 type Col = Vec<Q>;
 type Mat = Vec<Col>;
+
+const MAX_COMPLEX_GENERATORS: usize = 24;
+const MAX_GENERATORS: usize = 32;
+const MAX_RELATIONS: usize = 48;
+const MAX_TOTAL_GENERATORS: usize = 128;
+
+fn complex_limit() -> String {
+    format!("complex exceeds max_generators = {MAX_COMPLEX_GENERATORS}")
+}
+fn presentation_limit() -> String {
+    format!(
+        "presentation exceeds max_generators = {MAX_GENERATORS} or max_relations = {MAX_RELATIONS} \
+         (explicit columns may include zero rows up to {MAX_TOTAL_GENERATORS} total generators)"
+    )
+}
+
+/// The Rust solver returns string errors. Expose hard limits as numeric CLI
+/// fields without changing the open checkpoint protocol for exhausted work.
+pub fn size_limit_diagnostic(error: &str) -> Option<V> {
+    if error == complex_limit() {
+        Some(json!({"error":error,"max_generators":MAX_COMPLEX_GENERATORS}))
+    } else if error == presentation_limit() {
+        Some(json!({"error":error,"max_generators":MAX_GENERATORS,
+                    "max_relations":MAX_RELATIONS,"max_total_generators":MAX_TOTAL_GENERATORS}))
+    } else {
+        None
+    }
+}
 
 fn need(ok: bool, msg: &str) -> R<()> {
     if ok {
@@ -161,6 +191,7 @@ fn cols(a: &[Col], idx: &[usize]) -> Mat {
 /// Incremental column reduction. Each pivot stores its expression in the
 /// original columns so computed lifts and kernel vectors share coordinates.
 pub(crate) struct Reduction {
+    field: Field,
     basis: Vec<(usize, Col, Col)>,
     free: Mat,
     independent: Vec<usize>,
@@ -168,7 +199,11 @@ pub(crate) struct Reduction {
 }
 impl Reduction {
     pub(crate) fn new(a: &[Col], b: &mut Meter) -> R<Self> {
+        Self::over(Field::Rational, a, b)
+    }
+    fn over(field: Field, a: &[Col], b: &mut Meter) -> R<Self> {
         let mut r = Self {
+            field,
             basis: vec![],
             free: vec![],
             independent: vec![],
@@ -177,9 +212,10 @@ impl Reduction {
         for (k, c) in a.iter().enumerate() {
             let (mut y, mut t) = r.reduce(c.clone(), unit(r.n, k), b)?;
             if let Some(i) = y.iter().position(|v| !v.is_zero()) {
-                let pivot = y[i].clone();
+                let inverse = field.inverse(&y[i])?;
                 for v in y.iter_mut().chain(&mut t) {
-                    *v /= &pivot;
+                    *v *= &inverse;
+                    field.normalize(v);
                     width(v, b)?;
                 }
                 r.basis.push((i, y, t));
@@ -198,7 +234,8 @@ impl Reduction {
                 b.charge(c.len() + t.len())?;
                 axpy(&mut c, p, &u);
                 axpy(&mut t, q, &u);
-                for v in c.iter().chain(&t) {
+                for v in c.iter_mut().chain(&mut t) {
+                    self.field.normalize(v);
                     width(v, b)?;
                 }
             }
@@ -212,7 +249,11 @@ impl Reduction {
             .map(|(&j, (i, _, _))| (j, *i))
     }
     pub(crate) fn lift(&self, v: &[Q], b: &mut Meter) -> R<Col> {
-        let (r, x) = self.reduce(v.iter().map(|q| -q).collect(), vec![Q::zero(); self.n], b)?;
+        let mut neg: Col = v.iter().map(|q| -q).collect();
+        for x in &mut neg {
+            self.field.normalize(x);
+        }
+        let (r, x) = self.reduce(neg, vec![Q::zero(); self.n], b)?;
         need(r.iter().all(Zero::is_zero), "failed lift")?;
         Ok(x)
     }
@@ -224,23 +265,13 @@ fn width(v: &Q, b: &Meter) -> R<()> {
     )
 }
 fn image(a: &[Col], b: &mut Meter) -> R<Mat> {
-    Ok(cols(a, &Reduction::new(a, b)?.independent))
+    Field::Rational.image(a, b)
 }
 fn ker(a: &[Col], b: &mut Meter) -> R<Mat> {
-    Ok(Reduction::new(a, b)?.free)
+    Field::Rational.kernel(a, b)
 }
 fn quotient(z: &[Col], d: &[Col], b: &mut Meter) -> R<Mat> {
-    let all = [d, z].concat();
-    let r = Reduction::new(&all, b)?;
-    need(
-        r.basis.len() == Reduction::new(z, b)?.basis.len(),
-        "denominator outside numerator",
-    )?;
-    Ok(r.independent
-        .iter()
-        .filter(|&&i| i >= d.len())
-        .map(|&i| all[i].clone())
-        .collect())
+    Field::Rational.quotient(z, d, b)
 }
 fn sparse(a: &[Col], rows: usize) -> R<SparseMatrix> {
     SparseMatrix::from_columns(rows, a).map_err(|e| e.to_string())
@@ -263,6 +294,9 @@ struct Complex {
 }
 impl Complex {
     fn read(v: &V, b: &mut Meter) -> R<Self> {
+        Self::read_over(v, Field::Rational, b)
+    }
+    fn read_over(v: &V, field: Field, b: &mut Meter) -> R<Self> {
         keys(v, "grading degrees d")?;
         let grading = match text(&v["grading"])? {
             "chain" => graded::Grading::Chain,
@@ -271,13 +305,20 @@ impl Complex {
         };
         let degs = arr(&v["degrees"])?;
         let n = degs.len();
-        need(n <= 24, "budget")?;
+        if field != Field::Rational {
+            need(
+                n <= field.page_limit(),
+                "F_p pages support up to 36 generators",
+            )?;
+        } else if n > MAX_COMPLEX_GENERATORS {
+            return Err(complex_limit());
+        }
         b.charge(1 + n * n * n)?;
         let degrees = degs
             .iter()
             .map(|v| graded::degree(deg(v)?, grading, 0).map_err(|e| e.to_string()))
             .collect::<R<Vec<_>>>()?;
-        let d = mat(&v["d"], n, n, b)?;
+        let d = field.matrix(&v["d"], n, n, b)?;
         let data = wide(&d)?;
         let m = view(n, n, &data)?;
         need(
@@ -285,7 +326,10 @@ impl Complex {
             "differential degree",
         )?;
         need(
-            chain_map::zero_composite(m, m).map_err(|e| e.to_string())?,
+            match field {
+                Field::Rational => chain_map::zero_composite(m, m).map_err(|e| e.to_string())?,
+                Field::Prime(_) => zero(&field.compose(&d, &d, n)),
+            },
             "nonzero square",
         )?;
         Ok(Self { degrees, d })
@@ -294,7 +338,10 @@ impl Complex {
         self.degrees.len()
     }
     fn map(&self, target: &Self, v: &V, b: &mut Meter) -> R<Mat> {
-        let f = mat(v, target.n(), self.n(), b)?;
+        self.map_over(target, v, Field::Rational, b)
+    }
+    fn map_over(&self, target: &Self, v: &V, field: Field, b: &mut Meter) -> R<Mat> {
+        let f = field.matrix(v, target.n(), self.n(), b)?;
         let (a, t, h) = (wide(&self.d)?, wide(&target.d)?, wide(&f)?);
         let x = view(target.n(), self.n(), &h)?;
         need(
@@ -302,12 +349,18 @@ impl Complex {
             "map degree",
         )?;
         need(
-            chain_map::commutes(
-                view(self.n(), self.n(), &a)?,
-                view(target.n(), target.n(), &t)?,
-                x,
-            )
-            .map_err(|e| e.to_string())?,
+            match field {
+                Field::Rational => chain_map::commutes(
+                    view(self.n(), self.n(), &a)?,
+                    view(target.n(), target.n(), &t)?,
+                    x,
+                )
+                .map_err(|e| e.to_string())?,
+                Field::Prime(_) => {
+                    field.compose(&f, &self.d, target.n())
+                        == field.compose(&target.d, &f, target.n())
+                }
+            },
             "cochain map",
         )?;
         Ok(f)
