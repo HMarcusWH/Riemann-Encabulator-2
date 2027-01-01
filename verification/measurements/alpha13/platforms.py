@@ -21,6 +21,7 @@ test_outputs_and_profiles.OutputSchemas.test_both_factorization_modes_and_unchec
 test_protocol.ProtocolTests.test_optional_queue_cancellation_order_overflow_and_drain
 test_readings.Readings.test_scoped_graph_from_isolated_worker
 test_solver.Solver.test_negotiation_precedes_construction
+test_solver_composition.Installed.test_prime_field_transgression
 test_transport_framing.Framing.test_legacy_rejects_all_modern_selectors
 test_w68_identity.W68.test_profile_and_legacy_default
 test_w68_identity.W68.test_selected_support
@@ -30,6 +31,7 @@ WINDOWS = {
     "test_linear_options.LinearOptions.test_cli":"needs encabulator-linear",
     "test_linear_options.LinearOptions.test_wire":"needs encabulator-mcp-native",
     "test_solver.Solver.test_negotiation_precedes_construction":"needs a matching native bridge",
+    "test_solver_composition.Installed.test_prime_field_transgression":"requires matching installed producer",
 }
 PROVIDERS = {
     "macos-15":("macOS","darwin","arm64","3.13"),
