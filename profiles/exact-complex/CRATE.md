@@ -1,6 +1,6 @@
 # Exact complex arithmetic
 
-[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.15/riemann_encabulator_exact_complex/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/profiles/exact-complex/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.15/riemann_encabulator_exact_complex/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/profiles/exact-complex/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/PERFORMANCE.md#rust-benchmarks)
 
 Compute with Gaussian rationals, solve finite systems and verify Hermitian certificates. Each component uses the core’s bounded `Rational128`.
 
@@ -30,4 +30,4 @@ The squared norm and the product with the conjugate both equal one.
 
 The certificate applies to the supplied finite matrix. Keep its exact entries available for replay.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/API.md#rust-packages-and-entry-points)

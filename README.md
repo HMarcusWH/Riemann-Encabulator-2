@@ -33,7 +33,7 @@ Look for `original_billion 999900`, `leak_billion 980001` and `Mutations rejecte
 
 ## New in this checkout
 
-[Alpha 15](docs/ALPHA15.md) pairs MCP 0.13.0 with a rebuilt worker, solver and proof SDK. It adds a repeatable Linux build and retains the CI evidence for the exact revision tested before merge. The [Alpha 14 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) stays available for earlier cases.
+[Alpha 15](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA15.md) pairs MCP 0.13.0 with a rebuilt worker, solver and proof SDK. It adds a repeatable Linux build and retains the CI evidence for the exact revision tested before merge. The [Alpha 14 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) stays available for earlier cases.
 
 The [post-Alpha 14 review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA15.md#post-release-corrections) tightens independent replay, handles three intermediate overflows and clarifies the hypotheses for coefficient, spectral and observation certificates. Build from the current source for these corrections.
 
@@ -114,7 +114,7 @@ Initial setup requires network access. Next, try a [matrix certificate](docs/COO
 
 <a id="what-the-rust-crates-do"></a>
 
-The [core library](CRATE.md) supports `no_std` and uses caller-owned buffers. [Choose among all twelve crates](docs/API.md#rust-packages-and-entry-points) for [arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/OPTIONAL_PROFILE_PACKAGES.md), analytical checks, verification or recurrence discovery. The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) and MCP worker build separately.
+The [core library](CRATE.md) supports `no_std` and uses caller-owned buffers. [Choose among all twelve crates](docs/API.md#rust-packages-and-entry-points) for [arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/OPTIONAL_PROFILE_PACKAGES.md), analytical checks, verification or recurrence discovery. The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) and MCP worker build separately.
 
 <a id="scientific-evaluation"></a>
 <a id="which-recurrence-solver-should-i-use"></a>
@@ -144,7 +144,7 @@ python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json -
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
 ```
 
-Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it.
+Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it.
 
 </details>
 
