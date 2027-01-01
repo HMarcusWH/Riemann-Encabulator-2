@@ -572,10 +572,15 @@ pub struct CircleErrors {
 
 /// Calculate the coefficient-error bound `(raw+correction+recovery)*radius^(-index)`.
 ///
-/// The bound is conditional on a common meromorphic punctured-disk domain and
-/// certified error bounds on the entire circle. This calculation checks the
-/// rational radius and budget data. Domain and circle proofs are supplied
-/// independently.
+/// For a local Laurent coefficient both functions must be meromorphic at
+/// the same center `c` and holomorphic on a neighborhood of the entire
+/// punctured region `0 < |z - c| <= radius`. A further pole inside the
+/// circle invalidates the contour argument, even with a uniform circle bound.
+///
+/// The caller proves this domain condition and the error bounds on the
+/// whole circle. This function checks only the radius and scalar budgets.
+/// The contour estimate works for any signed index. The cited A21 result
+/// covers indices at least -1.
 pub fn cauchy_coefficient_bound(
     index: i64,
     radius: Rational128,
@@ -604,7 +609,10 @@ pub fn cauchy_coefficient_bound(
 }
 
 /// Test strict coefficient survival given an authenticated lower reference
-/// modulus and an upper coefficient-error bound.
+/// modulus and an upper coefficient-error bound for the same index, center
+/// and normalization. This strict scalar comparison relies on the caller's
+/// evidence, including the domain hypotheses of [`cauchy_coefficient_bound`]
+/// when using that estimate.
 pub fn coefficient_survives(
     reference_modulus_lower: Rational128,
     coefficient_error_upper: Rational128,

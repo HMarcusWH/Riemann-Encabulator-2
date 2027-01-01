@@ -210,3 +210,50 @@ fn x15_retained_zero_poles_and_checked_spacing() {
     );
     exact_case("REF-X15-SAMPLE-EMPTY", values);
 }
+
+#[test]
+fn pick_replay_handles_both_sample_orders_and_preserves_errors() {
+    let r = 1i128 << 126;
+    for residue in [r, -r, i128::MAX] {
+        let data = [atom(0, residue)];
+        let table = RealPoleTable::new(&data).unwrap();
+        for xs in [[-1, 1], [1, -1]] {
+            let samples = xs.map(q);
+            let mut out = [Q::ZERO; 4];
+            signed_pick_gram_into(&table, &samples, &mut out, &mut [Q::ZERO; 2]).unwrap();
+            assert_eq!(out, [residue, -residue, -residue, residue].map(q));
+            assert_eq!(
+                signed_divided_difference(&table, samples[0], samples[1]),
+                Ok(q(-residue))
+            );
+            assert!(
+                check_signed_pick_gram(&table, &samples, Matrix::new(2, 2, &out).unwrap()).unwrap()
+            );
+            out[1] = Q::ZERO;
+            out[2] = Q::ZERO;
+            assert!(
+                !check_signed_pick_gram(&table, &samples, Matrix::new(2, 2, &out).unwrap())
+                    .unwrap()
+            );
+        }
+    }
+    let data = [atom(0, r), atom(2, 0)];
+    let table = RealPoleTable::new(&data).unwrap();
+    // r / (1/2) is too large, but r / ((1/2) * 2) fits.
+    let half = Q::new(-1, 2).unwrap();
+    for (a, b) in [(half, q(-2)), (q(-2), half)] {
+        assert_eq!(signed_divided_difference(&table, a, b), Ok(q(r)));
+    }
+    assert!(matches!(
+        signed_divided_difference(&table, half, q(2)),
+        Err(AtomicError::Spectral(SpectralError::ShiftAtPole {
+            index: 1
+        }))
+    ));
+    assert!(matches!(
+        signed_divided_difference(&table, half, q(-1)),
+        Err(AtomicError::Arithmetic(
+            riemann_encabulator::wide::WideError::Overflow
+        ))
+    ));
+}

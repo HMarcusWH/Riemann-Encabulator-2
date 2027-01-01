@@ -125,3 +125,41 @@ fn x19_strict_spectral_poles_keep_canceled_groups() {
         Err(SpectralError::ShiftAtPole { index: 0 })
     );
 }
+
+#[test]
+fn cancellation_replays_even_when_the_input_prefix_overflows() {
+    let atom = |mass| Atom {
+        coordinate: Q::ONE,
+        mass: Q::from_i128(mass),
+    };
+    for high in [i128::MAX, i128::MIN] {
+        for values in [
+            [high, 1, -1],
+            [high, -1, 1],
+            [1, high, -1],
+            [1, -1, high],
+            [-1, high, 1],
+            [-1, 1, high],
+        ] {
+            let input = values.map(atom);
+            let mut out = [EMPTY; 3];
+            let canonical = canonical_atoms_into(&input, &mut out).unwrap();
+            assert_eq!(canonical.entries(), &[atom(high)]);
+            assert!(check_canonical_atoms(&input, canonical.entries())
+                .unwrap()
+                .is_some());
+            for wrong in [&[][..], &[atom(1)][..]] {
+                assert!(check_canonical_atoms(&input, wrong).unwrap().is_none());
+            }
+        }
+    }
+    // Equal masses must be consumed separately, including for a vanished group.
+    let m = i128::MAX;
+    let input = [m, m, -m, -m].map(atom);
+    assert!(check_canonical_atoms(&input, &[]).unwrap().is_some());
+    assert!(check_canonical_atoms(&input, &[atom(1)]).unwrap().is_none());
+    assert!(matches!(
+        check_canonical_atoms(&[atom(m), atom(1)], &[]),
+        Err(WideError::Overflow)
+    ));
+}

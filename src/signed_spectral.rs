@@ -131,16 +131,19 @@ pub struct GapBudget {
     pub positive_mass: Rational128,
     /// The result of comparing the exact scaled response with this budget.
     pub within_budget: bool,
-    /// Whether the positive mass budget proves the response strictly below one.
+    /// Whether the positive mass budget proves the supplied response strictly below one.
     pub certifies_response_below_one: bool,
 }
 
 /// Bound `gap × response` by the positive parts of the supplied residues.
 ///
-/// Every pole must be at least `lower_bound`, and `shift` must be strictly
-/// lower. A strict budget comparison against the gap proves `response < 1`.
-/// This works on original or grouped atoms. Grouping can lower positive mass
-/// by canceling signed contributions at the same pole.
+/// Returns [`SpectralError::InvalidGap`] if `shift >= lower_bound` or any
+/// supplied pole lies below the floor, including a zero-residue pole.
+/// A strict budget comparison proves `response < 1` for exactly the supplied
+/// family, which may be empty. Grouping can reduce positive mass by cancellation.
+///
+/// The caller must establish completeness or account for all omitted
+/// contributions before applying this conclusion to a larger spectrum.
 pub fn signed_gap_budget(
     atoms: &[SpectralAtom],
     shift: Rational128,

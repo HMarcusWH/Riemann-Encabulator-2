@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import unittest
 
+from pydantic import ValidationError
+
 from encabulator_mcp import linear, registry, worker
 from encabulator_mcp.bridge import native
 from encabulator_mcp.failures import Code, ToolFailure
@@ -619,6 +621,13 @@ class Exact(unittest.TestCase):
                     call("linear_check", certificate=case["certificate"],
                          **dict(zip(names[case["certificate"]["kind"]], inputs)))
                     verdict = "accept"
+                except ValidationError as failure:
+                    # An invalid container is rejected before the native call.
+                    # The CLI corpus checks those same files without the MCP model.
+                    self.assertNotIsInstance(inputs[0]["entries"], list)
+                    self.assertEqual([(e["loc"], e["type"]) for e in failure.errors()],
+                                     [(("matrix", "entries"), "list_type")])
+                    verdict = "reject"
                 except ToolFailure as failure:
                     self.assertIn(failure.code, (Code.REJECTED, Code.INVALID))
                     verdict = "reject"

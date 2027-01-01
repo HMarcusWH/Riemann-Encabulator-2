@@ -104,6 +104,8 @@ pub fn stieltjes_response(
 
 /// A real divided difference of the signed atomic response. Repeated samples
 /// use the exact derivative. A supplied pole is rejected in either slot.
+/// If the separate responses or their difference overflow, cancel the sample
+/// spacing algebraically before evaluating the individual pole contributions.
 pub fn signed_divided_difference(
     table: &RealPoleTable<'_>,
     left: Rational128,
@@ -112,11 +114,32 @@ pub fn signed_divided_difference(
     if left == right {
         return Ok(response_derivative(table.atoms, left)?);
     }
-    let left_response = response(table.atoms, left)?;
-    let right_response = response(table.atoms, right)?;
-    Ok(right_response
-        .checked_sub(left_response)?
-        .checked_div(right.checked_sub(left)?)?)
+    let quotient = || -> Result<Q, AtomicError> {
+        let a = response(table.atoms, left)?;
+        let b = response(table.atoms, right)?;
+        Ok(b.checked_sub(a)?.checked_div(right.checked_sub(left)?)?)
+    };
+    match quotient() {
+        Err(AtomicError::Arithmetic(WideError::Overflow))
+        | Err(AtomicError::Spectral(SpectralError::Arithmetic(WideError::Overflow))) => {
+            // A response can overflow before the other sample was inspected.
+            check_samples(table, &[left, right])?;
+            let mut sum = Q::ZERO;
+            for atom in table.atoms.iter().filter(|atom| atom.residue != Q::ZERO) {
+                let a = atom.pole.checked_sub(left)?;
+                let b = atom.pole.checked_sub(right)?;
+                // (F(right) - F(left)) / (right - left) contributes r / (a b).
+                // Either order can cancel factors before the second division.
+                let term = match atom.residue.checked_div(a) {
+                    Err(WideError::Overflow) => atom.residue.checked_div(b)?.checked_div(a)?,
+                    first => first?.checked_div(b)?,
+                };
+                sum = sum.checked_add(term)?;
+            }
+            Ok(sum)
+        }
+        result => result,
+    }
 }
 
 /// Write the real Cauchy evaluation matrix `1 / (pole − sample)` in

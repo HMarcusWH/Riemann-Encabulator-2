@@ -2,6 +2,14 @@
 
 [Alpha 14 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#compatible-components) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha14-release-evidence)
 
+## Unreleased
+
+- Aligned independent replay with the native coefficient budget and sparse matrix grammar. A zero matrix needs an empty entries array.
+- Preserved exact results across shifted chain degrees, canceling atom orders and reversed Pick samples when the earlier intermediate overflowed.
+- Clarified the pole-free region for local Laurent coefficients, supplied-spectrum coverage and the sufficient horizon test for observation kernels. Corrected the homological example count and the bounded operad limits.
+
+See the [review and regression commands](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#post-release-corrections).
+
 ## 2.0.0-alpha.14 and MCP 0.12.0
 
 Use the twelve matching Rust packages with MCP 0.12.0, native worker 0.6.0, solver 0.3.0 and Python proof SDK 2.0.0a4. Rebuild the private components from the same revision and start new runs from the original question.

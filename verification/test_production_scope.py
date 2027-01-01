@@ -196,6 +196,35 @@ class ProductionScopeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "redefine existing module_contracts.contracts"):
             self.generate()
 
+    def test_summary_errata_only_update_the_five_pinned_fields(self):
+        root = Path(__file__).resolve().parents[1]
+        selection = json.loads((root / scope.SELECTION).read_bytes())
+        fragment = json.loads((root / scope.PREFIX / "math-review-corrections.json").read_bytes())
+        changes = fragment["registries"]["module_contracts"]["summary_errata"]
+        original = json.loads(self.git("show", selection["base"]["commit"] + ":" +
+                                       scope.registry("module_contracts")))["contracts"]
+        candidate = original.copy()
+        scope.apply_summary_errata(candidate, changes)
+        actual = {(before["id"], key) for before, after in zip(original, candidate, strict=True)
+                  for key in before if before[key] != after[key]}
+        self.assertEqual(actual, {
+            ("ctr:P23B-SIGNED-GAP-BUDGET", "domain"),
+            ("ctr:P23B-SIGNED-GAP-BUDGET", "errors"),
+            ("ctr:X05-CAUCHY-COEFFICIENT", "domain"),
+            ("ctr:X08-COMPLETE-BLIND-KERNEL", "domain"),
+            ("ctr:X08-COMPLETE-BLIND-KERNEL", "claim"),
+        })
+        rows = {r["id"]: r for r in candidate}
+        self.assertIn("holomorphic on a neighborhood", rows["ctr:X05-CAUCHY-COEFFICIENT"]["domain"])
+        self.assertIn("cannot be detected", rows["ctr:P23B-SIGNED-GAP-BUDGET"]["errors"])
+        self.assertIn("undecided", rows["ctr:X08-COMPLETE-BLIND-KERNEL"]["domain"])
+        with self.assertRaisesRegex(ValueError, "stale contract summary"):
+            scope.apply_summary_errata(candidate, changes)
+        for change in (dict(field="required_gates"), dict(id=original[0]["id"]),
+                       dict(replacement="unreviewed rewrite")):
+            with self.assertRaisesRegex(ValueError, "unexpected contract summary"):
+                scope.apply_summary_errata(original.copy(), [dict(changes[0], **change), *changes[1:]])
+
     def test_generated_registries_cannot_be_hand_edited(self):
         self.complete()
         self.stage(scope.registry("api_inventory"), b"{}\n")

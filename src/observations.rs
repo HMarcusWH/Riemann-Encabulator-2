@@ -78,7 +78,9 @@ impl<'a> ObservationGram<'a> {
         self.horizon
     }
 
-    /// Whether Cayley–Hamilton certifies persistence for the supplied fixed map.
+    /// Whether the horizon reaches the state dimension. Cayley–Hamilton
+    /// then proves that observing further powers cannot shrink the kernel.
+    /// A shorter horizon is inconclusive, even if the kernel is already stable.
     pub const fn covers_all_powers(self) -> bool {
         self.horizon >= self.matrix.rows()
     }
@@ -102,7 +104,11 @@ impl<'a> BlindKernel<'a> {
         self.horizon
     }
 
-    /// Whether the basis represents all powers of the same fixed transition.
+    /// Whether the state-dimension bound certifies this basis for all powers.
+    ///
+    /// A false result leaves persistence undecided. For an exact test, compare
+    /// the nullities at this horizon and the next for the same transition and
+    /// sensors. The kernels are nested, and equality implies persistence.
     pub const fn covers_all_powers(self) -> bool {
         self.horizon >= self.basis.rows()
     }

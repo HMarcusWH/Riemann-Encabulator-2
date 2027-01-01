@@ -4,6 +4,32 @@
 
 [Replay the result](#replay-the-projective-calculation) · [Build from source](#select-the-source) · [Upgrade components](#compatible-components) · [Check input limits](#check-the-input-limits) · [Release evidence](RELEASE_STATUS.md#alpha14-release-evidence)
 
+## Post-release corrections
+
+The following changes are in the current checkout. The Alpha 14 tag and the published MCP 0.12.0 wheel retain the original behavior. Build the core, worker and verifier from the same corrected revision. Existing approval records belong to the exact earlier tree.
+
+| Area | How to use the corrected behavior |
+|---|---|
+| [Homological replay](SOLVER_HOMOLOGICAL.md#input-conventions) | Supply the request's coefficient width on replay. A 65-bit value fails a 64-bit budget. The guide now covers all 19 examples and the bounded arity and degree combinations. |
+| [Sparse matrices](../qa/integration/linear-grammar/README.md) | Use an array for entries, including an empty array for a zero matrix. |
+| [Chain grading](API.md#graded-complexes-in-the-current-checkout) | Shifting the least signed 32-bit chain degree by −1 yields the greatest signed 32-bit cochain degree. |
+| [Signed atoms and Pick forms](guide/13-weighted-finite-forms.md) | Recheck canceling masses and reversed samples with the overflow fallbacks. Exact capacity failures remain possible. |
+| [Blind kernels](API.md#when-a-finite-observation-kernel-persists) | A short horizon leaves the dimension test inconclusive. Equal consecutive nullities give an exact check. |
+| [Laurent coefficients](guide/laurent-prefixes.md#bound-a-local-coefficient-from-circle-data) | Establish holomorphy throughout the punctured region up to and including the contour. |
+| [Spectral gaps](guide/signed-spectral-abel.md) | Validate the supplied atoms and justify coverage separately when using a larger spectrum. |
+
+To exercise the corrections on Linux, start in a clean checkout with Python 3.12 and the pinned Rust toolchain. The [scope procedure](../verification/epochs/README.md#contract-summary-corrections-after-alpha-14) describes the generated registry corrections and review boundary.
+
+```sh
+cargo +1.100.1 test --locked --test graded_core --test x05 --test x15 --test x19 --test signed_spectral_abel --test test_exact_recovery
+export CARGO_TARGET_DIR="$PWD/target/review"
+cargo +1.100.1 build --locked --manifest-path companions/mcp/native/Cargo.toml --bin encabulator-linear --bin encabulator-solver
+export ENCABULATOR_LINEAR="$CARGO_TARGET_DIR/debug/encabulator-linear"
+python3 -IBS -m unittest discover -s verification -p test_linear_grammar.py
+python3 -IBS companions/solver/tests/test_homological.py "$CARGO_TARGET_DIR/debug/encabulator-solver"
+python3 -B verification/test_production_scope.py
+```
+
 ## Replay the projective calculation
 
 From the repository root, use Python 3.12 with the standard library. The default checks the field of 81 elements. The second command also covers the field of 64 elements and nine smaller fields.

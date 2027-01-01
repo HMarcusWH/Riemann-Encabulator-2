@@ -9,6 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "verification"))
+import check_solver as dispatcher
 import check_solver_homological as reviewer
 
 
@@ -24,7 +25,61 @@ def presentation(n, m):
                 relations=[["0"] * n for _ in range(m)])
 
 
+def coefficient_limits(cli):
+    """Use one saved answer on either side of each exact width boundary."""
+    for coefficient in (str(1 << 64), f"1/{1 << 64}"):
+        goal = homology(2)
+        goal["ring"] = "Q"
+        goal["complex"].update(grading="cochain", degrees=[0, 1],
+                               d=[["0", coefficient], ["0", "0"]])
+        compare_width(cli, goal, 65)
+    goal = dict(homology(1), kind="spectral.page", method="filtered_lifts",
+                ring="F_p", prime=257, filtration=[0], page=0)
+    compare_width(cli, goal, 9)
+    # Both relation entries fit in three bits. Smith's last invariant is 35.
+    smith = presentation(2, 2)
+    smith["relations"] = [["5", "0"], ["0", "7"]]
+    compare_width(cli, smith, 6)
+    print("PASS matching native and Python input, prime and witness widths")
+
+
+def compare_width(cli, goal, width):
+    scope = "finite_presentation" if goal["kind"] == "k.presentation" else "finite_complex"
+    req = dict(goal=goal, mode="auto",
+               objective=dict(scope=scope, conclusion={"type": goal["method"]}, allowed_assumptions=[]),
+               limits=dict(construct_work=1_000_000, replay_work=100_000,
+                           max_bits=1024, max_attempts=1))
+    with tempfile.TemporaryDirectory() as tmp:
+        path, case = Path(tmp) / "request.json", Path(tmp) / "case"
+        path.write_text(json.dumps(req))
+        subprocess.run([cli, "solve", "--request", path, "--out", case],
+                       check=True, capture_output=True, timeout=30)
+        ev = json.loads((case / "answer.json").read_bytes())["evidence"]
+        # Alternate limits to expose stale state after a failed check.
+        for bits in (width, width - 1, 1, width):
+            req["limits"]["max_bits"] = bits
+            path.write_text(json.dumps(req))
+            p = subprocess.run([cli, "check", "--case", case, "--expect", path],
+                               capture_output=True, timeout=30)
+            allowed = bits >= width
+            if (p.returncode == 0) != allowed:
+                raise AssertionError((goal["method"], bits, p.stderr))
+            for check, evidence in ((dispatcher.check, ev), (reviewer.check, ev["result"])):
+                try:
+                    check(goal, evidence, bits=bits)
+                except ValueError:
+                    if allowed:
+                        raise
+                else:
+                    if not allowed:
+                        raise AssertionError((check.__module__, "accepted oversized value", bits))
+                if reviewer._BITS.get() != 65536:
+                    raise AssertionError("request width leaked into another replay")
+
+
 def run(cli):
+    coefficient_limits(cli)
+
     def solve(goal, *, reject=False, work=1_000_000):
         scope = "finite_complex" if goal["kind"] == "chain.homology" else "finite_presentation"
         request = dict(goal=goal, mode="auto",

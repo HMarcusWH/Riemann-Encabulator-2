@@ -12,12 +12,27 @@ These [four bounded modules](https://github.com/HMarcusWH/Riemann-Encabulator-2/
 
 | Module | Operations | What to check |
 | --- | --- | --- |
-| [`graded`](../src/graded.rs) | `degree`, `tensor_index`, `homogeneous` | Convert a chain degree to its negative before applying a cohomological shift. Keep the basis order even for repeated degrees. |
+| [`graded`](../src/graded.rs) | `degree`, `tensor_index`, `homogeneous` | For chains compute `shift - degree` directly. The final value must fit in `i32`, even when negation alone would overflow. Keep the basis order even for repeated degrees. |
 | [`signed_action`](../src/signed_action.rs) | `koszul`, `permutation_sign`, `face_into`, `complement_into` | A permutation lists the original positions in output order. Swapping two odd degrees contributes a minus sign. |
 | [`chain_map`](../src/chain_map.rs) | `zero_composite`, `commutes`, `homotopy` | The identities use exact `Rational128` arithmetic. Supply the degree and square-zero checks needed for a cochain interpretation. |
 | [`filtered_map`](../src/filtered_map.rs) | `preserves`, `neighbors` | A generator of weight $p$ belongs to $F^s$ for $s\le p$. The two page coordinates locate the incoming source and outgoing target. Their values require additional data. |
 
 Use the [Rust solver and native CLI](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) for search or the [composition coordinator](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/SOLVER_COMPOSITION.md) for linked premises. The host solver performs [integer compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) with arbitrary-precision arithmetic under explicit limits. The [integral providers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md) also handle interacting periods, maps modulo relations and cyclic inverse towers. The solver and coordinator are separate checkout tools. The twelve Rust packages are listed below.
+
+### When a finite observation kernel persists
+
+For fixed transition $T$ and sensors $O$, let $K_h$ be the simultaneous kernel
+of $O,OT,\ldots,OT^{h-1}$. In [the observation API](../src/observations.rs),
+`covers_all_powers()` means that $h$ reaches the state dimension. A true
+result certifies persistence by Cayley–Hamilton. A false result leaves it open.
+
+For an exact earlier decision, construct the Gram matrices at $h$ and $h+1$
+using the same inputs and compare the column counts of their verified kernel
+bases. The kernels are nested, so equal dimensions imply equality. For $h>0$
+this makes $K_h$ invariant under $T$, and all later observations vanish on it.
+At $h=0$ equality means that $O=0$. For example, with $O=(1,0)$ and $T=I_2$
+the kernel already stabilizes at the first observation. Replacing the first
+row of $T$ by $(0,1)$ makes the second observation informative.
 
 ## Rust packages and entry points
 

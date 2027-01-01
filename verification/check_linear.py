@@ -61,6 +61,7 @@ class Matrix:
         require(isinstance(doc, dict), "a matrix is an object")
         require(doc.get("format", MATRIX_FORMAT) == MATRIX_FORMAT, "unsupported matrix format")
         self.rows, self.columns = index(doc["rows"]), index(doc["columns"])
+        require(isinstance(doc.get("entries"), list), "entries must be a list")
         self.entries = []
         for e in doc["entries"]:
             require(isinstance(e, list) and len(e) == 3, "entries are [row, column, value]")

@@ -43,7 +43,10 @@ polynomial = [2, -4, 1], scaled factor = 1/8
 
 Coincident coordinates cancel before splitting the positive and negative
 masses. A canceled atom leaves the finite support, so a closed gap can
-contain its coordinate.
+contain its coordinate. If an intermediate sum overflows during independent
+replay, the checker selects opposite signed extremes by scanning the same
+coordinate. Original positions distinguish equal masses. Replay needs
+constant additional space and at most quadratic work.
 
 <!-- recipe: finite-jordan-mass -->
 ```rust
@@ -85,6 +88,11 @@ Group repeated poles first with `signed_spectral::group_residues_into`.
 Retain a pole whose grouped residue is zero when applying the strict
 sampling contract. Repeated sample points are allowed. The independent
 checker identifies their diagonal entries with the exact derivative.
+For distinct samples it starts with the divided difference of the responses.
+If an intermediate overflows, it cancels the sample spacing and sums
+`residue / (pole - left) / (pole - right)` directly. Both checks retain
+zero-residue pole exclusions. Unrepresentable results can still return a
+capacity error.
 
 <!-- recipe: real-signed-pick -->
 ```rust

@@ -4,6 +4,8 @@
 
 ## Current source checkout
 
+[Corrections after Alpha 14](ALPHA14.md#post-release-corrections) apply to the current source. The published tag, packages and their evidence retain their original contents. The independent human E6 review remains pending.
+
 Alpha 14 pairs twelve Rust packages with MCP 0.12.0, private worker 0.6.0, solver 0.3.0 and Python proof SDK 2.0.0a4. The seven profiles expose 160 distinct tools, including 157 in the default profile. See [compatible components](ALPHA14.md#compatible-components), [projective filling proofs](ISSUE-84.md) and [input limits](ALPHA14.md#check-the-input-limits).
 
 ## Alpha.14 release evidence

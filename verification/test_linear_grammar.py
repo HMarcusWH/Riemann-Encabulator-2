@@ -35,7 +35,7 @@ class Grammar(unittest.TestCase):
 
     def test_python_checker(self):
         cases = load()
-        self.assertEqual((len(cases), sum(c["expect"] == "accept" for c in cases)), (39, 9))
+        self.assertEqual((len(cases), sum(c["expect"] == "accept" for c in cases)), (42, 10))
         for case in cases:
             inputs = [json.loads((CASES / "inputs" / name).read_bytes()) for name in case["inputs"]]
             with self.subTest(case["name"]):
