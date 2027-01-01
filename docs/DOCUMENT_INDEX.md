@@ -2,7 +2,7 @@
 
 [Project README](../README.md) · [Guides by task](README.md)
 
-This index links to 709 other documents and text records in this checkout. Search by title or file path with Ctrl+F or ⌘F. Download HTML files to use them offline. Older reports describe the versions they tested.
+This index links to 711 other documents and text records in this checkout. Search by title or file path with Ctrl+F or ⌘F. Download HTML files to use them offline. Older reports describe the versions they tested.
 
 ## Browse by topic
 
@@ -10,7 +10,7 @@ This index links to 709 other documents and text records in this checkout. Searc
 - [Guides and reference](#guides-and-reference) (39)
 - [Worked Rust examples](#worked-rust-examples) (45)
 - [Solver and mathematical methods](#solver-and-mathematical-methods) (30)
-- [Releases and qualification](#releases-and-qualification) (24)
+- [Releases and qualification](#releases-and-qualification) (26)
 - [Design decisions](#design-decisions) (61)
 - [Rust profiles](#rust-profiles) (12)
 - [MCP and SDKs](#mcp-and-sdks) (13)
@@ -154,7 +154,7 @@ This index links to 709 other documents and text records in this checkout. Searc
 - [Where the mathematical results came from](RESEARCH_APPLICATIONS.md) · `docs/RESEARCH_APPLICATIONS.md`
 - [Signed arithmetic, affine bounds and joint rounding](RESEARCH_ARITHMETIC.md) · `docs/RESEARCH_ARITHMETIC.md`
 - [Research extraction map](RESEARCH_EXTRACTION_MAP.md) · `docs/RESEARCH_EXTRACTION_MAP.md`
-- [Research methods in alpha.13](RESEARCH_METHODS.md) · `docs/RESEARCH_METHODS.md`
+- [Research methods in alpha.14](RESEARCH_METHODS.md) · `docs/RESEARCH_METHODS.md`
 - [Solve a finite question and replay the evidence](SOLVER.md) · `docs/SOLVER.md`
 - [Certified calculus](SOLVER_CALCULUS.md) · `docs/SOLVER_CALCULUS.md`
 - [Automatic mathematical composition](SOLVER_COMPOSITION.md) · `docs/SOLVER_COMPOSITION.md`
@@ -179,6 +179,8 @@ This index links to 709 other documents and text records in this checkout. Searc
 - [Release checklist for Rust 2.0.0-alpha.12 and MCP 0.10.0](ALPHA12_RELEASE_CHECKLIST.md) · `docs/ALPHA12_RELEASE_CHECKLIST.md`
 - [Alpha 13 · Certified calculus and shared proofs](ALPHA13.md) · `docs/ALPHA13.md`
 - [Release checklist for Rust 2.0.0-alpha.13 and MCP 0.11.0](ALPHA13_RELEASE_CHECKLIST.md) · `docs/ALPHA13_RELEASE_CHECKLIST.md`
+- [Alpha 14 · Projective fillings and larger finite calculations](ALPHA14.md) · `docs/ALPHA14.md`
+- [Release checklist for Rust 2.0.0-alpha.14 and MCP 0.12.0](ALPHA14_RELEASE_CHECKLIST.md) · `docs/ALPHA14_RELEASE_CHECKLIST.md`
 - [Alpha.2 release checklist](ALPHA2_RELEASE_CHECKLIST.md) · `docs/ALPHA2_RELEASE_CHECKLIST.md`
 - [Alpha.3 release checklist](ALPHA3_RELEASE_CHECKLIST.md) · `docs/ALPHA3_RELEASE_CHECKLIST.md`
 - [Alpha.4 release checklist](ALPHA4_RELEASE_CHECKLIST.md) · `docs/ALPHA4_RELEASE_CHECKLIST.md`

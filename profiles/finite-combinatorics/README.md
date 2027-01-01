@@ -1,10 +1,10 @@
 # Finite determinants, sphere counts and signed Möbius sums
 
-**Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.14** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.13/riemann_encabulator_finite_combinatorics/).
+After publication, use the [crates.io package for 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.14) and its [API reference](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.14/riemann_encabulator_finite_combinatorics/).
 
 Evaluate a threshold determinant from two sorted lists, or count and enumerate integer points on a sphere inside a bounded box. This `no_std` library uses the core's exact rational ordering and caller-owned buffers. The operations avoid heap allocation and floating-point arithmetic. The library also computes signed Möbius sums.
 
@@ -13,7 +13,7 @@ Evaluate a threshold determinant from two sorted lists, or count and enumerate i
 For a sibling application, put `riemann-encabulator-2-finite-combinatorics = { path = "../Riemann-Encabulator-2/profiles/finite-combinatorics" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_finite_combinatorics`.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.13"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.14"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -74,7 +74,7 @@ Choose a power of two from 4 through 4,096 and `1 < p/q ≤ 5/4`. Inspect `work_
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked

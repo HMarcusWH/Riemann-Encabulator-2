@@ -52,6 +52,9 @@ from encabulator_mcp import (__version__, registry as r, workflows as wf, servic
 from encabulator_mcp.failures import Code, ToolFailure
 package=Path(r.__file__).resolve().parent
 require((package==(src/"encabulator_mcp")) != a.installed,"wrong import location")
+if a.installed:
+    from importlib.metadata import version
+    require(version("riemann-encabulator-mcp")==__version__,"installed metadata version differs")
 out=dict(revision=PIN,tree=git("rev-parse","HEAD^{tree}"),python=sys.version.split()[0],pydantic=pydantic.__version__,
          package=__version__,imports="installed" if a.installed else "checkout",
          native_probe_requested=bool(a.native))
@@ -164,7 +167,7 @@ out["tools"]=dict(distinct=len(schemas),memberships=sum(map(len,names.values()))
     enum_occurrences=Counter(x["role"] for x in sites),
     enum_sites=len({(x["tool"],x["path"]) for x in sites}),fallbacks=len(fallbacks.catalogue()),
     failure_codes=sorted(c.value for c in Code),offline_readers=sorted(readings.FIELDS))
-require(__version__ == "0.11.0", "version")
+require(__version__ == "0.12.0", "version")
 require(len(schemas) == len(typed) == 160 and out["tools"]["memberships"] == 280, "tool inventory")
 require(len(fallbacks.catalogue()) == 56 and len(Code) == 8, "failure contract")
 require(sites == read(QA/"selectors.json"), "selector sites or choices changed")

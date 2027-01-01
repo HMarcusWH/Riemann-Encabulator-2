@@ -2,6 +2,14 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
+## From alpha.13 to alpha.14
+
+[Alpha 14](ALPHA14.md) pairs MCP 0.12.0 with six projective examples, larger filtered and integral cases and explicit size errors. [Issue 84](ISSUE-84.md) records the exact filling bounds and the scope of the Lean and Python checks.
+
+## From alpha.12 to alpha.13
+
+[Alpha 13](ALPHA13.md) added 62 calculus operations and 18 compositions. The [public installation record](RELEASE_STATUS.md#alpha13-release-evidence) covers the twelve crates and MCP 0.11.0.
+
 ## From alpha.11 to alpha.12
 
 The [release](ALPHA12.md) pairs twelve Rust packages with MCP 0.10.0. The [new measurements](../verification/measurements/alpha12/README.md) compare independent calls, batches and shared windows. See [release status](RELEASE_STATUS.md) for publication and earlier versions.

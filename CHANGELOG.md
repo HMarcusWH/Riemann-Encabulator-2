@@ -1,8 +1,10 @@
 # Changelog
 
-[Alpha 13 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#compatible-components) · [Measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/README.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
+[Alpha 14 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#compatible-components) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha14-release-evidence)
 
-## Unreleased
+## 2.0.0-alpha.14 and MCP 0.12.0
+
+Use the twelve matching Rust packages with MCP 0.12.0, native worker 0.6.0, solver 0.3.0 and Python proof SDK 2.0.0a4. Rebuild the private components from the same revision and start new runs from the original question.
 
 - Added bounded affine search with independently replayable singleton-row exclusions and six projective MCP examples. The [issue 84 verification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ISSUE-84.md) establishes B₈(81) = 5, B₈(64) = 4 and B₁₀(64) ≥ 5. Lean checks the geometric implications and Python checks the finite certificates.
 - Filtered lifts, bounded targets and the adjacent-page composition support prime fields through 65521 on up to 36 generators. The native solver and independent reviewer check all coordinates in the selected field.
@@ -11,6 +13,8 @@
 - Smith elimination avoids repeated width scans for cleared single-word pivots. Independent replay skips zero products in sparse transforms.
 
 ## 2.0.0-alpha.13 and MCP 0.11.0
+
+[Tagged source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/v2.0.0-alpha.13) · [Release commit `d24974c1`](https://github.com/HMarcusWH/Riemann-Encabulator-2/commit/d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b) · [Measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/README.md) · [Release evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
 
 - The solver now exposes 70 methods for 57 goal kinds. [Certified calculus](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_CALCULUS.md) introduces 16 families and 62 operations with independent replay, including continuous energy, finite spectral actions, contour hypotheses, summation, tails and Green bounds.
 - Eighteen [compositions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md#calculus-compositions) bring the subject count to 42. The common-window calculation can share cells. A lag-sensitive tail bound tightens both B11 comparison cases. The six-moment example certifies an attainable interval of width 1/777.
@@ -22,7 +26,7 @@
 
 ### Previous releases
 
-[Alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/verification/measurements/alpha12/README.md) · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#published-downloads)
+[Alpha.12 and MCP 0.10.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.12) · [Benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/verification/measurements/alpha12/README.md) · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha12-release-evidence)
 
 The [alpha.10 release](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.10) pairs twelve Rust packages with MCP 0.8.0. The [release records](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases) identify the exact revision and verified public package downloads. The original repository published `1.0.0-rc.1` on crates.io. Earlier entries record development milestones. [1.x publication and external consumer check](https://github.com/HMarcusWH/Riemann-Encabulator/actions/runs/47130984469)
 

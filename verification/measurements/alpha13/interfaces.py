@@ -29,9 +29,12 @@ def digest(path):
 
 def campaign(options):
     import encabulator_mcp
+    from importlib.metadata import version
     site = Path(encabulator_mcp.__file__).resolve().parent
     require(sys.flags.isolated and site.is_relative_to(Path(sys.prefix).resolve()), "use the installed wheel and -IB")
-    require(encabulator_mcp.__version__ == "0.11.0", "version")
+    current = json.loads((ROOT/"qa/calculus/versions.json").read_bytes())["current"]
+    require(encabulator_mcp.__version__ == version("riemann-encabulator-mcp") == current["mcp"],
+            "installed MCP version differs from the checkout")
     d = options.out.resolve()
     d.mkdir(parents=True)
     inputs,archive = d/"inputs",d/"journeys"

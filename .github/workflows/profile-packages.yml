@@ -58,7 +58,7 @@ jobs:
         run: |
           python3 -B - <<'PYTHON'
           import json, pathlib, subprocess
-          manifest = pathlib.Path("verification/release-packages-alpha13.json")
+          manifest = pathlib.Path("verification/release-packages-alpha14.json")
           for package in json.loads(manifest.read_bytes())["packages"]:
               subprocess.run(["cargo", "+1.100.1", "doc", "--locked", "--offline",
                               "--no-deps", "--manifest-path", package["manifest"]], check=True)
@@ -96,12 +96,12 @@ jobs:
             --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --out "$RUNNER_TEMP/reconciled-release"
-      - name: Rehearse the twelve-package alpha.13 release offline
+      - name: Rehearse the twelve-package alpha.14 release offline
         run: |
           python3 -B verification/rehearse_alpha2.py \
             --artifacts "$RUNNER_TEMP/reconciled-release" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            > "$RUNNER_TEMP/reconciled-release/alpha13-dry-run.json"
+            > "$RUNNER_TEMP/reconciled-release/alpha14-dry-run.json"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

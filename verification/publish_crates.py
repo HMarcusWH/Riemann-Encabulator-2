@@ -1,4 +1,4 @@
-"""Publish the twelve reconciled alpha.13 archives from a protected, qualified main revision."""
+"""Publish the twelve reconciled alpha.14 archives from a protected, qualified main revision."""
 
 import argparse
 from datetime import datetime, timezone
@@ -19,16 +19,17 @@ import zipfile
 import production_hosted
 import qualification_support as actions
 import review_bundle
+from alpha13_compatibility import compatibility
 from reconcile_profile_packages import HOSTS, unique_fields
 from rehearse_alpha2 import REGISTRY, VERSION, rehearse
 from replay_mathematical_companions import consumer_source
-from replay_profile_packages import FAMILY as CORE, PINNED, ROOT, digest as sha256, release_members, require, toml
+from replay_profile_packages import FAMILY as CORE, PINNED, RELEASE, ROOT, digest as sha256, release_members, require, toml
 
 
 TOOLCHAIN = "+" + PINNED
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
 version, members = release_members()
-require(version == VERSION and len(members) == 12, "expected the twelve alpha.13 packages")
+require(version == VERSION and len(members) == 12, "expected the twelve alpha.14 packages")
 PACKAGES = {name: manifest.parent for manifest, name, _ in members}
 USER_AGENT = f"Encabulator-release (https://github.com/{REPOSITORY})"
 
@@ -148,7 +149,7 @@ def gate(args, *, tagging=False):
             "untrusted release evidence trigger")
     bundle = args.evidence / "packages"
     download_evidence(staging, f"optional-profile-summary-{commit}-{args.staging}-{args.staging_attempt}",
-                      bundle, {"alpha13-dry-run.json", "profile-package-summary.json",
+                      bundle, {"alpha14-dry-run.json", "profile-package-summary.json",
                                "profile-package-footprints.json", *(f"{name}-{VERSION}.crate" for name in PACKAGES)},
                       {"Validate candidate release manifest", "Compare staged archives across hosts",
                        *(f"Staged profiles ({host})" for host in HOSTS)})
@@ -158,8 +159,8 @@ def gate(args, *, tagging=False):
     download_evidence(integration, f"research-integration-{commit}-{args.integration}-{args.integration_attempt}",
                       args.evidence / "integration", {"integration.json"}, {"Verify staged research candidate"})
     report = rehearse(bundle, commit, args.staging, str(staging["run_attempt"]))
-    require((bundle / "alpha13-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
-            "hosted alpha.13 dry run differs from this checkout and staging attempt")
+    require((bundle / "alpha14-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
+            "hosted alpha.14 dry run differs from this checkout and staging attempt")
     review = json.loads((args.evidence / "qualification/production-final.json").read_bytes(),
                         object_pairs_hook=unique_fields)
     expected = production_hosted.run_context(qualification["id"], qualification["run_attempt"],
@@ -399,14 +400,27 @@ def release(args):
     rows = archives(args.evidence)
     commit = capture("git", "rev-parse", "HEAD")
     require(commit == args.candidate == os.environ.get("GITHUB_SHA"), "wrong release commit")
+    current = compatibility()["current"]
+    title = f"Riemann Encabulator {VERSION} and MCP {current['mcp']}"
     tag = "v" + VERSION
     if not verify_tag(commit):
         subprocess.run(["gh", "api", "--method", "POST", f"repos/{REPOSITORY}/git/refs",
                         "-f", "ref=refs/tags/" + tag, "-f", "sha=" + commit, "--silent"], check=True)
     require(verify_tag(commit), "could not confirm release tag")
-    lines = [f"Riemann Encabulator {VERSION}", "",
-             "The twelve Rust packages below passed registry consumer and documentation checks.",
-             "", f"Source commit: `{commit}`.", "",
+    source = f"https://github.com/{REPOSITORY}/blob/{commit}"
+    lines = [f"## {title}", "",
+             f"**$B_8(81)=5$.** Both [issue 84](https://github.com/{REPOSITORY}/issues/84) witnesses "
+             "have five-term integral fillings over the base field. Neither admits a shorter filling "
+             "over the algebraic closure. "
+             f"[Read the proof and replay the census]({source}/docs/ISSUE-84.md).", "",
+             f"- Certify [spectral sequence pages over prime fields]({source}/docs/SOLVER_HOMOLOGICAL.md).",
+             f"- Replay larger [integral Schur and Smith calculations]({source}/docs/INTEGRAL-COMPRESSION.md).",
+             "- Check bounded affine support searches with independent exclusion certificates.", "",
+             f"Pair [MCP {current['mcp']}]({source}/companions/mcp/README.md) with native worker "
+             f"{current['native']} and solver {current['solver']}. Use the "
+             f"[Python proof SDK {current['proof_sdk']}]({source}/companions/python-sdk/README.md) for review. "
+             f"Pin the [twelve Rust crates]({source}/verification/{RELEASE.name}) to `={VERSION}`.", "",
+             f"The twelve Rust packages from `{commit}` passed registry consumer and documentation checks.", "",
              f"[Archive rehearsal](https://github.com/{REPOSITORY}/actions/runs/{args.staging}/attempts/{args.staging_attempt}) · "
              f"[Production qualification](https://github.com/{REPOSITORY}/actions/runs/{args.qualification}/attempts/{args.qualification_attempt}) · "
              f"[Research integration](https://github.com/{REPOSITORY}/actions/runs/{args.integration}/attempts/{args.integration_attempt})",
@@ -415,7 +429,7 @@ def release(args):
         lines.append(f"| [{name}](https://crates.io/crates/{name}/{VERSION}) | `{rows[name]['sha256']}` |")
     with tempfile.TemporaryDirectory() as work:
         notes = Path(work) / "notes.md"
-        notes.write_text("\n".join(lines) + "\n")
+        notes.write_text("\n".join(lines) + "\n", encoding="utf-8")
         # A failed run can resume after creating the immutable tag or the release.
         info = subprocess.run(["gh", "release", "view", tag, "--repo", REPOSITORY,
                                "--json", "isDraft,isPrerelease,tagName,body"], capture_output=True, text=True)
@@ -426,7 +440,7 @@ def release(args):
                     "existing release differs from the verified prerelease")
         else:
             subprocess.run(["gh", "release", "create", tag, "--repo", REPOSITORY, "--verify-tag",
-                            "--prerelease", "--title", f"Riemann Encabulator {VERSION}",
+                            "--prerelease", "--title", title,
                             "--notes-file", str(notes)], check=True)
 
 

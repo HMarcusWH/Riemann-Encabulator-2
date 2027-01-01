@@ -1,10 +1,10 @@
 # Roadmap
 
-The [alpha.12 release](ALPHA12.md) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
+The [alpha.13 release](ALPHA13.md) includes all twelve Rust crates. The [research tools](RESEARCH_METHODS.md) and [integrated build](../INTEGRATED-BUILD.md) include additional experiments, checks and datasets.
 
 ## Current release work
 
-The [alpha.13 candidate](ALPHA13.md) adds 62 operations and 18 compositions to the [integrated tools](INTEGRATED-48.md). The bounded core retains the 207 contracts from alpha.11. The alpha.11 selection added [kernel projection](adr/kernel-projection.md). Alpha.10 added [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 70 methods for 57 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.13 procedure](ALPHA13_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
+[Alpha 14](ALPHA14.md) extends filtered lifts and integral compression, and adds a [projective filling census](ISSUE-84.md). The bounded core retains the 207 contracts from alpha.11. The alpha.11 selection added [kernel projection](adr/kernel-projection.md). Alpha.10 added [four finite operations on graded complexes](adr/solver-bounded-core.md) to the 202 contracts in alpha.9. The [solver catalogue](../companions/solver/data/catalogue.json) lists 70 methods for 57 goal types. The six optional Rust profiles, two standalone tools and three mathematical libraries have separate package checks. A future stable release needs evidence for the exact proposed tree, independent review and a recorded owner decision. See the [alpha.14 procedure](ALPHA14_RELEASE_CHECKLIST.md), [production epochs](../verification/epochs/README.md) and [expansion status](EXPANSION_BUILD_STATUS.md).
 
 ## Available in the checkout
 

@@ -1,12 +1,12 @@
 # Automatic mathematical composition
 
-For alpha.13, start with [the sharp sum and common window](ALPHA13.md) or go straight to [the new subjects](#calculus-compositions). The earlier [source proof](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md) document the inherited composition routes.
+For [alpha.14](ALPHA14.md), check the [filtered lift limits](COMPOSITION-PILOTS.md#contracts-and-boundaries) or [resume an interrupted integral composition](INTEGRAL-COMPRESSION.md#resume-an-interrupted-composition). For [calculus compositions](#calculus-compositions), try [the sharp sum and common window](ALPHA13.md). The earlier [source proof](ALPHA11.md) and [coverage by rule](ALPHA11-COVERAGE.md) document the inherited composition routes.
 
 Start here when the question fixes a mathematical object and several results must fit together. A [composition request](../companions/solver/examples/composition.json) fixes the object, the quantifiers in order, the allowed operations, any required rule, and the budget. The planner selects a proof within the [installed rules](../companions/solver/data/composition.json). The reviewer uses the original question and the full proof. The two parties can work on different machines.
 
 For independent integer cochains, the [integral workflow](INTEGRAL-COMPRESSION.md) checks the filtered contraction and transports the actual obstruction groups. The [Zeta-23 transfer audit](ZETA23-TRANSFER.md) identifies the quotient results used in this proof. For interacting periods, presented abelian groups or cyclic towers, start with the [three integral examples](#compare-three-integral-questions) and the [causal compression guide](CAUSAL-COMPRESSION.md).
 
-Build the [matching wheel and native worker](../companions/mcp/README.md#install-from-source) together. MCP 0.11.0 exposes 157 default tools and nine tools in `solver`. The twelve-tool `solver-composition` profile adds `composition_plan`, `composition_solve` and `linked_review`. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
+Build the [matching wheel and native worker](../companions/mcp/README.md#install-from-source) together. MCP 0.12.0 exposes 157 default tools and nine tools in `solver`. The twelve-tool `solver-composition` profile adds `composition_plan`, `composition_solve` and `linked_review`. [Check the installation](GETTING_STARTED.md#check-a-composed-answer) or [connect an MCP client](END_TO_END.md#check-a-solver-connection).
 
 ## One witness for two panels
 

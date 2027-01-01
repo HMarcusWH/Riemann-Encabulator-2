@@ -1,16 +1,8 @@
 {
   "format": "encabulator/component-compatibility-v1",
   "previous": {
-    "source": "312cd70ce7b1c7e50c802fd6eb198ad41b45606b",
-    "release": "v2.0.0-alpha.12",
-    "rust": "2.0.0-alpha.12",
-    "mcp": "0.10.0",
-    "native": "0.4.0",
-    "solver": "0.1.0",
-    "proof_sdk": "2.0.0a2",
-    "node": "0.1.0"
-  },
-  "current": {
+    "source": "d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b",
+    "release": "v2.0.0-alpha.13",
     "rust": "2.0.0-alpha.13",
     "mcp": "0.11.0",
     "native": "0.5.0",
@@ -18,11 +10,19 @@
     "proof_sdk": "2.0.0a3",
     "node": "0.2.0"
   },
+  "current": {
+    "rust": "2.0.0-alpha.14",
+    "mcp": "0.12.0",
+    "native": "0.6.0",
+    "solver": "0.3.0",
+    "proof_sdk": "2.0.0a4",
+    "node": "0.2.0"
+  },
   "packages": {
     "public": 12,
     "embedded": 6,
-    "manifest": "verification/release-packages-alpha13.json",
-    "sha256": "d8dd7046c7621d97d56b6908174e45c91c148808cf88969c688f897d761b9912"
+    "manifest": "verification/release-packages-alpha14.json",
+    "sha256": "752f034a1a9ce1abe58ab7e5329a7a9947031f723f6b8fdd1107938062954df6"
   },
   "private": [
     "native",
@@ -31,7 +31,7 @@
   ],
   "solver_capabilities": {
     "version": 2,
-    "solver": "0.2.0",
+    "solver": "0.3.0",
     "goals": 57,
     "routes": 70,
     "catalogue_sha256": "4154f522873bb0cc308efcf5e646a8a436a090659928f75679508997edad7798",

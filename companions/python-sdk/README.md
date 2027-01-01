@@ -1,8 +1,8 @@
 # Encabulator Python proof SDK
 
-The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
+The SDK sends canonical proof, goal and policy bytes to a trusted Rust executable and checks the returned receipt against those inputs. The client supports Python 3.10+ with no third-party Python runtime dependencies. For a separate arithmetic check, use the [Python Fraction replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof).
 
-For the filter examples, [build the alpha.13 verifier from this checkout](#run-from-the-checkout). You can also use the [alpha.13 verifier from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/companions/proof-verifier/README.md#reproduce-the-published-verifier). The proof SDK has its own version (`2.0.0a3`) and delegates verification to that executable.
+For the filter examples, [build the alpha.14 verifier from this checkout](#run-from-the-checkout). You can also use the [alpha.14 verifier from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/companions/proof-verifier/README.md#reproduce-the-published-verifier). The proof SDK has its own version (`2.0.0a4`) and delegates verification to that executable.
 
 | Task | SDK entry point |
 | --- | --- |
@@ -277,7 +277,7 @@ python -B verification/check_python_proof_sdk.py "$binary" companions/proof-veri
 
 ## Use the delivered wheel
 
-For a complete local run, start at [step 2 of the end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof). It creates the working directory and proof files and fetches the Rust dependencies. Continue through step 3 in the same shell to build the packages, check their hashes and replay both goals outside the checkout.
+For a complete local run, start at [step 2 of the end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof). It creates the working directory and proof files and fetches the Rust dependencies. Continue through step 3 in the same shell to build the packages, check their hashes and replay both goals outside the checkout.
 
 The [three-host package workflow](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/.github/workflows/proof-verifier.yml) builds
 the source distribution, builds the universal wheel from that archive and installs
@@ -288,13 +288,13 @@ built from the extracted Rust package. The conditional checks cover a spectral
 derivation with two used assumptions, a closed proof with zero dependencies,
 an unauthorized premise and a changed consequent.
 
-The SDK has its own version, `2.0.0a3`, for the alpha.13 Rust verifier.
+The SDK has its own version, `2.0.0a4`, for the alpha.14 Rust verifier. For solver evidence, use [MCP 0.12.0 and solver 0.3.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#compatible-components) from that revision.
 The workflow artifact's `python-sdk/` directory contains the wheel, source
 distribution and `replay.json`. The report identifies the tested interpreter
 versions, archive and native executable hashes, and the package modules and
 notices checked against the repository. Both distributions contain the repository
 `LICENSE` and `NOTICE`. Use the reports from the trusted run for your host and commit to check the wheel and executable. In a fresh virtual environment, install from the extracted artifact root with
-`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a3-py3-none-any.whl`.
+`python -m pip install --no-index --no-deps python-sdk/riemann_encabulator_proof-2.0.0a4-py3-none-any.whl`.
 Pass the matching `staged/` executable to `ProofVerifier`.
 
 ## Move a mixed evidence packet
@@ -324,7 +324,7 @@ A receiving installation needs the same checker sources and reference data. Repl
 
 ## Review Alpha 13 solver evidence
 
-Version 2.0.0a3 adds `solver_capabilities`, `review_calculus` and `review_composition`. Choose a trusted installation with the RE2 data and independent Python reviewers. The input packet cannot supply an executable or a checker path. For a live worker, pass `executable=path_to_encabulator_solver` to `solver_capabilities` to compare the CLI version, route counts and four registry hashes. Offline review needs no solver executable.
+Version 2.0.0a3 added `solver_capabilities`, `review_calculus` and `review_composition`. Choose a trusted installation with the RE2 data and independent Python reviewers. The input packet cannot supply an executable or a checker path. For a live worker, pass `executable=path_to_encabulator_solver` to `solver_capabilities` to compare the CLI version, route counts and four registry hashes. Offline review needs no solver executable.
 
 For a spectral bracket, inspect `objective_met` separately from proof validity. A null `unique` or `existence` means the test left that decision open. Asking for the null field cannot turn it into a satisfied decision. You can ask for `{"assessment": "unresolved"}` alone to verify that the bracket is inconclusive.
 

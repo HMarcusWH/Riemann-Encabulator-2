@@ -1,10 +1,10 @@
 # Analytic core
 
-**Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.14** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.13/analytic_core/).
+After publication, use the [crates.io package for 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.14) and its [API reference](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.14/analytic_core/).
 
 The dependency-free `riemann-encabulator-2-analytic-core` crate provides two finite decisions and two conditional inequality checks. Import the library as `analytic_core` or run the `analytic-core` executable. The calculations use checked signed 128-bit rational arithmetic. The analytical Python companion separately checks source data and witnesses.
 
@@ -19,7 +19,7 @@ cargo +1.100.1 run --locked --manifest-path companions/analytic-core/Cargo.toml 
 Install the executable from crates.io to run the same calculation.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.13" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.14" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -30,7 +30,7 @@ Expect `999900`. The [worked rank example](https://github.com/HMarcusWH/Riemann-
 For a sibling application, put `riemann-encabulator-2-analytic-core = { path = "../Riemann-Encabulator-2/companions/analytic-core" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `analytic_core`.
 
 ```toml
-riemann-encabulator-2-analytic-core = "=2.0.0-alpha.13"
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.14"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
@@ -49,7 +49,7 @@ The first two calls decide feasibility within the finite signed-comb problem. Th
 
 ## Run
 
-To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
+To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
 
 ~~~sh
 cargo +1.100.1 test --locked --offline
@@ -57,7 +57,7 @@ cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 16
 cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 17
 ~~~
 
-The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
+The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
 
 The examples below use the executable directly. With default Cargo settings, replace `analytic-core` by `./target/release/analytic-core` on Unix or `.\target\release\analytic-core.exe` on Windows.
 
