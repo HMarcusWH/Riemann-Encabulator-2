@@ -55,19 +55,21 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(target, ["--target", "x86_64-unknown-linux-musl"])
         self.assertEqual(flags, env["CARGO_ENCODED_RUSTFLAGS"].split("\x1f"))
         self.assertIn("-Clinker=rust-lld", flags)
-        self.assertIn(f"--remap-path-prefix={self.dest.resolve()}/space here=/re2", flags)
+        source = (self.dest / "space here").resolve()
+        self.assertIn(f"--remap-path-prefix={source}=/re2", flags)
 
-    @unittest.skipUnless(platform.system() == "Linux", "Linux release builder")
     def test_private_workspaces_use_original_locks_and_profiles(self):
         import tomllib
         root = Path(__file__).resolve().parents[3]
         for module in ("companions/mcp/native", "research/accumulation/engine", "companions/proof-verifier"):
-            path = setup.build_manifest(root, self.dest, module)
+            # Exercise path handling even on hosts without symlink privileges.
+            with patch.object(Path, "symlink_to", autospec=True) as link:
+                path = setup.build_manifest(root, self.dest, module)
             original = tomllib.loads((root / module / "Cargo.toml").read_text(encoding="utf-8"))
             private = tomllib.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(private.get("profile"), original.get("profile"))
             self.assertEqual(private["workspace"]["default-members"], ["source/" + module])
-            self.assertEqual((path.parent / "source").resolve(), root)
+            link.assert_called_once_with(path.parent / "source", root, target_is_directory=True)
             self.assertEqual((path.parent / "Cargo.lock").read_bytes(), (root / module / "Cargo.lock").read_bytes())
 
     def test_independent_comparison_rejects_changed_or_missing_programs(self):
