@@ -167,7 +167,7 @@ out["tools"]=dict(distinct=len(schemas),memberships=sum(map(len,names.values()))
     enum_occurrences=Counter(x["role"] for x in sites),
     enum_sites=len({(x["tool"],x["path"]) for x in sites}),fallbacks=len(fallbacks.catalogue()),
     failure_codes=sorted(c.value for c in Code),offline_readers=sorted(readings.FIELDS))
-require(__version__ == "0.12.0", "version")
+require(__version__ == "0.13.0", "version")
 require(len(schemas) == len(typed) == 160 and out["tools"]["memberships"] == 280, "tool inventory")
 require(len(fallbacks.catalogue()) == 56 and len(Code) == 8, "failure contract")
 require(sites == read(QA/"selectors.json"), "selector sites or choices changed")

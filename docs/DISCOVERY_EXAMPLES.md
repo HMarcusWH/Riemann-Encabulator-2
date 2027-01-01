@@ -148,7 +148,7 @@ Allow the positive eigenvalues of $B$ beyond the largest 100 to sum to at most o
 Run the [local example](GETTING_STARTED.md#install-a-command) or install the analytic core with [Rust 1.100.1](GETTING_STARTED.md#prerequisites) as shown below. Both routes print `999900`.
 
 ```sh
-cargo +1.100.1 install --locked --version "=2.0.0-alpha.14" riemann-encabulator-2-analytic-core
+cargo +1.100.1 install --locked --version "=2.0.0-alpha.15" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
@@ -168,7 +168,7 @@ Removing either the filter or the learned pattern caused the search to miss that
 
 * For a lagged recurrence, the extremal prefix and a separate tail calculation lower the upper bound by **43.74%** on the benchmark input. The general estimate remains available.
 * A level-307 replay checks the full and positive energy separately and applies a structured operator to 34,423 coordinates. The two complete physical parity certificates remain open.
-* MCP 0.11.0 adds W71–W88 and J09–J11. Use [the version table](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/ALPHA14.md#compatible-components) when moving a proof between installations.
+* MCP 0.11.0 adds W71–W88 and J09–J11. Use [the version table](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/ALPHA15.md#compatible-components) when moving a proof between installations.
 
 **[Alpha.12](ALPHA12.md)** adds 50 finite absolute shtuka operations through one MCP tool. You can compare a tower before and after Schur compression, inspect the Boardman conditions and replay the evidence on a second installation. The result identifies any convergence assumptions that remain open.
 

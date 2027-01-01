@@ -39,6 +39,57 @@ class InstallTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.dest = Path(temporary.name)
 
+    def test_build_controls_are_opt_in_and_fail_closed(self):
+        env = {"RUSTFLAGS": "-Copt-level=1"}
+        self.assertEqual(setup.build_flags(env, self.dest, self.dest), ([], []))
+        self.assertEqual(env, {"RUSTFLAGS": "-Copt-level=1"})
+        env["ENCABULATOR_REPRODUCIBLE"] = "sometimes"
+        with self.assertRaisesRegex(SystemExit, "must be 0 or 1"):
+            setup.build_flags(env, self.dest, self.dest)
+        env["ENCABULATOR_REPRODUCIBLE"] = "1"
+        with patch.object(setup.platform, "machine", return_value="aarch64"):
+            with self.assertRaisesRegex(SystemExit, "x86_64"):
+                setup.build_flags(env, self.dest, self.dest)
+        with patch.object(setup.platform, "machine", return_value="x86_64"):
+            target, flags = setup.build_flags(env, self.dest / "space here", self.dest)
+        self.assertEqual(target, ["--target", "x86_64-unknown-linux-musl"])
+        self.assertEqual(flags, env["CARGO_ENCODED_RUSTFLAGS"].split("\x1f"))
+        self.assertIn("-Clinker=rust-lld", flags)
+        self.assertIn(f"--remap-path-prefix={self.dest.resolve()}/space here=/re2", flags)
+
+    @unittest.skipUnless(platform.system() == "Linux", "Linux release builder")
+    def test_private_workspaces_use_original_locks_and_profiles(self):
+        import tomllib
+        root = Path(__file__).resolve().parents[3]
+        for module in ("companions/mcp/native", "research/accumulation/engine", "companions/proof-verifier"):
+            path = setup.build_manifest(root, self.dest, module)
+            original = tomllib.loads((root / module / "Cargo.toml").read_text(encoding="utf-8"))
+            private = tomllib.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(private.get("profile"), original.get("profile"))
+            self.assertEqual(private["workspace"]["default-members"], ["source/" + module])
+            self.assertEqual((path.parent / "source").resolve(), root)
+            self.assertEqual((path.parent / "Cargo.lock").read_bytes(), (root / module / "Cargo.lock").read_bytes())
+
+    def test_independent_comparison_rejects_changed_or_missing_programs(self):
+        import sys
+        spec = importlib.util.spec_from_file_location("rebuild", Path(__file__).with_name("reproducible.py"))
+        rebuild = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "path", sys.path.copy()):
+            spec.loader.exec_module(rebuild)
+        a, b = self.dest / "first", self.dest / "other directory"
+        for root in (a, b):
+            root.mkdir()
+            for name in (*setup.PROGRAMS.values(), *setup.COMMANDS):
+                (root / name).write_bytes(name.encode())
+        self.assertEqual(len(rebuild.compare(a, b)), 7)
+        target = b / "encabulator-linear"
+        target.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "encabulator-linear"):
+            rebuild.compare(a, b)
+        target.unlink()
+        with self.assertRaises(FileNotFoundError):
+            rebuild.compare(a, b)
+
     def test_snapshot_preserves_top_level_engine_modules(self):
         checkout = Path(__file__).resolve().parents[3]
         root = self.dest / "source"

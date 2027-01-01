@@ -2,14 +2,14 @@
 
 ## Start here
 
-The Encabulator extracts reusable constructions from spectral, algebraic and analytical research. Choosing the right representation can simplify exact computation. For example, vector contractions can determine a negative direction, an observable can descend to a quotient, and scalar inequalities can constrain an unknown matrix family. The examples below connect that mathematics to the checks in the [alpha.14 core](API.md#core-operations).
+The Encabulator extracts reusable constructions from spectral, algebraic and analytical research. Choosing the right representation can simplify exact computation. For example, vector contractions can determine a negative direction, an observable can descend to a quotient, and scalar inequalities can constrain an unknown matrix family. The examples below connect that mathematics to the checks in the [alpha.15 core](API.md#core-operations).
 
 A certificate may describe one direction, every matrix in an interval box or every pair of matrices consistent with a few measurements. Its scope follows its hypotheses and verification contract.
 
 | Question | Where to look |
 | --- | --- |
 | What does the Rust call check, and can it finish on my data? | [Specification](SPEC.md), [API](API.md), [numerical contracts](NUMERICS.md) and [limitations](LIMITATIONS.md) |
-| What is the mathematical source for a selected core operation? | The [alpha.14 theorem map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/theorem_map.json) records 207 bindings. The [earlier map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3/verification/theorem_map.json) records 202 bindings. The [inherited index](#operation-by-operation-index) below covers the original 63. |
+| What is the mathematical source for a selected core operation? | The [alpha.15 theorem map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/theorem_map.json) records 207 bindings. The [earlier map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/7203ed0854b973b7bfe84da8b6a1031a8e55c7c3/verification/theorem_map.json) records 202 bindings. The [inherited index](#operation-by-operation-index) below covers the original 63. |
 | How do I reproduce a discovery or analytical result? | The [research extraction map](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/RESEARCH_EXTRACTION_MAP.md#from-source-to-replay) pairs source arguments with examples and tests. These companions have separate checkers. |
 | What transfers from the latest source arguments? | [Zeta-23](PROVENANCE.md#sixth-terminal-composition-in-zeta-23) supplies a comparison on a common tail. [Beilinson–Soulé](PROVENANCE.md#simultaneous-constraints-in-flag-descent) motivates simultaneous face equations. The checkout studies separate the local checks from their external hypotheses. |
 | Which claims were checked in Lean? | [Lean evidence](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/LEAN_CHECKS.md) distinguishes declaration references, source audits, proofs of particular instances and general soundness theorems. |

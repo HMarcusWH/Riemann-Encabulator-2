@@ -1,6 +1,6 @@
 # Qualification epochs
 
-The [production-3 selection](production-selection.json) covers 207 bounded contracts for the [Alpha 14 candidate](../../docs/ALPHA14_RELEASE_CHECKLIST.md). It inherits the 206 contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) and adds [the kernel projection check](../scope_fragments/kernel-projection.json). The [mathematical justification](../../docs/adr/kernel-projection.md) covers two rational matrix identities. [Bounded-loop maintenance](../scope_fragments/bounded-loop-maintenance.json) accounts for two implementation changes under the same contracts. Solver, stream, formal replay and MCP checks are separate. The [protected qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52434098386/attempts/1) applies to the approved alpha.11 tree.
+The [production-3 selection](production-selection.json) covers 207 bounded contracts for the [Alpha 15 candidate](../../docs/ALPHA15_RELEASE_CHECKLIST.md). It inherits the 206 contracts in [alpha.10](../../docs/RELEASE_STATUS.md#alpha10-release-evidence) and adds [the kernel projection check](../scope_fragments/kernel-projection.json). The [mathematical justification](../../docs/adr/kernel-projection.md) covers two rational matrix identities. [Bounded-loop maintenance](../scope_fragments/bounded-loop-maintenance.json) accounts for two implementation changes under the same contracts. Solver, stream, formal replay and MCP checks are separate. The [protected qualification](https://github.com/HMarcusWH/Riemann-Encabulator-2/actions/runs/52434098386/attempts/1) applies to the approved alpha.11 tree.
 Independent E6 review remains pending.
 
 [Reconstruct the proposal](#additive-production-epochs), compare the
@@ -188,6 +188,12 @@ Git blob, affected contracts and rationale. New protected files use `null`
 for the old blob. A shared file has one ledger owner, with all affected
 contracts on that owner's row. Schema 1 admits additive records. Changes to
 an existing proposition or arithmetic range require a distinct contract ID.
+
+### Production procedures for Alpha 15
+
+The [procedure transition](../scope_fragments/production-procedures.json) replaces the inherited workflow references for this selection. The assembler checks both complete registry digests and verifies the named jobs, modules and functions in the selected tree. Production qualification uses the Linux and Windows host archives from a single attempt. The final job reconciles those archives and the reviewer verifies the delivery. Keep the two host archives and the final record together.
+
+The historical graph stays pinned to its original procedures. The current [acceptance gates](../acceptance_gates.json) retain the human decisions, including independent mathematical review. A passing build cannot record those decisions.
 
 ### Contract summary corrections after Alpha 14
 

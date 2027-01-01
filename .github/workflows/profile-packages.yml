@@ -57,8 +57,10 @@ jobs:
           CARGO_TARGET_DIR: ${{ runner.temp }}/release-docs
         run: |
           python3 -B - <<'PYTHON'
-          import json, pathlib, subprocess
-          manifest = pathlib.Path("verification/release-packages-alpha14.json")
+          import json, pathlib, subprocess, sys
+          sys.path.insert(0, "verification")
+          from release_identity import MANIFEST
+          manifest = pathlib.Path(MANIFEST)
           for package in json.loads(manifest.read_bytes())["packages"]:
               subprocess.run(["cargo", "+1.100.1", "doc", "--locked", "--offline",
                               "--no-deps", "--manifest-path", package["manifest"]], check=True)
@@ -96,12 +98,13 @@ jobs:
             --artifacts "$RUNNER_TEMP/host-archives" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
             --out "$RUNNER_TEMP/reconciled-release"
-      - name: Rehearse the twelve-package alpha.14 release offline
+      - name: Rehearse the twelve-package release offline
         run: |
+          dry_run=$(python3 -B -c 'from verification.release_identity import DRY_RUN; print(DRY_RUN)')
           python3 -B verification/rehearse_alpha2.py \
             --artifacts "$RUNNER_TEMP/reconciled-release" --commit "$GITHUB_SHA" \
             --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
-            > "$RUNNER_TEMP/reconciled-release/alpha14-dry-run.json"
+            > "$RUNNER_TEMP/reconciled-release/$dry_run"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: optional-profile-summary-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

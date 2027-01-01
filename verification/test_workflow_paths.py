@@ -8,6 +8,7 @@ import subprocess
 import tomllib
 import unittest
 
+from release_identity import MANIFEST
 from replay_documentation_examples import CORE_ARCHIVE_INPUTS, GUIDE, ROOT
 
 
@@ -17,6 +18,7 @@ VALIDATION = {
     "production-scope-draft", "profile-packages", "proof-verifier", "proof-wasi",
     "research-integration", "solver",
 }
+PR_RECEIPT = "pr-evidence.yml"
 WORKFLOWS = ROOT / ".github/workflows"
 
 
@@ -78,6 +80,11 @@ class WorkflowCoverage(unittest.TestCase):
         for row in probes:
             with self.subTest(row=row):
                 actual = selected(row["event"], row["branch"], row["action"], [row["changed_path_or_case"]])
+                # Preserve the frozen 13-workflow probe inventory. The PR receipt
+                # consumes those reports and must never wait for itself.
+                retain = row["event"] == "pull_request" and row["branch"] == "main" and bool(row["matches"])
+                self.assertEqual(PR_RECEIPT in actual, retain)
+                actual.discard(PR_RECEIPT)
                 self.assertEqual(sorted(actual), row["matches"].split(" | ") if row["matches"] else [])
                 self.assertEqual(len(actual), int(row["workflows"]))
                 if row["branch"] == "main":
@@ -94,9 +101,20 @@ class WorkflowCoverage(unittest.TestCase):
 
     def test_rename_and_beyond_host_window(self):
         for changes in (["old/name", "companions/solver/new-checker.rs"],
-                        [f"docs/{i}.md" for i in range(330)] + ["verification/release-packages-alpha14.json"]):
+                        [f"docs/{i}.md" for i in range(330)] + [MANIFEST]):
             self.assertEqual(selected("pull_request", "main", "synchronize", changes),
-                             {name + ".yml" for name in VALIDATION})
+                             {name + ".yml" for name in VALIDATION} | {PR_RECEIPT})
+
+    def test_receipt_is_read_only_and_separate(self):
+        source = (WORKFLOWS / PR_RECEIPT).read_text(encoding="utf-8")
+        self.assertNotIn("pull_request_target", source)
+        self.assertNotIn(": write", source)
+        self.assertIn('verification/ci_acceptance.py --event pull_request', source)
+        self.assertIn('--pr "$PR" --head "$HEAD_SHA" --sha "$GITHUB_SHA" --wait', source)
+        self.assertIn("if-no-files-found: error", source)
+        self.assertIn("accepted-pr-", source)
+        for action in re.findall(r"^\s+(?:- )?uses: (\S+)", source, re.M):
+            self.assertRegex(action, r"@[a-f0-9]{40}$")
 
     def test_reject_outer_filters(self):
         template = "on:\n  push:\n    branches: [main]\n"
@@ -130,7 +148,7 @@ class WorkflowCoverage(unittest.TestCase):
         self.assert_filters("profile-packages.yml", {
             "verification/publish_crates.py", "verification/test_publish_crates.py",
             ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
-            "verification/rehearse_alpha2.py", "verification/release-packages-alpha14.json",
+            "verification/rehearse_alpha2.py", MANIFEST,
             "verification/review_bundle.py", "verification/qualification_support.py",
             "verification/native_analytic_reference/Cargo.lock", "companions/discovery/native/Cargo.lock",
             "companions/solver/Cargo.lock", "companions/mcp/native/Cargo.lock",

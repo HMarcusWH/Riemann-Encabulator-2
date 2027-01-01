@@ -1,6 +1,6 @@
 # Finite combinatorics and signed sums
 
-[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.14/riemann_encabulator_finite_combinatorics/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/profiles/finite-combinatorics/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.15/riemann_encabulator_finite_combinatorics/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/profiles/finite-combinatorics/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
 Evaluate threshold determinants from sorted inputs, enumerate bounded lattice points on spheres and generate signed Möbius sums.
 
@@ -9,7 +9,7 @@ Evaluate threshold determinants from sorted inputs, enumerate bounded lattice po
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.14"
+riemann-encabulator-2-finite-combinatorics = "=2.0.0-alpha.15"
 ```
 
 ## Check an interlacing boundary
@@ -30,4 +30,4 @@ The first determinant is one. Repeating the input list changes it to zero.
 
 Signed Möbius plans generate arithmetic cells. Filter selection and optimality checks are separate steps.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points)

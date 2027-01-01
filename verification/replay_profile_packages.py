@@ -15,6 +15,7 @@ import tempfile
 from time import perf_counter_ns
 import tomllib
 
+from release_identity import MANIFEST
 from replay_mathematical_companions import COMPANIONS, consumer_source
 
 
@@ -28,7 +29,7 @@ PROFILES = (
 ARBITRARY = ROOT / "profiles/arbitrary-precision/Cargo.toml"
 VERIFIER = ROOT / "companions/proof-verifier/Cargo.toml"
 ANALYTIC = ROOT / "companions/analytic-core/Cargo.toml"
-RELEASE = ROOT / "verification/release-packages-alpha14.json"
+RELEASE = ROOT / MANIFEST
 FAMILY = "riemann-encabulator-2"
 REPOSITORY = "https://github.com/HMarcusWH/Riemann-Encabulator-2"
 PROBE = "encabulator-profile-probe"

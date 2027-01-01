@@ -71,6 +71,56 @@ class Reconcile(unittest.TestCase):
             self.assertIn("windows", names)
             self.assertIn("linux" if stem == "production-rehearsal" else "ubuntu", names)
 
+    def test_historical_pr_requires_matching_parents_and_tree(self):
+        args = fixture("mcp", self.inventory["mcp"])
+        head, sha, run = args[3:6]
+        base, tree, merged = "c"*40, "d"*40, "e"*40
+        repo = dict(full_name=ci.REPO)
+        run.update(head_branch="fix", head_repository=repo, head_commit=dict(id=head),
+                   created_at=run["run_started_at"], pull_requests=[])
+        pr = dict(number=88, base=dict(ref="main", sha=base, repo=repo),
+                  head=dict(sha=head, ref="fix", repo=repo), merged=True, state="closed",
+                  created_at="2026-12-29T00:00:00Z", merged_at="2026-12-31T00:00:00Z",
+                  merge_commit_sha=merged)
+        tested = dict(sha=sha, tree=dict(sha=tree), parents=[dict(sha=base), dict(sha=head)])
+        actual = dict(deepcopy(tested), sha=merged)
+        provider = {"pulls/88": pr, "git/commits/"+sha: tested, "git/commits/"+merged: actual}
+
+        def verify():
+            identity = ci.pr_identity(88, head, sha, provider.__getitem__)
+            return ci.reconcile(*args, identity=identity)["association"]
+
+        self.assertEqual(verify(), "verified-merge")
+        for row, changes in (
+                (pr, [dict(number=89), dict(merged=False), dict(merged_at="2026-12-29T00:00:00Z")]),
+                (pr["base"], [dict(ref="staging"), dict(sha="0"*40)]),
+                (pr["head"], [dict(sha=sha), dict(ref="different")]),
+                (actual, [dict(tree=dict(sha="1"*40)), dict(parents=tested["parents"][::-1])]),
+                (tested, [dict(sha=merged), dict(parents=[dict(sha=head)])]),
+                (run, [dict(head_repository=dict(full_name="another/project")),
+                       dict(pull_requests=[dict(number=89, base=dict(ref="main"), head=dict(sha=head))]),
+                       dict(head_commit=dict(id=merged))]),
+                (args[-1]["artifacts"][0], [dict(expired=True), dict(digest="sha256:0123")])):
+            for change in changes:
+                with self.subTest(change=change), patch.dict(row, change), self.assertRaises(ValueError):
+                    verify()
+        pr.update(merged=False, state="open", merged_at=None, merge_commit_sha=sha)
+        with self.assertRaises(ValueError):
+            verify()
+        run["pull_requests"] = [dict(number=88, base=dict(ref="main"), head=dict(sha=head))]
+        self.assertEqual(verify(), "provider")
+        with patch.dict(pr, merge_commit_sha=merged), self.assertRaises(ValueError):
+            verify()
+
+    def test_recorder_excludes_itself_and_never_credits_an_incomplete_matrix(self):
+        runs = [dict(fixture(stem, policy)[5], id=i) for i, (stem, policy) in enumerate(self.inventory.items(), 1)]
+        runs.append(dict(id=87, path=".github/workflows/pr-evidence.yml", status="in_progress"))
+        read = lambda path: page("workflow_runs", runs)
+        ci.wait_for_validation("a"*40, 0, read)
+        for fields in (dict(status="queued"), dict(conclusion="failure"), dict(path="other.yml")):
+            with patch.dict(runs[0], fields), self.assertRaises(ValueError):
+                ci.wait_for_validation("a"*40, 0, read)
+
     def test_manual_scan_cannot_be_skipped(self):
         args = fixture("mcp", self.inventory["mcp"], "workflow_dispatch")
         ci.reconcile(*args)

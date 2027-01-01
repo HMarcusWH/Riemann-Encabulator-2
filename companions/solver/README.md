@@ -1,6 +1,6 @@
 # RE2 solver
 
-Start with [alpha.14 construction and review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/ALPHA14.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
+Start with [alpha.15 construction and review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/ALPHA15.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
 
 Use `encabulator-solver capabilities` to check all four registry digests before exchanging cases. The [calculus reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/SOLVER_CALCULUS.md) gives examples for 62 operations and the [composition catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/SOLVER_COMPOSITION.md#calculus-compositions) joins them to existing methods. Run the independent reviewer with the original goal on a fresh machine.
 

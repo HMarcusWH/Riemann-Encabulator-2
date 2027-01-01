@@ -78,7 +78,7 @@ def solver_capabilities(*, root, executable=None) -> SolverCapabilities:
           and len(operations) == 16 and sum(len(row["variants"]) for row in operations.values()) == 62
           and len(registry["contracts"]) == 42 and len(roles) == 18
           and roles.keys() <= registry["contracts"].keys(), "incompatible solver installation")
-    expected = SolverCapabilities(version=2, solver="0.3.0", routes=len(routes),
+    expected = SolverCapabilities(version=2, solver="0.3.1", routes=len(routes),
                                   goals=catalogue["goal_count"], catalogue_sha256=_digest(catalogue),
                                   calculus_sha256=_digest(calculus), composition_sha256=_digest(registry),
                                   roles_sha256=_digest(roles))

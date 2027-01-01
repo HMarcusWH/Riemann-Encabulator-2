@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import check_policy as policy
+from release_identity import MANIFEST
 
 
 class SourceInventory(unittest.TestCase):
@@ -14,7 +15,7 @@ class SourceInventory(unittest.TestCase):
     def test_tracked_manifests_and_release_inventory(self):
         files = policy.inventory()
         self.check(files)
-        release = policy.ROOT / "verification/release-packages-alpha14.json"
+        release = policy.ROOT / MANIFEST
         packages = json.loads(release.read_bytes())["packages"]
         self.assertEqual(len(packages), 12)
         self.assertFalse(any(row["manifest"].startswith("research/") for row in packages))

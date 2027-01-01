@@ -225,6 +225,44 @@ class ProductionScopeTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unexpected contract summary"):
                 scope.apply_summary_errata(original.copy(), [dict(changes[0], **change), *changes[1:]])
 
+    def test_production_procedures_require_the_exact_transition_and_real_targets(self):
+        from copy import deepcopy
+        root = Path(__file__).resolve().parents[1]
+        base = json.loads((root / scope.SELECTION).read_bytes())["base"]["commit"]
+        name = scope.registry("acceptance_gates")
+        original = json.loads(self.git("show", base+":"+name))
+        frozen = deepcopy(original)
+        revision = json.loads((root / scope.PREFIX / "production-procedures.json").read_bytes()
+                              )["registries"]["acceptance_gates"]["production_procedures"]
+
+        class Files:
+            def read(self, path):
+                return (root / path).read_bytes()
+
+        updated = scope.production_procedures(original, revision, Files())
+        self.assertEqual(updated, json.loads((root / name).read_bytes()))
+        self.assertEqual(original, frozen)
+        self.assertEqual(updated["release_gates"], original["release_gates"])
+        for category in ("checks", "gates"):
+            review = lambda g: [x for x in g[category] if x["kind"] == "review"]
+            self.assertEqual(review(updated), review(original))
+        self.assertEqual(len(revision["checks"]), 23)
+        self.assertIn("HOST-RECONCILIATION", revision["current_ci"]["check_ids"])
+        self.assertNotIn("MACOS-TEST", revision["current_ci"]["check_ids"])
+        with self.assertRaisesRegex(ValueError, "predecessor"):
+            scope.production_procedures(updated, revision, Files())
+        for field in ("procedure_path", "procedure_locator", "description", "id"):
+            changed = deepcopy(revision)
+            changed["checks"][0][field] = "unreviewed"
+            with self.assertRaisesRegex(ValueError, "procedure revision"):
+                scope.production_procedures(original, changed, Files())
+        changed = deepcopy(revision)
+        changed["current_ci"]["check_ids"].remove("WINDOWS-TEST")
+        with self.assertRaisesRegex(ValueError, "procedure revision"):
+            scope.production_procedures(original, changed, Files())
+        with self.assertRaisesRegex(ValueError, "missing production procedure"):
+            scope.production_procedures(original, revision, type("Missing", (), {"read": lambda *args: b""})())
+
     def test_generated_registries_cannot_be_hand_edited(self):
         self.complete()
         self.stage(scope.registry("api_inventory"), b"{}\n")

@@ -1,10 +1,10 @@
 # Riemann Encabulator 2 · Exact arithmetic
 
-[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.14/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.15/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
 Compute with reduced fractions, matrices, polynomials and finite trees. Check a witness against the original inputs using exact arithmetic. The dependency-free core uses caller-owned storage, forbids unsafe code and reports capacity or domain errors explicitly.
 
-Use [kernel_projection](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.14/riemann_encabulator/kernel_projection/) to check a rational projection onto the kernel of a matrix. It verifies both matrix identities with caller-owned storage. The [external solver client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) handles construction, planning and formal review separately.
+Use [kernel_projection](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.15/riemann_encabulator/kernel_projection/) to check a rational projection onto the kernel of a matrix. It verifies both matrix identities with caller-owned storage. The [external solver client](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) handles construction, planning and formal review separately.
 
 The core also checks degrees, signed permutations, chain maps and filtrations with the `graded`, `signed_action`, `chain_map` and `filtered_map` modules.
 
@@ -13,7 +13,7 @@ The core also checks degrees, signed permutations, chain maps and filtrations wi
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This `no_std` library requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.14"
+riemann-encabulator-2 = "=2.0.0-alpha.15"
 ```
 
 ## Add two fractions

@@ -2,6 +2,10 @@
 
 For current installation instructions see [Getting started](GETTING_STARTED.md). For the current package set see [Release status](RELEASE_STATUS.md). Each record below describes the revision it names.
 
+## From alpha.14 to alpha.15
+
+[Alpha 15](ALPHA15.md) includes the replay and arithmetic corrections from [PR 88](https://github.com/HMarcusWH/Riemann-Encabulator-2/pull/88), updates the component pins and adds reproducible Linux build checks. The [Alpha 14 tag](RELEASE_STATUS.md#alpha14-release-evidence) preserves the original implementation.
+
 ## From alpha.13 to alpha.14
 
 [Alpha 14](ALPHA14.md) pairs MCP 0.12.0 with six projective examples, larger filtered and integral cases and explicit size errors. [Issue 84](ISSUE-84.md) records the exact filling bounds and the scope of the Lean and Python checks.

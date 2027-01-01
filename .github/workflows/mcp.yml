@@ -88,7 +88,7 @@ jobs:
           # Avoid component conflicts with the runner's preinstalled toolchains.
           export RUSTUP_HOME="$(mktemp -d "$RUNNER_TEMP/rustup.XXXXXXXX")"
           echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$GITHUB_ENV"
-          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt
+          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt --target x86_64-unknown-linux-musl
           echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
       - name: Test native response boundaries and check the Rust bridge
         if: runner.os == 'Linux'
@@ -114,6 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/mcp-receipts"
+          export ENCABULATOR_REPRODUCIBLE=1
           monitor=(python -IB "$GITHUB_WORKSPACE/verification/measurements/alpha13/monitor.py"
             --track "$RUNNER_TEMP/full engine" --out "$RUNNER_TEMP/mcp-receipts/full-engine.json"
             --pin "$GITHUB_WORKSPACE/companions/mcp/full_setup.py" --)
@@ -142,6 +143,8 @@ jobs:
                   if key.startswith("ENCABULATOR_"):
                       print(f"{key}={value}", file=out)
           PY
+          python -IB companions/mcp/tests/reproducible.py "$RUNNER_TEMP/full engine" \
+            > "$RUNNER_TEMP/mcp-receipts/rebuild.json"
           python -IB companions/mcp/tests/full_client.py --dest "$RUNNER_TEMP/full engine"
           py="$RUNNER_TEMP/full engine/venv/bin/python"
           "$py" -IB companions/mcp/tests/test_workflow_routes_01_28.py

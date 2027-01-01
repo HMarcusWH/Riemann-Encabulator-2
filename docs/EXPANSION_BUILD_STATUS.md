@@ -10,7 +10,7 @@ packaging commands for consumers and the handoff to independent reviewers.
 
 ## Current release boundary
 
-The [Alpha 14 build](ALPHA14.md) retains twelve Rust packages and the [Alpha 13 calculus and composition tools](ALPHA13.md). It adds projective filling certificates and raises the limits on filtered lifts and integral compression. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
+The [Alpha 15 candidate](ALPHA15.md) retains these limits and includes [post-release corrections](ALPHA15.md#post-release-corrections). The [Alpha 14 build](ALPHA14.md) retains twelve Rust packages and the [Alpha 13 calculus and composition tools](ALPHA13.md). It adds projective filling certificates and raises the limits on filtered lifts and integral compression. Start with [research methods](RESEARCH_METHODS.md) for filter policies and ordered products. The [solver guide](RECURRENCE_SOLVERS.md) distinguishes the Rust recurrence libraries from the research worker. The cards below record earlier checks.
 
 For current source, [review a case](RESEARCH_METHODS.md#does-the-evidence-answer-the-question), [transfer a law](../companions/mcp/PLANNER.md), or [recover interrupted work](../companions/discovery/CASES.md#recover-incomplete-work). The [audit](../verification/end-to-end-audit.md) tests these workflows across the source tree and installed tools. The [release record](RELEASE_STATUS.md) identifies which code users receive through Cargo.
 

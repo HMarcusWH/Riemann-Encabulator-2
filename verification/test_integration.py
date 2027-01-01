@@ -31,7 +31,9 @@ class Integration(unittest.TestCase):
 
     def test_archive_survives_candidate_replay(self):
         old = r.read(r.QA / 'filter/receipts.json')
-        previous = r.read(r.QA / 'filter/alpha13-receipts.json')
+        from release_identity import release_label
+        prior = release_label(r.read(r.ROOT / 'qa/calculus/versions.json')['previous']['rust'])
+        previous = r.read(r.QA / f'filter/{prior}-receipts.json')
         current = r.read(r.FILTER_RECEIPTS)
         self.assertNotEqual(old['verifierSourceSha256'], current['verifierSourceSha256'])
         self.assertNotEqual(previous['verifierSourceSha256'], current['verifierSourceSha256'])

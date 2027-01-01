@@ -14,6 +14,7 @@ import zipfile
 
 from production_hosted import run_context
 import publish_crates as publisher
+from release_identity import DRY_FORMAT, DRY_RUN
 from reconcile_profile_packages import HOSTS
 from replay_profile_packages import RELEASE, digest, release_members
 
@@ -55,7 +56,7 @@ class ReleaseGate(unittest.TestCase):
         self.inspection = {"version": publisher.VERSION, "publicationAuthorized": False, "commit": self.commit,
                            "tree": self.tree, "summarySha256": digest(self.summary_path),
                            "releaseManifestSha256": digest(RELEASE), "order": rows}
-        self.dry_run = {"format": "encabulator-alpha14-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
+        self.dry_run = {"format": DRY_FORMAT, "run": "123", "attempt": "2", **self.inspection}
         core = next(row for row in rows if row["name"] == publisher.CORE)
         self.review = {"kind": "production-hosted-technical-reconciliation",
                        "provider_run": run_context(456, 3, 789, self.verifier),
@@ -70,7 +71,7 @@ class ReleaseGate(unittest.TestCase):
         self.validate_candidate = Mock()
 
     def gate(self, command=publisher.gate, tip=None):
-        (self.bundle / "alpha14-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
+        (self.bundle / DRY_RUN).write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         (self.args.evidence / "integration/integration.json").write_text(json.dumps(self.receipt))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY,
@@ -262,11 +263,13 @@ class ReleaseGate(unittest.TestCase):
             self.assertEqual(command[:4], ["gh", "release", "create", "v" + publisher.VERSION])
             self.assertIn("--prerelease", command)
             self.assertEqual(command[command.index("--title") + 1],
-                             f"Riemann Encabulator {publisher.VERSION} and MCP 0.12.0")
+                             f"Riemann Encabulator {publisher.VERSION} and MCP 0.13.0")
             notes = Path(command[command.index("--notes-file") + 1]).read_text(encoding="utf-8")
+            self.assertIn("coefficient budgets", notes)
+            self.assertIn("rebuild", notes)
             self.assertIn("$B_8(81)=5$", notes)
-            self.assertIn("native worker 0.6.0 and solver 0.3.0", notes)
-            self.assertIn("Python proof SDK 2.0.0a4", notes)
+            self.assertIn("native worker 0.6.1 and solver 0.3.1", notes)
+            self.assertIn("Python proof SDK 2.0.0a5", notes)
             for path in ["docs/ISSUE-84.md", "companions/mcp/README.md", "companions/python-sdk/README.md",
                          "verification/" + RELEASE.name]:
                 self.assertIn(f"/blob/{self.commit}/{path}", notes)

@@ -139,7 +139,7 @@ class ShtukaContracts(unittest.TestCase):
             unavailable = service.capabilities("solver", ["shtuka"], subject="filtered_defect")["tools"]["shtuka"]
             self.assertFalse(unavailable["actions"]["solve"])
             probe.assert_not_called()
-            with patch("encabulator_mcp.backends.native_identity", return_value={"native":"0.6.0"}):
+            with patch("encabulator_mcp.backends.native_identity", return_value={"native":"0.6.1"}):
                 row = service.capabilities("solver", ["shtuka"], subject="filtered_defect")["tools"]["shtuka"]
             probe.assert_called_once()
             self.assertTrue(row["actions"]["solve"])

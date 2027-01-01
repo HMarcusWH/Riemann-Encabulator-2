@@ -1,6 +1,6 @@
 # Rust crate preparation
 
-Prepare all twelve Rust packages at `2.0.0-alpha.14` together. Each uses `CRATE.md` for the registry and `README.md` for the repository. See the [package table](RELEASE_STATUS.md#rust-packages) and [release checklist](ALPHA14_RELEASE_CHECKLIST.md).
+Prepare all twelve Rust packages at `2.0.0-alpha.15` together. Each uses `CRATE.md` for the registry and `README.md` for the repository. See the [package table](RELEASE_STATUS.md#rust-packages) and [release checklist](ALPHA15_RELEASE_CHECKLIST.md).
 
 | What you want to test | Procedure | Evidence |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ A repository link can work on GitHub and break in a downloaded crate. The [core 
 
 ## Package order and dependencies
 
-The [alpha.14 release manifest](../verification/release-packages-alpha14.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
+The [alpha.15 release manifest](../verification/release-packages-alpha15.json) stages the packages in the order below. Each link opens the package's Cargo manifest. The core package is `riemann-encabulator-2`. The remaining names are suffixes after `riemann-encabulator-2-`.
 
 | Package | Direct dependencies within this release |
 | --- | --- |
@@ -44,7 +44,7 @@ The [alpha.14 release manifest](../verification/release-packages-alpha14.json) s
 | [theorems](../companions/theorems/Cargo.toml) | None |
 | [accumulation](../companions/accumulation/Cargo.toml) | None |
 
-Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.14`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
+Four profiles depend on the core. Their checkout manifests use local paths and pin each internal dependency to `=2.0.0-alpha.15`. Cargo removes the paths when packaging and retains the exact versions. The offline replay therefore stages the core before those four profiles and `integer-lattice` before `multivariate`.
 
 ## Prepare and verify
 
@@ -81,9 +81,9 @@ python3 -B verification/rehearse_alpha2.py --local --artifacts "$work/archives" 
 printf 'Archive audit for %s saved in %s/audit.json\n' "$commit" "$work"
 ~~~
 
-The `rehearse_alpha2.py` entry point retains its historical filename. This checkout targets alpha.14 and emits alpha.14-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.100.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
+The `rehearse_alpha2.py` entry point retains its historical filename. This checkout targets alpha.15 and emits alpha.15-specific reports. The runner expects exactly twelve `.crate` files, `consumer.Cargo.lock`, `footprint.json` and `replay.json` in `$work/archives`. Keep `audit.json` outside that directory. It reports the commit, tree, checksums and dependency order. The consumer uses Rust 1.85.0 in debug and 1.100.1 in release. The embedded target covers the core and all profiles except `arbitrary-precision`.
 
-The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha14-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching Linux and Windows archives before it creates the reconciliation report. A merge commit requires fresh archives.
+The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha15-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching Linux and Windows archives before it creates the reconciliation report. A merge commit requires fresh archives.
 
 ## Review a hosted candidate
 
@@ -98,13 +98,13 @@ review=$(mktemp -d)
 python3 -B verification/rehearse_alpha2.py \
   --artifacts "$summary" --commit "$commit" --run "$run" --attempt "$attempt" \
   > "$review/replay.json"
-cmp "$summary/alpha14-dry-run.json" "$review/replay.json"
+cmp "$summary/alpha15-dry-run.json" "$review/replay.json"
 ~~~
 
 The comparison should succeed silently. The replay reads `profile-package-summary.json`, checks each archive against the checkout and lists all twelve packages in dependency order. A successful dry run reports `"publicationAuthorized": false`. It establishes agreement with the supplied summary. The reviewer must independently authenticate the run and its artifacts.
 
 ## Before changing the registry instructions
 
-Take the reconciled archive identities and the staging run ID and attempt into the [alpha.14 checklist](ALPHA14_RELEASE_CHECKLIST.md). It covers protected production qualification, the full research integration replay against that staging attempt, independent review, the owner's decision and checks after upload.
+Take the reconciled archive identities and the staging run ID and attempt into the [alpha.15 checklist](ALPHA15_RELEASE_CHECKLIST.md). It covers protected production qualification, the full research integration replay against that staging attempt, independent review, the owner's decision and checks after upload.
 
 A new commit changes the archive identity even if its Git tree is unchanged. Restage and requalify after a merge. If only the staging attempt changes, repeat the manual research integration against the new attempt.

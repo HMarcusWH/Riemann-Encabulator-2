@@ -1,10 +1,10 @@
 # Exact complex arithmetic and Hermitian forms
 
-**Rust 2.0.0-alpha.14** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.15** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.15) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
 [Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
-After publication, use the [crates.io package for 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.14) and its [API reference](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.14/riemann_encabulator_exact_complex/).
+After publication, use the [crates.io package for 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-exact-complex/2.0.0-alpha.15) and its [API reference](https://docs.rs/riemann-encabulator-2-exact-complex/2.0.0-alpha.15/riemann_encabulator_exact_complex/).
 
 Work with Gaussian rationals, solve finite linear systems and check Hermitian matrix certificates. Each real and imaginary component uses the core's bounded `Rational128`. This `no_std` library uses caller-owned storage for variable-size output and workspace. It needs no heap or floating-point arithmetic.
 
@@ -13,7 +13,7 @@ Work with Gaussian rationals, solve finite linear systems and check Hermitian ma
 For a sibling application, put `riemann-encabulator-2-exact-complex = { path = "../Riemann-Encabulator-2/profiles/exact-complex" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_exact_complex`.
 
 ```toml
-riemann-encabulator-2-exact-complex = "=2.0.0-alpha.14"
+riemann-encabulator-2-exact-complex = "=2.0.0-alpha.15"
 ```
 
 Save this example in `src/main.rs` and run `cargo run`.
