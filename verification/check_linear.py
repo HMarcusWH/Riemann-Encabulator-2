@@ -9,7 +9,7 @@ integer arithmetic. Use it as a library or from the command line:
 
 Inputs follow the kind: MATRIX (rank, kernel, smith), MATRIX RHS (solve, affine_support with optional --charged-columns),
 J S (gap), M S (exactness), S T (reduce: relations, then targets), BASIS (lll), MATRIX TARGET
-(support, exclusion), MATRIX RHS OBJECTIVE (lp) or J S BLOCKS (block_quotient,
+(support, exclusion, affine_exclusion), MATRIX RHS OBJECTIVE (lp) or J S BLOCKS (block_quotient,
 with an optional representative and charge list). It prints one JSON line and
 exits 0 on acceptance, 1 on rejection, and 3 when a check exceeds its stated
 replay limit and was not run (an exclusion over EXCLUSION_VISITS subsets).
@@ -1044,6 +1044,118 @@ def affine_window(matrix, rhs, charged_columns, reduction):
     return D, [0] * n + [1], charges, free
 
 
+AFFINE_EXCLUSION_FORMAT = "encabulator/affine-exclusion-v1"
+AFFINE_CANDIDATES = 4_000_000
+AFFINE_LEAVES = 4096
+
+
+def affine_incidence_allowed(m):
+    """Bounds for the exact-size search on [charged columns | -rhs]."""
+    if not (1 <= m.columns <= 4097 and m.rows <= 1024 and len(m.entries) <= 40000):
+        return False
+    widths = [0] * m.columns
+    for _, j, v in m.entries:
+        widths[j] += 1
+        if max(v.numerator.bit_length(), v.denominator.bit_length()) > 256:
+            return False
+    return max(widths[:-1], default=0) <= 32
+
+
+def _outside_span(columns, path):
+    """Does the final column survive exact elimination by the selected columns?"""
+    pivots = {}
+    for j in (*path, len(columns) - 1):
+        col = columns[j].copy()
+        while col:
+            row = min(col)
+            if row not in pivots:
+                pivots[row] = col
+                break
+            pivot = pivots[row]
+            factor = col[row] / pivot[row]
+            for i, value in pivot.items():
+                col[i] = col.get(i, 0) - factor * value
+                if not col[i]:
+                    del col[i]
+    return bool(col)
+
+
+def check_affine_exclusion(m, z, body):
+    """Regenerate the entire exclusion tree. The transcript supplies no pruning decisions.
+
+    A minimal dependence detecting the final column uses only live columns and
+    has no row with just one nonzero entry. Branch on a singleton row, trying
+    each incident unused column as the first eligible choice in the completion.
+    Excluding earlier siblings partitions the possible final sets. At a leaf,
+    exact rational elimination rules out even a dependence using a subset.
+    The homogenizing column counts towards every size, including size one.
+    """
+    exact_keys(body, ("format", "through_size", "levels"), "affine exclusion")
+    require(body["format"] == AFFINE_EXCLUSION_FORMAT, "unknown affine exclusion format")
+    require(m.columns and z[-1] == 1 and not any(z[:-1]), "expected the final coordinate")
+    if not affine_incidence_allowed(m):
+        raise Refused("affine incidence replay exceeds matrix limits")
+    through = index(body["through_size"], 7)
+    levels = body["levels"]
+    require(isinstance(levels, list) and len(levels) == through, "missing or extra levels")
+    columns = [{} for _ in range(m.columns)]
+    rows = [0] * m.rows
+    for i, j, v in m.entries:
+        columns[j][i] = v
+        if j != m.columns - 1:
+            rows[i] |= 1 << j
+    live = sum(1 << j for j, col in enumerate(columns[:-1]) if col)
+    width = max((len(col) for col in columns[:-1]), default=0)
+    supports_by_column = [set(col) for col in columns]
+    visits = leaves = attempts = 0
+
+    def replay(path, available, remaining):
+        nonlocal visits, leaves, attempts
+        # Reconstruct row multiplicities directly from the selected columns.
+        seen = supports_by_column[-1]
+        repeated = set()
+        for j in path:
+            support = supports_by_column[j]
+            repeated.update(seen & support)
+            seen = seen | support
+        single = seen - repeated
+        if len(single) > width * remaining:
+            return
+        visits += 1
+        if visits > EXCLUSION_VISITS:
+            raise Refused("affine incidence visit limit")
+        if not remaining:
+            leaves += 1
+            if leaves > AFFINE_LEAVES:
+                raise Refused("affine incidence leaf limit")
+            require(_outside_span(columns, path), "a claimed exclusion contains a solution")
+            return
+        pool = available
+        if remaining == 1:
+            for i in single:
+                pool &= rows[i]
+        elif single:
+            row = min(single, key=lambda i: ((rows[i] & available).bit_count(), i))
+            pool &= rows[row]
+        while pool:
+            bit = pool & -pool
+            pool ^= bit
+            available ^= bit
+            attempts += 1
+            if attempts > AFFINE_CANDIDATES:
+                raise Refused("affine incidence candidate limit")
+            replay((*path, bit.bit_length() - 1), available, remaining - 1)
+
+    for size, level in enumerate(levels, 1):
+        exact_keys(level, ("size", "visits", "leaves"), "affine level")
+        require(index(level["size"]) == size, "noncontiguous affine levels")
+        expected = index(level["visits"]), index(level["leaves"])
+        before = visits, leaves
+        replay((), live, size - 1)
+        require((visits - before[0], leaves - before[1]) == expected, "affine level counts differ")
+    return {"excluded_through": through, "visits": visits, "leaves": leaves}
+
+
 def check_affine_window(matrix, rhs, charged_columns, certificate):
     """Combine a checked incumbent, R1 quotient and bounded U5 exclusion."""
     exact_keys(certificate, ("incumbent", "reduction", "exclusion", "hit"), "affine window")
@@ -1057,7 +1169,7 @@ def check_affine_window(matrix, rhs, charged_columns, certificate):
     x = sparse(point["certificate"]["solution"], m.columns)
     D, z, C, F = affine_window(matrix, rhs, charged_columns, certificate["reduction"])
     exclusion = certificate["exclusion"]
-    require(exclusion["kind"] == "exclusion", "U5 exclusion expected")
+    require(exclusion["kind"] in ("exclusion", "affine_exclusion"), "affine exclusion expected")
     lower = check(exclusion, matrix=D, target=z)["excluded_through"]
     if certificate["hit"] is not None:
         v = sparse(certificate["hit"], len(z))
@@ -1218,6 +1330,19 @@ def check(cert, matrix=None, second=None, rhs=None, old_columns=None, basis=None
     """Replay a certificate. Returns the replay summary or raises Rejected."""
     require(cert.get("format") == CERTIFICATE_FORMAT, "unsupported certificate format")
     kind, body = cert["kind"], cert["certificate"]
+    if kind == "affine_exclusion":
+        exact_keys(cert, ("format", "kind", "certificate", "matrix_sha256", "target_sha256"),
+                   "affine exclusion envelope")
+        require((blocks, representative, second, old_columns, basis, rhs, objective, charged_columns)
+                == (None,)*8, "affine exclusion takes just matrix and target")
+        if (index(matrix["columns"]) > 4097 or index(matrix["rows"]) > 1024
+                or len(matrix["entries"]) > 40000):
+            raise Refused("affine incidence replay exceeds matrix limits")
+        m = Matrix(matrix)
+        z = vector(target, m.columns)
+        require(cert["matrix_sha256"] == m.digest() and cert["target_sha256"] == sha256(sparse_text(z)),
+                "affine exclusion digest mismatch")
+        return check_affine_exclusion(m, z, body)
     if kind == "affine_support":
         require((blocks, representative, second, old_columns, basis, target, objective) == (None,)*7,
                 "affine support takes a matrix, rhs and optional charges")
@@ -1336,6 +1461,7 @@ def main(argv):
     cert, inputs = load(args[0]), [load(p) for p in args[1:]]
     kind = cert.get("kind")
     named = {"gap": ("matrix", "second"), "exactness": ("matrix", "second"), "reduce": ("matrix", "second"), "solve": ("matrix", "rhs"), "affine_support": ("matrix", "rhs"), "lll": ("basis",),
+             "affine_exclusion": ("matrix", "target"),
              "support": ("matrix", "target"), "exclusion": ("matrix", "target"), "lp": ("matrix", "rhs", "objective"),
              "block_quotient": ("matrix", "second", "blocks")}.get(kind, ("matrix",))
     try:

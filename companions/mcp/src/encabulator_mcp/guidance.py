@@ -67,6 +67,44 @@ def instructions(profile):
     )
 
 
+PROJECTIVE = ("projective:81:w1", "projective:81:w2", "projective:81:z",
+              "projective:81:projection", "projective:64:z", "projective:64:crossing")
+
+
+def _projective(guide):
+    """Build the actual signed dictionary. Do not copy a claimed optimum into the goal."""
+    from .registry import ROOT
+    from .solver_composition import _load
+
+    if guide not in PROJECTIVE:
+        raise ToolFailure(Code.INVALID, "Unknown projective example. See guide='start'.")
+    _, field, key = guide.split(":")
+    data = _load(ROOT / "verification/check_projective.py")
+    c = data.Complex(int(field))
+    matrix = c.matrix()
+    if key == "crossing":
+        w = {2:3, 17:-3, 27:3, 38:1}
+    elif key in ("w1", "w2"):
+        w = data.WITNESSES[int(key[1])-1][0]
+    else:
+        w = data.Z if field == "81" else data.Z64
+    scope = "Minimum over the supplied finite-field boundary columns, with rational coefficients."
+    if key == "projection":
+        # Including one unit vector per base orbit relaxes the possible projected
+        # contributions of all foreign columns, even over an infinite extension.
+        n = matrix["columns"]
+        matrix["entries"].extend([i, n+i, "1"] for i in range(matrix["rows"]))
+        matrix["entries"].sort()
+        matrix["columns"] += matrix["rows"]
+        scope = ("Augmented dictionary [d6 | I]. Its minimum is a lower bound over extensions "
+                 "by the one-base-face lemma. A filling in d6 alone gives the upper bound.")
+    args = dict(matrix=matrix, rhs=[str(w.get(i, 0)) for i in range(matrix["rows"])],
+                detail=True, through_cost=5)
+    return args, dict(scope=scope, field_size=c.q, orbit_counts=list(c.dims),
+                      review="Check continuation.replay for matched bounds. Send matrix, rhs, the original "
+                             "certificate and continuation.evidence as continuation to linear_check.")
+
+
 def start(profile):
     names = set(advertised(profile))
     routes = [{"task": title, "tools": list(calls), "review": review}
@@ -92,6 +130,9 @@ def start(profile):
                         "interpret": "read:<advertised tool>", "journey": "journey:J01"}
     if profile == "laws":
         data["quotient"] = "Reconnect with --profile analysis or full for observable quotients. Keep the operators and original observation."
+    if "linear_affine_support" in names:
+        data["projective"] = {"guides": list(PROJECTIVE), "tool": "linear_affine_support",
+                              "review": "The finite support cost is specific to the supplied dictionary."}
     if "shtuka" in names:
         from .shtuka import describe
         book = describe()
@@ -160,6 +201,9 @@ def lookup(profile, guide):
         entry = describe(key)["operations"][key]
         name, args = "shtuka", deepcopy(entry["example"])
         detail.update(group=entry["group"], operation=key, description=entry["description"])
+    elif guide.startswith("projective:") and "linear_affine_support" in names:
+        name = "linear_affine_support"
+        args, detail = _projective(guide)
     elif guide.startswith("solver:") and "goal_plan" in names:
         from .solver import BASE, describe
         key = guide.removeprefix("solver:")

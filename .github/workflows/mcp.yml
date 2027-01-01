@@ -211,6 +211,16 @@ jobs:
             "$py" -IB -m unittest discover -s verification -p "test_$suite.py" -v
             "$py" -IBOO -m unittest discover -s verification -p "test_$suite.py"
           done
+      - name: Verify the projective census and replay the installed support certificates
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -IBS verification/test_affine_incidence.py -v
+          python -IBS verification/test_projective.py -v
+          python -IB companions/mcp/tests/affine_incidence.py -v
+          python -IB companions/mcp/tests/projective_handoff.py -v
+          (cd "$RUNNER_TEMP" && python -IB -m encabulator_mcp._engine.verification.check_projective --all)
       - name: Replay linear certificates and the elliptic pencil fillings with the standard library
         shell: bash
         run: |

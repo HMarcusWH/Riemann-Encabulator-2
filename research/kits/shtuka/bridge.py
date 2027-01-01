@@ -11,7 +11,7 @@ from model import Q, canonical, need, read
 from review import check
 
 PINS = {
-    "check_linear": "70fea69619d809f13491f92d41e774ed304af5fdb0f44f3250dc5e47816044fe",
+    "check_linear": "1895cc50fbf00ed930fa0fc1359d93c288cc987b008d6a019422c7f329044c2d",
     "check_solver_homological": "17fa8b4296ef70e8926c2feb26d7c4272ea1ba34872afa427d6d51697f780ac7",
 }
 

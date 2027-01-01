@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Added bounded affine search with independently replayable singleton-row exclusions and six projective MCP examples. The [issue 84 verification](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ISSUE-84.md) establishes B₈(81) = 5, B₈(64) = 4 and B₁₀(64) ≥ 5. Lean checks the geometric implications and Python checks the finite certificates.
 - Filtered lifts, bounded targets and the adjacent-page composition support prime fields through 65521 on up to 36 generators. The native solver and independent reviewer check all coordinates in the selected field.
 - Oversized homology and presentation requests now exit with code 2 and report numeric limits. Explicit presentations can contain up to 128 generators when at most 32 occur in the relations. Unused generators retain their free summands.
 - Integral Schur compression accepts up to 384 generators overall and 128 per degree. Sparse products reduce replay time while preserving the original work charges.

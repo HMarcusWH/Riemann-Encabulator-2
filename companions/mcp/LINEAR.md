@@ -207,6 +207,24 @@ The offline continuation `encabulator_mcp.linear.bounded_affine_support` accepts
 
 The [alpha.9 affine replay comparison](../../verification/measurements/alpha9/samples/workflow.json) used the same certificates at ranks three through six as the [earlier run](../../verification/measurements/2026-12-27-followup/affine.json) and [repeat](../../verification/measurements/2026-12-27-followup/affine-repeat.json). On the 1,800 × 720 matrix, both checkers certified the minimum 719. In the first alpha.9 pass, median replay fell from 683.89 to 79.91 ms over 16 in-process pairs and from 1,372.59 to 320.90 ms over eight fresh-process pairs. The [paired speedups](../../verification/measurements/alpha9/RESULTS.md#workflow-comparisons) use the median of the individual ratios. These timings exclude certificate generation.
 
+### Projective support examples
+
+With the matching installation and the linear or full profile, call `engine_status` with `guide="projective:81:w1"`. Forward its `arguments` unchanged to `linear_affine_support`. These examples set `through_cost=5` and `detail=true`. The top-level certificate preserves the original feasible point. Read the improved bounds and exact solution in `continuation.replay`. Send the original `matrix`, `rhs`, top-level `certificate` and `continuation.evidence` as `continuation` to `linear_check`. A separate installed reviewer can check the same evidence without a native producer.
+
+| Guide | Dictionary | Minimum |
+|---|---|---:|
+| `projective:81:w1`, `projective:81:w2` | Two proposed witnesses over the base field | 5 each |
+| `projective:81:z` | Eight-coordinate witness over the base field | 5 |
+| `projective:81:projection` | Base boundaries plus every coordinate vector | 5 |
+| `projective:64:z` | Signed length eight | 4 |
+| `projective:64:crossing` | Signed length ten | 5 |
+
+The [projective proof](../../docs/ISSUE-84.md) explains how the projected minimum gives a lower bound over every extension. The six calls solve finite dictionaries. The full census is a separate offline check.
+
+For large bounded searches the continuation can carry an `affine_exclusion` record. Its `encabulator/affine-exclusion-v1` body records completed levels, visit counts and leaf counts. The final homogenizing column is mandatory and contributes one to each level size. Each singleton row must occur again. Branch on the singleton with the fewest available columns, breaking ties by row, and try candidates in increasing order. Removing earlier siblings partitions completions. A final column must cover every remaining singleton. If there are no singletons, allow any unused live column. The independent checker reconstructs the tree and tests exact span membership at every surviving leaf. It rejects a claimed lower bound if it finds a solution.
+
+The new route applies if exhaustive subset counts exceed 2,000,000 and the homogenized matrix fits 1,024 rows, 4,097 columns, 40,000 entries, 32 nonzeros per nonfinal column and 256 bits per numerator or denominator. It allows up to 2,000,000 visited nodes, 4,000,000 candidate attempts and 4,096 leaves across completed levels. Interrupted levels supply no lower bound. Smaller requests and other shapes retain the original exclusion route.
+
 ### Check a flag filling
 
 For a chamber dictionary, call `case_adapters` with `{"adapter":"flag_descent"}`. Send the [joint goal](../../qa/integration/beilinson-soule/flag-descent/joint.goal.json) as the `goal` object to `case_propose` with that adapter. Keep the exterior rows so that a filling must also cancel outside the target. [Replay the evidence](../discovery/CASES.md#replay-through-mcp) against the original goal. If you accept `flag-decompositions-and-orbit-labels-as-supplied`, list it in `allowed_assumptions`. Expect a conditional filling of support 2. The [offline example](../discovery/README.md#portable-research-cases) shows how to inspect that premise.
