@@ -4,6 +4,7 @@ Issue #52, U4. One grammar for the `rank`, `kernel` and `solve` bodies of `encab
 
 | Part | Rule |
 | --- | --- |
+| Matrix shape | `entries` must be a JSON array. Use `[]` for the zero matrix. The empty object and empty string are invalid. |
 | Nullability | A rank certificate's `kernel` is absent or null when there is none. A solve body has exactly the keys `solution` and `witness`, one of them null. |
 | Indices | Sparse entries have strictly increasing natural indices in range. Minor rows, minor columns and free columns are distinct. |
 | Residues | A modular residue is a canonical decimal string for a value in (0, p): no JSON integer, float, sign, space or leading zero. |
@@ -12,15 +13,15 @@ Issue #52, U4. One grammar for the `rank`, `kernel` and `solve` bodies of `encab
 
 ## Cases
 
-39 cases: 9 accepted and 30 refused.
+The suite has 42 cases. Both readers accept 10 and refuse 32.
 
-- **Positive.** `positive/` holds producer outputs that `encabulator-linear` wrote on 2026-12-26: a modular kernel over F₇, a solution, an inconsistency witness and three rank certificates. Valid v1 producers are unchanged.
+- **Positive examples** include a modular kernel over F₇, a solution, an inconsistency witness and four rank certificates. A single rank-zero certificate tests all three empty containers against the same matrix digest.
 - **Accepted variants.** A full-rank certificate with `kernel` null or absent, a rank equal to the row count without a kernel, and an integer value in a sparse rational entry.
 - **Refused variants.** Eleven malformed residues, repeated, unsorted, string and out-of-range residue indices, wrong counts, string primes and ranks, every malformed solve body, and noncanonical sparse rationals.
 
 ## Before this grammar
 
-On 2026-12-26 the two checkers disagreed on 5 of these cases, and both accepted 4 malformed ones:
+On 2026-12-26 the two checkers disagreed on 5 of the original 39 cases, and both accepted 4 malformed ones.
 
 | Case | Rust before | Python before |
 | --- | --- | --- |

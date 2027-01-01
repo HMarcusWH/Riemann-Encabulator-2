@@ -1,6 +1,6 @@
 # Based complexes, K-theory calculations and filtered targets
 
-The [seventeen examples](../companions/solver/examples/homological) are complete `goal` objects. Each file name identifies the method. Select an objective in the corresponding scope and inspect the resulting conclusion. A successful replay can certify a negative answer. For example, a separating functional certifies that a proposed pair of maps has no cochain homotopy.
+The [19 examples](../companions/solver/examples/homological) are complete `goal` objects. Each file name identifies the method. Select an objective in the corresponding scope and inspect the resulting conclusion. A successful replay can certify a negative answer. For example, a separating functional certifies that a proposed pair of maps has no cochain homotopy.
 
 [Composition](SOLVER_COMPOSITION.md) now connects filtered lifts to their target, an exact sequence to a presentation row, and a bounded action to its page product. See the [five checked pilots](COMPOSITION-PILOTS.md) for exact input restrictions. The [graded Lean example](COMPOSITION-LEAN.md) establishes its own filtered-to-indexed identification and uses output rows for its differential. The finite complex inputs below still use columns.
 
@@ -35,7 +35,7 @@ Matrices are **lists of columns**. Matrix $A$ sends basis element $j$ to column 
 
 has zero rational cohomology and integral cohomology $\mathbb Z/2$ in degree one.
 
-Unless a method specifies a different bound, complexes have at most 24 generators with degrees from −1024 to 1024. Input numerators and denominators use at most 96 bits. The request can reduce this limit. Reduction pivots and Smith witnesses have a 4096-bit ceiling. The [root checks](../src/chain_map.rs) use checked 128-bit rational operations and can refuse an intermediate overflow sooner. Budget exhaustion, malformed input and a failed witness search leave the requested mathematical conclusion unproved.
+Unless a method specifies a different bound, complexes have at most 24 generators with degrees from −1024 to 1024. Set `limits.max_bits` for the request. The input bound is the smaller of this value and 96 bits, applied separately to numerator and denominator. Reduction pivots and Smith witnesses have a 4,096-bit ceiling, also reduced by the request. For page calculations the prime itself must fit. Native replay and the Python dispatcher enforce the requested width. A coefficient of $2^{64}$ or $1/2^{64}$ requires 65 bits even in an acyclic complex. The [CLI regressions](../companions/solver/tests/test_homological_limits.py) replay the same evidence above and below each limit. The [root checks](../src/chain_map.rs) use checked 128-bit rational operations and can refuse an intermediate overflow sooner. Budget exhaustion, malformed input and a failed witness search leave the requested mathematical conclusion unproved.
 
 A `based_homology` request with more than 24 generators or a presentation over the size limits below makes `encabulator-solver solve` exit with code 2. It writes one JSON error to stderr and creates no case directory. For `based_homology`, inspect `max_generators`. Presentation errors also report `max_relations` and `max_total_generators`. A valid request that exhausts its work budget still produces an `open` receipt and, with `--out`, a resumable checkpoint.
 
@@ -85,7 +85,15 @@ The check $2\,\text{weight}-\text{motivic_degree}=\text{k_degree}$ relates the r
 
 ## Bounded Barratt–Eccles action
 
-`operad.action / bounded_barratt_eccles` uses `bounded_action`. Supply a `complex` of dimension 1 through 4, its list of `filtration` levels, `arity` 2 or 3, `degree` 0 through 2 and `operations`. Use `Q`, or `F2` with binary tables and an integral differential whose square already vanishes over the integers. Characteristic two reduces the signed identities modulo two. No step divides by two.
+`operad.action / bounded_barratt_eccles` uses `bounded_action`. Supply a `complex` of dimension 1 through 4, its list of `filtration` levels, `arity`, `degree` and `operations`. Choose arity 2 through 4 and a degree from 0 through `5 - arity`. Use `Q`, or `F2` with binary tables and an integral differential whose square already vanishes over the integers. Characteristic two reduces the signed identities modulo two. No step divides by two.
+
+| Maximum arity | Supported degrees | Tables at maximum degree | Cells including the identity |
+|---|---|---:|---:|
+| 2 | 0–3 | 4 | 9 |
+| 3 | 0–2 | 34 | 193 |
+| 4 | 0–1 | 32 | 617 |
+
+The counts include all smaller arities and degrees within the same bounds. At arity $a$ and degree $d$, there are $(a!-1)^d$ representatives once the first permutation is fixed.
 
 A normalized degree-$d$ operation is a tuple of $d+1$ permutations with no consecutive equal entries. The target degree is $-d$. A permutation lists the inputs in product order. Relabeling every permutation by the inverse of the first gives a representative starting with the identity. Supply one table for **every** such representative, ordered by increasing arity, increasing degree and then lexicographic tuple order. Each table lists output columns in lexicographic tensor input order. An explicit `[]` means the zero table. An omitted table fails verification.
 

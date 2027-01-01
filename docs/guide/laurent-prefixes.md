@@ -37,3 +37,22 @@ Use `Laurent::exact` for a polynomial whose remaining coefficients are zero.
 With a truncated input, keep the cutoff when passing the result to another
 operation. The caller-owned buffer only needs to cover the output orders
 from the certified lower bound through the requested exclusive cutoff.
+
+### Bound a local coefficient from circle data
+
+For `cauchy_coefficient_bound`, both functions must be meromorphic at the
+same center $c$ and holomorphic on a neighborhood of the entire region
+$0<|z-c|\le r$. The caller establishes the domain and uniform bounds over
+the whole circle. The routine checks the scalar budgets and computes
+$E r^{-j}$ for the sum $E$ of raw, correction and recovery bounds.
+For `coefficient_survives`, use a lower modulus bound at the same center,
+index and normalization. It must strictly exceed the estimated error.
+
+A circle estimate alone can give the wrong conclusion. Take $f=1$ and
+$g=1-1/(1-3z)$. On the unit circle the difference has modulus at most
+$1/2$, yet the constant coefficients at zero are 1 and 0. The pole at
+$1/3$ violates the domain assumption. The scalar comparison cannot detect it.
+
+For a valid example take $f=1/z$ and $g=3/(2z)$. On the circle of radius
+2 the error is $1/4$. At index $-1$ the residue error is bounded by
+$2/4=1/2$, smaller than the reference modulus 1. The central pole is allowed.

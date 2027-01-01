@@ -24,7 +24,7 @@ These tools use exact algebra for sparse matrices, large rationals and polynomia
 | `verify_sparse_linear` | Sparse receipt | Require the separate goal and policy, then check the sparse proof independently in Python. |
 | `linear_check` | Replay of a stored certificate | The input digests in the certificate must match the supplied inputs. |
 
-Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. Values are integers or reduced rational strings. The first six tools, `linear_exactness`, `linear_reduce`, `linear_affine_support` and `linear_block_quotient` run in the native Rust executable. `linear_support` and `linear_exclude` need only Python. `linear_program` uses NumPy and SciPy when available. `linear_check` supports independent Python replay when the native checker is unavailable. Rejection, timeout and work exhaustion are terminal. Python bounds dense transform and kernel replays to 2,048 rows and columns per matrix.
+Matrices use the `encabulator/sparse-matrix-v1` layout `{"rows": m, "columns": n, "entries": [[i, j, value], ...]}`, with at most 40,000 entries in an MCP call. A zero matrix still needs an array of entries. Use `[]`. Both native and independent Python replay reject `{}` and `""` before computing the matrix digest. Values are integers or reduced rational strings. The first six tools, `linear_exactness`, `linear_reduce`, `linear_affine_support` and `linear_block_quotient` run in the native Rust executable. `linear_support` and `linear_exclude` need only Python. `linear_program` uses NumPy and SciPy when available. `linear_check` supports independent Python replay when the native checker is unavailable. Rejection, timeout and work exhaustion are terminal. Python bounds dense transform and kernel replays to 2,048 rows and columns per matrix.
 
 For larger inputs, use the `encabulator-linear` command from the full installation. It reads `sparse-matrix-v1` files of up to 1 GiB and prints one JSON summary line, so no matrix passes through a client's context:
 
@@ -112,7 +112,7 @@ On the 27 × 28 case from U3, the legacy `linear_support` record lists 24,157 ex
 
 ### One certificate grammar
 
-The Python checker and the Rust checker read `rank`, `kernel` and `solve` bodies by one grammar (issue #52, U4). A modular residue is a canonical decimal string for a value in (0, p). Residue indices strictly increase. A solve body has exactly `solution` and `witness`, one of them null. The [shared cases](../../qa/integration/linear-grammar/README.md) fix the verdict of 39 positive and malformed certificates for both checkers.
+The Python checker and the Rust checker read `rank`, `kernel` and `solve` bodies by one grammar (issue #52, U4). A modular residue is a canonical decimal string for a value in (0, p). Residue indices strictly increase. A solve body has exactly `solution` and `witness`, one of them null. The [shared cases](../../qa/integration/linear-grammar/README.md) fix the verdict of 42 positive and malformed input and certificate combinations for both checkers.
 
 ### Exact LP conclusions and transport limits
 

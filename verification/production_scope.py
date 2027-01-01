@@ -408,12 +408,36 @@ def choose(tree, base_tree, base):
     return selection, found
 
 
+# Only these five display fields have errata in production-3. Pin the entire
+# before/after list independently of the candidate selection. No fragment
+# may choose a new proposition, gate, source, implementation or arithmetic range.
+SUMMARY_ERRATA_SHA256 = "daa135f513d5bfc653d0b47dca13831f07bbcc7358a487121b78598cea92abff"
+
+
+def apply_summary_errata(contracts, corrections):
+    require(SHA256(CANONICAL(corrections)) == SUMMARY_ERRATA_SHA256,
+            "unexpected contract summary errata")
+    positions = {row["id"]: i for i, row in enumerate(contracts)}
+    for entry in corrections:
+        key, field = entry["id"], entry["field"]
+        require(key in positions and field in ("claim", "domain", "errors"),
+                "unknown contract summary field")
+        i = positions[key]
+        require(contracts[i][field] == entry["previous"], f"stale contract summary: {key}.{field}")
+        # The predecessor and candidate lists initially share their rows.
+        contracts[i] = {**contracts[i], field: entry["replacement"]}
+
+
 def merge_fragment(fragment, documents, templates, tree, recipes, package_additions, protected,
                    authorities, profiles, algorithms, exclusions):
     patches = fragment["registries"]
     require(type(patches) is dict and set(patches) <= REGISTRIES.keys(), "unknown fragment registry")
     for name, additions in patches.items():
         supported = set(REGISTRIES[name])
+        if (name == "module_contracts" and fragment["package_id"] == "math-review-corrections"
+                and fragment["scope_epoch"] == "production-3"):
+            supported.add("summary_errata")
+            require("summary_errata" in additions, "missing contract summary errata")
         if name == "api_inventory":
             supported.add("files")
         if name == "compiler_api_contract":
@@ -426,6 +450,8 @@ def merge_fragment(fragment, documents, templates, tree, recipes, package_additi
                     if identity is not None:
                         fields(row, templates[name, field], f"{name}.{field} row")
                 append_rows(documents[name], add, field, identity, f"{name}.{field}")
+            elif name == "module_contracts" and field == "summary_errata":
+                apply_summary_errata(documents[name]["contracts"], add)
             elif name == "api_inventory":
                 require(type(add) is dict, "invalid file delta")
                 for file, entry in add.items():

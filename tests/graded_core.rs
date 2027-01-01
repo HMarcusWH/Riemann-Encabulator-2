@@ -62,3 +62,32 @@ fn contractible_pair() {
         Err(WideError::Overflow)
     );
 }
+
+#[test]
+fn chain_shift_checks_the_final_degree() {
+    let edge = [
+        i32::MIN,
+        i32::MIN + 1,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        i32::MAX - 1,
+        i32::MAX,
+    ];
+    for input in edge {
+        for shift in edge {
+            for sign in [-1, 1] {
+                let mode = if sign < 0 {
+                    Grading::Chain
+                } else {
+                    Grading::Cochain
+                };
+                let expected = i32::try_from(sign * i64::from(input) + i64::from(shift))
+                    .map_err(|_| WideError::Overflow);
+                assert_eq!(degree(input, mode, shift), expected);
+            }
+        }
+    }
+}

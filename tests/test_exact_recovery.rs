@@ -539,3 +539,28 @@ fn finite_observation_and_recovery_match_exact_reference() {
         println!("RUST_REFERENCE_CASE {case}: PASS");
     }
 }
+
+#[test]
+fn a_short_horizon_can_already_have_the_persistent_kernel() {
+    let transition = [1, 0, 0, 1].map(integer);
+    let row = [1, 0].map(integer);
+    let mut rank = RankStorage::new(2, 2);
+    for h in [1, 2] {
+        let mut output = [integer(0); 4];
+        let mut basis = [integer(0); 4];
+        let gram = observation_gram_into(
+            matrix(2, 2, &transition),
+            matrix(1, 2, &row),
+            h,
+            &mut output,
+            &mut [integer(0); 4],
+        )
+        .unwrap();
+        let k = blind_kernel_basis_into(gram, &mut basis, rank.workspace()).unwrap();
+        assert_eq!(k.basis().cols(), 1);
+        assert_eq!(k.basis().get(0, 0), Some(integer(0)));
+        assert_ne!(k.basis().get(1, 0), Some(integer(0)));
+        assert_eq!(gram.covers_all_powers(), h == 2);
+        assert_eq!(k.covers_all_powers(), h == 2);
+    }
+}

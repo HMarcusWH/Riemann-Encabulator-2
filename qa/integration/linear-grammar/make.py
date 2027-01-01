@@ -7,6 +7,7 @@ Standard library only. It reads the producer outputs in positive/, which
 certificate, its input files and the verdict every checker must give:
 verification/check_linear.py and `encabulator-linear check` alike. The grammar:
 
+- **Matrices.** The entries field is a JSON array, including for a zero matrix.
 - **Nullability.** A rank certificate's `kernel` is absent or null when there is
   none. A solve body has exactly the keys `solution` and `witness`, one of them null.
 - **Indices.** Sparse entries have strictly increasing natural indices in range;
@@ -47,6 +48,7 @@ def cases():
     mod, sol, inc = load("modular-kernel"), load("solve-solution"), load("solve-inconsistent")
     full, ranked, deficient = load("rank-full"), load("rank-kernel"), load("rank-deficient")
     a, ab, bc = ["A.json"], ["A.json", "rhs-b.json"], ["B.json", "rhs-c.json"]
+    zero = load("rank-zero")
     vec = ("certificate", "kernel", 0)
     out = [("modular kernel", mod, a, "accept"), ("solve solution", sol, ab, "accept"),
            ("solve inconsistent", inc, bc, "accept"), ("rank with kernel", ranked, a, "accept"),
@@ -85,6 +87,11 @@ def cases():
         ("solution unreduced rational", changed(sol, ("certificate", "solution"), [[0, "2/2"], [1, "1"]]), ab,
          "reject"),
     ]
+    out.extend([
+        ("empty entries array", zero, ["zero.json"], "accept"),
+        ("empty entries object", zero, ["zero-object.json"], "reject"),
+        ("empty entries string", zero, ["zero-string.json"], "reject"),
+    ])
     return [{"name": n, "certificate": c, "inputs": i, "expect": e} for n, c, i, e in out]
 
 

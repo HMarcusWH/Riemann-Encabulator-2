@@ -366,3 +366,26 @@ fn abel_requires_the_endpoint_and_checks_all_prefixes() {
         Err(WideError::Overflow)
     );
 }
+
+#[test]
+fn the_gap_certificate_only_applies_to_the_supplied_atoms() {
+    let floor = integer(2);
+    let subset = [atom(2, 1)];
+    let local = signed_gap_budget(&subset, ZERO, floor).unwrap();
+    assert!(local.certifies_response_below_one);
+    assert_eq!(response(&subset, ZERO), Ok(fraction(1, 2)));
+    let extended = [subset[0], atom(1, 2)];
+    assert_eq!(response(&extended, ZERO), Ok(fraction(5, 2)));
+    assert_eq!(
+        signed_gap_budget(&extended, ZERO, floor),
+        Err(SpectralError::InvalidGap)
+    );
+    // A missing pole can also respect the floor but exhaust the positive budget.
+    let same_floor = [subset[0], atom(3, 3)];
+    assert_eq!(response(&same_floor, ZERO), Ok(fraction(3, 2)));
+    assert!(
+        !signed_gap_budget(&same_floor, ZERO, floor)
+            .unwrap()
+            .certifies_response_below_one
+    );
+}

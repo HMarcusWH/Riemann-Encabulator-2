@@ -16,10 +16,10 @@ pub enum Grading {
 /// A chain basis element of degree i has cohomological degree -i.
 pub fn degree(value: i32, convention: Grading, shift: i32) -> Result<i32, WideError> {
     match convention {
-        Grading::Cochain => Some(value),
-        Grading::Chain => value.checked_neg(),
+        Grading::Cochain => value.checked_add(shift),
+        // Form the final degree directly. -i32::MIN alone would overflow.
+        Grading::Chain => shift.checked_sub(value),
     }
-    .and_then(|v| v.checked_add(shift))
     .ok_or(WideError::Overflow)
 }
 

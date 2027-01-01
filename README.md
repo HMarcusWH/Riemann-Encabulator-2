@@ -33,6 +33,8 @@ Look for `original_billion 999900`, `leak_billion 980001` and `Mutations rejecte
 
 ## New in this checkout
 
+The [post-Alpha 14 review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#post-release-corrections) tightens independent replay, handles three intermediate overflows and clarifies the hypotheses for coefficient, spectral and observation certificates. Build from the current source for these corrections.
+
 How many terms are needed to fill a cycle over a larger field? The two examples in issue 84 each admit five terms over the original field. An exhaustive check of 16,646 nonzero cycles up to sign and a separate lower bound establish **B₈(81) = 5**. [Replay the proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ISSUE-84.md) or [try one of six examples in MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md#projective-support-examples).
 
 [Alpha 14](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md) also supports filtered lifts over prime fields through 65,521 on up to 36 generators. It raises limits for integral presentations and Schur compression and speeds up sparse Smith replay. See the [input limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#check-the-input-limits) and [changelog](CHANGELOG.md).

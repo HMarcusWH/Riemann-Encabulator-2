@@ -4,11 +4,16 @@ No producer, computer algebra library, or theorem supplied by the caller is
 imported. Canonical decimal strings preserve the rational arithmetic.
 """
 
+from contextvars import ContextVar
 from fractions import Fraction as Q
 from math import isqrt
 from itertools import permutations, product, combinations
 from collections import Counter
 import json
+
+
+# A dispatcher may reuse the module in concurrent or nested replays.
+_BITS = ContextVar('homological_bits', default=65536)
 
 
 def need(p, message="homological evidence rejected"):
@@ -53,12 +58,15 @@ def theorem(name):
     )
 
 
+def within_width(x, cap):
+    return max(x.numerator.bit_length(), x.denominator.bit_length()) <= min(cap, _BITS.get())
+
+
 def scalar(s, cap=96):
+    # Bound lexical input separately from the negotiated component width.
     need(type(s) is str and 0 < len(s) <= cap + 2)
     x = Q(s)
-    need(
-        str(x) == s and max(x.numerator.bit_length(), x.denominator.bit_length()) <= cap
-    )
+    need(str(x) == s and within_width(x, cap), "noncanonical or oversized scalar")
     return x
 
 
@@ -133,19 +141,14 @@ def reduced(A, prime=None):
             rows[k] = [x * inv % prime for x in rows[k]]
         else:
             rows[k] = [x / d for x in rows[k]]
+            need(all(within_width(x, 4096) for x in rows[k]), "pivot width")
         for i, row in enumerate(rows):
             if i != k and row[j]:
                 if prime:
                     rows[i] = [(x - row[j] * y) % prime for x, y in zip(row, rows[k])]
                     continue
                 rows[i] = diff(row, [x * row[j] for x in rows[k]])
-                need(
-                    all(
-                        max(q.numerator.bit_length(), q.denominator.bit_length())
-                        <= 8192
-                        for q in rows[i]
-                    )
-                )
+                need(all(within_width(x, 8192) for x in rows[i]), "row width")
     return rows, pivots
 
 
@@ -206,6 +209,7 @@ def page_prime(g):
         return None
     need(g["ring"] == "F_p")
     p = index(g.get("prime"), 65521, 2)
+    need(p.bit_length() <= _BITS.get(), "prime width")
     need(all(p % k for k in range(2, isqrt(p) + 1)), "prime required")
     return p
 
@@ -527,12 +531,7 @@ def algebra(g, p):
             reduced_rows[i] = [
                 x + coefficient * y for x, y in zip(reduced_rows[i], reduced_rows[j])
             ]
-            need(
-                all(
-                    max(v.numerator.bit_length(), v.denominator.bit_length()) <= 4096
-                    for v in reduced_rows[i]
-                )
-            )
+            need(all(within_width(v, 4096) for v in reduced_rows[i]), "transvection width")
         need(mul(a, witness(p["inverse"], n, n), n) == eye(n))
         det = Q(1)
         for i in range(n):
@@ -1075,6 +1074,8 @@ def operad(g, p):
 
 def check(goal, result, bits=65536, *, max_work=100_000, limit_error=ValueError):
     """Derive the conclusion from the submitted question and proof."""
+    need(type(bits) is int and 1 <= bits <= 131072, "invalid coefficient width")
+    token = _BITS.set(bits)
     try:
         g = goal
         keys(result, "route scope conclusion proof")
@@ -1198,3 +1199,5 @@ def check(goal, result, bits=65536, *, max_work=100_000, limit_error=ValueError)
         AttributeError,
     ) as error:
         raise ValueError("invalid homological evidence") from error
+    finally:
+        _BITS.reset(token)

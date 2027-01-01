@@ -6,6 +6,13 @@ Pass the supplied rational poles and signed residues directly. A regular
 shift differs from every supplied pole. For an Abel sum, supply one more
 kernel sample than residue so the terminal contribution is included.
 
+A gap certificate applies to the supplied atoms. At shift zero and floor 2,
+the single pair (pole 2, residue 1) gives response 1/2. Adding (1, 2)
+violates the floor and returns `InvalidGap`. Adding (3, 3) instead respects
+the floor but raises the response to 3/2. A missing atom cannot trigger
+a diagnostic. Establish completeness or include a bound for omitted terms
+before extending the conclusion to a larger spectrum.
+
 ### Check a strict response budget and the Abel endpoint
 
 <!-- recipe: signed-resolvent-and-abel -->

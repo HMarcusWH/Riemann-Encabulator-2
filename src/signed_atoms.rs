@@ -46,15 +46,43 @@ pub fn canonical_atoms_into<'a>(
 }
 
 fn local_mass(supplied: &[Atom], coordinate: Q) -> Result<Q, WideError> {
-    supplied
-        .iter()
-        .filter(|atom| atom.coordinate == coordinate)
-        .try_fold(Q::ZERO, |mass, atom| mass.checked_add(atom.mass))
+    let terms = || {
+        supplied
+            .iter()
+            .enumerate()
+            .filter(|(_, atom)| atom.coordinate == coordinate)
+            .map(|(index, atom)| (atom.mass, index))
+    };
+    let direct = terms().try_fold(Q::ZERO, |sum, (mass, _)| sum.checked_add(mass));
+    if direct != Err(WideError::Overflow) {
+        return direct;
+    }
+
+    // Replay the cancellation order without sorting or borrowing the producer's
+    // output. The original slot distinguishes equal masses. Across all groups
+    // there are at most n selections, each costing one scan of the input.
+    let (mut lower, mut upper) = (None, None);
+    let mut sum = Q::ZERO;
+    loop {
+        let remaining = terms()
+            .filter(|key| lower.is_none_or(|lo| *key > lo) && upper.is_none_or(|hi| *key < hi));
+        let (chosen, boundary) = if sum < Q::ZERO {
+            (remaining.max(), &mut upper)
+        } else {
+            (remaining.min(), &mut lower)
+        };
+        let Some((mass, index)) = chosen else {
+            return Ok(sum);
+        };
+        *boundary = Some((mass, index));
+        sum = sum.checked_add(mass)?;
+    }
 }
 
 /// Independently validate a supplied coalesced table against all input
 /// coordinates. Strictly ordered inputs take linear time. Other inputs take
-/// quadratic time with constant storage.
+/// quadratic time with constant storage. On intermediate overflow, replay
+/// cancels extreme masses before reporting a capacity error.
 pub fn check_canonical_atoms<'a>(
     supplied: &[Atom],
     proposed: &'a [Atom],

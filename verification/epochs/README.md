@@ -189,6 +189,19 @@ for the old blob. A shared file has one ledger owner, with all affected
 contracts on that owner's row. Schema 1 admits additive records. Changes to
 an existing proposition or arithmetic range require a distinct contract ID.
 
+### Contract summary corrections after Alpha 14
+
+The [math review fragment](../scope_fragments/math-review-corrections.json)
+aligns five summary fields with the original derivations for X05, X08 and
+P23b. The [generator](../production_scope.py) pins the exact before and after
+list and checks each previous value. The prior fragments and source documents
+remain unchanged. The exception only applies to this named production-3
+fragment. Contract IDs, source bindings, gate membership and arithmetic
+ranges stay fixed. [Regression tests](../test_production_scope.py) reject
+changed replacements, stale values and attempts to edit another field.
+Rebuild the proposal and review its new digest independently. Existing
+release evidence belongs to the revision that produced it.
+
 To reproduce the committed proposal, run the following Bash commands in a
 full checkout of the candidate. The assembler applies the fragments added
 since the predecessor, reconstructs the selection and registries in a

@@ -418,3 +418,38 @@ fn word_leading_requires_exact_nonzero_unit_premises() {
         Err(LaurentError::ExponentOverflow)
     );
 }
+
+#[test]
+fn the_circle_budget_needs_a_pole_free_punctured_region() {
+    let errors = CircleErrors {
+        raw: q("1/2"),
+        correction: Q::ZERO,
+        recovery: Q::ZERO,
+    };
+    let estimate = cauchy_coefficient_bound(0, Q::ONE, errors).unwrap();
+    // For f=1, g=1-1/(1-3z), |g-f| <= 1/2 on |z|=1. The pole
+    // at 1/3 invalidates the domain premise. Recover g(0) from its local series.
+    let denominator = [Q::ONE, q("-3")];
+    let mut inverse = [Q::ZERO; 2];
+    let inverse = invert_into(Laurent::exact(0, &denominator).unwrap(), 2, &mut inverse).unwrap();
+    let actual_error = inverse.coefficient(0).unwrap();
+    assert_eq!(actual_error, Q::ONE);
+    assert!(actual_error > estimate);
+    assert_eq!(coefficient_survives(Q::ONE, estimate), Ok(true));
+    assert_eq!(coefficient_survives(Q::ONE, actual_error), Ok(false));
+
+    // The pair 1/z and 3/(2z) has only a central pole. At radius 2
+    // the uniform error is 1/4, bounding the residue difference by 1/2.
+    let residue = cauchy_coefficient_bound(
+        -1,
+        q("2"),
+        CircleErrors {
+            raw: q("1/4"),
+            ..errors
+        },
+    )
+    .unwrap();
+    assert_eq!(residue, q("1/2"));
+    assert_eq!(coefficient_survives(Q::ONE, residue), Ok(true));
+    assert_eq!(coefficient_survives(residue, residue), Ok(false));
+}

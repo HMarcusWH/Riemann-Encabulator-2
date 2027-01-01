@@ -273,7 +273,7 @@ def check(goal, evidence, bits=65536, *, max_work=100_000):
             return result["conclusion"], cost + work
         if family == "boardman":
             need(bits >= (65536 if goal["data"].get("family",{}).get("kind") in ("matrix","diagram") else 4096), "bit budget")
-        if family == "elliptic":
+        if family in ("elliptic", "homological"):
             module.check(goal, result, bits)
         else:
             module.check(goal, result)
