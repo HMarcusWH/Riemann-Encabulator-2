@@ -2,7 +2,7 @@
 
 **Rust 2.0.0-alpha.14** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-validated-real/2.0.0-alpha.14) and its [API reference](https://docs.rs/riemann-encabulator-2-validated-real/2.0.0-alpha.14/riemann_encabulator_validated_real/).
 
@@ -197,4 +197,4 @@ interval representation and has no new dependencies.
 
 ## Verify from a checkout
 
-From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md).
+From the repository root, run `cargo +1.100.1 test --manifest-path profiles/validated-real/Cargo.toml --offline --locked`. For path dependencies and offline package replay, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/OPTIONAL_PROFILE_PACKAGES.md).

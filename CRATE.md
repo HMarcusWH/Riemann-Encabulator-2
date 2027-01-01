@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 · Exact arithmetic
 
-[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.14/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.14/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
 
 Compute with reduced fractions, matrices, polynomials and finite trees. Check a witness against the original inputs using exact arithmetic. The dependency-free core uses caller-owned storage, forbids unsafe code and reports capacity or domain errors explicitly.
 
@@ -35,4 +35,4 @@ fn main() -> Result<(), Error> {
 
 The program prints `5/6`. The host supplies `println!`. The arithmetic also runs in a `no_std` library.
 
-Use the [cookbook](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/COOKBOOK.md) for matrix certificates, finite sums and more complete programs. The [package guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) covers the optional profiles, recurrence libraries and verification tools.
+Use the [cookbook](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/COOKBOOK.md) for matrix certificates, finite sums and more complete programs. The [package guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points) covers the optional profiles, recurrence libraries and verification tools.
