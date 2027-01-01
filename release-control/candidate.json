@@ -1,0 +1,22 @@
+{
+  "commit": "0d59ed87895fb329713e264f4d50cfa929e2a611",
+  "tree": "7cd4dc295933332635fdd459163e9eebe3398ff7",
+  "run": 53096444851,
+  "attempt": 1,
+  "proposal_sha256": "9b43bcdb176aed012fd535ab42864908e5f554189b4e9faefa1f2246c4659e7a",
+  "packages": [
+    "riemann-encabulator-2",
+    "riemann-encabulator-2-integer-lattice",
+    "riemann-encabulator-2-arbitrary-precision",
+    "riemann-encabulator-2-exact-complex",
+    "riemann-encabulator-2-finite-combinatorics",
+    "riemann-encabulator-2-multivariate",
+    "riemann-encabulator-2-validated-real",
+    "riemann-encabulator-2-proof-verifier",
+    "riemann-encabulator-2-analytic-core",
+    "riemann-encabulator-2-discovery",
+    "riemann-encabulator-2-theorems",
+    "riemann-encabulator-2-accumulation"
+  ],
+  "publicationAuthorized": false
+}
