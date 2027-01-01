@@ -26,7 +26,7 @@ from production_scope import REPOSITORY, package_policy
 
 # Cross-package links must serve the same version as the staged crates.
 # Pin the guide commit before packaging so archived pages retain their instructions.
-GUIDE_REVISION = "fba607397eaa23991c78a8e7374e0fd4b35caac8"
+GUIDE_REVISION = "aa10014ac32fabbee0de3527a5c4b5631f2adda5"
 
 LABEL = r"\[(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*\]"
 # Bare destinations may contain escaped punctuation and balanced parentheses.

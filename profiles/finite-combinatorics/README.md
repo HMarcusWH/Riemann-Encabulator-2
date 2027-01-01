@@ -2,7 +2,7 @@
 
 **Rust 2.0.0-alpha.15** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.15) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](../../docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](../../docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.15) and its [API reference](https://docs.rs/riemann-encabulator-2-finite-combinatorics/2.0.0-alpha.15/riemann_encabulator_finite_combinatorics/).
 
@@ -74,7 +74,7 @@ Choose a power of two from 4 through 4,096 and `1 < p/q ≤ 5/4`. Inspect `work_
 
 ## Verify from a checkout
 
-Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](../../docs/OPTIONAL_PROFILE_PACKAGES.md).
+Run these checks from the repository root. To use the profile in a separate application or replay its extracted Cargo package, follow the [profile consumer guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/OPTIONAL_PROFILE_PACKAGES.md).
 
 ```bash
 cargo +1.100.1 test --manifest-path profiles/finite-combinatorics/Cargo.toml --offline --locked

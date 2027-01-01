@@ -1,6 +1,6 @@
 # Getting started
 
-> Use the [Alpha 15 checkout](ALPHA15.md#select-the-source) to test locally. For versioned downloads and registry installs, check [publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha15-release-evidence) first. [Alpha 13 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence) remain available.
+> Use the [Alpha 15 checkout](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/ALPHA15.md#select-the-source) to test locally. For versioned downloads and registry installs, check [publication](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha15-release-evidence) first. [Alpha 13 downloads](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence) remain available.
 
 **[Rust 2.0.0-alpha.15 and MCP 0.13.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.15)** · [Downloads and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/SHA256SUMS) · [Release checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha15-release-evidence)
 
@@ -13,7 +13,7 @@ For the [Rust 2.0.0-alpha.10 release](https://github.com/HMarcusWH/Riemann-Encab
 | Inspect a case without building Rust | [Replay three claims](#replay-a-case-from-current-source) | One established and two conditional |
 | Find one witness for several equations | [Check a composed answer](#check-a-composed-answer) | The same vector works in both panels |
 | Compress a filtered complex over the integers | [Run the integral example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md#run-and-replay) | One pair cancels and the order-two obstruction survives |
-| Reduce interacting periods | [Compare a completion with a direct sum](SOLVER_COMPOSITION.md#compare-three-integral-questions) | The same inverse works on the completion and fails to preserve finite support |
+| Reduce interacting periods | [Compare a completion with a direct sum](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/SOLVER_COMPOSITION.md#compare-three-integral-questions) | The same inverse works on the completion and fails to preserve finite support |
 | Transfer a method to another researcher | [Run the installed demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/AGENT_EXAMPLES.md#continue-a-research-campaign) | An independently replayed law and a shorter law on the changed model |
 | Calculate with fractions using the alpha.15 core | [Build a local application](#install-from-a-local-checkout) | `5/6` |
 | Run the rank solver or proof verifier | [Install a command](#install-a-command) | `999900` or the two filter rules |
@@ -73,13 +73,13 @@ python3 -IB companions/discovery/composition.py check \
   --request "$work/request.json" --proof "$work/proof.json"
 ```
 
-Expect `status="verified"`, `rule="same_coefficients_v1"` and `objective_met=true`. The [composition guide](SOLVER_COMPOSITION.md) explains how to require a specific inference and handle an open search. For an MCP client, choose the [solver profile and replay action](END_TO_END.md#check-a-solver-connection) for your task. Start the remaining Rust examples in a fresh parent directory.
+Expect `status="verified"`, `rule="same_coefficients_v1"` and `objective_met=true`. The [composition guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/SOLVER_COMPOSITION.md) explains how to require a specific inference and handle an open search. For an MCP client, choose the [solver profile and replay action](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/END_TO_END.md#check-a-solver-connection) for your task. Start the remaining Rust examples in a fresh parent directory.
 
 ## Prerequisites
 
 - Install [rustup](https://rustup.rs/) and a host linker. For the Windows MSVC target, install the Visual Studio C++ build tools. On macOS, install the Xcode Command Line Tools. On Linux, install the distribution's C toolchain. The core supports Rust 1.85 and the examples use the pinned Rust 1.100.1 toolchain.
 - Install Git for a source dependency. Use Bash or PowerShell. The initial toolchain and source downloads need network access.
-- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](END_TO_END.md).
+- The Rust core has zero external Rust dependencies. To construct portable proofs or test an installed Python SDK, see the separate proof and packaging prerequisites in the [end-to-end guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/END_TO_END.md).
 
 ## Install from crates.io
 
@@ -116,7 +116,7 @@ cargo +1.100.1 install --locked --version "=2.0.0-alpha.15" riemann-encabulator-
 encabulator-proof-verifier optimum-policy
 ```
 
-This prints the rules `positiveRealFilterProblem` and `positiveRealFilterOptimum` as a policy. `encabulator-proof-verifier linear-policy` prints [policy version 2](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2), which accepts closed linear certificates with up to 1,024 variables. To check a result, also supply a proof and an independently retained goal. [Walk through a proof and a rejection](END_TO_END.md#2-construct-and-independently-replay-a-proof)
+This prints the rules `positiveRealFilterProblem` and `positiveRealFilterOptimum` as a policy. `encabulator-proof-verifier linear-policy` prints [policy version 2](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/proof-verifier/RULES.md#linear-policy-version-2), which accepts closed linear certificates with up to 1,024 variables. To check a result, also supply a proof and an independently retained goal. [Walk through a proof and a rejection](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof)
 
 ## Your first program
 
@@ -145,7 +145,7 @@ git -C Riemann-Encabulator-2 rev-parse HEAD 'HEAD^{tree}'
 python3 -B Riemann-Encabulator-2/verification/replay_profile_packages.py --check-manifest
 ```
 
-Record both identifiers for the [release checks](ALPHA15_RELEASE_CHECKLIST.md). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.15`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
+Record both identifiers for the [release checks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/ALPHA15_RELEASE_CHECKLIST.md). Expect `Validated 12 release manifests and locks at 2.0.0-alpha.15`. This checks package identity and order. The repository has separate Cargo manifests, so building at the root builds only the finite core.
 
 To check out a commit without a tag, fetch it by its full SHA and check it out with `--detach`. Replace `tag v2.0.0-alpha.15` in the fetch command and `v2.0.0-alpha.15` in the checkout command with that SHA. The [historical comparisons](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) give their own revision pins. To try the [four native additions](API.md#native-research-apis-in-alpha8), run these commands from the parent directory. The arbitrary-precision profile and verifier need a first download of their locked dependencies.
 
@@ -178,7 +178,7 @@ cargo +1.100.1 generate-lockfile --offline
 cargo +1.100.1 run --offline --locked
 ```
 
-Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
+Expect `5/6`. For an existing application, set the path relative to its manifest and cache its other dependencies before going offline. To continue with [proof construction and independent replay](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/END_TO_END.md#2-construct-and-independently-replay-a-proof), run `cd ../Riemann-Encabulator-2` from the demo directory.
 
 ## Run the recurrence demonstration
 
@@ -189,11 +189,11 @@ cd Riemann-Encabulator-2
 python3 -B verification/replay_mathematical_companions.py
 ```
 
-Look for `Debug and release passed` on the final line. To build the [standalone application](MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) yourself, return to the parent directory. That application writes `laws.bin` in your chosen directory and prints `Verified [6, -5, 1]`. The automatic replay uses a temporary directory instead.
+Look for `Debug and release passed` on the final line. To build the [standalone application](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) yourself, return to the parent directory. That application writes `laws.bin` in your chosen directory and prints `Verified [6, -5, 1]`. The automatic replay uses a temporary directory instead.
 
 ## Try a new model
 
-The [screened search example](RESEARCH_METHODS.md#run-a-checked-model) uses the source worker with Python, SymPy and Rust. It supplies 32 terms, an integer transition matrix, an initial state and an output row. The worker proposes a recurrence and the checker tests it against the model. For the powers of two, expect `[-2, 1]` and a successful verification.
+The [screened search example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/RESEARCH_METHODS.md#run-a-checked-model) uses the source worker with Python, SymPy and Rust. It supplies 32 terms, an integer transition matrix, an initial state and an output row. The worker proposes a recurrence and the checker tests it against the model. For the powers of two, expect `[-2, 1]` and a successful verification.
 
 The Rust accumulation crate stores laws under a verifier you supply. The search policy lives separately in the checkout. If your coefficients vary with the index or your claim must hold across every starting state, [compare solvers](PERFORMANCE.md#recurrence-solvers-on-matched-inputs) before choosing an API.
 
@@ -249,7 +249,7 @@ To reproduce the [alpha.4 release](https://github.com/HMarcusWH/Riemann-Encabula
 
 To reproduce [alpha.3](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.3), pin the relevant packages to `=2.0.0-alpha.3` and use the matching lockfile. Its verifier predates both filter policies. Keep the executable and its source digest with historical receipts.
 
-For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), use `rev = "488b503371d1d573824d6c4b9493afd468dec7fa"` and `version = "=2.0.0-alpha.1"` together in the Git dependency. The [December 3 rehearsal](END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) used an older package name.
+For the [alpha.1 release source](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/488b503371d1d573824d6c4b9493afd468dec7fa), use `rev = "488b503371d1d573824d6c4b9493afd468dec7fa"` and `version = "=2.0.0-alpha.1"` together in the Git dependency. The [December 3 rehearsal](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/END_TO_END.md#appendix-reproduce-the-december-3-rehearsal) used an older package name.
 
 Use separate dependency keys to import the predecessor and successor together. Cargo exposes those keys as Rust crate names.
 

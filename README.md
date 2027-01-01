@@ -114,7 +114,7 @@ Initial setup requires network access. Next, try a [matrix certificate](docs/COO
 
 <a id="what-the-rust-crates-do"></a>
 
-The [core library](CRATE.md) supports `no_std` and uses caller-owned buffers. [Choose among all twelve crates](docs/API.md#rust-packages-and-entry-points) for [arithmetic profiles](docs/OPTIONAL_PROFILE_PACKAGES.md), analytical checks, verification or recurrence discovery. The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) and MCP worker build separately.
+The [core library](CRATE.md) supports `no_std` and uses caller-owned buffers. [Choose among all twelve crates](docs/API.md#rust-packages-and-entry-points) for [arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/OPTIONAL_PROFILE_PACKAGES.md), analytical checks, verification or recurrence discovery. The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) and MCP worker build separately.
 
 <a id="scientific-evaluation"></a>
 <a id="which-recurrence-solver-should-i-use"></a>
@@ -144,7 +144,7 @@ python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json -
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
 ```
 
-Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it.
+Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it.
 
 </details>
 

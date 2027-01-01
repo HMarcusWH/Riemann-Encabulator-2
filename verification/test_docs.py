@@ -398,6 +398,32 @@ class SuccessorDocs(unittest.TestCase):
                 self.assertIn(f"/blob/{GUIDE_REVISION}/{path}", body)
                 self.assertNotIn(f"/blob/main/{path}", body)
 
+    def test_source_snapshot_keeps_follow_up_links_in_the_same_tree(self):
+        # A registry page can reach the right file while its next link points
+        # back to a revision predating the new walkthrough or checklist.
+        import posixpath
+        import re
+        from check_markdown_links import GUIDE_REVISION, PinnedTree
+
+        tree = PinnedTree(d.ROOT, GUIDE_REVISION)
+        prefix = re.escape(self.core["repository"])
+        pattern = re.compile(r"\]\(" + prefix + r"/(?:blob|tree)/" + GUIDE_REVISION
+                             + r"/([^# )]+)(#[^)]*)?\)")
+        seen = set()
+        for name in sorted(d.inventory()):
+            if not name.endswith(".md"):
+                continue
+            links = pattern.findall(d.read(d.ROOT, name))
+            if links:
+                snapshot = tree.read(name).decode("utf-8")
+                for target, fragment in links:
+                    with self.subTest(page=name, target=target, fragment=fragment):
+                        local = posixpath.relpath(target, posixpath.dirname(name) or ".")
+                        self.assertIn(f"]({local}{fragment})", snapshot)
+                        self.assertIn(target, tree.files)
+                        seen.add(target)
+        self.assertTrue({MANIFEST, "docs/GETTING_STARTED.md", "docs/API.md"} <= seen)
+
     def test_registry_guides_install_the_candidate_version(self):
         # A valid path and heading can still install yesterday's verifier.
         from check_markdown_links import GUIDE_REVISION, PinnedTree
