@@ -7,6 +7,7 @@ import json
 import re
 from tempfile import TemporaryDirectory
 import unittest
+from release_identity import AUDIT_FORMAT
 from unittest.mock import patch
 
 from rehearse_alpha2 import REGISTRY, VERSION, audit_local, check_blob, check_lock, registry_page_digest, rehearse
@@ -77,7 +78,7 @@ class ReleaseDryRun(unittest.TestCase):
             with patch("rehearse_alpha2.check_host", return_value=({}, {})) as checker, \
                     patch("rehearse_alpha2.inspect_archives", return_value={"publicationAuthorized": False}):
                 report = audit_local(folder, "a" * 40)
-                self.assertEqual(report["format"], "encabulator-alpha14-local-audit-v1")
+                self.assertEqual(report["format"], AUDIT_FORMAT)
                 self.assertNotIn("run", report)
                 self.assertFalse(report["publicationAuthorized"])
                 self.assertEqual(checker.call_args.args[1], "ubuntu-latest")

@@ -13,6 +13,7 @@ RUST = "use riemann_encabulator::Error;\nfn main() -> Result<(), Error> { assert
 F = d.FENCE
 SUCCESSOR = (d.ROOT / "verification/epochs/production-selection.json").is_file()
 if SUCCESSOR:
+    from release_identity import MANIFEST, VERSION
     from replay_documentation_examples import blocks
     from replay_profile_packages import release_members, toml
 
@@ -298,8 +299,8 @@ class DocsControls(unittest.TestCase):
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
-    target = "2.0.0-alpha.14"
-    release_tag = "v" + target
+    target = VERSION if SUCCESSOR else None
+    release_tag = "v" + (target or "")
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
     getting = d.ROOT / "docs/GETTING_STARTED.md"
@@ -338,7 +339,7 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.target, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha14.json"))
+        released = json.loads(d.read(d.ROOT, MANIFEST))
         self.assertEqual(released["version"], self.target)
         names = [d.code(row["name"]) for row in released["packages"]]
         self.assertEqual(len(names), 12)
@@ -396,6 +397,32 @@ class SuccessorDocs(unittest.TestCase):
                 body = page.read_text(encoding="utf-8")
                 self.assertIn(f"/blob/{GUIDE_REVISION}/{path}", body)
                 self.assertNotIn(f"/blob/main/{path}", body)
+
+    def test_source_snapshot_keeps_follow_up_links_in_the_same_tree(self):
+        # A registry page can reach the right file while its next link points
+        # back to a revision predating the new walkthrough or checklist.
+        import posixpath
+        import re
+        from check_markdown_links import GUIDE_REVISION, PinnedTree
+
+        tree = PinnedTree(d.ROOT, GUIDE_REVISION)
+        prefix = re.escape(self.core["repository"])
+        pattern = re.compile(r"\]\(" + prefix + r"/(?:blob|tree)/" + GUIDE_REVISION
+                             + r"/([^# )]+)(#[^)]*)?\)")
+        seen = set()
+        for name in sorted(d.inventory()):
+            if not name.endswith(".md"):
+                continue
+            links = pattern.findall(d.read(d.ROOT, name))
+            if links:
+                snapshot = tree.read(name).decode("utf-8")
+                for target, fragment in links:
+                    with self.subTest(page=name, target=target, fragment=fragment):
+                        local = posixpath.relpath(target, posixpath.dirname(name) or ".")
+                        self.assertIn(f"]({local}{fragment})", snapshot)
+                        self.assertIn(target, tree.files)
+                        seen.add(target)
+        self.assertTrue({MANIFEST, "docs/GETTING_STARTED.md", "docs/API.md"} <= seen)
 
     def test_registry_guides_install_the_candidate_version(self):
         # A valid path and heading can still install yesterday's verifier.

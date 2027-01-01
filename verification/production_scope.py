@@ -249,6 +249,9 @@ def check_inherited_floor(repo, before, documents, scope):
     legacy = {name: inherited.parse(legacy_bytes[registry(name)], registry(name)) for name in REGISTRIES}
     for name, sections in REGISTRIES.items():
         current = documents[name]
+        # An approved successor can inherit this exact replacement catalogue.
+        if name == "acceptance_gates" and SHA256(CANONICAL(current)) == PRODUCTION_GATES:
+            continue
         for field, identity in sections.items():
             key = row_key(identity)
             actual = unique(current[field], key, f"base {name}.{field}")
@@ -428,11 +431,47 @@ def apply_summary_errata(contracts, corrections):
         contracts[i] = {**contracts[i], field: entry["replacement"]}
 
 
+# This transition applies only to the production-3 successor. Pin both complete
+# registries, including every human check and the unmodified release gates.
+LEGACY_GATES = "802da2c93b4827ec411d6285825fb3f66826c12e8a0fc7319b4869616f9f7575"
+PRODUCTION_GATES = "e2647579d7f897c28f2012a491113d72686aded62c1df5a53f4a87e5bc0f3086"
+
+
+def production_procedures(original, revision, tree):
+    require(SHA256(CANONICAL(original)) == LEGACY_GATES, "unexpected procedure predecessor")
+    fields(revision, "checks current_ci", "production procedures")
+    checks = iter(sequence(revision["checks"], "automated procedures"))
+    updated = []
+    for row in original["checks"]:
+        if row["kind"] == "review":
+            updated.append(row)
+            continue
+        entry = next(checks, None)
+        fields(entry, "id procedure_path procedure_locator description", "production procedure")
+        updated.append({**row, **entry})
+    require(next(checks, None) is None, "extra production procedure")
+    gates = [revision["current_ci"] if g["id"] == "gate:CURRENT-CI" else g for g in original["gates"]]
+    result = {**original, "checks": updated, "gates": gates}
+    require(SHA256(CANONICAL(result)) == PRODUCTION_GATES, "unexpected production procedure revision")
+    # Resolve locators against the candidate tree without importing candidate code.
+    for row in revision["checks"]:
+        job, module, function = row["procedure_locator"].split(" / ")
+        workflow = tree.read(row["procedure_path"]).decode("utf-8")
+        require(f"\n  {job}:\n" in workflow and f"\ndef {function}(" in tree.read(module).decode("utf-8"),
+                f"missing production procedure: {row['id']}")
+    return result
+
+
 def merge_fragment(fragment, documents, templates, tree, recipes, package_additions, protected,
                    authorities, profiles, algorithms, exclusions):
     patches = fragment["registries"]
     require(type(patches) is dict and set(patches) <= REGISTRIES.keys(), "unknown fragment registry")
     for name, additions in patches.items():
+        if (name == "acceptance_gates" and fragment["package_id"] == "production-procedures"
+                and fragment["scope_epoch"] == "production-3"):
+            fields(additions, "production_procedures", "procedure transition")
+            documents[name] = production_procedures(documents[name], additions["production_procedures"], tree)
+            continue
         supported = set(REGISTRIES[name])
         if (name == "module_contracts" and fragment["package_id"] == "math-review-corrections"
                 and fragment["scope_epoch"] == "production-3"):
@@ -652,6 +691,11 @@ def materialize(repo, candidate_tree, base_commit, *, check=False):
     for fragment in fragments.values():
         merge_fragment(fragment, documents, templates, after, recipes, package_additions, protected,
                        authorities, profiles, algorithms, exclusions)
+    if selection["scope_epoch"] == "production-3" and base["commit"] == "ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee":
+        pin = re.fullmatch(r"2\.0\.0-alpha\.([0-9]+)", selection["candidate_version"])
+        if not pin or int(pin[1]) >= 15:
+            require(SHA256(CANONICAL(documents["acceptance_gates"])) == PRODUCTION_GATES,
+                    "production-3 requires the reconciled acceptance procedures")
     previous_authorities, previous_profiles, previous_algorithms = historical_fragments(before)
     selected_contracts = validate_registries(documents, originals, authorities, previous_authorities, after)
     append_map(previous_authorities, authorities, "source authority")

@@ -2,11 +2,11 @@
 
 Each request fixes a mathematical object, a question about it and separate budgets for solving and replay. A checked proof may answer a weaker question than the one you asked. Read `objective_met`, `assessment` and every outstanding obligation before using the conclusion.
 
-[Run one request](#run-one-request) · [Choose an operation](#operation-index) · [Migrate a case](#move-an-earlier-calculation) · [Check a composition](SOLVER_COMPOSITION.md) · [Qualification](ALPHA14_RELEASE_CHECKLIST.md)
+[Run one request](#run-one-request) · [Choose an operation](#operation-index) · [Migrate a case](#move-an-earlier-calculation) · [Check a composition](SOLVER_COMPOSITION.md) · [Qualification](ALPHA15_RELEASE_CHECKLIST.md)
 
 ## Run one request
 
-Use a [matching source checkout](ALPHA14.md#select-the-source), Python 3.12 and Rust 1.100.1. The first Cargo fetch needs registry access. This example computes the cutoff and aperture for level 307. Change `id` to any identifier from the tables below to generate the corresponding complete question. V60 and V61 are large offline calculations.
+Use a [matching source checkout](ALPHA15.md#select-the-source), Python 3.12 and Rust 1.100.1. The first Cargo fetch needs registry access. This example computes the cutoff and aperture for level 307. Change `id` to any identifier from the tables below to generate the corresponding complete question. V60 and V61 are large offline calculations.
 
 ```sh
 set -eu

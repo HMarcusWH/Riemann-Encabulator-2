@@ -13,8 +13,11 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'verification'))
+from release_identity import LABEL, MANIFEST
+
 QA = ROOT / 'qa/integration'
-FILTER_RECEIPTS = QA / 'filter/alpha14-receipts.json'
+FILTER_RECEIPTS = QA / f'filter/{LABEL}-receipts.json'
 D = ROOT / 'companions/discovery'
 V = ROOT / 'verification'
 PY = [sys.executable, '-B']
@@ -346,7 +349,7 @@ def packages(staging, candidate):
     require(summary['format'] == 'encabulator-profile-package-reconciliation-v1' and
             summary['status'] == 'technical-preview' and summary['commit'] == candidate and
             summary['hosts'] == sorted(HOSTS), 'invalid staging summary')
-    spec = read(V / 'release-packages-alpha14.json')
+    spec = read(ROOT / MANIFEST)
     names = {p['name'] for p in spec['packages']}
     entries = {p['name']: p for p in summary['archives']}
     require(len(entries) == len(summary['archives']) == 12 and names == entries.keys(), 'archive coverage')

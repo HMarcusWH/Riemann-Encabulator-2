@@ -22,11 +22,11 @@ The full profile exposes 157 MCP tools. The three composition-only tools bring t
 
 <a id="alpha13-release-build"></a>
 
-## Alpha.14 release build
+## Alpha.15 release build
 
-Start with the [alpha.14 candidate packages](docs/GETTING_STARTED.md#install-from-a-local-checkout) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
+Start with the [alpha.15 candidate packages](docs/GETTING_STARTED.md#install-from-a-local-checkout) to use the libraries or either CLI. To reproduce those packages from source, follow the [release checkout](docs/END_TO_END.md#select-the-twelve-package-revision) and record the commit and tree. The core, six profiles and five companions have separate manifests. Running `cargo test` at the root exercises only the core.
 
-[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/ALPHA14_RELEASE_CHECKLIST.md)
+[Documentation](docs/README.md) · [Runtime map](docs/ARCHITECTURE.md#choose-an-execution-path) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks) · [Repository benchmarks](docs/PERFORMANCE.md#research-benchmarks) · [Release checks](docs/ALPHA15_RELEASE_CHECKLIST.md)
 
 | Goal | Start here |
 | --- | --- |
@@ -62,7 +62,7 @@ The example checks the law `[6, -5, 1]` and rejects a truncated snapshot. A sepa
 
 ## Test all twelve Rust packages
 
-Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha14.json) and runs each package's tests, including documentation tests, with its own lockfile.
+Install Rust 1.100.1 with rustup. The two fetch steps need network access on a fresh machine. The loop then reads the [release manifest](verification/release-packages-alpha15.json) and runs each package's tests, including documentation tests, with its own lockfile.
 
 ~~~sh
 set -eu
@@ -75,7 +75,7 @@ import json
 from pathlib import Path
 import subprocess
 
-packages = json.loads(Path("verification/release-packages-alpha14.json").read_bytes())["packages"]
+packages = json.loads(Path("verification/release-packages-alpha15.json").read_bytes())["packages"]
 for flags in ([], ["--release"]):
     for package in packages:
         subprocess.run(["cargo", "+1.100.1", "test", "--offline", "--locked",
@@ -218,9 +218,9 @@ Match samples by `input_sha256` in `samples.csv` because numbering changes. The 
 
 <a id="what-is-new-in-this-candidate"></a>
 
-## What changes in alpha.14
+## What changes in alpha.15
 
-Build the [twelve packages](verification/release-packages-alpha14.json) and [MCP 0.12.0](docs/ALPHA14.md) from the same revision. Reproduce the [projective filling bounds](docs/ISSUE-84.md) and review the limits for [filtered lifts](docs/COMPOSITION-PILOTS.md#contracts-and-boundaries) and [integral compression](docs/INTEGRAL-COMPRESSION.md#larger-finite-blocks-and-replay-work). Follow the [release checklist](docs/ALPHA14_RELEASE_CHECKLIST.md) for staging and installed client tests.
+Build the [twelve packages](verification/release-packages-alpha15.json) and [MCP 0.13.0](docs/ALPHA15.md) from the same revision. Reproduce the [projective filling bounds](docs/ISSUE-84.md) and review the limits for [filtered lifts](docs/COMPOSITION-PILOTS.md#contracts-and-boundaries) and [integral compression](docs/INTEGRAL-COMPRESSION.md#larger-finite-blocks-and-replay-work). Follow the [release checklist](docs/ALPHA15_RELEASE_CHECKLIST.md) for staging and installed client tests.
 
 ## What changes in alpha.13
 

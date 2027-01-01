@@ -5,8 +5,11 @@ import json
 from pathlib import Path
 import subprocess
 import tomllib
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "verification"))
+from release_identity import MANIFEST
 
 
 def require(condition, reason):
@@ -31,7 +34,7 @@ def compatibility(root=ROOT, solver=None):
     require(contract["format"]=="encabulator/component-compatibility-v1","compatibility schema")
     current = contract["current"]
     packages = contract["packages"]
-    manifest = root/"verification/release-packages-alpha14.json"
+    manifest = root / MANIFEST
     require(packages["manifest"]==manifest.relative_to(root).as_posix()
             and packages["sha256"]==sha256(manifest.read_bytes()).hexdigest(),"package inventory pin")
     cargo = read(manifest)

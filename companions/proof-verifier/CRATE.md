@@ -1,6 +1,6 @@
 # Portable proof verifier
 
-[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.14/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-proof-verifier/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2-proof-verifier/2.0.0-alpha.15/encabulator_proof_verifier/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/companions/proof-verifier/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/PERFORMANCE.md#rust-benchmarks)
 
 Replay a portable mathematical certificate in Rust. Supply a goal and rule policy independently of the proof. The verifier checks each step with exact arithmetic.
 
@@ -9,7 +9,7 @@ Replay a portable mathematical certificate in Rust. Supply a goal and rule polic
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.14"
+riemann-encabulator-2-proof-verifier = "=2.0.0-alpha.15"
 ```
 
 ## Select the exact filter policy
@@ -37,10 +37,10 @@ Selecting a policy alone establishes no result. Call `verify` with the proof, ex
 Use the locked dependencies from the crates.io release.
 
 ```sh
-cargo install --locked --version "=2.0.0-alpha.14" riemann-encabulator-2-proof-verifier
+cargo install --locked --version "=2.0.0-alpha.15" riemann-encabulator-2-proof-verifier
 encabulator-proof-verifier optimum-policy
 ```
 
 The command prints the two allowed rules and the resource limits as JSON. `encabulator-proof-verifier linear-policy` prints policy version 2.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/API.md#rust-packages-and-entry-points)

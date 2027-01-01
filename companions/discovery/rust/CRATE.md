@@ -1,6 +1,6 @@
 # Discover observable recurrences
 
-[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.14/riemann_encabulator_discovery/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/companions/discovery/rust/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-discovery/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2-discovery/2.0.0-alpha.15/riemann_encabulator_discovery/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/companions/discovery/rust/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/PERFORMANCE.md#rust-benchmarks)
 
 Find a smaller linear state that preserves one output of an integer matrix for every initial state. Replay the result against the original transition matrix and output row.
 
@@ -9,7 +9,7 @@ Find a smaller linear state that preserves one output of an integer matrix for e
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-discovery = "=2.0.0-alpha.14"
+riemann-encabulator-2-discovery = "=2.0.0-alpha.15"
 ```
 
 ## Recover the Fibonacci law
@@ -43,4 +43,4 @@ The reduction has rank two and reproduces `0, 1, 1, 2, 3, 5, 8`.
 
 A single trace can hide modes of the original model. Use the full transition matrix when the law must hold for every starting state.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/993d324b3b6b04233c67c389d9a39c536d85af46/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/aa10014ac32fabbee0de3527a5c4b5631f2adda5/docs/API.md#rust-packages-and-entry-points)

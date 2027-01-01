@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Protected main SHA with final documentation for 2.0.0-alpha.14
+        description: Protected main SHA with final documentation for the selected release
         required: true
         type: string
       staging_run:

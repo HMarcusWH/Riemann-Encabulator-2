@@ -11,6 +11,7 @@ import tempfile
 from urllib.request import urlopen
 
 RUST = "1.100.1"
+RELEASE_TARGET = "x86_64-unknown-linux-musl"
 PROGRAMS = {"NATIVE": "encabulator-mcp-native", "VERIFIER": "encabulator-proof-verifier",
             "ACCUMULATE": "accumulate", "SPARSE": "sparse", "REFERENCE": "reference"}
 # Installed for people and scripts; the server itself never runs these.
@@ -70,6 +71,54 @@ def build_jobs():
     return jobs
 
 
+def build_flags(env, root, work):
+    """Use stable source names in diagnostics, panic locations and test harnesses."""
+    cargo = Path(env.get("CARGO_HOME", Path.home() / ".cargo")).resolve()
+    paths = [(root.resolve(), "/re2"), (work.resolve(), "/build"), (cargo, "/cargo")]
+    flags = [f"--remap-path-prefix={src}={dest}" for src, dest in paths]
+    mode = env.get("ENCABULATOR_REPRODUCIBLE", "0")
+    if mode not in ("0", "1"):
+        raise SystemExit("ENCABULATOR_REPRODUCIBLE must be 0 or 1")
+    if mode == "1":
+        if platform.machine() != "x86_64":
+            raise SystemExit("The reproducible bundle target requires x86_64 Linux")
+        # Use the pinned toolchain's libc, link objects and linker, independently
+        # of the distribution's GCC and glibc. Host build scripts still run natively.
+        target = RELEASE_TARGET
+        flags += ["-Clinker=rust-lld", "-Clink-self-contained=yes"]
+        env["CARGO_INCREMENTAL"] = "0"
+        env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
+        return ["--target", target], flags
+    # Regular installations keep the host target and the user's flags.
+    return [], []
+
+
+def build_manifest(root, work, module):
+    """Keep local dependency IDs relative to a private, locked workspace."""
+    import tomllib
+    manifest = root / module / "Cargo.toml"
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    # Cargo hashes absolute paths for dependencies outside its workspace.
+    # Preserve the entry crate's profile and lock, and never edit the checkout.
+    folder = work / Path(module).name
+    folder.mkdir()
+    (folder / "source").symlink_to(root.resolve(), target_is_directory=True)
+    shutil.copyfile(manifest.with_name("Cargo.lock"), folder / "Cargo.lock")
+    lines = ["[workspace]", 'resolver = "2"', f'members = ["source/{module}"]',
+             f'default-members = ["source/{module}"]']
+    if "profile" in data:
+        if set(data["profile"]) != {"release"}:
+            raise SystemExit("Unexpected private build profile")
+        lines.append("[profile.release]")
+        for key, value in data["profile"]["release"].items():
+            if type(value) not in (str, bool, int):
+                raise SystemExit("Unsupported private build profile setting")
+            lines.append(f"{key} = {json.dumps(value)}")
+    output = folder / "Cargo.toml"
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return output
+
+
 def build(root, dest):
     jobs = build_jobs()
     if not shutil.which("cc"):
@@ -77,6 +126,10 @@ def build(root, dest):
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         work = Path(tmp)
         env = rust_tools(work)
+        target, flags = build_flags(env, root, work)
+        binaries = work / "target"
+        if target:
+            binaries /= target[1]
 
         def run(*cmd):
             try:
@@ -88,17 +141,17 @@ def build(root, dest):
 
         for module in ("companions/mcp/native", "companions/proof-verifier",
                        "research/accumulation/engine"):
-            run("cargo", "build", "--release", "--jobs", jobs, "--locked",
-                "--manifest-path", module + "/Cargo.toml")
+            run("cargo", "build", "--release", *target, "--jobs", jobs, "--locked",
+                "--manifest-path", build_manifest(root, work, module) if target else module + "/Cargo.toml")
         for exe in ("encabulator-mcp-native", "encabulator-proof-verifier", "accumulate", *COMMANDS):
-            shutil.copy2(work / "target/release" / exe, dest / exe)
+            shutil.copy2(binaries / "release" / exe, dest / exe)
 
-        def compile_pair(module, lib, entry, binary, *flags):
+        def compile_pair(module, lib, entry, binary, *extra):
             output = work / ("lib" + module + ".rlib")
-            run("rustc", "--edition=2021", "--crate-name", module, "--crate-type=lib",
+            run("rustc", "--edition=2021", *target, *flags, "--crate-name", module, "--crate-type=lib",
                 lib, "-o", output)
-            run("rustc", "--edition=2021", entry, "--extern", f"{module}={output}",
-                "-Cstrip=symbols", *flags, "-o", dest / binary)
+            run("rustc", "--edition=2021", *target, *flags, entry, "--extern", f"{module}={output}",
+                "-Cstrip=symbols", *extra, "-o", dest / binary)
 
         compile_pair("theorems", "companions/theorems/src/lib.rs",
                      "research/recurrence-benchmarks/controls/sparse.rs", "sparse")

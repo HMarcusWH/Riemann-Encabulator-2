@@ -1,4 +1,4 @@
-"""Publish the twelve reconciled alpha.14 archives from a protected, qualified main revision."""
+"""Publish the twelve reconciled Rust archives from a protected, qualified main revision."""
 
 import argparse
 from datetime import datetime, timezone
@@ -21,6 +21,7 @@ import qualification_support as actions
 import review_bundle
 from alpha13_compatibility import compatibility
 from reconcile_profile_packages import HOSTS, unique_fields
+from release_identity import LABEL, DRY_RUN
 from rehearse_alpha2 import REGISTRY, VERSION, rehearse
 from replay_mathematical_companions import consumer_source
 from replay_profile_packages import FAMILY as CORE, PINNED, RELEASE, ROOT, digest as sha256, release_members, require, toml
@@ -29,7 +30,7 @@ from replay_profile_packages import FAMILY as CORE, PINNED, RELEASE, ROOT, diges
 TOOLCHAIN = "+" + PINNED
 REPOSITORY = "HMarcusWH/Riemann-Encabulator-2"
 version, members = release_members()
-require(version == VERSION and len(members) == 12, "expected the twelve alpha.14 packages")
+require(version == VERSION and len(members) == 12, "expected the twelve current packages")
 PACKAGES = {name: manifest.parent for manifest, name, _ in members}
 USER_AGENT = f"Encabulator-release (https://github.com/{REPOSITORY})"
 
@@ -149,7 +150,7 @@ def gate(args, *, tagging=False):
             "untrusted release evidence trigger")
     bundle = args.evidence / "packages"
     download_evidence(staging, f"optional-profile-summary-{commit}-{args.staging}-{args.staging_attempt}",
-                      bundle, {"alpha14-dry-run.json", "profile-package-summary.json",
+                      bundle, {DRY_RUN, "profile-package-summary.json",
                                "profile-package-footprints.json", *(f"{name}-{VERSION}.crate" for name in PACKAGES)},
                       {"Validate candidate release manifest", "Compare staged archives across hosts",
                        *(f"Staged profiles ({host})" for host in HOSTS)})
@@ -159,8 +160,8 @@ def gate(args, *, tagging=False):
     download_evidence(integration, f"research-integration-{commit}-{args.integration}-{args.integration_attempt}",
                       args.evidence / "integration", {"integration.json"}, {"Verify staged research candidate"})
     report = rehearse(bundle, commit, args.staging, str(staging["run_attempt"]))
-    require((bundle / "alpha14-dry-run.json").read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
-            "hosted alpha.14 dry run differs from this checkout and staging attempt")
+    require((bundle / DRY_RUN).read_bytes() == (json.dumps(report, indent=2) + "\n").encode(),
+            "hosted dry run differs from this checkout and staging attempt")
     review = json.loads((args.evidence / "qualification/production-final.json").read_bytes(),
                         object_pairs_hook=unique_fields)
     expected = production_hosted.run_context(qualification["id"], qualification["run_attempt"],
@@ -409,6 +410,10 @@ def release(args):
     require(verify_tag(commit), "could not confirm release tag")
     source = f"https://github.com/{REPOSITORY}/blob/{commit}"
     lines = [f"## {title}", "",
+             f"[Changes and replay instructions]({source}/docs/{LABEL.upper()}.md)", "",
+             "- Enforce the same coefficient budgets and sparse entry grammar during independent replay.",
+             "- Preserve exact results for extreme chain shifts, canceling atoms and reversed Pick samples.",
+             "- Compare all seven Linux programs against a clean rebuild in a different directory.", "",
              f"**$B_8(81)=5$.** Both [issue 84](https://github.com/{REPOSITORY}/issues/84) witnesses "
              "have five-term integral fillings over the base field. Neither admits a shorter filling "
              "over the algebraic closure. "

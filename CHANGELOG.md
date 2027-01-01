@@ -1,14 +1,19 @@
 # Changelog
 
-[Alpha 14 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#compatible-components) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha14-release-evidence)
+[Alpha 15 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA15.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA15.md#compatible-components) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha15-release-evidence)
 
-## Unreleased
+## Unreleased · Rust 2.0.0-alpha.15 and MCP 0.13.0
+
+- Matched the twelve Rust packages with worker 0.6.1, solver 0.3.1 and Python proof SDK 2.0.0a5. Regenerated nine filter receipts with three independent clients.
+- Added a reproducible Linux binary build and a second compilation in a different directory.
+- Retained PR evidence before merge and added checks for historical GitHub records with missing associations.
+- Updated the production procedure references and host reconciliation checks. Independent E6 review remains pending.
 
 - Aligned independent replay with the native coefficient budget and sparse matrix grammar. A zero matrix needs an empty entries array.
 - Preserved exact results across shifted chain degrees, canceling atom orders and reversed Pick samples when the earlier intermediate overflowed.
 - Clarified the pole-free region for local Laurent coefficients, supplied-spectrum coverage and the sufficient horizon test for observation kernels. Corrected the homological example count and the bounded operad limits.
 
-See the [review and regression commands](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#post-release-corrections).
+See the [review and regression commands](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA15.md#post-release-corrections).
 
 ## 2.0.0-alpha.14 and MCP 0.12.0
 
