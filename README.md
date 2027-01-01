@@ -4,9 +4,9 @@
 
 [Try a result](#try-a-result-in-one-command) · [Connect an AI agent](#run-as-an-mcp-server) · [Use Rust](#quick-start) · [Benchmarks](#which-benchmark-answers-your-question) · [Guides by task](docs/README.md) · **[All documents](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/DOCUMENT_INDEX.md)**
 
-**[Rust 2.0.0-alpha.13 and MCP 0.11.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13)** · [What changed](#new-in-this-checkout) · [Release status and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
+**[Rust 2.0.0-alpha.14 and MCP 0.12.0](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14)** · [What changed](#new-in-this-checkout) · [Release status and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha14-release-evidence)
 
-Use the [Alpha 13 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#select-the-source) to try the examples. Registry commands and versioned downloads require publication. Keep the server, worker and solver on [matching versions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#compatible-components).
+Use the [Alpha 14 source](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#select-the-source) to try the examples. Registry commands and versioned downloads require publication. Keep the server, worker and solver on [matching versions](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#compatible-components).
 
 ## Try a result in one command
 
@@ -28,14 +28,14 @@ Look for `original_billion 999900`, `leak_billion 980001` and `Mutations rejecte
 | --- | --- | --- |
 | Connect a Model Context Protocol client | [Install MCP](#run-as-an-mcp-server) | [Try a complete prompt](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/AGENT_EXAMPLES.md#give-an-agent-a-research-problem) |
 | Write a Rust program | [Build locally](docs/GETTING_STARTED.md#install-from-a-local-checkout) or [use crates.io](#quick-start) | [Add two fractions](#your-first-exact-calculation) |
-| Solve a problem at the command line | [Build the solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#select-the-source) | [Recover a sharp interval](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#recover-the-sharp-sum) |
+| Solve a problem at the command line | [Build the solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#select-the-source) | [Recover a sharp interval](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#recover-the-sharp-sum) |
 | Verify someone else’s work | [Replay a proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md) | [Interpret the verdict](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/READING-RESULTS.md) |
 
 ## New in this checkout
 
-Can six moments of a measure on [0, 5] determine a weighted infinite sum? RE2 certifies both endpoints, **122/21** and **215/37**, and constructs a measure attaining each one. The measurements leave an interval of width **1/777**. [Reproduce the calculation](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#recover-the-sharp-sum).
+How many terms are needed to fill a cycle over a larger field? The two examples in issue 84 each admit five terms over the original field. An exhaustive check of 16,646 nonzero cycles up to sign and a separate lower bound establish **B₈(81) = 5**. [Replay the proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ISSUE-84.md) or [try one of six examples in MCP](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/mcp/LINEAR.md#projective-support-examples).
 
-Alpha 13 adds [62 operations across 16 families](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_CALCULUS.md) and [18 new ways to combine proofs](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_COMPOSITION.md). MCP 0.11.0 adds workflows W71–W88 and linked sequences J09–J11. See the [walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md) and [changelog](CHANGELOG.md).
+[Alpha 14](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md) also supports filtered lifts over prime fields through 65,521 on up to 36 generators. It raises limits for integral presentations and Schur compression and speeds up sparse Smith replay. See the [input limits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA14.md#check-the-input-limits) and [changelog](CHANGELOG.md).
 
 <a id="try-the-engine"></a>
 
@@ -55,7 +55,7 @@ Call `engine_status` with `{"guide":"start"}` to see available workflows. Save t
 
 ## Quick start
 
-For a path dependency, follow the [local build](docs/GETTING_STARTED.md#install-from-a-local-checkout). To use the [Rust core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.13) from crates.io after publication, install rustup and a host linker, then create an application.
+For a path dependency, follow the [local build](docs/GETTING_STARTED.md#install-from-a-local-checkout). To use the [Rust core](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) from crates.io after publication, install rustup and a host linker, then create an application.
 
 ```sh
 rustup toolchain install 1.100.1 --profile minimal
@@ -66,7 +66,7 @@ cd encabulator-demo
 Add this line to the existing `[dependencies]` table in `Cargo.toml`. For a local checkout, follow the [path dependency example](docs/GETTING_STARTED.md#install-from-a-local-checkout). In Rust, import the library as `riemann_encabulator`.
 
 ```toml
-riemann-encabulator-2 = "=2.0.0-alpha.13"
+riemann-encabulator-2 = "=2.0.0-alpha.14"
 ```
 
 ### Your first exact calculation
@@ -110,7 +110,7 @@ Initial setup requires network access. Next, try a [matrix certificate](docs/COO
 
 <a id="what-the-rust-crates-do"></a>
 
-The [core library](CRATE.md) supports `no_std` and uses caller-owned buffers. [Choose among all twelve crates](docs/API.md#rust-packages-and-entry-points) for [arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/OPTIONAL_PROFILE_PACKAGES.md), analytical checks, verification or recurrence discovery. The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) and MCP worker build separately.
+The [core library](CRATE.md) supports `no_std` and uses caller-owned buffers. [Choose among all twelve crates](docs/API.md#rust-packages-and-entry-points) for [arithmetic profiles](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/OPTIONAL_PROFILE_PACKAGES.md), analytical checks, verification or recurrence discovery. The [solver](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/solver/README.md) and MCP worker build separately.
 
 <a id="scientific-evaluation"></a>
 <a id="which-recurrence-solver-should-i-use"></a>
@@ -129,18 +129,18 @@ Across [17 matched questions](https://github.com/HMarcusWH/Riemann-Encabulator-2
 A root Cargo build compiles the core alone. The [full repository](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/INTEGRATED-BUILD.md) includes [seven research kits](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/research/kits/README.md), a solver, a planner and separate checkers. You can [run four studies](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/END_TO_END.md#replay-the-research-kits) with the Python standard library.
 
 <details>
-<summary>Check a filter optimum in the alpha.13 checkout</summary>
+<summary>Check a filter optimum in the alpha.14 checkout</summary>
 
 In a source checkout, run the last two commands. To start from a published tag, run all four.
 
 ```sh
-git clone --branch v2.0.0-alpha.13 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
+git clone --branch v2.0.0-alpha.14 https://github.com/HMarcusWH/Riemann-Encabulator-2.git
 cd Riemann-Encabulator-2
 python3 -B companions/discovery/strategy_cli.py qa/integration/filter/tie.json --policy research --write-evidence tie.proof.json
 python3 -B companions/discovery/strategy_check.py qa/integration/filter/tie.json tie.proof.json
 ```
 
-Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it.
+Look for `verified` and then `accepted` with value **1**. Keep the proof and [change the input](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#check-the-wrong-problem) to see the checker reject it.
 
 </details>
 

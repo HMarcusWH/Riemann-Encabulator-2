@@ -24,7 +24,7 @@ To compare proof construction with a specialized calculation, start with the [17
 
 ### Earlier solver studies
 
-In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
+In the [63-case arithmetic panel](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RESEARCH_METHODS.md#replay-intervals-independently), the checker established 39 optimum proofs, one interval with equal endpoints and 23 strict intervals. [Refinement](PERFORMANCE.md#proof-construction-and-filter-bounds) narrowed all 23, reducing the largest relative gap from 9.97 × 10⁻⁸ to 1.09 × 10⁻¹⁵.
 
 The [alpha.10 development benchmarks](../verification/measurements/workflows/README.md) keep the original 48 questions separate from 21 budget and scope challenges. The opt-in completion-first planner decided **16 of 21** compared with 11 under the original policy. Two searches stayed open, two lacked required evidence and one input was invalid.
 

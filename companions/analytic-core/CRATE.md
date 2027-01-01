@@ -1,6 +1,6 @@
 # Finite analytical decisions
 
-[crates.io · 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.13) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.13/analytic_core/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/companions/analytic-core/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.14) · [API](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.14/analytic_core/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/analytic-core/README.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks)
 
 Check Fourier constraints and rank bounds without constructing the full matrix. Use the Rust library or install the `analytic-core` command.
 
@@ -9,7 +9,7 @@ Check Fourier constraints and rank bounds without constructing the full matrix. 
 For the crates.io release, add this line under `[dependencies]` in `Cargo.toml`. This library uses the standard library and requires Rust 1.85 or later.
 
 ```toml
-riemann-encabulator-2-analytic-core = "=2.0.0-alpha.13"
+riemann-encabulator-2-analytic-core = "=2.0.0-alpha.14"
 ```
 
 ## Find the boundary of a Fourier constraint
@@ -35,10 +35,10 @@ The library distinguishes infeasibility from errors. Conditional inequalities re
 Use the locked dependencies from the crates.io release.
 
 ```sh
-cargo install --locked --version "=2.0.0-alpha.13" riemann-encabulator-2-analytic-core
+cargo install --locked --version "=2.0.0-alpha.14" riemann-encabulator-2-analytic-core
 analytic-core hidden-rank 1000000000 100 100 100 1/100
 ```
 
 The command prints `999900`, the minimum rank under these constraints.
 
-[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.13) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points)
+[Core crate](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.14) · [All twelve packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points)

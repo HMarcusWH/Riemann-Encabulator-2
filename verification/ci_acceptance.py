@@ -1,4 +1,4 @@
-"""Reconcile a complete Alpha 13 PR or main push against the reviewed job and artifact inventory.
+"""Reconcile a PR, main push or MCP dispatch against the reviewed job and artifact inventory.
 
 Read-only. Requires gh with access to Actions. A pull request has two identities.
 The provider indexes the head commit and jobs test the synthetic merge commit.

@@ -1,14 +1,14 @@
 # Riemann Encabulator 2.0 · Recurrence conjectures and proofs
 
-**Rust 2.0.0-alpha.13** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.13) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.14** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.14) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/MATHEMATICAL_COMPANIONS.md)
+[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/PERFORMANCE.md#rust-benchmarks) · [Recurrence demo](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md)
 
-After publication, use the [crates.io package for 2.0.0-alpha.13](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.13) and its [API reference](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.13/riemann_encabulator_theorems/).
+After publication, use the [crates.io package for 2.0.0-alpha.14](https://crates.io/crates/riemann-encabulator-2-theorems/2.0.0-alpha.14) and its [API reference](https://docs.rs/riemann-encabulator-2-theorems/2.0.0-alpha.14/riemann_encabulator_theorems/).
 
 Fit an integer recurrence to a finite sequence, then check whether the law holds at **every future step** of a supplied linear model. You can also verify a law obtained elsewhere without running the search. The library uses Rust 1.85 or later, the standard library and checked `i128` arithmetic. It has no external dependencies.
 
-**Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/companions/discovery/rust/README.md). This crate fits constant coefficients. For an index-dependent ratio, see the [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/profiles/arbitrary-precision).
+**Choose the scope.** Use this crate for one starting state. For a law that must hold for every starting state, use [observable discovery](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/companions/discovery/rust/README.md). This crate fits constant coefficients. For an index-dependent ratio, see the [arbitrary-precision profile](https://github.com/HMarcusWH/Riemann-Encabulator-2/tree/9f10857a158088fe0bf6ec92f1fdf58dbdb9749c/profiles/arbitrary-precision).
 
 <a id="screen-stored-laws-in-alpha4"></a>
 
@@ -16,7 +16,9 @@ Fit an integer recurrence to a finite sequence, then check whether the law holds
 
 <a id="screen-stored-laws-in-alpha11"></a>
 
-## Screen stored laws in alpha.13
+<a id="screen-stored-laws-in-alpha13"></a>
+
+## Screen stored laws in alpha.14
 
 Call `screened_conjecture(&samples, saved, bounded_order, max_order)` with an iterator of coefficient slices. An accumulation memory supplies `memory.iter().map(|(_, taps)| taps)`. The filter checks monicity, sample count, every window and the rank of the leading Hankel block. A matching multiple of a shorter law cannot win on fit alone.
 
@@ -27,10 +29,10 @@ The first qualified match returns `Route::Stored(i)` with the zero-based iterato
 For a sibling application, put `riemann-encabulator-2-theorems = { path = "../Riemann-Encabulator-2/companions/theorems" }` under `[dependencies]` in `Cargo.toml`. For a registry build, use the crates.io dependency below. Import the library as `riemann_encabulator_theorems`.
 
 ```toml
-riemann-encabulator-2-theorems = "=2.0.0-alpha.13"
+riemann-encabulator-2-theorems = "=2.0.0-alpha.14"
 ```
 
-The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
+The [three-library guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md#build-your-own-rust-application) shows the paths for a sibling application.
 
 ## Prove the shortest law for a given orbit
 
@@ -63,7 +65,7 @@ The program prints `[-1, -1, 1]`. Read the coefficients from oldest observation 
 | `verify_minimal` | The law holds and no nonzero lower-degree polynomial over the rationals gives a law for this orbit. |
 | `classify` | Validity and minimality as two separate verdicts, each `Holds`, `Fails`, `Open` or `NotRun`. An overflow in the minimality check leaves a proved validity standing. New in alpha.8. |
 
-For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/c365160c54b386d087f5acb4d24cabfd735ed352/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
+For example, passing powers `[0, 2]` to `conjecture_on_support` with samples `[1, 0, 3, 0, 9]` gives `[-3, 0, 1]`. The powers must be strictly increasing. Only the last coefficient is fixed at 1. The [three-library example](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/MATHEMATICAL_COMPANIONS.md) shows how to derive the powers from an earlier verified law.
 
 ## Degree and sparsity answer different questions
 

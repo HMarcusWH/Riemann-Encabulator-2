@@ -298,7 +298,7 @@ class DocsControls(unittest.TestCase):
 @unittest.skipUnless(SUCCESSOR, "2.x consumer documentation")
 class SuccessorDocs(unittest.TestCase):
     # Registry instructions, historical Git examples and checkout builds have separate pins.
-    target = "2.0.0-alpha.13"
+    target = "2.0.0-alpha.14"
     release_tag = "v" + target
     historical = "2.0.0-alpha.1"
     historical_commit = "488b503371d1d573824d6c4b9493afd468dec7fa"
@@ -338,7 +338,7 @@ class SuccessorDocs(unittest.TestCase):
             self.assertIn(self.core["repository"] + "/releases/tag/v" + self.target, doc)
             self.assertIn(self.version, doc)
         expected = [(d.code(name), d.code(toml(path)["lib"]["name"])) for path, name, _ in self.members]
-        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha13.json"))
+        released = json.loads(d.read(d.ROOT, "verification/release-packages-alpha14.json"))
         self.assertEqual(released["version"], self.target)
         names = [d.code(row["name"]) for row in released["packages"]]
         self.assertEqual(len(names), 12)

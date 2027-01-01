@@ -125,6 +125,9 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          # Keep the Alpha 13 driver, inputs, wheel and worker together.
+          # The Alpha 12 install has its own pinned worktree below.
+          ref: d24974c1dbf8c2d926fb1fb29f3c1a84b1feef5b
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1

@@ -31,7 +31,7 @@ def compatibility(root=ROOT, solver=None):
     require(contract["format"]=="encabulator/component-compatibility-v1","compatibility schema")
     current = contract["current"]
     packages = contract["packages"]
-    manifest = root/"verification/release-packages-alpha13.json"
+    manifest = root/"verification/release-packages-alpha14.json"
     require(packages["manifest"]==manifest.relative_to(root).as_posix()
             and packages["sha256"]==sha256(manifest.read_bytes()).hexdigest(),"package inventory pin")
     cargo = read(manifest)

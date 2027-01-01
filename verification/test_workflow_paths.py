@@ -94,7 +94,7 @@ class WorkflowCoverage(unittest.TestCase):
 
     def test_rename_and_beyond_host_window(self):
         for changes in (["old/name", "companions/solver/new-checker.rs"],
-                        [f"docs/{i}.md" for i in range(330)] + ["verification/release-packages-alpha13.json"]):
+                        [f"docs/{i}.md" for i in range(330)] + ["verification/release-packages-alpha14.json"]):
             self.assertEqual(selected("pull_request", "main", "synchronize", changes),
                              {name + ".yml" for name in VALIDATION})
 
@@ -130,7 +130,7 @@ class WorkflowCoverage(unittest.TestCase):
         self.assert_filters("profile-packages.yml", {
             "verification/publish_crates.py", "verification/test_publish_crates.py",
             ".github/workflows/publish-crates.yml", "verification/production_hosted.py",
-            "verification/rehearse_alpha2.py", "verification/release-packages-alpha13.json",
+            "verification/rehearse_alpha2.py", "verification/release-packages-alpha14.json",
             "verification/review_bundle.py", "verification/qualification_support.py",
             "verification/native_analytic_reference/Cargo.lock", "companions/discovery/native/Cargo.lock",
             "companions/solver/Cargo.lock", "companions/mcp/native/Cargo.lock",

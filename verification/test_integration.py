@@ -31,14 +31,19 @@ class Integration(unittest.TestCase):
 
     def test_archive_survives_candidate_replay(self):
         old = r.read(r.QA / 'filter/receipts.json')
+        previous = r.read(r.QA / 'filter/alpha13-receipts.json')
         current = r.read(r.FILTER_RECEIPTS)
         self.assertNotEqual(old['verifierSourceSha256'], current['verifierSourceSha256'])
-        for record in (old, current):
+        self.assertNotEqual(previous['verifierSourceSha256'], current['verifierSourceSha256'])
+        for before, after in zip(previous['records'], current['records'], strict=True):
+            self.assertNotEqual(before['receiptSha256'], after['receiptSha256'])
+        for record in (old, previous, current):
             for key in ('verifierSourceSha256', 'receiptSha256'):
                 record.pop(key)
             for row in record['records']:
                 row.pop('receiptSha256')
         self.assertEqual(old, current)
+        self.assertEqual(previous, current)
 
     def test_host_or_required_row_absent(self):
         for rows in (self.rows[:-1], self.rows + self.rows[:1], self.rows[:-1] + self.rows[:1]):

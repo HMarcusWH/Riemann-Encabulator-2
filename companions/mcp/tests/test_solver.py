@@ -66,14 +66,21 @@ class Solver(unittest.TestCase):
         request = args(load("02"),"solve")
         exe = os.environ["ENCABULATOR_NATIVE"]
         expected = backends.native_identity()
+        versions = json.loads((Path(__file__).resolve().parents[3] / "qa/calculus/versions.json").read_bytes())
+        self.assertEqual(expected["native"], versions["current"]["native"])
+        self.assertEqual(expected["solver"], versions["solver_capabilities"])
         self.assertEqual((expected["solver"]["routes"],expected["solver"]["goals"]),(70,57))
         for module in ("solver","composition"):
             raw = json.dumps([module,"solve",request]).encode()
             self.assertEqual(json.loads(subprocess.check_output([exe],input=raw,timeout=10)),
                              {"error":"Unknown native module"})
-        for key in ("catalogue_sha256","calculus_sha256","roles_sha256","composition_sha256"):
+        # Alpha 13 and 14 share registry digests. Both worker versions must
+        # still match, independently of whether those digests changed.
+        versions_to_reject = {key: versions["previous"][key] for key in ("native", "solver")}
+        for key in (*versions_to_reject, "catalogue_sha256","calculus_sha256","roles_sha256","composition_sha256"):
             stale = deepcopy(expected)
-            stale["solver"][key] = "0"*64
+            component = stale if key == "native" else stale["solver"]
+            component[key] = versions_to_reject.get(key, "0"*64)
             bridge._negotiate.cache_clear()
             with self.subTest(key=key), patch.object(bridge,"native",return_value=stale) as probe, \
                     patch.object(bridge.subprocess,"run",side_effect=AssertionError("producer was started")):

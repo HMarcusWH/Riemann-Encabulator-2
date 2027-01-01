@@ -55,7 +55,7 @@ class ReleaseGate(unittest.TestCase):
         self.inspection = {"version": publisher.VERSION, "publicationAuthorized": False, "commit": self.commit,
                            "tree": self.tree, "summarySha256": digest(self.summary_path),
                            "releaseManifestSha256": digest(RELEASE), "order": rows}
-        self.dry_run = {"format": "encabulator-alpha13-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
+        self.dry_run = {"format": "encabulator-alpha14-dry-run-v1", "run": "123", "attempt": "2", **self.inspection}
         core = next(row for row in rows if row["name"] == publisher.CORE)
         self.review = {"kind": "production-hosted-technical-reconciliation",
                        "provider_run": run_context(456, 3, 789, self.verifier),
@@ -70,7 +70,7 @@ class ReleaseGate(unittest.TestCase):
         self.validate_candidate = Mock()
 
     def gate(self, command=publisher.gate, tip=None):
-        (self.bundle / "alpha13-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
+        (self.bundle / "alpha14-dry-run.json").write_bytes((json.dumps(self.dry_run, indent=2) + "\n").encode())
         (self.args.evidence / "qualification/production-final.json").write_text(json.dumps(self.review))
         (self.args.evidence / "integration/integration.json").write_text(json.dumps(self.receipt))
         env = {"GITHUB_SHA": self.commit, "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": publisher.REPOSITORY,
@@ -254,6 +254,33 @@ class ReleaseGate(unittest.TestCase):
         with patch.object(publisher, "capture", return_value=self.tree + "\trefs/tags/v" + publisher.VERSION), \
                 self.assertRaisesRegex(ValueError, "release tag"):
             publisher.verify_tag(self.commit)
+
+    def test_prerelease_notes_link_candidate_proof_installation_and_archives(self):
+        def gh(command, **kwargs):
+            if command[:3] == ["gh", "release", "view"]:
+                return SimpleNamespace(returncode=1)
+            self.assertEqual(command[:4], ["gh", "release", "create", "v" + publisher.VERSION])
+            self.assertIn("--prerelease", command)
+            self.assertEqual(command[command.index("--title") + 1],
+                             f"Riemann Encabulator {publisher.VERSION} and MCP 0.12.0")
+            notes = Path(command[command.index("--notes-file") + 1]).read_text(encoding="utf-8")
+            self.assertIn("$B_8(81)=5$", notes)
+            self.assertIn("native worker 0.6.0 and solver 0.3.0", notes)
+            self.assertIn("Python proof SDK 2.0.0a4", notes)
+            for path in ["docs/ISSUE-84.md", "companions/mcp/README.md", "companions/python-sdk/README.md",
+                         "verification/" + RELEASE.name]:
+                self.assertIn(f"/blob/{self.commit}/{path}", notes)
+            for row in self.summary["archives"]:
+                self.assertIn(f"https://crates.io/crates/{row['name']}/{publisher.VERSION})", notes)
+                self.assertIn(row["sha256"], notes)
+
+        with patch.object(publisher, "gate") as gate, patch.object(publisher, "verify_tag", return_value=True), \
+                patch.object(publisher, "capture", return_value=self.commit), \
+                patch.dict(publisher.os.environ, GITHUB_SHA=self.commit), \
+                patch.object(publisher.subprocess, "run", side_effect=gh) as commands:
+            publisher.release(self.args)
+        gate.assert_called_once_with(self.args, tagging=True)
+        self.assertEqual(commands.call_count, 2)
 
     def test_rejects_wrong_staging_identity(self):
         for key, wrong in [("run", "456"), ("attempt", "1"), ("commit", self.verifier), ("hosts", ["ubuntu-latest"])]:

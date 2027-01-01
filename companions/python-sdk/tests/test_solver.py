@@ -18,11 +18,16 @@ def read(path):
 class SolverReviewTests(unittest.TestCase):
     def test_exact_capability_negotiation(self):
         caps = solver_capabilities(root=ROOT)
+        versions = read("qa/calculus/versions.json")
+        self.assertEqual(caps, versions["solver_capabilities"])
         self.assertEqual((caps["routes"], caps["goals"]), (70, 57))
         with patch("encabulator_proof.solver.subprocess.run") as run:
             run.return_value.returncode = 0
             run.return_value.stdout = json.dumps(caps).encode()
             self.assertEqual(solver_capabilities(root=ROOT, executable=__file__), caps)
+            run.return_value.stdout = json.dumps(dict(caps, solver=versions["previous"]["solver"])).encode()
+            with self.assertRaisesRegex(ValueError, "solver capability mismatch"):
+                solver_capabilities(root=ROOT, executable=__file__)
             for key in caps:
                 run.return_value.stdout = json.dumps({**caps, key: None}).encode()
                 with self.assertRaises(ValueError):

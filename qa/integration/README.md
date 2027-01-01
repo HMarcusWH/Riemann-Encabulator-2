@@ -1,5 +1,7 @@
 # Replaying the research inventory
 
+The [Alpha 14 filter receipts](filter/alpha14-receipts.json) bind the new verifier lockfile. Native, WASI and installed Python consumers replayed all nine cases. Their goals, proofs and work counts match Alpha 13. The integration tests compare both archives and check that each receipt changed with the verifier.
+
 The [alpha.13 filter receipts](filter/alpha13-receipts.json) were regenerated with the native verifier, WASI and an installed Python wheel. They preserve all nine filter goals, proofs and work counts. The new verifier source digest and the nine source-bound receipts changed. The previous records remain available for replay.
 
 The [alpha.12 filter receipts](filter/alpha12-receipts.json) bind the new verifier source. The nine input, proof and work records match [alpha.11](filter/alpha11-receipts.json). The verifier lockfile changes the source and receipt digests.
