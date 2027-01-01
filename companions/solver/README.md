@@ -1,8 +1,8 @@
 # RE2 solver
 
-Start with [alpha.15 construction and review](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/ALPHA15.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
+Start with [alpha.15 construction and review](../../docs/ALPHA15.md). The earlier [alpha.11 source proof](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11.md) and [composition coverage](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA11-COVERAGE.md) describe construction and independent replay in this checkout.
 
-Use `encabulator-solver capabilities` to check all four registry digests before exchanging cases. The [calculus reference](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/SOLVER_CALCULUS.md) gives examples for 62 operations and the [composition catalogue](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/SOLVER_COMPOSITION.md#calculus-compositions) joins them to existing methods. Run the independent reviewer with the original goal on a fresh machine.
+Use `encabulator-solver capabilities` to check all four registry digests before exchanging cases. The [calculus reference](../../docs/SOLVER_CALCULUS.md) gives examples for 62 operations and the [composition catalogue](../../docs/SOLVER_COMPOSITION.md#calculus-compositions) joins them to existing methods. Run the independent reviewer with the original goal on a fresh machine.
 
 Use the [solver guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER.md) for a worked example, limits,
 failure semantics, source references and the qualification checklist. The Rust
@@ -49,7 +49,7 @@ checker can verify an exported case without a compiler or solver executable.
 
 ## Compose checked premises
 
-Use the [composition guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/SOLVER_COMPOSITION.md) and [rule registry](data/composition.json) for questions that depend on several compatible results. The original `Request` and `Solver` interface continues to serve individual goals. Save the [composition request](examples/composition.json) independently and apply `wire::validate_bytes` before parsing untrusted input.
+Use the [composition guide](../../docs/SOLVER_COMPOSITION.md) and [rule registry](data/composition.json) for questions that depend on several compatible results. The original `Request` and `Solver` interface continues to serve individual goals. Save the [composition request](examples/composition.json) independently and apply `wire::validate_bytes` before parsing untrusted input.
 
 - `Composer::plan(&request)` lists permitted alternatives, estimated costs and missing premises.
 - `Composer::solve(&request)` searches the native subset. `Composer::check(&request, &candidate)` replays a selected native candidate. A native candidate can still require a formal check.
@@ -63,7 +63,7 @@ encabulator-solver compose-plan --request companions/solver/examples/composition
 
 Use [integral compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/INTEGRAL-COMPRESSION.md) for `integral_schur`, including automatic pivot selection, torsion, finite and indexed filtrations and proof replay. The native Rust entry points are `schur::solve` and `schur::check` for finite inputs without the `index` field. Use `Composer` for indexed input and the complete derivation.
 
-For [maps modulo relations, interacting periods and cyclic towers](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/SOLVER_COMPOSITION.md#compare-three-integral-questions), `ic::solve` accepts the inner subject. The corresponding CLI is `encabulator-solver integral-solve --request SUBJECT.json`. The mathematical status is in `conclusion.status`. Retain the difference between `obstructed` and `unknown`. Use the complete request with `Composer` for planning and the independent review workflow.
+For [maps modulo relations, interacting periods and cyclic towers](../../docs/SOLVER_COMPOSITION.md#compare-three-integral-questions), `ic::solve` accepts the inner subject. The corresponding CLI is `encabulator-solver integral-solve --request SUBJECT.json`. The mathematical status is in `conclusion.status`. Retain the difference between `obstructed` and `unknown`. Use the complete request with `Composer` for planning and the independent review workflow.
 
 For [causal compression](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/CAUSAL-COMPRESSION.md), `ic::truncation` takes the causal subject and a length from 1 to 64. It expands the inverse, the two corrections and the reduced map in the selected coordinates, before any residual shears. With every pivot count zero, `selected` reports a scalar pair or a block of row and column indices. A one-way `projected_target` can disprove completeness after pivot failure. It supplies no prefix contraction. Finite prefixes help inspect a reduction. The complete proof also checks the polynomial identities and the support requirement of the requested assembly.
 

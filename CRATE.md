@@ -1,6 +1,6 @@
 # Riemann Encabulator 2 · Exact arithmetic
 
-[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.15/riemann_encabulator/) · [Guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/GETTING_STARTED.md) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/PERFORMANCE.md#rust-benchmarks)
+[crates.io · 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2/2.0.0-alpha.15) · [API](https://docs.rs/riemann-encabulator-2/2.0.0-alpha.15/riemann_encabulator/) · [Guide](docs/GETTING_STARTED.md) · [Rust benchmarks](docs/PERFORMANCE.md#rust-benchmarks)
 
 Compute with reduced fractions, matrices, polynomials and finite trees. Check a witness against the original inputs using exact arithmetic. The dependency-free core uses caller-owned storage, forbids unsafe code and reports capacity or domain errors explicitly.
 
@@ -35,4 +35,4 @@ fn main() -> Result<(), Error> {
 
 The program prints `5/6`. The host supplies `println!`. The arithmetic also runs in a `no_std` library.
 
-Use the [cookbook](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/COOKBOOK.md) for matrix certificates, finite sums and more complete programs. The [package guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/API.md#rust-packages-and-entry-points) covers the optional profiles, recurrence libraries and verification tools.
+Use the [cookbook](docs/COOKBOOK.md) for matrix certificates, finite sums and more complete programs. The [package guide](docs/API.md#rust-packages-and-entry-points) covers the optional profiles, recurrence libraries and verification tools.

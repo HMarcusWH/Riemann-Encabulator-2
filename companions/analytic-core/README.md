@@ -1,8 +1,8 @@
 # Analytic core
 
-**Rust 2.0.0-alpha.15** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.15) · [Install from crates.io](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/GETTING_STARTED.md#install-from-cratesio)
+**Rust 2.0.0-alpha.15** · [Release and checksums](https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/tag/v2.0.0-alpha.15) · [Install from crates.io](../../docs/GETTING_STARTED.md#install-from-cratesio)
 
-[Registry README](CRATE.md) · [Rust packages](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/PERFORMANCE.md#rust-benchmarks)
+[Registry README](CRATE.md) · [Rust packages](../../docs/API.md#rust-packages-and-entry-points) · [Rust benchmarks](../../docs/PERFORMANCE.md#rust-benchmarks)
 
 After publication, use the [crates.io package for 2.0.0-alpha.15](https://crates.io/crates/riemann-encabulator-2-analytic-core/2.0.0-alpha.15) and its [API reference](https://docs.rs/riemann-encabulator-2-analytic-core/2.0.0-alpha.15/analytic_core/).
 
@@ -49,7 +49,7 @@ The first two calls decide feasibility within the finite signed-comb problem. Th
 
 ## Run
 
-To build the command from source, start with the [source checkout guide](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
+To build the command from source, start with the [source checkout guide](../../docs/GETTING_STARTED.md#install-from-a-local-checkout). Run these commands in `companions/analytic-core` with Rust 1.100.1.
 
 ~~~sh
 cargo +1.100.1 test --locked --offline
@@ -57,7 +57,7 @@ cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 16
 cargo +1.100.1 run --quiet --release --locked --offline -- signed-comb 8 17
 ~~~
 
-The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/fba607397eaa23991c78a8e7374e0fd4b35caac8/docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
+The two runs print `1` and `0`. At inverse spacing 8, the largest feasible gap has 16 steps. To see the obstruction at 17, [construct and check a certificate](../../docs/END_TO_END.md#check-an-analytical-result) in the Python companion.
 
 The examples below use the executable directly. With default Cargo settings, replace `analytic-core` by `./target/release/analytic-core` on Unix or `.\target\release\analytic-core.exe` on Windows.
 

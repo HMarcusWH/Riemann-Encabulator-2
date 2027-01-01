@@ -85,6 +85,10 @@ The `rehearse_alpha2.py` entry point retains its historical filename. This check
 
 The local command audits one of the three [supported hosts](../verification/reconcile_profile_packages.py). Its `encabulator-alpha15-local-audit-v1` report grants no publication authority. The hosted [staging workflow](../.github/workflows/profile-packages.yml) requires matching Linux and Windows archives before it creates the reconciliation report. A merge commit requires fresh archives.
 
+## Pin the release guides
+
+Keep cross-package links relative in the source snapshot so readers stay on the selected revision. Check the paths and headings there, then pin the registry links and `GUIDE_REVISION` in [the link checker](../verification/check_markdown_links.py) to that commit. The packaged Markdown must use absolute URLs when a destination is outside its archive. Run the document tests after pinning. They compare the registry destinations with the next links a reader follows in the source snapshot.
+
 ## Review a hosted candidate
 
 Use the [staging workflow](../.github/workflows/profile-packages.yml) for the final commit on protected `main`. Record its full commit ID, numeric run ID and attempt. Verify all five jobs on the same attempt, including the manifest check, the Linux and Windows builds, the comparison job and the final validation job. Download the matching `optional-profile-summary-<commit>-<run>-<attempt>` artifact, verify its digest against the run and extract it to a new directory.
