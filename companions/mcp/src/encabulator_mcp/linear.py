@@ -487,9 +487,102 @@ def bounded_affine_support(matrix, rhs, incumbent, through_cost, charged_columns
         raise ValueError("the charged cutoff must be 0 through 5")
     c = _checker()
     D, z, _, _ = c.affine_window(matrix, rhs, charged_columns, reduction)
-    proof, out = _exclude_core(D, z, through_cost + 1, False)
-    evidence = {"incumbent": incumbent, "reduction": reduction, "exclusion": proof, "hit": out.get("weights")}
+    # Every eligible set contains the last (homogenizing) column. Keep the
+    # original U5 records when the complete search fits their replay budget.
+    live = len({j for _, j, _ in D["entries"] if j != len(z) - 1})
+    large = sum(math.comb(live, k) for k in range(through_cost + 1)) > c.EXCLUSION_VISITS
+    if large and c.affine_incidence_allowed(m := c.Matrix(D)):
+        proof, hit = _affine_incidence(c, m, z, through_cost + 1)
+    else:
+        proof, out = _exclude_core(D, z, through_cost + 1, False)
+        hit = out.get("weights")
+    evidence = {"incumbent": incumbent, "reduction": reduction, "exclusion": proof, "hit": hit}
     return evidence, c.check_affine_window(matrix, rhs, charged_columns, evidence)
+
+
+def _affine_incidence(c, m, z, through_size):
+    """Search charged supports by forcing each row seen exactly once to recur.
+
+    At fixed size, branch on the least frequent singleton row. Any completion
+    with all coefficients nonzero must use an incident column. Removing each
+    option from later siblings assigns a completion to its first such column
+    without requiring a global ordering on the other columns. Once there are
+    no singleton rows, all unused columns are candidates. Only completed
+    levels enter the exclusion, independently regenerated at replay.
+    """
+    import time
+    last = m.columns - 1
+    columns = [{} for _ in range(m.columns)]
+    masks = [0] * m.columns
+    incident = [0] * m.rows
+    available = 0
+    for i, j, v in m.entries:
+        columns[j][i] = v
+        masks[j] |= 1 << i
+        if j != last:
+            incident[i] |= 1 << j
+            available |= 1 << j
+    width = max((x.bit_count() for x in masks[:-1]), default=0)
+    visits = candidates = leaves = 0
+    # Reserve time for independent replay inside the worker.
+    deadline = time.monotonic() + EXCLUDE_SECONDS / 2
+
+    class Interrupted(Exception):
+        pass
+
+    def search(path, seen, single, unused, left):
+        nonlocal visits, candidates, leaves
+        if single.bit_count() > left * width:
+            return None
+        visits += 1
+        if visits > c.EXCLUSION_VISITS:
+            raise Interrupted
+        if left == 0:
+            leaves += 1
+            if leaves > c.AFFINE_LEAVES or time.monotonic() >= deadline:
+                raise Interrupted
+            return _span_or_gain(columns, path, z)[1]
+
+        pool = unused
+        rows = single
+        while rows and pool:
+            bit = rows & -rows
+            rows ^= bit
+            options = incident[bit.bit_length() - 1] & unused
+            if left == 1:
+                pool &= options
+            elif options.bit_count() < pool.bit_count():
+                pool = options
+        while pool:
+            candidates += 1
+            if candidates > c.AFFINE_CANDIDATES or (candidates % 1024 == 0 and time.monotonic() >= deadline):
+                raise Interrupted
+            bit = pool & -pool
+            pool ^= bit
+            unused ^= bit
+            j = bit.bit_length() - 1
+            mask = masks[j]
+            remaining = (single & ~mask) | (mask & ~seen)
+            hit = search(path + (j,), seen | mask, remaining, unused, left - 1)
+            if hit is not None:
+                return hit
+        return None
+
+    levels, weights = [], None
+    for size in range(1, through_size + 1):
+        start, previous = visits, leaves
+        try:
+            hit = search((last,), masks[last], masks[last], available, size - 1)
+        except Interrupted:
+            break
+        if hit is not None:
+            weights = [[j, c.text(v)] for j, v in sorted(hit.items())]
+            break
+        levels.append({"size": size, "visits": visits - start, "leaves": leaves - previous})
+    proof = {"format": c.CERTIFICATE_FORMAT, "kind": "affine_exclusion",
+             "matrix_sha256": m.digest(), "target_sha256": c.sha256(c.sparse_text(z)),
+             "certificate": {"format": c.AFFINE_EXCLUSION_FORMAT, "through_size": len(levels), "levels": levels}}
+    return proof, weights
 
 
 def _subsets(c, columns, owner, z, live, size):

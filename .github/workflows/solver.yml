@@ -275,6 +275,7 @@ jobs:
           cli="$CARGO_TARGET_DIR/release/encabulator-solver"
           tests=companions/solver/tests
           lean="$(cat "$RUNNER_TEMP/compiler")"
+          python -IB "$tests/test_projective_rigidity.py" "$lean"
           python -IB "$tests/test_composition_baselines.py"
           python -IB companions/boardman/tests/test_composition_lean.py "$lean"
           python -IB companions/boardman/tests/test_schur_lean.py "$lean"

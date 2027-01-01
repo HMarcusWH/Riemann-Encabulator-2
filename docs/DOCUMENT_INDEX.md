@@ -2,12 +2,12 @@
 
 [Project README](../README.md) · [Guides by task](README.md)
 
-This index links to 705 other documents and text records in this checkout. Search by title or file path with Ctrl+F or ⌘F. Download HTML files to use them offline. Older reports describe the versions they tested.
+This index links to 709 other documents and text records in this checkout. Search by title or file path with Ctrl+F or ⌘F. Download HTML files to use them offline. Older reports describe the versions they tested.
 
 ## Browse by topic
 
 - [Project and contribution](#project-and-contribution) (8)
-- [Guides and reference](#guides-and-reference) (38)
+- [Guides and reference](#guides-and-reference) (39)
 - [Worked Rust examples](#worked-rust-examples) (45)
 - [Solver and mathematical methods](#solver-and-mathematical-methods) (30)
 - [Releases and qualification](#releases-and-qualification) (24)
@@ -24,7 +24,7 @@ This index links to 705 other documents and text records in this checkout. Searc
 - [Measurement reports](#measurement-reports) (24)
 - [PDFs and offline tools](#pdfs-and-offline-tools) (8)
 - [Citation and licensing](#citation-and-licensing) (34)
-- [Plain text and logs](#plain-text-and-logs) (171)
+- [Plain text and logs](#plain-text-and-logs) (174)
 
 ## Project and contribution
 
@@ -58,6 +58,7 @@ This index links to 705 other documents and text records in this checkout. Searc
 - [Independent release-candidate review](INDEPENDENT_REVIEW.md) · `docs/INDEPENDENT_REVIEW.md`
 - [Integrated finite shtuka build](INTEGRATED-48.md) · `docs/INTEGRATED-48.md`
 - [Issue 52 · Certified reductions and finite research checks](ISSUE-52.md) · `docs/ISSUE-52.md`
+- [Issue 84 · Projective fillings over extensions](ISSUE-84.md) · `docs/ISSUE-84.md`
 - [Plan for issue #48: full-size exact linear algebra and algebraic domains](ISSUE_48_PLAN.md) · `docs/ISSUE_48_PLAN.md`
 - [Lean evidence registry](LEAN_CHECKS.md) · `docs/LEAN_CHECKS.md`
 - [Limitations](LIMITATIONS.md) · `docs/LIMITATIONS.md`
@@ -744,6 +745,9 @@ This index links to 705 other documents and text records in this checkout. Searc
 - [qa/base/validated-real.txt](../qa/base/validated-real.txt)
 - [qa/base/verifier-build.txt](../qa/base/verifier-build.txt)
 - [qa/base/verifier-tests.txt](../qa/base/verifier-tests.txt)
+- [qa/integration/beilinson-soule/projective/F64-crossings.txt](../qa/integration/beilinson-soule/projective/F64-crossings.txt)
+- [qa/integration/beilinson-soule/projective/F64.txt](../qa/integration/beilinson-soule/projective/F64.txt)
+- [qa/integration/beilinson-soule/projective/F81.txt](../qa/integration/beilinson-soule/projective/F81.txt)
 - [research/accumulation/ca/classification.log](../research/accumulation/ca/classification.log)
 - [research/accumulation/ca/extra.log](../research/accumulation/ca/extra.log)
 - [research/accumulation/ca/one.log](../research/accumulation/ca/one.log)
