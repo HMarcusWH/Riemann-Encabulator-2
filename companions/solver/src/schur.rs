@@ -18,7 +18,8 @@ use matrix::Mat;
 
 // The composition normalizer and raw parser must admit the same ranks.
 pub(crate) const MAX_GROUP: usize = 128;
-const MAX_TOTAL: usize = 256;
+// Admit two adjacent differentials with all three groups at the rank cap.
+const MAX_TOTAL: usize = 3 * MAX_GROUP;
 
 type R<T> = Result<T, String>;
 fn need(test: bool, why: &str) -> R<()> {

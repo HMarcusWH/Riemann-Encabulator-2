@@ -215,6 +215,34 @@ def journeys(cli, scopes):
     )
     replay.need(identity["conclusion"]["quasi_isomorphism"])
 
+    # Eliminating the lower component of dx requires division by 2.
+    # The corrected lift x - u/2 has a nonzero d3, even though dx itself
+    # has no component in level 3.
+    for prime in (3, 5, 65521):
+        c = dict(grading="chain", degrees=[0, 0, -1, -1],
+                 d=[["0", "0", "2", "-1"], ["0", "0", "1", "0"], ["0"]*4, ["0"]*4])
+        base = dict(complex=c, filtration={"increasing": [-1, 0, -1, -3]})
+        modular = dict(goal("filtered_lifts"), **base, ring="F_p", prime=prime, page=3)
+        f = replay.dump(replay.eye(4))
+        f[0][0] = str(prime + 1)
+        result = solve(dict(modular, target=base, map=f))
+        assert result["conclusion"]["map_rank"] == 2
+        assert result["conclusion"]["d_rank"] == 1
+        source = result["proof"]["source"]
+        assert source["lifts"][0] == [str((prime-1)//2), "1", "0", "0"]
+        assert source["d"][0] == ["0", str((prime+1)//2)]
+        assert solve(dict(goal("bounded_filtration"), **base, ring="F_p", prime=prime))[
+            "conclusion"]["target_dimension"] == 0
+        # Square zero only in the selected characteristic.
+        square = dict(modular, page=1, filtration=[0, 1, 1, 3],
+                      complex=dict(grading="cochain", degrees=[0, 1, 1, 2],
+                                   d=[["0","1","1","0"], ["0","0","0","1"],
+                                      ["0","0","0",str(prime-1)], ["0"]*4]))
+        checked = solve(square)
+        assert checked["conclusion"]["d_rank"] == 1
+        reject(dict(square, prime=2), checked)
+    print("PASS modular d3 lifts, comparison maps and characteristic-dependent squares")
+
     delayed = goal("filtered_lifts")
     page = solve(delayed)
     exact = solve(goal("derived_couple"))
@@ -360,3 +388,5 @@ if __name__ == "__main__":
     run(str(Path(sys.argv[1]).resolve()))
     subprocess.run([sys.executable, "-IBS", str(Path(__file__).with_name("test_flag_ranks.py")),
                     "--solver", str(Path(sys.argv[1]).resolve())], check=True)
+    subprocess.run([sys.executable, "-IBS", str(Path(__file__).with_name("test_homological_limits.py")),
+                    str(Path(sys.argv[1]).resolve())], check=True)

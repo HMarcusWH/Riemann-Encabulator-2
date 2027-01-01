@@ -288,6 +288,21 @@ class Installed(unittest.TestCase):
             self.assertEqual(self.call(reviewer, SOLVE, dict(request=q, action="check", proof=answer["proof"])),
                              answer["verification"])
 
+    def test_prime_field_transgression(self):
+        request = deepcopy(cp.describe()["examples"]["filtered_pages"])
+        subject = request["objects"]["subject"]
+        subject.update(ring="F_p", prime=2, basis=["x", "a", "b"], filtration=[0, 0, 2],
+                       complex=dict(grading="cochain", degrees=[0, 1, 1],
+                                    d=[["0", "2", "1"], ["0"]*3, ["0"]*3]))
+        with installed_server(True) as producer, installed_server(False) as reviewer:
+            self.assertFalse(self.call(producer, PLAN, dict(request=request))["missing"])
+            answer = self.call(producer, SOLVE, dict(request=request))
+            self.assertEqual(answer["verification"]["conclusion"]["differential_rank"], 1)
+            replay = dict(request=request, proof=answer["proof"], action="check")
+            self.assertEqual(self.call(reviewer, SOLVE, replay), answer["verification"])
+            subject["prime"] = 3
+            self.call(reviewer, SOLVE, replay, Code.REJECTED)
+
     def test_original_request_producer_and_native_free_review(self):
         request = sample()
         with installed_server(True) as producer, installed_server(False) as reviewer:

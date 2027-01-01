@@ -24,6 +24,7 @@ impl Page {
 type CycleCache = BTreeMap<(Option<i32>, Option<i32>), Mat>;
 
 pub(super) struct Filtered {
+    field: Field,
     pub(super) c: Complex,
     pub(super) p: Vec<i32>,
     levels: BTreeSet<i32>,
@@ -31,7 +32,10 @@ pub(super) struct Filtered {
 }
 impl Filtered {
     pub(super) fn read(g: &V, b: &mut Meter) -> R<Self> {
-        let c = Complex::read(&g["complex"], b)?;
+        Self::read_over(g, Field::Rational, b)
+    }
+    fn read_over(g: &V, field: Field, b: &mut Meter) -> R<Self> {
+        let c = Complex::read_over(&g["complex"], field, b)?;
         let raw = &g["filtration"];
         let (levels, sign) = if let Some(v) = raw.get("increasing") {
             keys(raw, "increasing")?;
@@ -45,7 +49,9 @@ impl Filtered {
             .collect::<R<Vec<_>>>()?;
         let levels = p.iter().copied().collect::<BTreeSet<_>>();
         need(
-            c.n() <= 12 && p.len() == c.n() && p.iter().all(|i| (-16..=16).contains(i)),
+            c.n() <= field.page_limit()
+                && p.len() == c.n()
+                && p.iter().all(|i| (-16..=16).contains(i)),
             "invalid filtration support",
         )?;
         let data = wide(&c.d)?;
@@ -55,6 +61,7 @@ impl Filtered {
             "differential escapes filtration",
         )?;
         Ok(Self {
+            field,
             c,
             p,
             levels,
@@ -80,7 +87,7 @@ impl Filtered {
                 }
             }
         }
-        let lifts = ker(&a, b)?;
+        let lifts = self.field.kernel(&a, b)?;
         let z: Mat = lifts
             .iter()
             .map(|v| {
@@ -98,7 +105,7 @@ impl Filtered {
     fn denominator(&self, p: i32, r: i32, b: &mut Meter) -> R<Mat> {
         let mut den = self.cycles(p + 1, (r - 1).max(0), b)?;
         if r > 0 {
-            den.extend(composite(
+            den.extend(self.field.compose(
                 &self.c.d,
                 &self.cycles(p - r + 1, r - 1, b)?,
                 self.c.n(),
@@ -130,7 +137,7 @@ impl Filtered {
             }
             slot.insert(Projection {
                 indices,
-                reduction: Reduction::new(&basis, b)?,
+                reduction: self.field.reduction(&basis, b)?,
             });
         }
         let projection = &projections[&p];
@@ -146,7 +153,7 @@ impl Filtered {
         src.columns
             .iter()
             .zip(&src.positions)
-            .map(|(x, &(p, _))| self.project(r, dst, p, &apply(map, x, self.c.n()), b))
+            .map(|(x, &(p, _))| self.project(r, dst, p, &self.field.apply(map, x, self.c.n()), b))
             .collect()
     }
     fn page(&self, r: i32, b: &mut Meter) -> R<Page> {
@@ -157,8 +164,8 @@ impl Filtered {
         let mut denominators = Mat::new();
         for &p in &self.levels {
             let z = self.cycles(p, r, b)?;
-            let den = image(&self.denominator(p, r, b)?, b)?;
-            let basis = quotient(&z, &den, b)?;
+            let den = self.field.image(&self.denominator(p, r, b)?, b)?;
+            let basis = self.field.quotient(&z, &den, b)?;
             for x in &basis {
                 positions.push((p, self.c.degree(x)? - p))
             }
@@ -178,7 +185,7 @@ impl Filtered {
             let [_, to] =
                 enc_core::filtered_map::neighbors(p, q, r as u32).map_err(|e| e.to_string())?;
             let y = if self.levels.contains(&(p + r)) {
-                self.project(r, &page, p + r, &apply(&self.c.d, x, n), b)?
+                self.project(r, &page, p + r, &self.field.apply(&self.c.d, x, n), b)?
             } else {
                 vec![Q::zero(); page.columns.len()]
             };
@@ -191,7 +198,7 @@ impl Filtered {
             page.d.push(y)
         }
         need(
-            zero(&composite(&page.d, &page.d, page.d.len())),
+            zero(&self.field.compose(&page.d, &page.d, page.d.len())),
             "page differential square",
         )?;
         Ok(page)
@@ -253,23 +260,25 @@ fn dimensions(pos: &[(i32, i32)], h: &Mat) -> R<Vec<(i32, i32)>> {
     Ok(out)
 }
 fn filtered(g: &V, b: &mut Meter) -> R<V> {
-    let f = Filtered::read(g, b)?;
+    let field = Field::page(g)?;
+    let compare = g.get("map").is_some();
+    let (kind, fields) = match g["method"].as_str() {
+        Some("filtered_lifts") if compare => {
+            ("spectral.page", "complex filtration page map target")
+        }
+        Some("filtered_lifts") => ("spectral.page", "complex filtration page"),
+        _ => ("convergence.strong", "complex filtration"),
+    };
+    match field {
+        Field::Rational => goal(g, kind, "Q", fields)?,
+        Field::Prime(_) => goal(g, kind, "F_p", &format!("{fields} prime"))?,
+    }
+    let f = Filtered::read_over(g, field, b)?;
     if g["method"] == "filtered_lifts" {
-        let compare = g.get("map").is_some();
-        goal(
-            g,
-            "spectral.page",
-            "Q",
-            if compare {
-                "complex filtration page map target"
-            } else {
-                "complex filtration page"
-            },
-        )?;
         let r = nat(&g["page"], 64)? as i32;
         let a = f.page(r, b)?;
         let next = f.page(r + 1, b)?;
-        let h = quotient(&ker(&a.d, b)?, &a.d, b)?;
+        let h = field.quotient(&field.kernel(&a.d, b)?, &a.d, b)?;
         let positions = dimensions(&a.positions, &h)?;
         let mut target = next.positions.clone();
         target.sort();
@@ -277,22 +286,22 @@ fn filtered(g: &V, b: &mut Meter) -> R<V> {
         // A lift on the next page determines a cycle on this page. Express
         // it in this page's quotient, then reduce modulo its boundaries.
         let cycles = f.induce(r, &next, &a, &eye(f.c.n()), b)?;
-        let homology = Reduction::new(&[h.clone(), a.d.clone()].concat(), b)?;
+        let homology = field.reduction(&[h.clone(), a.d.clone()].concat(), b)?;
         let transitions = cycles
             .iter()
             .map(|x| Ok(homology.lift(x, b)?[..h.len()].to_vec()))
             .collect::<R<Mat>>()?;
-        let back = Reduction::new(&transitions, b)?;
+        let back = field.reduction(&transitions, b)?;
         let inverse = eye(h.len())
             .iter()
             .map(|x| back.lift(x, b))
             .collect::<R<Mat>>()?;
         let mut proof = json!({"source":a.proof(),"target":next.proof(),"homology":pack(&h),"transition":pack(&transitions),"inverse":pack(&inverse)});
-        let mut conclusion = json!({"page":r,"dimension":a.columns.len(),"d_rank":image(&a.d,b)?.len(),"next_dimension":h.len()});
+        let mut conclusion = json!({"page":r,"dimension":a.columns.len(),"d_rank":field.image(&a.d,b)?.len(),"next_dimension":h.len()});
         if compare {
             keys(&g["target"], "complex filtration")?;
-            let z = Filtered::read(&g["target"], b)?;
-            let map = f.c.map(&z.c, &g["map"], b)?;
+            let z = Filtered::read_over(&g["target"], field, b)?;
+            let map = f.c.map_over(&z.c, &g["map"], field, b)?;
             let data = wide(&map)?;
             need(
                 enc_core::filtered_map::preserves(&f.p, &z.p, view(z.c.n(), f.c.n(), &data)?, 0)
@@ -304,7 +313,7 @@ fn filtered(g: &V, b: &mut Meter) -> R<V> {
             let mr = z.induce(r, &a, &y, &map, b)?;
             let ms = z.induce(r + 1, &next, &v, &map, b)?;
             need(
-                composite(&mr, &a.d, y.d.len()) == composite(&y.d, &mr, y.d.len()),
+                field.compose(&mr, &a.d, y.d.len()) == field.compose(&y.d, &mr, y.d.len()),
                 "page map square",
             )?;
             // Check that the direct next-page map equals the map induced on
@@ -312,42 +321,45 @@ fn filtered(g: &V, b: &mut Meter) -> R<V> {
             let left = cycles;
             let right = z.induce(r, &v, &y, &eye(z.c.n()), b)?;
             let delta = sub(
-                &composite(&mr, &left, y.d.len()),
-                &composite(&right, &ms, y.d.len()),
+                &field.compose(&mr, &left, y.d.len()),
+                &field.compose(&right, &ms, y.d.len()),
             );
-            let boundaries = Reduction::new(&y.d, b)?;
+            let boundaries = field.reduction(&y.d, b)?;
             for v in delta {
                 boundaries.lift(&v, b)?;
             }
             proof["comparison"] = json!({"page":pack(&mr),"next":pack(&ms)});
-            conclusion["map_rank"] = json!(image(&mr, b)?.len());
+            conclusion["map_rank"] = json!(field.image(&mr, b)?.len());
         }
         return Ok(answer(g, "finite_complex", conclusion, proof));
     }
-    goal(g, "convergence.strong", "Q", "complex filtration")?;
-    bounded(g, &f, &image(&f.c.d, b)?, b)
+    bounded(g, &f, &field.image(&f.c.d, b)?, b)
 }
 
 fn bounded(g: &V, f: &Filtered, all: &Mat, b: &mut Meter) -> R<V> {
+    let field = f.field;
     let lo = f.levels.first().copied().unwrap_or(0);
     let hi = f.levels.last().copied().unwrap_or(0);
     let bound = hi - lo + 1;
     let stable = f.page(bound, b)?;
-    let h = homo(&f.c, b)?;
-    let r = Reduction::new(&[h.clone(), f.c.d.clone()].concat(), b)?;
+    let h = field.quotient(&field.kernel(&f.c.d, b)?, &f.c.d, b)?;
+    let r = field.reduction(&[h.clone(), f.c.d.clone()].concat(), b)?;
     let comparison = stable
         .columns
         .iter()
         .map(|x| Ok(r.lift(x, b)?[..h.len()].to_vec()))
         .collect::<R<Mat>>()?;
     need(
-        zero(&stable.d) && h.len() == comparison.len() && image(&comparison, b)?.len() == h.len(),
+        zero(&stable.d)
+            && h.len() == comparison.len()
+            && field.image(&comparison, b)?.len() == h.len(),
         "stable comparison",
     )?;
     for &p in &f.levels {
         let mut z = f.cycles(p, bound, b)?;
         z.extend_from_slice(all);
-        let rank = image(&z, b)?
+        let rank = field
+            .image(&z, b)?
             .len()
             .checked_sub(all.len())
             .ok_or("boundary rank")?;

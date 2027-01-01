@@ -5,6 +5,7 @@ imported. Canonical decimal strings preserve the rational arithmetic.
 """
 
 from fractions import Fraction as Q
+from math import isqrt
 from itertools import permutations, product, combinations
 from collections import Counter
 import json
@@ -86,13 +87,20 @@ def dot(x, y):
     return sum((a * b for a, b in zip(x, y, strict=True)), Q())
 
 
-def apply(A, x, n):
+def apply(A, x, n, prime=None):
     need(len(A) == len(x))
+    if prime:
+        out = [0] * n
+        for c, k in zip(A, x):
+            if k:
+                for i, v in enumerate(c):
+                    out[i] += v * k
+        return [v % prime for v in out]
     return [dot([c[i] for c in A], x) for i in range(n)]
 
 
-def mul(A, B, n):
-    return [apply(A, x, n) for x in B]
+def mul(A, B, n, prime=None):
+    return [apply(A, x, n, prime) for x in B]
 
 
 def diff(x, y):
@@ -103,9 +111,14 @@ def zero(A):
     return not any(any(col) for col in A)
 
 
-def reduced(A):
+def reduced(A, prime=None):
     """Gauss-Jordan on rows, retaining original pivot column indices."""
     rows = [list(row) for row in zip(*A, strict=True)]
+    if prime:
+        # All modular inputs are integral. Reduce before deciding which
+        # columns pivot, including the augmented column of a lift.
+        need(all(x.denominator == 1 for row in rows for x in row))
+        rows = [[int(x) % prime for x in row] for row in rows]
     pivots = []
     for j in range(len(A)):
         k = len(pivots)
@@ -115,9 +128,16 @@ def reduced(A):
         pivots.append(j)
         rows[k], rows[candidate] = rows[candidate], rows[k]
         d = rows[k][j]
-        rows[k] = [x / d for x in rows[k]]
+        if prime:
+            inv = pow(d, -1, prime)
+            rows[k] = [x * inv % prime for x in rows[k]]
+        else:
+            rows[k] = [x / d for x in rows[k]]
         for i, row in enumerate(rows):
             if i != k and row[j]:
+                if prime:
+                    rows[i] = [(x - row[j] * y) % prime for x, y in zip(row, rows[k])]
+                    continue
                 rows[i] = diff(row, [x * row[j] for x in rows[k]])
                 need(
                     all(
@@ -129,44 +149,44 @@ def reduced(A):
     return rows, pivots
 
 
-def rank(A):
-    return len(reduced(A)[1])
+def rank(A, prime=None):
+    return len(reduced(A, prime)[1])
 
 
-def image(A):
-    return [A[i] for i in reduced(A)[1]]
+def image(A, prime=None):
+    return [A[i] for i in reduced(A, prime)[1]]
 
 
-def kernel(A):
-    rows, pivots = reduced(A)
+def kernel(A, prime=None):
+    rows, pivots = reduced(A, prime)
     out = []
     for j in range(len(A)):
         if j not in pivots:
-            v = unit(len(A), j)
+            v = [int(i == j) for i in range(len(A))] if prime else unit(len(A), j)
             for i, k in enumerate(pivots):
-                v[k] = -rows[i][j]
+                v[k] = -rows[i][j] % prime if prime else -rows[i][j]
             out.append(v)
     return out
 
 
-def lift(A, y):
-    R, p = reduced(A + [y])
+def lift(A, y, prime=None):
+    R, p = reduced(A + [y], prime)
     need(len(A) not in p)
-    x = [Q()] * len(A)
+    x = [0 if prime else Q()] * len(A)
     for i, k in enumerate(p):
         x[k] = R[i][-1]
-    need(apply(A, x, len(y)) == y)
+    need(apply(A, x, len(y), prime) == ([v % prime for v in y] if prime else y))
     return x
 
 
-def quotient(Z, B):
+def quotient(Z, B, prime=None):
     A = B + Z
-    need(rank(A) == rank(Z))
-    return [A[j] for j in reduced(A)[1] if j >= len(B)]
+    need(rank(A, prime) == rank(Z, prime))
+    return [A[j] for j in reduced(A, prime)[1] if j >= len(B)]
 
 
-def H(d):
-    return quotient(kernel(d), d)
+def H(d, prime=None):
+    return quotient(kernel(d, prime), d, prime)
 
 
 def homogeneous(d, source, target, step):
@@ -180,23 +200,41 @@ def homogeneous(d, source, target, step):
     )
 
 
-def complex_data(c):
+def page_prime(g):
+    if g.get("ring", "Q") == "Q":
+        need("prime" not in g)
+        return None
+    need(g["ring"] == "F_p")
+    p = index(g.get("prime"), 65521, 2)
+    need(all(p % k for k in range(2, isqrt(p) + 1)), "prime required")
+    return p
+
+
+def field_matrix(data, rows, width, prime):
+    a = mat(data, rows, width)
+    if not prime:
+        return a
+    need(all(x.denominator == 1 for c in a for x in c), "expected integer coefficients")
+    return [[int(x) % prime for x in c] for c in a]
+
+
+def complex_data(c, prime=None):
     keys(c, "degrees grading d")
-    need(c["grading"] in ("chain", "cochain") and len(arr(c["degrees"])) <= 24)
+    need(c["grading"] in ("chain", "cochain") and len(arr(c["degrees"])) <= (36 if prime else 24))
     degrees = [degree(x) * (-1 if c["grading"] == "chain" else 1) for x in c["degrees"]]
     n = len(degrees)
-    d = mat(c["d"], n, n)
+    d = field_matrix(c["d"], n, n, prime)
     homogeneous(d, degrees, degrees, 1)
-    need(zero(mul(d, d, n)))
+    need(zero(mul(d, d, n, prime)))
     return degrees, d
 
 
-def map_data(v, src, dst):
+def map_data(v, src, dst, prime=None):
     a, d = src
     b, e = dst
-    f = mat(v, len(b), len(a))
+    f = field_matrix(v, len(b), len(a), prime)
     homogeneous(f, a, b, 0)
-    need(mul(f, d, len(b)) == mul(e, f, len(b)))
+    need(mul(f, d, len(b), prime) == mul(e, f, len(b), prime))
     return f
 
 
@@ -408,7 +446,7 @@ def algebra(g, p):
             else len(arr(g["relations"]))
         )
         need(
-            n <= 32
+            n <= (32 if named else 128)
             and m <= 48
             and all(type(v) is str and 0 < len(v.encode()) <= 64 for v in generators)
         )
@@ -444,7 +482,17 @@ def algebra(g, p):
                 relations.append(diff(unit(n, a), unit(n, t)))
             same(p["relations"], dump(relations))
             return smith(relations, n, p["smith"])[0]
-        return smith(mat(g["relations"], n, m), n, p)[0]
+        relations = mat(g["relations"], n, m)
+        if n <= 32:
+            return smith(relations, n, p)[0]
+        keys(p, "active_rows smith")
+        active = [i for i, row in enumerate(zip(*relations, strict=True)) if any(row)]
+        need(len(active) <= 32)
+        same(p["active_rows"], active)
+        reduced = [[column[i] for i in active] for column in relations]
+        group, _, _ = smith(reduced, len(active), p["smith"])
+        group["free"] += n - len(active)
+        return group
     if g["kind"] == "k.field":
         if index(g["degree"], 1) == 0:
             a, n, c = [index(x, 24) for x in arr(g["shape"])]
@@ -639,7 +687,9 @@ def coupled(g, p):
 
 
 def filtered(g, p, return_page=False):
-    a, d = complex_data(g["complex"])
+    prime = page_prime(g)
+    scalar_type = int if prime else Q
+    a, d = complex_data(g["complex"], prime)
     n = len(a)
 
     def levels(v):
@@ -650,18 +700,22 @@ def filtered(g, p, return_page=False):
 
     F = levels(g["filtration"])
     need(
-        n == len(F) <= 12
+        n == len(F) <= (36 if prime else 12)
         and all(F[i] >= F[j] for j, c in enumerate(d) for i, x in enumerate(c) if x)
     )
     lo, hi = min(F, default=0), max(F, default=0)
     bound = hi - lo + 1
 
     def cycles(t, r):
-        basis = [unit(n, i) for i, x in enumerate(F) if x >= t]
-        restrictions = [
-            [y for i, y in enumerate(col) if F[i] < t + r] for col in mul(d, basis, n)
-        ]
-        return mul(basis, kernel(restrictions), n)
+        indices = [i for i, x in enumerate(F) if x >= t]
+        restrictions = [[v for i, v in enumerate(d[j]) if F[i] < t + r] for j in indices]
+        result = []
+        for v in kernel(restrictions, prime):
+            x = [scalar_type()] * n
+            for i, value in zip(indices, v, strict=True):
+                x[i] = value
+            result.append(x)
+        return result
 
     def page(r):
         all_reps = []
@@ -671,27 +725,27 @@ def filtered(g, p, return_page=False):
         for t in sorted(set(F)):
             B = cycles(t + 1, max(0, r - 1))
             if r:
-                B += mul(d, cycles(t - r + 1, r - 1), n)
-            B = image(B)
+                B += mul(d, cycles(t - r + 1, r - 1), n, prime)
+            B = image(B, prime)
             Z = cycles(t, r)
-            R = quotient(Z, B)
+            R = quotient(Z, B, prime)
             cells[t] = (R, B, len(all_reps))
             all_reps += R
             denominators += B
             positions.extend((t, label(x, a) - t) for x in R)
 
         def project(t, y):
-            z = [Q()] * len(all_reps)
+            z = [scalar_type()] * len(all_reps)
             if t in cells:
                 R, B, s = cells[t]
-                z[s : s + len(R)] = lift(R + B, y)[: len(R)]
+                z[s : s + len(R)] = lift(R + B, y, prime)[: len(R)]
             elif r:
                 # The filtration has no jump here, so all cycles lie one step higher.
                 need(all(F[i] > t for i, x in enumerate(y) if x))
             return z
 
-        m = [project(t + r, apply(d, x, n)) for x, (t, _) in zip(all_reps, positions)]
-        need(zero(mul(m, m, len(m))))
+        m = [project(t + r, apply(d, x, n, prime)) for x, (t, _) in zip(all_reps, positions)]
+        need(zero(mul(m, m, len(m), prime)))
         return (
             dict(
                 bidegrees=positions,
@@ -710,18 +764,18 @@ def filtered(g, p, return_page=False):
         second, y, _, project_next = page(r + 1)
         if return_page:
             return first, second, project, project_next
-        h = H(m)
+        h = H(m, prime)
         T = [
-            lift(h + m, project(t, x))[: len(h)]
+            lift(h + m, project(t, x), prime)[: len(h)]
             for x, (t, _) in zip(y, second["bidegrees"])
         ]
-        need(rank(T) == len(h) == len(y))
+        need(rank(T, prime) == len(h) == len(y))
         need(
             sorted(label(c, first["bidegrees"]) for c in h)
             == sorted(second["bidegrees"])
         )
-        inverse = [lift(T, e) for e in eye(len(T))]
-        need(mul(inverse, T, len(T)) == eye(len(T)))
+        inverse = [lift(T, e, prime) for e in eye(len(T))]
+        need(mul(inverse, T, len(T), prime) == eye(len(T)))
         proof = dict(
             source=first,
             target=second,
@@ -730,16 +784,16 @@ def filtered(g, p, return_page=False):
             inverse=dump(inverse),
         )
         conclusion = dict(
-            page=r, dimension=len(m), d_rank=rank(m), next_dimension=len(h)
+            page=r, dimension=len(m), d_rank=rank(m, prime), next_dimension=len(h)
         )
         if "map" in g:
             other = g["target"]
             keys(other, "complex filtration")
-            dest = complex_data(other["complex"])
+            dest = complex_data(other["complex"], prime)
             dim = len(dest[0])
-            f = map_data(g["map"], (a, d), dest)
+            f = map_data(g["map"], (a, d), dest, prime)
             Y, Z, pr, ps = filtered(
-                dict(other, page=r, method="filtered_lifts"), None, True
+                dict(g, **other), None, True
             )
             need(
                 all(
@@ -751,29 +805,29 @@ def filtered(g, p, return_page=False):
             )
 
             def induce(src, op):
-                vectors = [[Q(z) for z in col] for col in src["lifts"]]
+                vectors = [[scalar_type(z) for z in col] for col in src["lifts"]]
                 return [
-                    op(t, apply(f, x, dim))
+                    op(t, apply(f, x, dim, prime))
                     for x, (t, _) in zip(vectors, src["bidegrees"])
                 ]
 
             mr, ms = induce(first, pr), induce(second, ps)
-            dy = [[Q(x) for x in col] for col in Y["d"]]
-            need(mul(dy, mr, len(dy)) == mul(mr, m, len(dy)))
+            dy = [[scalar_type(x) for x in col] for col in Y["d"]]
+            need(mul(dy, mr, len(dy), prime) == mul(mr, m, len(dy), prime))
             for (t, _), x, v in zip(second["bidegrees"], y, ms):
-                w = apply([[Q(z) for z in col] for col in Z["lifts"]], v, dim)
-                lift(dy, diff(apply(mr, project(t, x), len(dy)), pr(t, w)))
+                w = apply([[scalar_type(z) for z in col] for col in Z["lifts"]], v, dim, prime)
+                lift(dy, diff(apply(mr, project(t, x), len(dy), prime), pr(t, w)), prime)
             proof["comparison"] = dict(page=dump(mr), next=dump(ms))
-            conclusion["map_rank"] = rank(mr)
+            conclusion["map_rank"] = rank(mr, prime)
         same(p, proof)
         return conclusion
     stable, reps, m, _ = page(bound)
-    h = H(d)
-    compare = [lift(h + d, x)[: len(h)] for x in reps]
-    need(zero(m) and rank(compare) == len(h) == len(reps))
+    h = H(d, prime)
+    compare = [lift(h + d, x, prime)[: len(h)] for x in reps]
+    need(zero(m) and rank(compare, prime) == len(h) == len(reps))
     for t in set(F):
         need(
-            rank(cycles(t, bound) + d) - rank(d)
+            rank(cycles(t, bound) + d, prime) - rank(d, prime)
             == sum(s >= t for s, _ in stable["bidegrees"])
         )
     proof = dict(
@@ -1113,11 +1167,15 @@ def check(goal, result, bits=65536, *, max_work=100_000, limit_error=ValueError)
         }
         kind, required, verify = entry[method]
         need(g["kind"] == kind)
+        if method in ("filtered_lifts", "bounded_filtration") and g["ring"] == "F_p":
+            required += " prime"
         keys(g, "kind method format ring " + required)
         if method == "grothendieck_smith":
             need(g["ring"] == "Z")
         elif method == "bounded_barratt_eccles":
             need(g["ring"] in ("Q", "F2"))
+        elif method in ("filtered_lifts", "bounded_filtration"):
+            page_prime(g)
         elif method != "based_homology":
             need(g["ring"] == "Q")
         scope = {

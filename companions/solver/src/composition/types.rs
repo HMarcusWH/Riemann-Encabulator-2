@@ -67,10 +67,12 @@ fn block(r: &V) -> Res<V> {
 fn pilot_shape(k: &str, s: &V) -> Res<()> {
     let model = match k {
         "filtered_pages" => {
-            exact(
-                s,
-                &["kind", "ring", "basis", "complex", "filtration", "page"],
-            )?;
+            let field = crate::homological::Field::page(s)?;
+            let mut fields = vec!["kind", "ring", "basis", "complex", "filtration", "page"];
+            if s["ring"] == "F_p" {
+                fields.push("prime");
+            }
+            exact(s, &fields)?;
             let c = &s["complex"];
             exact(c, &["grading", "degrees", "d"])?;
             let n = array(&c["degrees"])?.len();
@@ -84,8 +86,7 @@ fn pilot_shape(k: &str, s: &V) -> Res<()> {
                 filtration
             };
             need(
-                s["ring"] == "Q"
-                    && n <= 12
+                n <= field.page_limit()
                     && labels.len() == n
                     && distinct.len() == n
                     && labels.iter().all(|v| {

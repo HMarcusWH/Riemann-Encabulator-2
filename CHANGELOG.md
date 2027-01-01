@@ -2,6 +2,13 @@
 
 [Alpha 13 walkthrough](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md) · [Compatibility](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/ALPHA13.md#compatible-components) · [Measurements](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/verification/measurements/alpha13/README.md) · [Release status](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/RELEASE_STATUS.md#alpha13-release-evidence)
 
+## Unreleased
+
+- Filtered lifts, bounded targets and the adjacent-page composition support prime fields through 65521 on up to 36 generators. The native solver and independent reviewer check all coordinates in the selected field.
+- Oversized homology and presentation requests now exit with code 2 and report numeric limits. Explicit presentations can contain up to 128 generators when at most 32 occur in the relations. Unused generators retain their free summands.
+- Integral Schur compression accepts up to 384 generators overall and 128 per degree. Sparse products reduce replay time while preserving the original work charges.
+- Smith elimination avoids repeated width scans for cleared single-word pivots. Independent replay skips zero products in sparse transforms.
+
 ## 2.0.0-alpha.13 and MCP 0.11.0
 
 - The solver now exposes 70 methods for 57 goal kinds. [Certified calculus](https://github.com/HMarcusWH/Riemann-Encabulator-2/blob/main/docs/SOLVER_CALCULUS.md) introduces 16 families and 62 operations with independent replay, including continuous energy, finite spectral actions, contour hypotheses, summation, tails and Green bounds.

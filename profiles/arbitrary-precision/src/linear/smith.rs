@@ -95,20 +95,22 @@ impl State {
         i: usize,
         j: usize,
         c: &BigInt,
+        matrix_words: u64,
         budget: &mut Budget,
     ) -> Result<(), LinearError> {
-        budget.charge((self.a.len() + 2 * self.v.len()) as u64 * words(&self.a))?;
-        for row in &mut self.a {
-            let t = c * &row[j];
-            row[i] += t;
+        budget.charge((self.a.len() + 2 * self.v.len()) as u64 * matrix_words)?;
+        for row in self.a.iter_mut().chain(&mut self.v) {
+            if !row[j].is_zero() {
+                let t = c * &row[j];
+                row[i] += t;
+            }
         }
-        for row in &mut self.v {
-            let t = c * &row[j];
-            row[i] += t;
-        }
-        let vi = self.v_inv[i].clone();
-        for (x, y) in self.v_inv[j].iter_mut().zip(&vi) {
-            *x -= c * y;
+        // The pivot j always precedes the trailing column i.
+        let (left, right) = self.v_inv.split_at_mut(i);
+        for (x, y) in left[j].iter_mut().zip(&right[0]) {
+            if !y.is_zero() {
+                *x -= c * y;
+            }
         }
         Ok(())
     }
@@ -167,10 +169,19 @@ pub fn smith_form(a: &SparseMatrix, budget: &mut Budget) -> Result<SmithCertific
                     changed |= !s.a[i][t].is_zero();
                 }
             }
+            // With a cleared pivot column, each subtraction changes only
+            // the pivot row. Its remainder is bounded by the pivot, so a
+            // one-word matrix stays one-word throughout this pass. Larger
+            // widths can shrink and uncleared columns can cause growth.
+            let column_clear = !changed;
+            let mut width = 0;
             for j in t + 1..n {
                 if !s.a[t][j].is_zero() {
+                    if !column_clear || width != 1 {
+                        width = words(&s.a);
+                    }
                     let q = nearest(&s.a[t][j], &pivot);
-                    s.add_column(j, t, &-q, budget)?;
+                    s.add_column(j, t, &-q, width, budget)?;
                     changed |= !s.a[t][j].is_zero();
                 }
             }
@@ -182,6 +193,9 @@ pub fn smith_form(a: &SparseMatrix, budget: &mut Budget) -> Result<SmithCertific
                 continue;
             }
             // Row and column t are clear. Enforce divisibility of the rest.
+            if pivot.magnitude().is_one() {
+                break;
+            }
             let bad = (t + 1..m).find(|&i| (t + 1..n).any(|j| !s.a[i][j].is_multiple_of(&pivot)));
             match bad {
                 Some(i) => s.add_row(t, i, &BigInt::one(), budget)?,
@@ -206,7 +220,10 @@ fn smallest(a: &[Vec<BigInt>], r0: usize, c0: usize) -> Option<(usize, usize)> {
     let mut best: Option<(usize, usize)> = None;
     for (i, row) in a.iter().enumerate().skip(r0) {
         for (j, x) in row.iter().enumerate().skip(c0) {
-            if !x.is_zero() && best.is_none_or(|(bi, bj)| x.abs() < a[bi][bj].abs()) {
+            if x.magnitude().is_one() {
+                return Some((i, j));
+            }
+            if !x.is_zero() && best.is_none_or(|(bi, bj)| x.magnitude() < a[bi][bj].magnitude()) {
                 best = Some((i, j));
             }
         }
@@ -334,6 +351,56 @@ mod tests {
         let mut bad = c.clone();
         bad.u_inverse[0][0] += 1;
         assert!(check_smith(&a, &bad, &mut budget).is_err());
+    }
+
+    #[test]
+    fn wide_sparse_torsion_and_exact_charges() {
+        // [D | D X] has the same invariant factors as D. The initial
+        // diagonal is already in pivot order, so only column adds are needed.
+        let (m, n) = (40, 241);
+        let mut entries = Vec::new();
+        for i in 0..m {
+            let d = if i + 1 == m { 41 } else { 1 };
+            entries.push((i, i, BigRational::from_integer(d.into())));
+            for j in m..n {
+                if (i + j) % 8 == 0 {
+                    entries.push((i, j, BigRational::from_integer((-d).into())));
+                }
+            }
+        }
+        let a = SparseMatrix::new(m, n, entries).unwrap();
+        let cost = ((a.nonzeros() - m) * (m + 2 * n)) as u64;
+        let mut budget = Budget::new(cost);
+        let mut c = smith_form(&a, &mut budget).unwrap();
+        assert_eq!(budget.used(), cost);
+        assert_eq!(
+            smith_form(&a, &mut Budget::new(cost - 1)),
+            Err(LinearError::WorkLimit)
+        );
+        assert_eq!(c.invariants[..m - 1], vec![BigInt::one(); m - 1]);
+        assert_eq!(c.invariants[m - 1], BigInt::from(41));
+        let mut replay = Budget::new(1 << 30);
+        assert_eq!(check_smith(&a, &c, &mut replay), Ok(m));
+        c.v_inverse[n - 1][0] += 1;
+        assert!(check_smith(&a, &c, &mut replay).is_err());
+    }
+
+    #[test]
+    fn column_charges_follow_changes_in_word_count() {
+        // Clearing the second column removes the only two-word entry.
+        let a = matrix(&[&[1, i64::MIN, 1]]);
+        let mut b = Budget::new(1_000);
+        smith_form(&a, &mut b).unwrap();
+        assert_eq!(b.used(), 7 * (2 + 1));
+
+        // The opposite change: a remainder below the first pivot means
+        // clearing its row grows the (1, 1) entry to -10^19.
+        let k = 1_000_000_000_000_000_000;
+        let a = matrix(&[&[3, 6 * k, 3], &[4, -2 * k, 6]]);
+        let mut b = Budget::new(1_000);
+        let c = smith_form(&a, &mut b).unwrap();
+        assert_eq!(b.used(), 7 * (1 + 2) + 8 * (1 + 2 + 2 + 2 + 2));
+        assert_eq!(check_smith(&a, &c, &mut b), Ok(2));
     }
 
     #[test]

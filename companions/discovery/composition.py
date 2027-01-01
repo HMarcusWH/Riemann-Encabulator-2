@@ -54,7 +54,10 @@ def pilot(req, subject, choice, native, work):
     count = choice["nodes"]
     units = min(limits["construct_work"] // count, 10**7)
     # Leave a structural allowance for the full selected proof.
-    review = min((limits["replay_work"]-2048) // count, 100000)
+    # Native replay reconstructs the filtered quotients. Let the larger
+    # finite-field blocks use the caller's share up to the construction cap.
+    modular = subject["kind"] == "filtered_pages" and subject["ring"] == "F_p"
+    review = min((limits["replay_work"]-2048) // count, 10**7 if modular else 100000)
     if (limits["max_attempts"] < count or limits["max_bits"] < 4096 or
             units < 10000 or review < 4096):
         raise OverflowError("insufficient pilot reservation")
