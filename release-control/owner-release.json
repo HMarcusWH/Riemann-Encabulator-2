@@ -1,0 +1,37 @@
+{
+  "candidate": "0d59ed87895fb329713e264f4d50cfa929e2a611",
+  "staging_run": "53096444851",
+  "staging_attempt": "1",
+  "qualification_run": "53096979170",
+  "qualification_attempt": "1",
+  "integration_run": "53097068938",
+  "integration_attempt": "1",
+  "release_approved": true,
+  "independent_e6": "PENDING",
+  "scope": "Technical prerelease of twelve Rust crates, tag v2.0.0-alpha.14 and seven GitHub downloads including MCP 0.12.0",
+  "basis": "The owner requested publication conditional on all checks passing. The selected candidate, all three technical attempts, package checksums and test installations were reviewed before dispatch.",
+  "review": 53108417933,
+  "assets": {
+    "encabulator-mcp-0.12.0.zip": "66e1d48559e9db8972af8011c0c6aa500c8fb4cf6819bd00738e2005e5d1da49",
+    "encabulator-full-linux-x86_64-0.12.0.zip": "7cdc7cd8d642cae9c3d171763feb0cf1123615f054ed246c2864fed998a99a51",
+    "riemann_encabulator_mcp-0.12.0-py3-none-any.whl": "d1d7f054a3849ff6a5d88d762913b655372e3ba59eaddf36a341765d6699fbbf",
+    "riemann_encabulator_mcp-0.12.0.tar.gz": "ad4e4a5ee3678d8e1f749437d17742197f17b78b8f77b24a4b2db92c23f37ae4",
+    "solver-sdk.zip": "c891a931451dd76cfe1ad38958bc7eb5bee81b54efb9092b9d3a4ee049b9d8e8",
+    "solver-sdk.zip.sha256": "56e163c452de55287c86077947e53e51650ce71a4dc05cb2e6dd469cbbcb61bb",
+    "SHA256SUMS": "52318150c86d9a15814085cff33bb6789840af79d9f574e71880223dc2d086ea"
+  },
+  "crates": {
+    "riemann-encabulator-2": "629f67f26166016634f1fdb2413b07f2f3c9d494b3ebf1d2f778d4908fa644f0",
+    "riemann-encabulator-2-accumulation": "f0f9bbdf77f0c3810b94088b2c6ef9498362b9ed95f6158c2be7248d453f135d",
+    "riemann-encabulator-2-analytic-core": "845fe799c026a5d613d759c5108f2ece367b23b3bea75cf058ba67c32ba48224",
+    "riemann-encabulator-2-arbitrary-precision": "7b2bc41c65b983a3c04eaed5c8fd42da2a4d609d5877853ccb75b5531b37d9a5",
+    "riemann-encabulator-2-discovery": "b6677411ee8c21d79c814b2d0d8518ee1e183c8b671692df84e9d089e9fa987a",
+    "riemann-encabulator-2-exact-complex": "b1d8ce2240e2eb13fb4b1ea34bbabd9b2f797a46aaa44c6a2cc60560f1555435",
+    "riemann-encabulator-2-finite-combinatorics": "9bc1df77922a70cccd64fd96b1c15ba56f99d1a6f34ff2fa247fbce689392e21",
+    "riemann-encabulator-2-integer-lattice": "31338473159e9a8fee48c7d5cd8c2f5456ce2b41ddaa3b8f1946d2c49b04da6c",
+    "riemann-encabulator-2-multivariate": "97f18aeb9a2b52ec2c0dc1e1bb8e53d03cb6cfe4bee93fd5e95009c9479ec495",
+    "riemann-encabulator-2-proof-verifier": "7bebf2a353d231597ffadeeb7efb63c108d30fb1acd9cfd00aea25677cea572c",
+    "riemann-encabulator-2-theorems": "93b5ebb853f7cd48d049439abbaedbdb82d91bd85f4f1935fec1c25a51877703",
+    "riemann-encabulator-2-validated-real": "9dd0b79e81d8dacb75ead98c208cdf4870129074f673008175dc832955df25ce"
+  }
+}
