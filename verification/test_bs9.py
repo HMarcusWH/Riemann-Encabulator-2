@@ -404,7 +404,7 @@ class BuilderControls(unittest.TestCase):
 
     def test_checks_survive_optimized_python(self):
         for path in (ROOT / "qa/integration/beilinson-soule/odd_sums.py", ROOT / "verification/check_linear.py"):
-            source = path.read_text()
+            source = path.read_text(encoding="utf-8")
             self.assertNotIn("\n    assert ", source, path.name)
             self.assertNotIn("\nassert ", source, path.name)
         for flags in ("-IB", "-IBO"):
