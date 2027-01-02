@@ -1,0 +1,24 @@
+name: Request owner-approved Alpha 15 technical prerelease
+on:
+  push:
+    branches: ['release-control/alpha15-qualify-516c0ddc']
+    paths: ['.github/workflows/alpha15-owner-dispatch.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the reviewed publisher on protected main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$CANDIDATE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-crates.yml/runs?head_sha=$CANDIDATE" --jq .total_count)" = 0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/53225687358" --jq '[.head_sha,.run_attempt,.path,.event,.conclusion] | join(" ")')" = '3cc4046d55b0eb7e8232345dc4b52a564d1fe261 1 .github/workflows/review-alpha15.yml push success'
+          gh workflow run publish-crates.yml --repo "$GITHUB_REPOSITORY" --ref main -f candidate=516c0ddca8cbd3c64a26b61930420b1e7869f54f -f staging_run=53208702615 -f staging_attempt=1 -f qualification_run=53209665151 -f qualification_attempt=1 -f integration_run=53209213704 -f integration_attempt=1 -f release_approved=true
