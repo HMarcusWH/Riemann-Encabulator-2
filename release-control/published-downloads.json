@@ -1,0 +1,82 @@
+{
+  "revision": "516c0ddca8cbd3c64a26b61930420b1e7869f54f",
+  "tag": "v2.0.0-alpha.15",
+  "publisher": 53226121280,
+  "crates": {
+    "riemann-encabulator-2": "3a61849325d7b2f1b73381eaa88c8ac5fcef689735bbd9458d0158dec2d008a3",
+    "riemann-encabulator-2-integer-lattice": "92679973b238463c9dcf927d0cd2c90096899ddbd56fc2ca1b29927cb1f8a26b",
+    "riemann-encabulator-2-arbitrary-precision": "f6640e02b40149c2df93526f4b4483c001e261ed95fedd2747d97417c8ca8465",
+    "riemann-encabulator-2-exact-complex": "4ea9cdf63496f0ea85255bf18d4873e3c8969f570823448deba9c8be06de5a9d",
+    "riemann-encabulator-2-finite-combinatorics": "d9d5a8d30d4ad9f49770748db6c0274ae5df10b684953e18aaf97215ac08a984",
+    "riemann-encabulator-2-multivariate": "79e11d6abdb1ff34d06d3d368c60f27129907229aa496bdc4fb1a9772c49a294",
+    "riemann-encabulator-2-validated-real": "27196d96c1d4eadf36f562d780dbb00e938334b178818db696480f5b66f1a924",
+    "riemann-encabulator-2-proof-verifier": "a634de46dce07f4d6916ac65b145903c53fc016ecebd7cf8164e046e048b793a",
+    "riemann-encabulator-2-analytic-core": "9ea0cde4a0100a4bc7fbbaf9824f3ad860c9b18a9445576a8f69d86d907abaa8",
+    "riemann-encabulator-2-discovery": "25e7c71b5d72421292220f836a45d08aaf4b9a921a694fe11016e48bccf07b83",
+    "riemann-encabulator-2-theorems": "3b187a262e030dd58e66e959cca3aad0e689f2dc5684c9ee0e9f53e76528f693",
+    "riemann-encabulator-2-accumulation": "fef4cc623126fe33d9b0363bd80a92435782d03989c24855039e0aad33d183f9"
+  },
+  "assets": [
+    {
+      "name": "encabulator-full-linux-x86_64-0.13.0.zip",
+      "digest": "sha256:73523f62ffb4882b47fbecd5331de8ebf8bd0bde1c9f4d410a54260e07e02b1c",
+      "size": 30156106,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/encabulator-full-linux-x86_64-0.13.0.zip"
+    },
+    {
+      "name": "encabulator-mcp-0.13.0.zip",
+      "digest": "sha256:37db7208951b02bbc5940771735dba1c90bf1d3b0124da4f9d1e227a016b7e4d",
+      "size": 4238661,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/encabulator-mcp-0.13.0.zip"
+    },
+    {
+      "name": "riemann_encabulator_mcp-0.13.0-py3-none-any.whl",
+      "digest": "sha256:bde4bb8f8b2c5c1c7d594d2b88f6f02a40ff8bda85a672d86c8346acd463a61a",
+      "size": 2296183,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/riemann_encabulator_mcp-0.13.0-py3-none-any.whl"
+    },
+    {
+      "name": "riemann_encabulator_mcp-0.13.0.tar.gz",
+      "digest": "sha256:3367a19d16fc10f975422a9f384d815349b2c02bfe79be6b484d008292755376",
+      "size": 2034229,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/riemann_encabulator_mcp-0.13.0.tar.gz"
+    },
+    {
+      "name": "SHA256SUMS",
+      "digest": "sha256:91dc3d16b58224a5732adcac0dfb8b0493f1adbee2dc12861073a515ab6306cb",
+      "size": 587,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/SHA256SUMS"
+    },
+    {
+      "name": "solver-sdk.zip",
+      "digest": "sha256:dc1efa8d200490d087dfb97c5191b57edf8bbaea3db5f1c0eeb64be215a90496",
+      "size": 1043204,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/solver-sdk.zip"
+    },
+    {
+      "name": "solver-sdk.zip.sha256",
+      "digest": "sha256:13f591608e9f2f1e0bcf7b63941b008a6deb85af00f2aa88452b95476add6456",
+      "size": 81,
+      "browser_download_url": "https://github.com/HMarcusWH/Riemann-Encabulator-2/releases/download/v2.0.0-alpha.15/solver-sdk.zip.sha256"
+    }
+  ],
+  "independent_e6": "PENDING",
+  "public_install_verification": 53226167455,
+  "review": 53225687358,
+  "manual_mcp": 53209073728,
+  "manual_linux_archive_sha256": "a884248e4a8cf311276ab8bf5393d6bf9b1fa18333e436f5bf0ed592215df98c",
+  "installed_observations": 18795,
+  "observation_sha256": "4835d9c7971eddf4a9479059908b3bd57ba9ad19c4c8324ea819372ba9b8dda0",
+  "projective_census_sha256": "0b1c373cff4ac91111ac07ba910246dd05363c34f8624ed56e961f83823755ab",
+  "executables": {
+    "encabulator-mcp-native": "56610cc1bcd5a9f6c5003a5c80254500119b2e28a4f92d6067d3c357934da194",
+    "encabulator-solver": "c5562a7cf0eedcbdb67b33dbcf91b131519c78d5ded91d420a3b20198a1270ad",
+    "encabulator-linear": "a7078902c682cffdc686e552866f95f40873a14d8ddf6e91cdd8a2072c06844f",
+    "encabulator-proof-verifier": "670bc9c91ae4b4ff456198df15cfb2aeb7a5f34207e2339709bdb39a336ad28f",
+    "reference": "c83c92dfcac621b0a410b4ea7665e7dca7499a1a28ac770ef1d57decc70c7a4a",
+    "sparse": "f843a7cda061dbd9b371c563663a10d59ed012ddf47756c3685d7132955d769f",
+    "accumulate": "842ebb85f2f0a408aa55e1039d9f6f2335341e63da573d8143d454ea16f9e888"
+  },
+  "load_measurements": 50,
+  "requests_completed": 3136
+}
