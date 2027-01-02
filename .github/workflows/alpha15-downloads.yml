@@ -1,0 +1,149 @@
+name: Publish and verify the seven Alpha 15 downloads
+on:
+  push:
+    branches: ['release-control/alpha15-qualify-516c0ddc']
+    paths: ['.github/workflows/alpha15-downloads.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  SHA: '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+  TAG: v2.0.0-alpha.15
+  PUBLISH: '53226121280'
+  GH_REPO: HMarcusWH/Riemann-Encabulator-2
+jobs:
+  assemble:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SHA }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Reconcile receipts and reconstruct the reviewed downloads
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IBS verification/ci_acceptance.py --event push --sha "$SHA" --out ../main.json
+          python3 -IBS verification/ci_acceptance.py --event workflow_dispatch --sha "$SHA" --out ../manual.json
+          python3 -IB ../control/release-control/prepare_downloads.py ../main.json ../delivery
+          python3 -IBS verification/measurements/alpha13/sdk.py --out ../sdk.zip
+          cmp ../sdk.zip ../delivery/assets/solver-sdk.zip
+          cp ../control/release-control/owner-release.json ../delivery/review.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reviewed-downloads
+          path: delivery/
+          if-no-files-found: error
+  attach:
+    needs: assemble
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 185
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: reviewed-downloads
+      - name: Check exact publisher, release and files before upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -r '.assets | to_entries[] | "\(.value)  \(.key)"' review.json > reviewed.sha256
+          test "$(wc -l < reviewed.sha256)" = 7
+          (cd assets && sha256sum -c ../reviewed.sha256)
+          for i in {1..175}; do
+            result=$(gh api "repos/$GH_REPO/actions/runs/$PUBLISH" --jq '[.head_sha,.run_attempt,.path,.event,.status,.conclusion] | join(" ")')
+            [[ "$result" == "$SHA 1 .github/workflows/publish-crates.yml workflow_dispatch "* ]]
+            [[ "$result" != *" completed "* ]] || break
+            sleep 60
+          done
+          [[ "$result" == *" completed success" ]]
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$SHA"
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json
+          jq -e '.prerelease and (.draft|not)' release.json
+          while read -r hash file; do
+            found=$(jq -r --arg file "$file" '.assets[] | select(.name==$file) | .digest' release.json)
+            if [[ -z "$found" ]]; then
+              gh release upload "$TAG" "assets/$file"
+            else
+              test "$found" = "sha256:$hash"
+            fi
+          done < reviewed.sha256
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > published.json
+          python3 -IBS - <<'PY'
+          import json, pathlib
+          result = json.loads(pathlib.Path("published.json").read_bytes())
+          approved = json.loads(pathlib.Path("review.json").read_bytes())
+          if not result['prerelease'] or result['draft'] or result['tag_name'] != 'v2.0.0-alpha.15':
+              raise ValueError('release identity mismatch')
+          if {a['name']:a['digest'] for a in result['assets']} != {k:'sha256:'+v for k,v in approved['assets'].items()}:
+              raise ValueError('release asset inventory or hashes differ')
+          for k,v in approved['crates'].items():
+              if k not in result['body'] or v not in result['body']:
+                  raise ValueError('release registry record differs')
+          print('PUBLISHED_FILES', json.dumps([dict(name=a['name'],digest=a['digest'],size=a['size'],browser_download_url=a['browser_download_url']) for a in result['assets']]))
+          PY
+  public:
+    needs: attach
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch every public archive without credentials and match the approved bytes
+        run: |
+          set -euo pipefail
+          mkdir public
+          jq -r '.assets | to_entries[] | "\(.value)  \(.key)"' release-control/owner-release.json > reviewed.sha256
+          cd public
+          while read -r hash file; do
+            curl --fail --retry 5 --retry-all-errors --location --silent --show-error "https://github.com/$GH_REPO/releases/download/$TAG/$file" --output "$file"
+          done < ../reviewed.sha256
+          sha256sum -c ../reviewed.sha256
+          sha256sum -c SHA256SUMS
+          sha256sum -c solver-sdk.zip.sha256
+          jq -r '.crates | to_entries[] | "\(.value)  \(.key)"' ../release-control/owner-release.json > ../registry.sha256
+          while read -r hash crate; do
+            curl --fail --retry 5 --retry-all-errors --location --silent --show-error "https://static.crates.io/crates/$crate/$crate-2.0.0-alpha.15.crate" --output "$RUNNER_TEMP/$crate"
+            echo "$hash  $RUNNER_TEMP/$crate" | sha256sum -c -
+          done < ../registry.sha256
+      - name: Exercise public MCP installations and replay the installed projective census
+        run: |
+          set -euo pipefail
+          cd public
+          unzip -q encabulator-full-linux-x86_64-0.13.0.zip -d bundle
+          (cd bundle && python3 -I install.py --bundle . --dest "$RUNNER_TEMP/full")
+          "$RUNNER_TEMP/full/venv/bin/encabulator-mcp" --example core_replay
+          python3 -IB ../companions/mcp/tests/full_client.py --dest "$RUNNER_TEMP/full"
+          python3 -m venv "$RUNNER_TEMP/client"
+          py="$RUNNER_TEMP/client/bin/python"
+          "$py" -m pip install ./*.whl mcp==2.4.0
+          "$RUNNER_TEMP/client/bin/encabulator-mcp" --check
+          "$py" -IB -m encabulator_mcp._engine.verification.check_projective --all > ../projective-public.json
+          python3 -IBS ../verification/check_projective.py --all > "$RUNNER_TEMP/projective-source.json"
+          cmp ../projective-public.json "$RUNNER_TEMP/projective-source.json"
+          ENCABULATOR_NATIVE="$RUNNER_TEMP/full/bin/encabulator-mcp-native" "$py" -IB ../companions/mcp/tests/projective_handoff.py
