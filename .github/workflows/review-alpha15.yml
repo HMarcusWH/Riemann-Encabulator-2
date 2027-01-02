@@ -1,0 +1,101 @@
+name: Reconcile Alpha 15 release evidence and check both installations
+on:
+  push:
+    branches: ['release-control/alpha15-qualify-516c0ddc']
+    paths: ['.github/workflows/review-alpha15.yml']
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+env:
+  SHA: '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+  TAG: v2.0.0-alpha.15
+  GH_REPO: HMarcusWH/Riemann-Encabulator-2
+jobs:
+  assemble:
+    if: github.repository == 'HMarcusWH/Riemann-Encabulator-2' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '516c0ddca8cbd3c64a26b61930420b1e7869f54f'
+          fetch-depth: 0
+          persist-credentials: false
+          path: verifier
+      - name: Replay both technical host reports and the final provider archive
+        env:
+          REKG_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IB verifier/verification/production_hosted.py verify --repo "$GITHUB_WORKSPACE/candidate" --candidate-commit "$SHA" --base-commit 'ad6b7a45c85e1c9db1aa1e51b7caf12da0b6ffee' --trusted-commit "$SHA" --approval-file "$GITHUB_WORKSPACE/control/approval.json" --approval-sha256 '485a2b456114dead4d6738d37ce5c341f8f5ef2d59ccf35b4a6dacac591d32fb' --run-id 53209665151 --run-attempt 1 --repository-id "$GITHUB_REPOSITORY_ID" --output "$RUNNER_TEMP/hosted.json"
+      - name: Reconcile receipts and reconstruct the reviewed downloads
+        working-directory: candidate
+        env:
+          REKG_READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IBS verification/ci_acceptance.py --event pull_request --pr 89 --head ef1a46c752bc3dff38cf4d7337f41d6ee4907de6 --sha 3b2da3d9eb5c0d31d680c5c8f4b3b6d23cc01aa3 --out ../pr.json
+          python3 -IBS verification/ci_acceptance.py --event push --sha "$SHA" --out ../main.json
+          python3 -IBS verification/ci_acceptance.py --event workflow_dispatch --sha "$SHA" --out ../manual.json
+          python3 -IB ../control/release-control/prepare_downloads.py ../main.json ../delivery
+          python3 -IBS verification/measurements/alpha13/sdk.py --out ../sdk.zip
+          cmp ../sdk.zip ../delivery/assets/solver-sdk.zip
+          python3 -IB ../control/release-control/verify_attempts.py "$RUNNER_TEMP/hosted.json" ../delivery
+          cp ../pr.json ../main.json ../manual.json ../delivery/
+          cp "$RUNNER_TEMP/hosted.json" ../delivery/
+          python3 -IBS ../control/release-control/verify_installs.py ../delivery
+      - name: Test the wheel, sdist and full Linux installer before publication
+        run: |
+          set -euo pipefail
+          cd delivery/assets
+          sha256sum -c SHA256SUMS
+          sha256sum -c solver-sdk.zip.sha256
+          unzip -q encabulator-full-linux-x86_64-0.13.0.zip -d "$RUNNER_TEMP/bundle"
+          (cd "$RUNNER_TEMP/bundle" && python3 -I install.py --bundle . --dest "$RUNNER_TEMP/engine")
+          "$RUNNER_TEMP/engine/venv/bin/encabulator-mcp" --example core_replay
+          python3 -IB ../../candidate/companions/mcp/tests/full_client.py --dest "$RUNNER_TEMP/engine"
+          python3 -m venv "$RUNNER_TEMP/client"
+          py="$RUNNER_TEMP/client/bin/python"
+          "$py" -m pip install ./*.whl mcp==2.4.0
+          "$RUNNER_TEMP/client/bin/encabulator-mcp" --check
+          "$py" -IB -m encabulator_mcp._engine.verification.check_projective --all > ../projective.json
+          python3 -IBS ../../candidate/verification/check_projective.py --all > "$RUNNER_TEMP/projective-source.json"
+          cmp ../projective.json "$RUNNER_TEMP/projective-source.json"
+          ENCABULATOR_NATIVE="$RUNNER_TEMP/engine/bin/encabulator-mcp-native" "$py" -IB ../../candidate/companions/mcp/tests/projective_handoff.py
+          "$py" -m pip wheel --no-deps ./*.tar.gz -w "$RUNNER_TEMP/rebuilt"
+          "$py" -IB - "$RUNNER_TEMP/rebuilt" <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import sys
+          def wheel(folder):
+              with ZipFile(next(Path(folder).glob('*.whl'))) as z:
+                  return {p:z.read(p) for p in z.namelist()}
+          if wheel('.') != wheel(sys.argv[1]):
+              raise ValueError('wheel and sdist rebuild disagree')
+          PY
+          cat ../mcp-distribution.json
+          cat ../technical-summary.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reviewed-downloads
+          path: delivery/
+          if-no-files-found: error
